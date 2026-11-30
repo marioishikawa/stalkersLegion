@@ -333,6 +333,9 @@
 
     prompt(p) {
       if (!this.active || p.dead) return null;
+      if (this.researchWaiting()) {
+        return this.nearDoor(p) ? '[E] hand NASA your research from Vireth' : 'Take your research to NASA, at the end of the street';
+      }
       if (this.stage === 'arrived') {
         return this.nearDoor(p) ? '[E] give NASA your materials to build a new ship' : 'Walk down the street to NASA';
       }
@@ -344,6 +347,10 @@
     interact(p) {
       if (!this.active) return false;
       const hud = this.game.hud;
+      if (this.researchWaiting() && this.nearDoor(p)) {
+        if (SL.Ending) SL.Ending.showResearch(this.game);
+        return true;
+      }
       if (this.stage === 'arrived' && this.nearDoor(p)) {
         const inv = SL.Crafting.inventory;
         const total = Object.keys(inv).reduce((n, k) => n + (inv[k] || 0), 0);
@@ -366,6 +373,12 @@
         return true;
       }
       return this.stage !== 'flying' && false;
+    },
+
+    /** Back from Vireth, with research NASA has not had yet. */
+    researchWaiting() {
+      const w = this.game && this.game.world;
+      return !!(w && w.research && !w.researchDone);
     },
 
     get flying() { return this.active && this.stage === 'flying'; },

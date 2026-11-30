@@ -13,13 +13,17 @@
 (function (SL) {
   'use strict';
 
-  const COST = { titanium: 80, quartz: 20, simyphit: 5, gold: 5 };
+  const LEGION_COST = { titanium: 80, quartz: 20, simyphit: 5, gold: 5 };
+  /** Vireth's rocket is built from Vireth: heavier on the green stone it is rich in. */
+  const VIRETH_COST = { titanium: 70, quartz: 15, simyphit: 12, gold: 6 };
+  const costOf = () => (SL.Planet && SL.Planet.onVireth ? VIRETH_COST : LEGION_COST);
   const BUILD_TIME = 300;
   const HEIGHT = 14;
   /** How long the flight lasts before the ending screen. */
   const FLIGHT = 8;
 
   function costLine() {
+    const COST = costOf();
     return Object.keys(COST).map((k) => COST[k] + ' ' + k).join(' · ');
   }
 
@@ -84,6 +88,7 @@
     },
 
     buildRocket(game) {
+      if (SL.Planet && SL.Planet.onVireth) { this.buildLance(game); return; }
       const white = new THREE.MeshLambertMaterial({ color: 0xe8ebe6 });
       const red = new THREE.MeshLambertMaterial({ color: 0xc23a2a });
       const dark = new THREE.MeshLambertMaterial({ color: 0x2c3236 });
@@ -116,6 +121,63 @@
         color: 0xffa040, transparent: true, opacity: 0.85, depthWrite: false }));
       this.flame.rotation.x = Math.PI;
       this.flame.position.y = -2;
+      this.flame.visible = false;
+      g.add(this.flame);
+      g.position.copy(this.pad);
+      game.addToWorld(g);
+      this.group = g;
+    },
+
+    /**
+     * Vireth's rocket, the Ember Lance: black and gold, needle-nosed, with
+     * two boosters strapped to its sides and a ring that glows round its
+     * waist - built for the long way home.
+     */
+    buildLance(game) {
+      const black = new THREE.MeshLambertMaterial({ color: 0x1c1a1a });
+      const gold = new THREE.MeshLambertMaterial({ color: 0xd8a830 });
+      const ember = new THREE.MeshBasicMaterial({ color: 0xff7a20 });
+      const glass = new THREE.MeshBasicMaterial({ color: 0xffe08a });
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, HEIGHT - 3, 24), black);
+      body.position.y = (HEIGHT - 3) / 2 + 0.5;
+      g.add(body);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.95, 4, 24), gold);
+      nose.position.y = HEIGHT - 2.5 + 2;
+      g.add(nose);
+      for (const y of [2.2, 6.5]) {
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(1.2 - y * 0.02, 1.2 - y * 0.02, 0.35, 24), gold);
+        band.position.y = y;
+        g.add(band);
+      }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.12, 8, 32), ember);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 9;
+      g.add(ring);
+      for (let i = 0; i < 3; i++) {
+        const w = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), glass);
+        const a = i * 0.5 - 0.5;
+        w.position.set(Math.sin(a) * 1.0, HEIGHT - 4.2, Math.cos(a) * 1.0);
+        g.add(w);
+      }
+      for (const side of [1, -1]) {
+        const booster = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 7, 14), black);
+        booster.position.set(side * 1.75, 3.9, 0);
+        g.add(booster);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.4, 14), gold);
+        cap.position.set(side * 1.75, 8.1, 0);
+        g.add(cap);
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 1.3), gold);
+        fin.position.set(side * 2.3, 1.2, 0);
+        g.add(fin);
+      }
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.9, 0.9, 14), black);
+      bell.position.y = 0.2;
+      g.add(bell);
+      this.flame = new THREE.Mesh(new THREE.ConeGeometry(1.4, 6, 14), new THREE.MeshBasicMaterial({
+        color: 0xff9030, transparent: true, opacity: 0.9, depthWrite: false }));
+      this.flame.rotation.x = Math.PI;
+      this.flame.position.y = -3;
       this.flame.visible = false;
       g.add(this.flame);
       g.position.copy(this.pad);
@@ -159,9 +221,13 @@
     prompt(p) {
       if (p.dead || !this.near(p)) return null;
       if (this.state === 'building') return 'Rocket pad · building the rocket · ' + clock(this.remaining) + ' to go';
-      if (this.state === 'built') return '[E] climb aboard the rocket and go home';
+      if (this.state === 'built') {
+        return SL.Planet && SL.Planet.onVireth ? '[E] climb aboard the Ember Lance and fly back to Earth'
+          : '[E] climb aboard the rocket and go home';
+      }
       if (!SL.Quest.finished) return 'Rocket pad · finish every objective first · ' + SL.Quest.summary();
-      return '[E] build the rocket · ' + costLine() + ' · takes 5 minutes';
+      const what = SL.Planet && SL.Planet.onVireth ? 'the Ember Lance' : 'the rocket';
+      return '[E] build ' + what + ' · ' + costLine() + ' · takes 5 minutes';
     },
 
     /** E. Returns true if it used the key. */
@@ -175,6 +241,7 @@
         return true;
       }
       const inv = SL.Crafting.inventory;
+      const COST = costOf();
       const short = Object.keys(COST).filter((k) => (inv[k] || 0) < COST[k]);
       if (short.length) {
         hud.toast('The rocket needs ' + costLine() + ' — short of ' + short.join(', '));
@@ -262,6 +329,9 @@
       }
       p.velocity.set(0, 0, 0);
       game.saveWorld();
+      // From Vireth, the Ember Lance takes you straight back to Earth, with
+      // everything you found for NASA.
+      if (SL.Planet && SL.Planet.onVireth) { game.returnFromVireth(); return; }
       game.showHome();
     }
   };

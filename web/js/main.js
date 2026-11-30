@@ -380,6 +380,18 @@
       this.audio.craft();
     }
 
+    /** The Ember Lance has brought you back from Vireth: home to Earth, with the research. */
+    returnFromVireth() {
+      const research = {
+        species: SL.Index.count, total: SL.Index.total,
+        levs: SL.Quest.leviathansDown, levTotal: SL.Quest.leviathanTotal,
+        fish: SL.Aquarium ? SL.Aquarium.names() : [],
+        fisher: !!(SL.People && SL.People.joined)
+      };
+      this.hud.toast('Back on Earth - take your research to NASA');
+      this.goToEarth(research);
+    }
+
     /** The ending: the rocket made it. */
     showHome() {
       this.completionOpen = true;
@@ -421,16 +433,16 @@
      * with your gear, your materials and your aquarium. One Earth per world
      * you came home from: going again takes you back to the same one.
      */
-    async goToEarth() {
+    async goToEarth(research) {
       try {
-        await this.goToEarthNow();
+        await this.goToEarthNow(research);
       } catch (e) {
         console.error(e);
         this.hud.toast('Could not reach Earth: ' + (e && e.message ? e.message : e));
       }
     }
 
-    async goToEarthNow() {
+    async goToEarthNow(research) {
       if (SL.Earth) SL.Earth.leave();
       const from = this.world;
       let world = from && from.earthId ? await SL.Saves.get(from.earthId) : null;
@@ -446,6 +458,13 @@
         built: Object.assign({}, SL.Crafting.built)
       };
       if (SL.Aquarium && SL.Aquarium.fish.length) world.aquarium = SL.Aquarium.capture();
+      // What you did on Legion, for the newspaper.
+      if (from && (from.planet || 1) === 1) {
+        world.legion = { species: SL.Index.count, total: SL.Index.total,
+          levs: SL.Quest.leviathansDown, levTotal: SL.Quest.leviathanTotal };
+      }
+      // Coming back from Vireth: everything you found there, for NASA.
+      if (research) { world.research = research; world.researchDone = false; }
       // Arriving: in the town, at the start of the street.
       world.player = null;
       world.earth = null;
@@ -518,6 +537,8 @@
       const from = this.world;
       const world = SL.Saves.create(this.baseName(from) + ' · Vireth');
       world.planet = 2;
+      // The Earth this trip set off from, for the flight back.
+      world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
       // The fisherman, if you asked him along.
       if (SL.People && SL.People.joined) world.people = { stage: 'joined', coins: SL.People.coins, joined: true };
       world.biome = 'Safe Shallows';
@@ -926,6 +947,13 @@
       game.completionOpen = false;
       game.hud.toast('CHEAT — crashing on Vireth');
       game.crashOnNewPlanet();
+    },
+    // Straight to the end: back to Earth from Vireth with your research.
+    endingsus(game) {
+      ['homeScreen', 'completionScreen', 'nasaScreen'].forEach((id) => document.getElementById(id).classList.remove('is-visible'));
+      game.completionOpen = false;
+      game.hud.toast('CHEAT — flying home with your research');
+      game.returnFromVireth();
     },
     // Write a place, go to it.
     teletransportsus(game) {

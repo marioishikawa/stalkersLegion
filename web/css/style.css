@@ -962,3 +962,56 @@ body.is-drag-look:not(.is-cursor-free) #scene { cursor: crosshair; }
 @media (max-width: 560px) {
   .index-list { grid-template-columns: 1fr; max-height: 50vh; }
 }
+
+/* --- The newspaper, at the end of the game ------------------------------------ */
+#paperScreen { overflow-y: auto; justify-content: flex-start; padding: 24px 16px; }
+
+.paper {
+  width: min(680px, 100%);
+  margin: 0 auto 18px;
+  padding: 22px 26px 26px;
+  background: #f3efe4;
+  color: #1d1c1a;
+  font-family: Georgia, 'Times New Roman', serif;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  text-align: left;
+}
+
+.paper__mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 8px;
+  border-bottom: 3px double #1d1c1a;
+  padding-bottom: 6px;
+}
+
+.paper__date, .paper__price { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.paper__price { text-align: right; }
+
+.paper__name {
+  margin: 0;
+  font-family: 'Old English Text MT', 'UnifrakturCook', Georgia, serif;
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.paper__headline {
+  margin: 14px 0 6px;
+  font-size: clamp(1.5rem, 5vw, 2.3rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.paper__deck { margin: 0 0 12px; font-style: italic; font-size: 1.02rem; color: #3a3833; }
+
+.paper__photo { margin: 0 0 12px; }
+.paper__photo img { display: block; width: 100%; filter: grayscale(1) contrast(1.15) sepia(0.15); border: 1px solid #1d1c1a; }
+.paper__photo figcaption { font-size: 0.75rem; color: #4a4740; margin-top: 4px; }
+
+.paper__body { columns: 2 220px; column-gap: 22px; font-size: 0.92rem; line-height: 1.45; }
+.paper__body p { margin: 0 0 10px; }
+.paper__body p:first-child::first-letter { float: left; font-size: 2.8em; line-height: 0.85; padding: 4px 6px 0 0; font-weight: 700; }

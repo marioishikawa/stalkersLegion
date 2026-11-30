@@ -97,6 +97,12 @@
           done.title = world.wentHome ? 'You finished this world and went home' : 'You finished this world';
           done.textContent = world.wentHome ? 'made it home' : 'complete';
         }
+        if (world.gameFinished) {
+          done = done || document.createElement('span');
+          done.className = 'world__done';
+          done.title = 'You finished the game: you are in the newspaper';
+          done.textContent = 'in the newspaper';
+        }
 
         const asks = world.completed
           ? ['delete?', 'it is complete — sure?']
