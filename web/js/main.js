@@ -206,6 +206,16 @@
     }
 
     /** Every leviathan in the world, in the one list the chart wants. */
+    /**
+     * What the tracker shows: the leviathans, and on Earth - which has none -
+     * the whale sharks, the biggest things in its sea.
+     */
+    tracked() {
+      const levs = this.leviathans();
+      if (!(SL.Planet && SL.Planet.onEarth)) return levs;
+      return levs.concat(this.fish.filter((f) => f.species.id === 'whaleshark' && !f.dead));
+    }
+
     leviathans() {
       return this.kings.concat(this.whales, this.puffers, this.kelperLevs,
         this.glowLevs, this.carniLevs, this.diamondLevs, this.seahorseLevs, this.megalodons,

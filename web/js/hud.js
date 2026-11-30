@@ -311,8 +311,24 @@
           + apex.species.name.replace(' Leviathan', '') + '  ' + Math.round(distance) + ' m');
       }
 
+      // On Earth: the nearest whale shark, and how many are out there.
+      if (SL.Planet && SL.Planet.onEarth) {
+        let nearest = null, best = Infinity, count = 0;
+        for (const f of this.game.fish) {
+          if (f.dead || f.species.id !== 'whaleshark') continue;
+          count++;
+          const d = f.position.distanceTo(player.position);
+          if (d < best) { best = d; nearest = f; }
+        }
+        if (nearest && (tracked || best <= 70)) {
+          lines.push('<span style="color:' + (nearest.species.markerColor || '#fff') + '">&#9679;</span> '
+            + 'Whale Shark  ' + Math.round(best) + ' m' + (count > 1 ? '  (' + count + ' out there)' : ''));
+        }
+      }
+
       if (!tracked && lines.length === 0) {
-        lines.push('<span class="chart__hint">Build a tracker to chart leviathans</span>');
+        lines.push('<span class="chart__hint">' + (SL.Planet && SL.Planet.onEarth
+          ? 'Build a tracker to chart the whale sharks' : 'Build a tracker to chart leviathans') + '</span>');
       }
 
       const html = lines.join('<br>');

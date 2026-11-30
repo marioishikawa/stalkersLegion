@@ -123,7 +123,7 @@
                spots: 18, spotSize: 0.03, eyeSize: 0.02, spineSegments: 18 }
     }),
     fish('whaleshark', 'Whale Shark', 'plateau', 'torpedo', {
-      alsoIn: ['boulders'], planets: [3],
+      alsoIn: ['boulders'], planets: [3], markerColor: '#8fd0ff',
       note: 'The biggest fish in the sea: twelve metres long, dark blue and covered in ' +
             'white spots, cruising with its huge mouth open for plankton. Gentle as anything. ' +
             'The fisherman wants one scanned.',
