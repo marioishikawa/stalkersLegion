@@ -115,6 +115,9 @@
         })
       };
 
+      // Sunlight under the water: caustics on everything lit, and sun shafts.
+      if (SL.Light) SL.Light.attach(this);
+
       // 'pointerlock' is the good path. Some embeddings (an iframe without the
       // pointer-lock permission, for one) refuse it, and without a fallback the
       // game would simply be unaimable - so 'drag' exists as a second mode.
@@ -606,6 +609,7 @@
 
     update(dt) {
       this.time += dt;
+      if (SL.Light) SL.Light.update(dt);
 
       // The diver only ticks while actually playing - this is what stops air
       // draining behind the title card and the pause screen.
