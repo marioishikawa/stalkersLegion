@@ -179,6 +179,7 @@
         const d = _r.distanceToSquared(p);
         if (d < bestD) { bestD = d; best = (best || new THREE.Vector3()).copy(_r); }
       }
+      if (!best) return null;
       return out.subVectors(best, p);
     },
 
