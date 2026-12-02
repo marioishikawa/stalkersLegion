@@ -2,15 +2,15 @@
  * Earth: a small city you walk round after the rocket brings you home.
  *
  * It is a little island town on the sea - one street, a few buildings, some
- * trees and parked cars - with NASA at the far end of the street and a launch
- * pad behind it. Walk to NASA's door and hand over what you brought back;
+ * trees and parked cars - with NAZA at the far end of the street and a launch
+ * pad behind it. Walk to NAZA's door and hand over what you brought back;
  * they build you a new ship on the pad, you climb aboard, and it takes off for
  * a quick test hop. What could go wrong?
  *
  * The town only exists while you are there: it is built when you come home
  * and taken down when you leave, so the ocean you dive in never has a city
  * standing in it. But it is a place: quit while you are in it and you come
- * back to it, where you were standing, with NASA as far along as it was.
+ * back to it, where you were standing, with NAZA as far along as it was.
  */
 (function (SL) {
   'use strict';
@@ -69,7 +69,7 @@
       }
     },
 
-    /** Where you stand on arriving: the west end of the street, facing NASA. */
+    /** Where you stand on arriving: the west end of the street, facing NAZA. */
     startPoint() {
       return { position: new THREE.Vector3(AT.x - HALF_X + 4, GROUND + 1.7, AT.z), yaw: -Math.PI / 2 };
     },
@@ -90,14 +90,14 @@
       if (SL.Mech && SL.Mech.piloting) SL.Mech.exit(p);
       p.position.set(AT.x - HALF_X + 4, GROUND + 1.7, AT.z);
       p.velocity.set(0, 0, 0);
-      p.yaw = -Math.PI / 2;               // looking down the street, towards NASA
+      p.yaw = -Math.PI / 2;               // looking down the street, towards NAZA
       p.pitch = 0;
       p.health = p.maxHealth;
       p.oxygen = p.maxOxygen;
-      if (!quiet) game.hud.toast('Home. NASA is at the end of the street');
+      if (!quiet) game.hud.toast('Home. NAZA is at the end of the street');
     },
 
-    /** Where you are in the town and how far NASA has got, for the save. */
+    /** Where you are in the town and how far NAZA has got, for the save. */
     capture() {
       if (!this.active || !this.game) return null;
       const p = this.game.player.position;
@@ -121,8 +121,8 @@
         p.yaw = data.yaw || 0;
       }
       p.velocity.set(0, 0, 0);
-      game.hud.toast(this.stage === 'ready' ? 'Back on Earth. Your new ship is on the pad behind NASA'
-        : this.stage === 'building' ? 'Back on Earth. NASA is still building your ship' : 'Back on Earth');
+      game.hud.toast(this.stage === 'ready' ? 'Back on Earth. Your new ship is on the pad behind NAZA'
+        : this.stage === 'building' ? 'Back on Earth. NAZA is still building your ship' : 'Back on Earth');
     },
 
     leave() {
@@ -196,7 +196,7 @@
         box(2.2, 0.8, 1.7, 0x2a3036, x - 0.2, GROUND + 1.6, z);
       });
 
-      // NASA: a big white building at the end of the street, with its name on it.
+      // NAZA: a big white building at the end of the street, with its name on it.
       const nx = HALF_X - 14;
       box(12, 10, 16, 0xeef0f2, nx, GROUND + 5, -HALF_Z + 9, true);
       box(12, 10, 0.1, 0xeef0f2, nx, GROUND + 5, -HALF_Z + 1);
@@ -275,7 +275,7 @@
       return g;
     },
 
-    /** The word NASA, painted on a board. */
+    /** The word NAZA, painted on a board. */
     sign(x, y, z) {
       const canvas = document.createElement('canvas');
       canvas.width = 256; canvas.height = 96;
@@ -286,7 +286,7 @@
       ctx.font = 'bold 64px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('NASA', 128, 52);
+      ctx.fillText('NAZA', 128, 52);
       const tex = new THREE.CanvasTexture(canvas);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.25), new THREE.MeshBasicMaterial({ map: tex }));
       m.position.set(x, y, z);
@@ -334,13 +334,13 @@
     prompt(p) {
       if (!this.active || p.dead) return null;
       if (this.researchWaiting()) {
-        return this.nearDoor(p) ? '[E] hand NASA your research from Vireth' : 'Take your research to NASA, at the end of the street' + this.fisherLine();
+        return this.nearDoor(p) ? '[E] hand NAZA your research from Vireth' : 'Take your research to NAZA, at the end of the street' + this.fisherLine();
       }
       if (this.stage === 'arrived') {
-        return this.nearDoor(p) ? '[E] give NASA your materials to build a new ship' : 'Walk down the street to NASA' + this.fisherLine();
+        return this.nearDoor(p) ? '[E] give NAZA your materials to build a new ship' : 'Walk down the street to NAZA' + this.fisherLine();
       }
-      if (this.stage === 'building') return 'NASA is building your new ship · ' + Math.ceil(this.timer) + 's';
-      if (this.stage === 'ready') return this.nearPad(p) ? '[E] climb aboard the new ship' : 'Your new ship is on the pad behind NASA';
+      if (this.stage === 'building') return 'NAZA is building your new ship · ' + Math.ceil(this.timer) + 's';
+      if (this.stage === 'ready') return this.nearPad(p) ? '[E] climb aboard the new ship' : 'Your new ship is on the pad behind NAZA';
       return null;
     },
 
@@ -355,7 +355,7 @@
         const inv = SL.Crafting.inventory;
         const total = Object.keys(inv).reduce((n, k) => n + (inv[k] || 0), 0);
         for (const k of Object.keys(inv)) inv[k] = 0;
-        hud.toast('NASA takes everything you brought back' + (total ? ' — ' + total + ' materials' : ''));
+        hud.toast('NAZA takes everything you brought back' + (total ? ' — ' + total + ' materials' : ''));
         if (hud.refreshFabricator) hud.refreshFabricator();
         this.stage = 'building';
         this.timer = BUILD_TIME;
@@ -387,7 +387,7 @@
       return '';
     },
 
-    /** Back from Vireth, with research NASA has not had yet. */
+    /** Back from Vireth, with research NAZA has not had yet. */
     researchWaiting() {
       const w = this.game && this.game.world;
       return !!(w && w.research && !w.researchDone);
@@ -413,7 +413,7 @@
         if (this.timer <= 0) {
           this.stage = 'ready';
           this.game.audio.craft();
-          this.game.hud.toast('The new ship is ready on the pad behind NASA');
+          this.game.hud.toast('The new ship is ready on the pad behind NAZA');
         }
       } else if (this.stage === 'flying') {
         this.timer += dt;

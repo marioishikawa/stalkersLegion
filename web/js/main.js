@@ -161,6 +161,7 @@
      */
     teardownWorld() {
       if (SL.Earth) SL.Earth.leave();
+      if (SL.Poison) SL.Poison.reset();
       for (const fish of this.fish) fish.object.parent && fish.object.parent.remove(fish.object);
       this.fish.length = 0;
       this.lures = [];
@@ -211,9 +212,21 @@
      * the whale sharks, the biggest things in its sea.
      */
     tracked() {
-      const levs = this.leviathans();
+      const levs = this.leviathans().filter((lev) => !this.trackerHides(lev));
       if (!(SL.Planet && SL.Planet.onEarth)) return levs;
       return levs.concat(this.fish.filter((f) => f.species.id === 'whaleshark' && !f.dead));
+    }
+
+    /**
+     * The Rustjaw King goes quiet now and then: down in the dark of its basin,
+     * for stretches at a time, the tracker loses it. Two slow beats against
+     * each other, so the gaps come irregularly - about a third of the time,
+     * for anything from a few seconds to over a minute.
+     */
+    trackerHides(lev) {
+      if (!lev || lev.species.id !== 'kingstalker') return false;
+      const t = this.worldTime || this.time || 0;
+      return Math.sin(t / 37) + Math.sin(t / 13 + 1.7) > 0.75;
     }
 
     leviathans() {
@@ -282,6 +295,13 @@
       if (SL.Earth && SL.Planet && SL.Planet.onEarth) SL.Earth.enter(this, true);
 
       SL.World.spawnCreatures(this);
+      // The rustjaws' tunnels, round wherever they were placed - then, on
+      // Legion, the Wormstalker that lives in them.
+      if (SL.Burrows) {
+        SL.Burrows.reset();
+        SL.Burrows.settle(this);
+        this.spawnWormstalker();
+      }
 
       this.stats = {
         plants,
@@ -390,6 +410,18 @@
       this.audio.craft();
     }
 
+    spawnWormstalker() {
+      const species = SL.Species.byId.wormstalker;
+      if (!species || !SL.Wormstalker || !SL.Planet || SL.Planet.current !== 1) return;
+      if (this.world && this.world.killed && this.world.killed.wormstalker) return;
+      // At the warren with the most holes in the kelp.
+      const warrens = SL.Burrows.warrens.filter((w) => SL.Biomes.biomeAt(w.x, w.z).id === 'kelp');
+      const home = (warrens.length ? warrens : SL.Burrows.warrens)[0];
+      if (!home) return;
+      const worm = new SL.Wormstalker(this, species, home.x, home.z);
+      this.megalodons.push(worm);
+    }
+
     /** The Ember Lance has brought you back from Vireth: home to Earth, with the research. */
     returnFromVireth() {
       const research = {
@@ -398,7 +430,7 @@
         fish: SL.Aquarium ? SL.Aquarium.names() : [],
         fisher: !!(SL.People && SL.People.joined)
       };
-      this.hud.toast('Back on Earth - take your research to NASA');
+      this.hud.toast('Back on Earth - take your research to NAZA');
       this.goToEarth(research);
     }
 
@@ -423,7 +455,7 @@
     }
 
     /**
-     * The sequel. NASA takes your materials and builds a new ship, which
+     * The sequel. NAZA takes your materials and builds a new ship, which
      * comes down on Vireth - a new world, with your gear, your aquarium and
      * none of your materials. Two screens: the build, and the crash.
      */
@@ -474,7 +506,7 @@
         world.legion = { species: SL.Index.count, total: SL.Index.total,
           levs: SL.Quest.leviathansDown, levTotal: SL.Quest.leviathanTotal };
       }
-      // Coming back from Vireth: everything you found there, for NASA.
+      // Coming back from Vireth: everything you found there, for NAZA.
       if (research) { world.research = research; world.researchDone = false; }
       // Arriving: in the town, at the start of the street.
       world.player = null;
@@ -482,7 +514,7 @@
       if (from && from.planet !== 3) await this.saveWorld();
       await SL.Saves.put(world);
       this.enterWorld(world);
-      this.hud.toast('Home on Earth. NASA is at the end of the street - and someone is fishing off the pier');
+      this.hud.toast('Home on Earth. NAZA is at the end of the street - and someone is fishing off the pier');
     }
 
     /** The test flight is over, one way or another. */
@@ -502,8 +534,8 @@
       const title = document.getElementById('nasaTitle');
       const text = document.getElementById('nasaText');
       const button = document.getElementById('nasaButton');
-      title.innerHTML = 'Back at <em>NASA</em>';
-      text.textContent = 'You hand NASA everything you brought back, and they build you a new '
+      title.innerHTML = 'Back at <em>NAZA</em>';
+      text.textContent = 'You hand NAZA everything you brought back, and they build you a new '
         + 'space ship - bigger, faster, and with a proper place for the aquarium. '
         + 'One short hop to test it. What could go wrong?';
       button.textContent = 'Launch';
@@ -657,6 +689,7 @@
         if (SL.Aquarium) SL.Aquarium.update(dt);
         if (SL.Earth) SL.Earth.update(dt);
         if (SL.People) SL.People.update(dt);
+        if (SL.Poison) SL.Poison.update(dt);
         // Spent lures go out.
         if (this.lures && this.lures.length) {
           this.lures = this.lures.filter((l) => {
@@ -716,7 +749,8 @@
 
       // Stalkers always think - one hunting you from out in the murk is the point.
       for (const stalker of this.stalkers) {
-        stalker.object.visible = stalker.position.distanceToSquared(playerPos) < 1.8 * CULL_DISTANCE * CULL_DISTANCE;
+        stalker.object.visible = !stalker.underground
+          && stalker.position.distanceToSquared(playerPos) < 1.8 * CULL_DISTANCE * CULL_DISTANCE;
         stalker.update(dt);
       }
 
@@ -758,7 +792,7 @@
       }
 
       for (const lev of this.megalodons) {
-        lev.object.visible = lev.position.distanceToSquared(playerPos) < 9 * CULL_DISTANCE * CULL_DISTANCE;
+        lev.object.visible = !lev.underground && lev.position.distanceToSquared(playerPos) < 9 * CULL_DISTANCE * CULL_DISTANCE;
         lev.update(dt);
       }
 
@@ -947,7 +981,7 @@
       if (!SL.Mech || !SL.Mech.cheat(game.player)) return;
       game.hud.toast('CHEAT — mech ready: battery 100%, air 500s');
     },
-    // Straight to the little Earth town, to walk it and try NASA.
+    // Straight to the little Earth town, to walk it and try NAZA.
     earthsus(game) {
       if (SL.Planet && SL.Planet.onEarth) { game.hud.toast('CHEAT — you are already on Earth'); return; }
       if (SL.Rocket && SL.Rocket.flying) return;

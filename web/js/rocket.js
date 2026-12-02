@@ -258,10 +258,121 @@
       return true;
     },
 
+    // --- The rustjaw at the surface ------------------------------------------------
+
+    /** A rustjaw clamps onto the rocket: PRESS W, three real seconds. */
+    startAmbush() {
+      const game = this.game;
+      const s = SL.Species.stalker;
+      const built = SL.buildBody(s);
+      const body = new THREE.Group();
+      body.add(new THREE.Mesh(built.segments[0].geometry, game.materials.surface));
+      const tail = new THREE.Mesh(built.tail, game.materials.surface);
+      tail.position.copy(built.tailPivot);
+      body.add(tail);
+      if (built.jaw) {
+        const jaw = new THREE.Mesh(built.jaw, game.materials.surface);
+        jaw.position.copy(built.jawPivot);
+        jaw.rotation.x = 0.7;                       // wide open, on the hull
+        body.add(jaw);
+      }
+      body.scale.setScalar(2.6);
+      // Biting the side of the rocket, low down, tail hanging away.
+      const g = this.group.position;
+      // Half out of the water, jaws on the hull, where you can see it.
+      body.position.set(g.x + 1.6, SL.WATER_LEVEL + 0.4, g.z + 1.6);
+      body.lookAt(g.x, SL.WATER_LEVEL + 1.6, g.z);
+      game.addToWorld(body);
+
+      const el = document.createElement('div');
+      el.className = 'qte';
+      el.innerHTML = '<div class="qte__word">PRESS <b>W</b></div><div class="qte__bar"><i></i></div>'
+        + '<div class="qte__note">A rustjaw has the rocket!</div>';
+      el.addEventListener('pointerdown', () => this.shakeOff());
+      document.body.appendChild(el);
+
+      this.onKey = (e) => { if (e.code === 'KeyW' || e.code === 'ArrowUp') this.shakeOff(); };
+      window.addEventListener('keydown', this.onKey, true);
+      this.ambush = { start: performance.now(), body, el, shaken: false, fall: 0 };
+      game.audio.bite(0);
+    },
+
+    shakeOff() {
+      const a = this.ambush;
+      if (!a || a.shaken || a.failed) return;
+      a.shaken = true;
+      this.game.hud.toast('You shook it off!');
+      this.endPrompt();
+    },
+
+    endPrompt() {
+      const a = this.ambush;
+      if (a.el && a.el.parentNode) a.el.parentNode.removeChild(a.el);
+      if (this.onKey) window.removeEventListener('keydown', this.onKey, true);
+      this.onKey = null;
+    },
+
+    updateAmbush(dt) {
+      const a = this.ambush;
+      const game = this.game;
+      const left = 1 - (performance.now() - a.start) / 3000;
+      // The rocket shudders; the rustjaw hangs on.
+      this.group.rotation.z = Math.sin(game.time * 40) * 0.03;
+      if (!a.shaken && !a.failed) {
+        const bar = a.el.querySelector('.qte__bar i');
+        if (bar) bar.style.transform = 'scaleX(' + Math.max(0, left).toFixed(3) + ')';
+        if (left <= 0) {
+          a.failed = true;
+          this.endPrompt();
+          this.dragDown();
+        }
+        return;
+      }
+      if (a.shaken) {
+        // It drops away into the water, and the climb carries on.
+        a.fall += dt;
+        a.body.position.y -= dt * (4 + a.fall * 10);
+        a.body.rotation.z += dt * 3;
+        if (a.fall > 1.4) {
+          if (a.body.parent) a.body.parent.remove(a.body);
+          this.group.rotation.z = 0;
+          this.ambush = null;
+          this.ambushDone = true;
+        }
+      }
+    },
+
+    /** Too slow: it drags the rocket off course, and down on another world. */
+    dragDown() {
+      const game = this.game;
+      const a = this.ambush;
+      if (a.body.parent) a.body.parent.remove(a.body);
+      this.group.rotation.z = 0;
+      this.ambush = null;
+      this.ambushDone = true;
+      this.state = 'built';
+      this.flame.visible = false;
+      this.group.position.copy(this.pad);
+      // The crash, told the way the NAZA one is - then you climb out on Vireth.
+      game.setPaused(true);
+      game.completionOpen = true;
+      document.getElementById('pauseScreen').classList.remove('is-visible');
+      document.getElementById('nasaTitle').innerHTML = 'Off <em>course</em>';
+      document.getElementById('nasaText').textContent = 'The rustjaw would not let go. It dragged the rocket '
+        + 'round as it cleared the water, the engine screamed, and by the time it fell away you were pointed '
+        + 'at the wrong part of the sky. There is no going home now: the rocket comes down hard on a hot, '
+        + 'red ocean world - Vireth.';
+      document.getElementById('nasaButton').textContent = 'Climb out';
+      game.nasaStep = 1;
+      document.getElementById('nasaScreen').classList.add('is-visible');
+      game.updateCursor();
+    },
+
     launch(p) {
       if (SL.Mech && SL.Mech.piloting) SL.Mech.exit(p);
       this.state = 'flying';
       this.flightTime = 0;
+      this.ambushDone = false;
       this.flame.visible = true;
       this.game.hud.toast('Lift-off');
       this.game.audio.blow(0);
@@ -299,6 +410,14 @@
       }
 
       if (this.state === 'flying') {
+        // Leaving Staqrust, a rustjaw goes for the rocket just as it breaks
+        // the surface. Everything waits on the diver for three seconds.
+        if (this.ambush) { this.updateAmbush(dt); return; }
+        if (!this.ambushDone && SL.Planet && SL.Planet.current === 1
+          && this.group.position.y + HEIGHT * 0.4 > SL.WATER_LEVEL - 2) {
+          this.startAmbush();
+          return;
+        }
         this.flightTime += dt;
         const t = this.flightTime;
         // Slow off the pad, then faster and faster.
@@ -330,7 +449,7 @@
       p.velocity.set(0, 0, 0);
       game.saveWorld();
       // From Vireth, the Ember Lance takes you straight back to Earth, with
-      // everything you found for NASA.
+      // everything you found for NAZA.
       if (SL.Planet && SL.Planet.onVireth) { game.returnFromVireth(); return; }
       game.showHome();
     }

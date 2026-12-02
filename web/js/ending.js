@@ -1,7 +1,7 @@
 /**
  * The end of the game.
  *
- * Back on Earth after Vireth, you walk to NASA with everything you found. They
+ * Back on Earth after Vireth, you walk to NAZA with everything you found. They
  * spend a long time with it; then the newspaper comes out, and you are on the
  * front page. That is the game finished - and you can keep playing after it.
  */
@@ -36,19 +36,19 @@
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
   const Ending = {
-    /** What NASA makes of it all. */
+    /** What NAZA makes of it all. */
     showResearch(game) {
       const r = (game.world && game.world.research) || {};
       const legion = (game.world && game.world.legion) || null;
       const el = screen('researchScreen',
-        '<h1 class="screen__title">NASA\'s <em>research</em></h1><div class="screen__rule"></div>'
+        '<h1 class="screen__title">NAZA\'s <em>research</em></h1><div class="screen__rule"></div>'
         + '<p class="screen__sub" id="researchText"></p>'
         + '<div class="menu__actions"><button class="screen__cta" type="button" id="researchNext">Read the newspaper</button></div>');
       const lines = [];
-      lines.push('You tip everything out on a long white table at NASA: scans, samples, a jar of red sand, '
+      lines.push('You tip everything out on a long white table at NAZA: scans, samples, a jar of red sand, '
         + 'the notes you kept. The scientists do not go home for three weeks.');
       if (legion) {
-        lines.push('From Legion: ' + plural(legion.species || 0, 'species', 'species') + ' catalogued and '
+        lines.push('From Staqrust: ' + plural(legion.species || 0, 'species', 'species') + ' catalogued and '
           + plural(legion.levs || 0, 'leviathan', 'leviathans') + ' brought down - rustjaws, a Kraken, a Megalodon.');
       }
       lines.push('From Vireth: ' + plural(r.species || 0, 'species', 'species') + ' catalogued and '
@@ -129,7 +129,7 @@
       const legion = (game.world && game.world.legion) || {};
       const name = game.world ? game.world.name.replace(/ · (Vireth|Earth)$/, '') : 'Diver';
 
-      // A photograph: the town, looking down the street to NASA and the pad.
+      // A photograph: the town, looking down the street to NAZA and the pad.
       let photo = '';
       try { photo = this.photograph(game); } catch (e) { photo = ''; }
 
@@ -141,8 +141,8 @@
         + '<header class="paper__mast"><span class="paper__date"></span><h1 class="paper__name">The Daily Tide</h1>'
         + '<span class="paper__price">Special edition</span></header>'
         + '<h2 class="paper__headline"></h2>'
-        + '<p class="paper__deck">Rustjaws, a Kraken and a burning sea: NASA calls the haul "the biggest find in history"</p>'
-        + '<figure class="paper__photo"><img alt="The diver\'s view on returning to Earth"><figcaption>Home: the street down to NASA, where the research was handed over.</figcaption></figure>'
+        + '<p class="paper__deck">Rustjaws, a Kraken and a burning sea: NAZA calls the haul "the biggest find in history"</p>'
+        + '<figure class="paper__photo"><img alt="The diver\'s view on returning to Earth"><figcaption>Home: the street down to NAZA, where the research was handed over.</figcaption></figure>'
         + '<div class="paper__body"><p id="paperStory"></p><p id="paperStory2"></p></div>'
         + '</article>'
         + '<div class="menu__actions"><button class="screen__cta" type="button" id="paperKeep">The end · keep playing</button>'
@@ -152,7 +152,7 @@
         ? 'Diver and fisherman home from two alien oceans' : 'Diver home from two alien oceans';
       if (r.fisher) {
         el.querySelector('.paper__photo figcaption').textContent =
-          'The fisherman back on his own street, the day the research was handed over to NASA.';
+          'The fisherman back on his own street, the day the research was handed over to NAZA.';
       }
       const img = el.querySelector('.paper__photo img');
       if (photo) img.src = photo; else el.querySelector('.paper__photo').remove();
@@ -160,11 +160,11 @@
         'A diver known to friends as ' + name + ' has come home from not one but two oceans on other worlds, '
         + 'bringing back scans of ' + plural(species, 'creature', 'creatures') + ' nobody on Earth had seen before '
         + 'and the story of ' + plural(levs, 'leviathan', 'leviathans') + ' that will not be troubling anyone again. '
-        + 'The first, Legion, was a sea of rusted wrecks and metal-chewing rustjaws. The second, Vireth, '
+        + 'The first, Staqrust, was a sea of rusted wrecks and metal-chewing rustjaws. The second, Vireth, '
         + 'was hotter - red water, a Boiling Field and a Smoulder Plain - and the rustjaws had got there too.';
       el.querySelector('#paperStory2').textContent =
         (r.fisher ? '"Best fishing trip of my life," said the local fisherman who went along. '
-          : 'NASA says the second ship\'s crash was "a learning experience". ')
+          : 'NAZA says the second ship\'s crash was "a learning experience". ')
         + (r.fish && r.fish.length ? 'Also returned: ' + plural(r.fish.length, 'small fish', 'small fish')
           + ' in a tiny aquarium, now the most famous fish on the planet. ' : '')
         + 'Asked what comes next, the diver said only that the sea at home looked very calm.';

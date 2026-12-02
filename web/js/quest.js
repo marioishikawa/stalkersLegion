@@ -27,7 +27,7 @@
    * catalogue it; you just have to do that with the scanner like anybody else.
    */
   const LEGION = ['kingstalker', 'redpuff', 'kelperlev', 'glowlev', 'carnilev',
-    'diamondlev', 'seahorselev', 'megalodon', 'sunjelly', 'kraken'];
+    'diamondlev', 'seahorselev', 'megalodon', 'sunjelly', 'kraken', 'wormstalker'];
   /** Vireth has its own. */
   const VIRETH = ['scorchmaw', 'lashwyrm', 'flarebell', 'sunsteed'];
   const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : LEGION);

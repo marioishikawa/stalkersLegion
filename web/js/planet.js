@@ -14,7 +14,7 @@
 (function (SL) {
   'use strict';
 
-  const NAMES = { 1: 'Legion', 2: 'Vireth', 3: 'Earth' };
+  const NAMES = { 1: 'Staqrust', 2: 'Vireth', 3: 'Earth' };
   const EARTH = 3;
 
   const C = (r, g, b) => new THREE.Color(r, g, b);
@@ -50,8 +50,8 @@
   const Planet = {
     current: 1,
 
-    get name() { return NAMES[this.current] || 'Legion'; },
-    nameOf(n) { return NAMES[n] || 'Legion'; },
+    get name() { return NAMES[this.current] || 'Staqrust'; },
+    nameOf(n) { return NAMES[n] || 'Staqrust'; },
 
     /** The little bright fish the sharks hunt, which differs from planet to planet. */
     get prey() { return this.current === 2 ? 'redglimmer' : this.current === EARTH ? 'goldfish' : 'glimmerfin'; },

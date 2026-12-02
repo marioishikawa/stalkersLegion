@@ -136,6 +136,13 @@
       if (this.dead || damage <= 0) return;
       this.health -= damage;
 
+      // A Puffpois hit by anything lets go of its poison - once in a while,
+      // not on every cut, or one fish would fill the reef with it.
+      if (this.species.poisonCloud && source && SL.Poison && this.game.time - (this.lastPoison || -99) > 6) {
+        this.lastPoison = this.game.time;
+        SL.Poison.spawn(this.game, this.position);
+      }
+
       // Knocked back along the hit direction, so strikes feel like they land.
       if (source) {
         _tmp.subVectors(this.position, source.position || source).normalize();
@@ -812,7 +819,8 @@
     feed: 'feeding',
     attack: 'attacking you',
     veerOff: 'circling back',
-    retreat: 'retreating'
+    retreat: 'retreating',
+    homeward: 'heading home'
   };
 
   class Stalker extends Creature {
@@ -844,7 +852,71 @@
     get stateLabel() { return STATE_LABELS[this.state] || ''; }
     get biteReach() { return this.bodyLength * 0.75 + 0.9; }
 
+    // --- Living underground ------------------------------------------------
+    //
+    // A rustjaw with a warren spends most of its life down its tunnels: out of
+    // sight, out of reach, well under the floor. It comes up through one hole
+    // or another, mostly for scrap, and goes back down with what it found.
+
+    /** Down a hole, and out of the world for a while. */
+    goUnder(forSeconds) {
+      if (this.carriedScrap) {
+        // Into the stock it goes.
+        const scrap = this.carriedScrap;
+        this.carriedScrap = null;
+        if (scrap.destroy) scrap.destroy(); else if (scrap.object && scrap.object.parent) scrap.object.parent.remove(scrap.object);
+        scrap.dead = true;
+        if (SL.Burrows && this.burrow) SL.Burrows.stockUp(this.burrow);
+      }
+      this.underground = true;
+      this.undergroundFor = forSeconds;
+      this.object.visible = false;
+      const h = this.burrow.holes[0];
+      this.position.set(h.x, h.y - SL.Burrows.BURY, h.z);
+      this.velocity.set(0, 0, 0);
+      this.state = 'patrol';
+      this.aggro = 0;
+      this.threat = null;
+    }
+
+    /** Up through one of its warren's holes. */
+    emerge() {
+      const holes = this.burrow.holes;
+      const h = holes[Math.floor(Math.random() * holes.length)];
+      this.underground = false;
+      this.position.set(h.x, h.y + 1.5, h.z);
+      this.velocity.set(0, 2, 0);
+      this.territory.set(h.x, h.y + 4, h.z);
+      this.outFor = SL.randRange(35, 75);
+      // Out for scrap, mostly; now and then out to hunt.
+      this.huntingTrip = Math.random() < 0.2;
+      this.enterState('patrol');
+      this.newPatrolTarget();
+    }
+
+    update(dt) {
+      if (this.burrow && !this.dead) {
+        if (this.underground) {
+          this.undergroundFor -= dt;
+          if (this.undergroundFor <= 0) this.emerge();
+          else return;
+        } else {
+          this.outFor -= dt;
+          // Time to go home, unless it is busy with something it cares about.
+          if (this.outFor <= 0 && (this.state === 'patrol' || this.state === 'huntFish' || this.state === 'retreat')) {
+            this.enterState('homeward');
+          }
+        }
+      }
+      super.update(dt);
+    }
+
     enterState(state) {
+      // A rustjaw with a warren takes what it finds home, not to a stash.
+      if (state === 'carryScrap' && this.burrow) {
+        const king = this.game.kings.find((k) => !k.dead);
+        if (!(king && king.hoard.distanceTo(this.position) < TRIBUTE_RANGE)) state = 'homeward';
+      }
       if (this.state === state) return;
       this.state = state;
       this.stateTimer = 0;
@@ -936,6 +1008,7 @@
       }
 
       // 2. Busy states run to completion.
+      if (this.state === 'homeward') return;
       if (this.state === 'chewScrap' || this.state === 'carryScrap'
         || this.state === 'feed' || this.state === 'retreat'
         || this.state === 'veerOff') return;
@@ -953,10 +1026,14 @@
       const scrap = SL.Scrap.findNearest(this.game, p, sense * 1.6);
       if (scrap) { this.targetScrap = scrap; this.enterState('seekScrap'); return; }
 
-      // 5. Prey.
+      // 5. Prey - for a rustjaw from the tunnels, only on a hunting trip, and
+      //    then the little bright fish it comes up for.
+      if (this.burrow && !this.huntingTrip) { this.enterState('patrol'); return; }
+      const preyId = this.burrow && SL.Planet ? SL.Planet.prey : null;
       let closest = null, closestDist = sense * sense;
       for (const fish of this.game.fish) {
         if (fish.dead) continue;
+        if (preyId && fish.species.id !== preyId) continue;
         const d = fish.position.distanceToSquared(p);
         if (d < closestDist) { closestDist = d; closest = fish; }
       }
@@ -1056,6 +1133,19 @@
           }
 
           return this.steerTo(scrap.position, S.cruiseSpeed * 0.4);
+        }
+
+        case 'homeward': {
+          // Back to the nearest hole of its warren, and down it.
+          const h = SL.Burrows.nearestHole(p, this.burrow);
+          if (!h) { this.enterState('patrol'); return this.steerTo(this.patrolTarget, S.cruiseSpeed); }
+          _look.set(h.x, h.y + 0.5, h.z);
+          if (_look.distanceTo(p) < 2.2) {
+            this.goUnder(SL.randRange(40, 120));
+            return _tmp.set(0, 0, 0);
+          }
+          this.jawOpen = this.carriedScrap ? 0.35 : 0.1;
+          return this.steerTo(_look, S.cruiseSpeed * 1.3);
         }
 
         case 'carryScrap': {

@@ -305,6 +305,8 @@
 
       for (const apex of this.game.leviathans()) {
         if (apex.dead) continue;
+        // The Rustjaw King, when it has gone quiet: unless it is right here.
+        if (this.game.trackerHides(apex) && apex.position.distanceTo(player.position) > 70) continue;
         const distance = apex.position.distanceTo(player.position);
 
         // Without the tracker you only learn about one close enough to hear,

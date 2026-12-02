@@ -909,6 +909,19 @@
                dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.07, backSpikes: 6 }
     }),
 
+    fish('puffpois', 'Puffpois', 'coral', 'bulb', {
+      alsoIn: ['shallows', 'islet'], poisonCloud: true,
+      note: "A round green puffer with yellow spines. Leave it alone: hit it and it lets go of " +
+            "a cloud of poison all round itself, and anything caught in the cloud - you included - is hurt for as long as it stays in.",
+      backColor: C(0.40, 0.62, 0.18), bellyColor: C(0.92, 0.90, 0.46), finColor: C(0.86, 0.80, 0.20),
+      eyeColor: C(0.80, 0.10, 0.08),
+      maxHealth: 30, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 4, wagRate: 3.5,
+      shape: { length: 0.42, height: 0.42, width: 0.40, bellyPosition: 0.42, noseSharpness: 0.05,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 9, spots: 14, spotSize: 0.04 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
@@ -1318,6 +1331,23 @@
                hiddenTeeth: true,
                toothColors: [[0.56, 0.52, 0.46], [0.48, 0.34, 0.22], [0.66, 0.62, 0.54], [0.40, 0.29, 0.20], [0.58, 0.46, 0.34]],
                jawLength: 0.17, backSpikes: 7, spineSegments: 20, radialSegments: 10 }
+    }),
+
+    fish('wormstalker', 'Wormstalker Leviathan', 'kelp', 'eel', {
+      leviathan: true, markerColor: '#c8a070',
+      diet: 'carnivore', groups: 0,
+      note: 'A rustjaw grown long as a whale and built like a worm. It lives in the rustjaws\' ' +
+            'tunnels and digs new ones of its own: the sand heaves, a hole opens, and it comes up ' +
+            'out of it a piece at a time. It goes back down the same way - and comes up somewhere else.',
+      backColor: C(0.34, 0.28, 0.20), bellyColor: C(0.66, 0.58, 0.44), finColor: C(0.42, 0.30, 0.18),
+      eyeColor: C(0.95, 0.80, 0.15),
+      maxHealth: 2600, cruiseSpeed: 3.2, sprintSpeed: 7.5, turnRate: 1.2,
+      senseRadius: 45, biteDamage: 34, biteInterval: 2.5, schoolSize: 1, altitude: 5, wagRate: 1,
+      shape: { length: 24, height: 0.06, width: 0.05, bellyPosition: 0.2, noseSharpness: 0.3,
+               crossSection: 2.2, tailHeight: 0.08, tailSweep: 0.1, tailFork: 0.1,
+               dorsalFin: 0.03, sideFin: 0.03, eyeSize: 0.008, jawLength: 0.06, hiddenTeeth: true,
+               toothColors: [[0.56, 0.52, 0.46], [0.48, 0.34, 0.22], [0.40, 0.29, 0.20]],
+               backSpikes: 18, stripes: 10, bodySegments: 12, spineSegments: 36, radialSegments: 10 }
     }),
 
     // ------------------------------------------------------- The Stalker King

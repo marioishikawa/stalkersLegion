@@ -302,7 +302,7 @@
         }]);
       }
       buttons.push(bye);
-      const lines = this.stage === 'joined' ? 'Ready when you are. Say the word at NASA and I\'m on the ship.'
+      const lines = this.stage === 'joined' ? 'Ready when you are. Say the word at NAZA and I\'m on the ship.'
         : 'What\'ll it be? Fins to get about quicker, or a proper suit so things bite less.';
       this.open(lines + SHOP.map((i) => '  ·  ' + i.name + ': ' + i.blurb).join(''), buttons);
     },

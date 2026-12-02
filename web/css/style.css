@@ -1017,3 +1017,40 @@ body.is-drag-look:not(.is-cursor-free) #scene { cursor: crosshair; }
 .paper__body { columns: 2 220px; column-gap: 22px; font-size: 0.92rem; line-height: 1.45; }
 .paper__body p { margin: 0 0 10px; }
 .paper__body p:first-child::first-letter { float: left; font-size: 2.8em; line-height: 0.85; padding: 4px 6px 0 0; font-weight: 700; }
+
+/* --- Press W: the rustjaw on the rocket ------------------------------------------ */
+.qte {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  animation: qte-pulse 0.35s ease-in-out infinite alternate;
+}
+.qte__word {
+  font: var(--label);
+  font-size: clamp(2.6rem, 11vw, 6rem);
+  letter-spacing: 0.12em;
+  color: var(--bone);
+  text-shadow: 0 0 24px rgba(0, 0, 0, 0.8), 0 4px 0 rgba(0, 0, 0, 0.6);
+}
+.qte__word b {
+  display: inline-block;
+  min-width: 1.2em;
+  padding: 0 0.15em;
+  border: 4px solid var(--rust);
+  border-radius: 10px;
+  color: var(--rust);
+  text-align: center;
+}
+.qte__bar { width: min(420px, 70vw); height: 10px; background: rgba(0, 0, 0, 0.5); border-radius: 5px; overflow: hidden; }
+.qte__bar i { display: block; height: 100%; background: var(--rust); transform-origin: left center; }
+.qte__note { font: var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone); text-shadow: 0 0 10px #000; }
+@keyframes qte-pulse { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .qte { animation: none; } }
