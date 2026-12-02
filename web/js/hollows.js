@@ -287,8 +287,11 @@
           const hr = Math.max(0.5, c.R * Math.sin(th));
           for (let k = 0; k < around; k++) {
             const ph = ((k + 0.5) / around) * Math.PI * 2;
-            const half = Math.asin(Math.min(1, (TUBE_R + 0.3) / hr));
-            if (Math.abs(y - TUBE_Y) < TUBE_R + 0.2 && gaps.some((g) => angleGap(g, ph) < half)) continue;
+            // Only where a tunnel's bore actually passes through the wall.
+            if (gaps.some((g) => {
+              const off = angleGap(g, ph);
+              return off < Math.PI / 2 && Math.hypot(hr * Math.sin(off), y - TUBE_Y) < TUBE_R - 0.1;
+            })) continue;
             const p = base + i * (around + 1) + k, q = p + around + 1;
             mesh.quad(p, p + 1, q + 1, q);
           }
