@@ -73,6 +73,7 @@
      * stock beside the first of them.
      */
     warrenFor(game, at) {
+      this.game = game;
       for (const w of this.warrens) {
         if (Math.hypot(w.x - at.x, w.z - at.z) < 160) return w;
       }
@@ -97,16 +98,26 @@
       return w;
     },
 
+    /** The heap, as one mesh: a plate for every piece in the stock, up to a point. */
     drawPile(w) {
-      while (w.pile.children.length < Math.min(w.stock, 18)) {
-        const i = w.pile.children.length;
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.9 + (i % 3) * 0.3, 0.12, 0.6 + (i % 2) * 0.3),
-          new THREE.MeshLambertMaterial({ color: [0x6a4a32, 0x7a5a3a, 0x4d4f50, 0x8a5a2a][i % 4] }));
+      const n = Math.min(w.stock, 18);
+      if (w.drawn === n) return;
+      w.drawn = n;
+      const mesh = new SL.MeshData();
+      const colours = [new THREE.Color(0.42, 0.29, 0.20), new THREE.Color(0.48, 0.35, 0.23),
+        new THREE.Color(0.30, 0.31, 0.31), new THREE.Color(0.54, 0.35, 0.16)];
+      for (let i = 0; i < n; i++) {
+        const piece = new SL.MeshData();
+        SL.Geo.box(piece, 0, 0, 0, 0.45 + (i % 3) * 0.15, 0.06, 0.3 + (i % 2) * 0.15, colours[i % 4]);
         const a = i * 2.39, r = 0.3 + (i % 5) * 0.25;
-        plate.position.set(Math.cos(a) * r, 0.08 + Math.floor(i / 5) * 0.14, Math.sin(a) * r);
-        plate.rotation.set((i % 3 - 1) * 0.3, a, (i % 2 - 0.5) * 0.4);
-        w.pile.add(plate);
+        const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((i % 3 - 1) * 0.3, a, (i % 2 - 0.5) * 0.4))
+          .setPosition(Math.cos(a) * r, 0.08 + Math.floor(i / 5) * 0.14, Math.sin(a) * r);
+        mesh.append(piece, m);
       }
+      mesh.computeNormals();
+      if (w.pileMesh) { w.pile.remove(w.pileMesh); w.pileMesh.geometry.dispose(); }
+      w.pileMesh = new THREE.Mesh(mesh.toGeometry(), this.game ? this.game.materials.surface : undefined);
+      w.pile.add(w.pileMesh);
     },
 
     /** Somebody brought one home. */
