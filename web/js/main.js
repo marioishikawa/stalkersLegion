@@ -1104,6 +1104,7 @@
           case 'KeyV': game.player.useRepel(); break;
           case 'KeyL': game.player.useLure(); break;
           case 'KeyT': if (SL.Mech) SL.Mech.toggleRope(game.player); break;
+          case 'KeyZ': if (SL.People) SL.People.whistle(); break;
           case 'KeyI':
             e.preventDefault();
             game.toggleIndex();

@@ -326,9 +326,70 @@
       if (this.buddy) return;
       const mesh = person(true);
       const p = game.player.position;
-      mesh.position.set(p.x + 2, p.y - 1, p.z + 2);
+      mesh.position.set(p.x + 3, p.y - 1, p.z + 3);
       game.addToWorld(mesh);
-      this.buddy = { mesh, scanTimer: 30, findTimer: 50, phase: 0 };
+      this.buddy = {
+        mesh, mode: 'roam', target: new THREE.Vector3().copy(mesh.position), heading: 0,
+        wanderTimer: 0, scanTimer: 25, findTimer: 50, phase: 0, prey: null,
+        path: null, safeFor: 0, calledFor: 0, worry: null
+      };
+      game.hud.toast('The fisherman dives with you. Press Z to whistle for him');
+    },
+
+    /**
+     * Z: a whistle. He comes straight to you, fast - unless he is hiding from
+     * something, in which case he stays put and says so.
+     */
+    whistle() {
+      const game = this.game;
+      const b = this.buddy;
+      if (!game || game.player.dead) return;
+      if (game.audio && game.audio.dolphinWhistle) game.audio.dolphinWhistle(0);
+      if (!b) { game.hud.toast('You whistle. Nobody comes - you are on your own here'); return; }
+      if (b.mode === 'hide' || b.mode === 'flee') {
+        if (b.worry && !b.worry.dead) { game.hud.toast('The fisherman stays in the sub - something is still out there'); return; }
+      }
+      b.mode = 'called';
+      b.path = null;
+      b.calledFor = 20;
+      game.hud.toast('You whistle. The fisherman is on his way');
+    },
+
+    /** Something near him that might bite: the nearest such thing, or null. */
+    danger(at) {
+      const game = this.game;
+      let worst = null, best = Infinity;
+      const consider = (c, range) => {
+        if (!c || c.dead) return;
+        const d = c.position.distanceTo(at);
+        if (d < range && d < best) { best = d; worst = c; }
+      };
+      for (const s of game.stalkers) consider(s, s.state === 'attack' ? 30 : 12);
+      for (const lev of game.leviathans()) consider(lev, lev.hunting ? 60 : 28);
+      for (const s of game.sharks) consider(s, 10);
+      return worst;
+    },
+
+    /** Steers him towards a point at a speed, turning to face where he swims. */
+    swimTo(b, target, speed, dt) {
+      _v.subVectors(target, b.mesh.position);
+      const d = _v.length();
+      if (d < 0.05) return d;
+      const step = Math.min(d, speed * dt);
+      b.mesh.position.addScaledVector(_v, step / d);
+      b.heading = SL.dampAngle(b.heading, Math.atan2(_v.x, _v.z), 4, dt);
+      return d;
+    },
+
+    /** Somewhere to poke about next: near you, but his own choice of where. */
+    pickWander(b, player) {
+      const home = b.mesh.position.distanceTo(player.position) > 45 ? player.position : b.mesh.position;
+      const a = Math.random() * Math.PI * 2;
+      const r = 6 + Math.random() * 16;
+      const x = home.x + Math.cos(a) * r, z = home.z + Math.sin(a) * r;
+      const floor = SL.Biomes.floorHeightAt(x, z);
+      b.target.set(x, SL.clamp(player.position.y + (Math.random() - 0.5) * 6, floor + 1.5, SL.WATER_LEVEL - 1.5), z);
+      b.wanderTimer = 6 + Math.random() * 8;
     },
 
     update(dt) {
@@ -338,36 +399,97 @@
       const b = this.buddy;
       if (!b || game.player.dead) return;
       const p = game.player;
+      const me = b.mesh.position;
 
-      // He keeps a couple of metres off your shoulder, swimming flat.
-      p.camera.getWorldDirection(_f);
-      _v.set(p.position.x - _f.x * 2.5 + _f.z * 1.8, p.position.y - 0.8, p.position.z - _f.z * 2.5 - _f.x * 1.8);
-      const far = b.mesh.position.distanceTo(_v);
-      if (far > 60) b.mesh.position.copy(_v);       // left behind: he catches up
-      else b.mesh.position.lerp(_v, 1 - Math.exp(-dt * (far > 8 ? 2.5 : 1.2)));
-      b.phase += dt * 3;
-      b.mesh.rotation.set(-1.2, Math.atan2(_f.x, _f.z), Math.sin(b.phase) * 0.15);
-      const floor = SL.Biomes.floorHeightAt(b.mesh.position.x, b.mesh.position.z) + 0.6;
-      if (b.mesh.position.y < floor) b.mesh.position.y = floor;
-      if (b.mesh.position.y > SL.WATER_LEVEL - 0.5) b.mesh.position.y = SL.WATER_LEVEL - 0.5;
-
-      // Now and then, a scan of something you have not got yet.
-      b.scanTimer -= dt;
-      if (b.scanTimer <= 0) {
-        b.scanTimer = SL.randRange(40, 70);
-        let best = null, bestD = 40 * 40;
-        for (const f of game.creatures()) {
-          if (f.dead || SL.Index.scanned[f.species.id] || f.species.leviathan || f.species.uncatalogued) continue;
-          if (SL.Planet && SL.Planet.absent(f.species)) continue;
-          const d = f.position.distanceToSquared(b.mesh.position);
-          if (d < bestD) { bestD = d; best = f; }
+      // Danger first: anything that might go for him sends him to the sub.
+      const threat = this.danger(me);
+      if (threat && b.mode !== 'flee' && b.mode !== 'hide') {
+        const path = SL.Wreck && SL.Wreck.shelterPath();
+        if (path) {
+          b.mode = 'flee';
+          b.path = path.slice();
+          b.worry = threat;
+          if (me.distanceTo(p.position) < 80) game.hud.toast('The fisherman bolts for the submarine');
         }
-        if (best && SL.Index.record(best.species.id)) game.hud.toast('The fisherman scanned a ' + best.species.name);
       }
+
+      let speed = 2.6;
+      if (b.mode === 'flee') {
+        speed = 8;
+        const d = this.swimTo(b, b.path[0], speed, dt);
+        if (d < 0.8) { b.path.shift(); if (!b.path.length) { b.mode = 'hide'; b.safeFor = 0; } }
+      } else if (b.mode === 'hide') {
+        // Safe inside. Out again once nothing has been near the sub for a while.
+        const sub = SL.Wreck.spawnPoint().position;
+        const near = this.danger(sub) || this.danger(p.position);
+        b.worry = near || b.worry;
+        b.safeFor = near ? 0 : b.safeFor + dt;
+        if (b.safeFor > 6) {
+          b.mode = 'roam';
+          b.worry = null;
+          // Out the way he came in.
+          b.path = SL.Wreck.shelterPath().slice().reverse();
+          b.mode = 'leave';
+          game.hud.toast('The fisherman comes back out of the submarine');
+        }
+      } else if (b.mode === 'leave') {
+        const d = this.swimTo(b, b.path[0], 3.5, dt);
+        if (d < 0.8) { b.path.shift(); if (!b.path.length) { b.mode = 'roam'; b.wanderTimer = 0; } }
+      } else if (b.mode === 'called') {
+        // Coming to the whistle, fast, then staying close for a little while.
+        speed = 9;
+        b.calledFor -= dt;
+        p.camera.getWorldDirection(_f);
+        b.target.set(p.position.x - _f.x * 2.5 + _f.z * 1.8, p.position.y - 0.6, p.position.z - _f.z * 2.5 - _f.x * 1.8);
+        const d = this.swimTo(b, b.target, d0(me, b.target) > 4 ? speed : 1.5, dt);
+        if (b.calledFor <= 0 && d < 6) { b.mode = 'roam'; b.wanderTimer = 0; }
+      } else if (b.mode === 'scan' && b.prey && !b.prey.dead) {
+        // Off after something you have not got yet.
+        speed = 4;
+        const d = this.swimTo(b, b.prey.position, speed, dt);
+        if (d < 3) {
+          if (SL.Index.record(b.prey.species.id)) game.hud.toast('The fisherman scanned a ' + b.prey.species.name);
+          b.prey = null;
+          b.mode = 'roam';
+          b.wanderTimer = 0;
+        }
+        if (me.distanceTo(p.position) > 70) { b.prey = null; b.mode = 'roam'; }
+      } else {
+        // Roaming: his own way round, never too far from you.
+        b.mode = 'roam';
+        b.wanderTimer -= dt;
+        if (b.wanderTimer <= 0 || me.distanceTo(b.target) < 1.5) this.pickWander(b, p);
+        this.swimTo(b, b.target, me.distanceTo(p.position) > 45 ? 6 : speed, dt);
+
+        b.scanTimer -= dt;
+        if (b.scanTimer <= 0) {
+          b.scanTimer = SL.randRange(30, 55);
+          let best = null, bestD = 35 * 35;
+          for (const f of game.creatures()) {
+            if (f.dead || SL.Index.scanned[f.species.id] || f.species.leviathan || f.species.uncatalogued) continue;
+            if (SL.Planet && SL.Planet.absent(f.species)) continue;
+            const d = f.position.distanceToSquared(me);
+            if (d < bestD) { bestD = d; best = f; }
+          }
+          if (best) { b.prey = best; b.mode = 'scan'; }
+        }
+      }
+
+      // Kept off the floor and under the surface - except inside the sub,
+      // where the floor is the deck.
+      if (b.mode !== 'hide' && b.mode !== 'flee' && b.mode !== 'leave') {
+        const floor = SL.Biomes.floorHeightAt(me.x, me.z) + 0.6;
+        if (me.y < floor) me.y = floor;
+      }
+      if (me.y > SL.WATER_LEVEL - 0.5) me.y = SL.WATER_LEVEL - 0.5;
+
+      // Swimming flat, kicking.
+      b.phase += dt * (b.mode === 'hide' ? 1 : 3 + speed * 0.3);
+      b.mesh.rotation.set(b.mode === 'hide' ? -0.3 : -1.2, b.heading, Math.sin(b.phase) * 0.15);
 
       // And now and then, something he picked up.
       b.findTimer -= dt;
-      if (b.findTimer <= 0) {
+      if (b.findTimer <= 0 && b.mode !== 'hide') {
         b.findTimer = SL.randRange(60, 100);
         const roll = Math.random();
         const type = roll < 0.55 ? 'titanium' : roll < 0.8 ? 'quartz' : roll < 0.93 ? 'gold' : 'simyphit';
@@ -378,6 +500,9 @@
       }
     }
   };
+
+  /** Distance between two points, for readability above. */
+  function d0(a, b) { return a.distanceTo(b); }
 
   SL.People = People;
 })(window.SL);

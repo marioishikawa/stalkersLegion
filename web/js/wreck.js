@@ -223,6 +223,20 @@
     },
 
     /** Where the diver wakes: on the sand inside, near the bow, facing the breach. */
+    /**
+     * The way in for someone swimming: a point outside the breach, a point
+     * just inside it, and somewhere further in to wait. Null with no wreck.
+     */
+    shelterPath() {
+      if (Wreck.absent) return null;
+      const y = W.deck - CY + 1.3;
+      return [
+        toWorld(W.door.a, y, R + 2.5, new THREE.Vector3()),
+        toWorld(W.door.a, y, R * 0.3, new THREE.Vector3()),
+        toWorld(W.door.a - 3, y, -R * 0.2, new THREE.Vector3())
+      ];
+    },
+
     spawnPoint() {
       if (Wreck.absent && SL.Earth) return SL.Earth.startPoint();
       const at = toWorld(HALF - 3.5, W.deck - CY + 1.4, 0, new THREE.Vector3());
