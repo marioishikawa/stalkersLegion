@@ -16,7 +16,7 @@
 
   const WALL = 0.4;
   const TUBE_R = 2.8;
-  const TUBE_Y = 2.0;
+  const TUBE_Y = 1.6;
   const _p = new THREE.Vector3();
   const _q = new THREE.Vector3();
   const _r = new THREE.Vector3();
@@ -91,13 +91,13 @@
       N.y0 = sum / 12;
 
       // The great chamber in the middle, four smaller ones round it.
-      N.chambers.push({ x: found.x, z: found.z, R: 10, H: 6.5, main: true });
+      N.chambers.push({ x: found.x, z: found.z, R: 10, H: 7.2, main: true });
       const turn = hash(1, 3) * Math.PI * 2;
       for (let i = 0; i < 4; i++) {
         const a = turn + i * Math.PI / 2 + (hash(i, 7) - 0.5) * 0.6;
         const d = 26 + hash(i, 9) * 6;
         N.chambers.push({ x: found.x + Math.cos(a) * d, z: found.z + Math.sin(a) * d,
-          R: 6 + hash(i, 11) * 1.6, H: 4.6 + hash(i, 13) * 0.8 });
+          R: 6 + hash(i, 11) * 1.6, H: 6.2 + hash(i, 13) * 0.8 });
         N.tubes.push({ a: N.chambers[0], b: N.chambers[i + 1] });
       }
       // The way in: a tunnel out of one of the small chambers, angled away,
@@ -303,8 +303,11 @@
         const ax = t.b.x - t.a.x, az = t.b.z - t.a.z;
         const len = Math.hypot(ax, az);
         const dx = ax / len, dz = az / len;
-        const inA = t.a.R ? Math.sqrt(Math.max(0, 1 - Math.pow(TUBE_Y / t.a.H, 2))) * t.a.R - 0.4 : 0;
-        const inB = t.b.R ? Math.sqrt(Math.max(0, 1 - Math.pow(TUBE_Y / t.b.H, 2))) * t.b.R - 0.4 : 0;
+        // Each tunnel starts where its roof meets the dome, so there is no
+        // slit of open water above the mouth.
+        const top = TUBE_Y + TUBE_R + 0.3;
+        const start = (c) => c.R ? Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(top, c.H) / c.H, 2))) * c.R - 0.3 : 0;
+        const inA = start(t.a), inB = start(t.b);
         const s0 = inA, s1 = len - inB;
         const steps = Math.max(2, Math.round((s1 - s0) / 1.5));
         const radial = 16;
