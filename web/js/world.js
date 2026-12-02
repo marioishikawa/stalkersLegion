@@ -365,6 +365,7 @@
           // plant would have made, so the rest of the garden is unchanged.
           if (SL.Wreck && SL.Wreck.covers(x, z, 0.6)) continue;
           if (SL.LobsterCave && SL.LobsterCave.covers(x, z, 1.2)) continue;
+          if (SL.Hollows && SL.Hollows.covers(x, z, 1.5)) continue;
 
           instances.push({
             type,
@@ -701,6 +702,7 @@
           const nestSeed = (SL.random() * 1e9) | 0;
           if (SL.Wreck && SL.Wreck.covers(point.x, point.z, 2)) continue;
           if (SL.LobsterCave && SL.LobsterCave.covers(point.x, point.z, 2)) continue;
+          if (SL.Hollows && SL.Hollows.covers(point.x, point.z, 2)) continue;
 
           game.nests.push(new SL.Nest(game, species, point.x, point.z, nestSeed));
         }
