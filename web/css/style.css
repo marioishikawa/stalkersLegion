@@ -689,6 +689,8 @@ body.is-drag-look:not(.is-cursor-free) #scene { cursor: crosshair; }
   width: 100%;
 }
 
+.menu__select { cursor: pointer; flex: 0 0 auto; width: auto; }
+
 .menu__label {
   font: var(--label);
   font-size: 0.78rem;

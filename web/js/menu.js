@@ -30,8 +30,14 @@
     init(game) {
       this.game = game;
       for (const id of ['menuScreen', 'worldList', 'worldEmpty', 'newWorldName',
-        'newWorldButton', 'storageNote']) {
+        'newWorldButton', 'storageNote', 'newWorldMode', 'modeNote']) {
         this.el[id] = document.getElementById(id);
+      }
+      if (this.el.newWorldMode) {
+        this.el.newWorldMode.addEventListener('change', () => {
+          this.el.modeNote.textContent = SL.Modes.list[this.el.newWorldMode.value].note;
+        });
+        this.el.newWorldMode.addEventListener('keydown', (e) => e.stopPropagation());
       }
 
       this.el.newWorldButton.addEventListener('click', () => this.createWorld());
@@ -79,6 +85,7 @@
         open.querySelector('.world__name').textContent = world.name;
         open.querySelector('.world__meta').textContent = [
           world.planet > 1 && SL.Planet ? SL.Planet.nameOf(world.planet) : null,
+          world.mode && world.mode !== 'normal' ? SL.Modes.nameOf(world.mode) : null,
           world.biome || 'Safe Shallows',
           (world.depth || 0).toFixed(0) + ' m down',
           formatPlaytime(world.playtime),
@@ -181,6 +188,7 @@
 
     async createWorld() {
       const world = SL.Saves.create(this.el.newWorldName.value);
+      world.mode = this.el.newWorldMode ? this.el.newWorldMode.value : 'normal';
       this.el.newWorldName.value = '';
       await SL.Saves.put(world);
       this.enter(world);

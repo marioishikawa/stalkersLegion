@@ -164,8 +164,15 @@
       <label class="menu__label" for="newWorldName">New world</label>
       <input class="menu__input" id="newWorldName" type="text" maxlength="28"
              placeholder="Home Reef" autocomplete="off" spellcheck="false">
+      <select class="menu__input menu__select" id="newWorldMode" aria-label="World mode">
+        <option value="normal">Normal</option>
+        <option value="creative">Creative</option>
+        <option value="noair">No Air</option>
+        <option value="nohealth">No Health</option>
+      </select>
       <button class="screen__cta" type="button" id="newWorldButton">Dive in</button>
     </div>
+    <p class="menu__note" id="modeNote">Health and air. Things bite; air runs out.</p>
 
     <p class="menu__note" id="storageNote"></p>
     <p class="screen__meta">Each world has its own sea floor &nbsp;·&nbsp; Esc pauses &nbsp;·&nbsp; Tab is the fabricator</p>
@@ -291,6 +298,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/geometry.js"></script>
+<script src="js/modes.js"></script>
 <script src="js/planet.js"></script>
 <script src="js/light.js"></script>
 <script src="js/wreck.js"></script>

@@ -459,6 +459,7 @@
       if (!world) {
         world = SL.Saves.create(this.baseName(from) + ' · Earth');
         world.planet = 3;
+        world.mode = (from && from.mode) || 'normal';
         world.biome = 'Safe Shallows';
         if (from) from.earthId = world.id;
       }
@@ -547,6 +548,7 @@
       const from = this.world;
       const world = SL.Saves.create(this.baseName(from) + ' · Vireth');
       world.planet = 2;
+      world.mode = (from && from.mode) || 'normal';
       // The Earth this trip set off from, for the flight back.
       world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
       // The fisherman, if you asked him along.
@@ -591,6 +593,7 @@
     /** Generates `world`'s ocean and drops the diver back into it. */
     enterWorld(world) {
       this.world = world;
+      this.mode = world.mode || 'normal';
       this.completionOpen = false;
       this.travelOpen = false;
       document.getElementById('travelScreen').classList.remove('is-visible');
@@ -604,6 +607,9 @@
 
     /** Saves and returns to the world list. */
     async quitToMenu() {
+      // Leaving while dead: wake up first, or the death screen stays over the
+      // world list and nothing on it can be clicked.
+      if (this.player && this.player.dead) this.player.respawn();
       await this.saveWorld();
       this.started = false;
       this.setPaused(true);

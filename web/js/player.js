@@ -467,6 +467,8 @@
       // Nothing touches the diver while the game is not being played, and
       // nothing touches them at all once the cheat is in.
       if (this.dead || damage <= 0 || this.game.paused || this.invulnerable) return;
+      // Creative and No Health: nothing hurts you.
+      if (SL.Modes && !SL.Modes.of(this.game).hurt) return;
 
       damage *= (1 - this.damageResist);
       // The mech's plating takes half of anything that gets at you in it.
@@ -958,6 +960,8 @@
 
     updateOxygen(dt) {
       if (this.invulnerable) { this.oxygen = this.maxOxygen; return; }
+      // Creative and No Air: there is no air to run out of.
+      if (SL.Modes && !SL.Modes.of(this.game).air) { this.oxygen = this.maxOxygen; return; }
       // In the mech you breathe its air, as long as it has any.
       if (SL.Mech && SL.Mech.breathing(this, dt)) return;
 
@@ -980,6 +984,8 @@
       this.oxygen = Math.max(0, this.oxygen - drain);
 
       if (this.oxygen <= 0) {
+        // No Health: running out of air is the one way to die, and it is quick.
+        if (SL.Modes && !SL.Modes.of(this.game).hurt) { this.health = 0; this.die(); return; }
         this.health -= 9 * dt;
         this.timeSinceDamage = 0;
         if (this.health <= 0) { this.health = 0; this.die(); }

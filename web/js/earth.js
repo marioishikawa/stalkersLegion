@@ -334,10 +334,10 @@
     prompt(p) {
       if (!this.active || p.dead) return null;
       if (this.researchWaiting()) {
-        return this.nearDoor(p) ? '[E] hand NASA your research from Vireth' : 'Take your research to NASA, at the end of the street';
+        return this.nearDoor(p) ? '[E] hand NASA your research from Vireth' : 'Take your research to NASA, at the end of the street' + this.fisherLine();
       }
       if (this.stage === 'arrived') {
-        return this.nearDoor(p) ? '[E] give NASA your materials to build a new ship' : 'Walk down the street to NASA';
+        return this.nearDoor(p) ? '[E] give NASA your materials to build a new ship' : 'Walk down the street to NASA' + this.fisherLine();
       }
       if (this.stage === 'building') return 'NASA is building your new ship · ' + Math.ceil(this.timer) + 's';
       if (this.stage === 'ready') return this.nearPad(p) ? '[E] climb aboard the new ship' : 'Your new ship is on the pad behind NASA';
@@ -373,6 +373,18 @@
         return true;
       }
       return this.stage !== 'flying' && false;
+    },
+
+    /** The fisherman's job, as a second line under the main goal - if it is still open. */
+    fisherLine() {
+      const P = SL.People;
+      if (!P) return '';
+      if (P.stage === 'new') return '\nTalk to the fisherman at the end of the pier [optional]';
+      if (P.stage === 'asked') {
+        return SL.Index.scanned.whaleshark ? '\nGo back to the fisherman to be paid [optional]'
+          : '\nFind and scan a whale shark for the fisherman [optional]';
+      }
+      return '';
     },
 
     /** Back from Vireth, with research NASA has not had yet. */

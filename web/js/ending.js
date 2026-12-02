@@ -74,12 +74,32 @@
       const cam = new THREE.PerspectiveCamera(55, W / H, 0.1, 600);
       if (SL.Earth && SL.Earth.active && SL.Earth.door) {
         const start = SL.Earth.startPoint().position;
-        cam.position.set(start.x - 2, start.y + 8, start.z);
-        cam.lookAt(SL.Earth.door.x, SL.Earth.door.y + 6, SL.Earth.door.z);
+        const withFisher = !!((game.world && game.world.research) || {}).fisher;
+        // With the fisherman in it, a photo taken standing in the street;
+        // without him, from higher up, over the parked cars.
+        cam.position.set(start.x - 2, start.y + (withFisher ? 0.2 : 8), start.z);
+        cam.lookAt(SL.Earth.door.x, SL.Earth.door.y + (withFisher ? 2.5 : 6), SL.Earth.door.z);
       } else {
         cam.position.copy(game.camera.getWorldPosition(new THREE.Vector3()));
         cam.quaternion.copy(game.camera.getWorldQuaternion(new THREE.Quaternion()));
       }
+      // If the fisherman came along, he is in the picture: stood in the
+      // street in his yellow coat, a little way in front of the camera.
+      let fisher = null;
+      const r0 = (game.world && game.world.research) || {};
+      if (r0.fisher && SL.People && SL.People.figure) {
+        fisher = SL.People.figure(false);
+        const ahead = new THREE.Vector3();
+        cam.getWorldDirection(ahead);
+        ahead.y = 0; ahead.normalize();
+        const at = cam.position.clone().addScaledVector(ahead, 5);
+        at.x -= ahead.z * 1.3; at.z += ahead.x * 1.3;
+        at.y = SL.Earth && SL.Earth.active ? SL.Earth.groundAt(at.x, at.z) : at.y - 6;
+        fisher.position.copy(at);
+        fisher.rotation.y = Math.atan2(cam.position.x - at.x, cam.position.z - at.z);
+        game.scene.add(fisher);
+      }
+
       const target = new THREE.WebGLRenderTarget(W, H);
       const r = game.renderer;
       const before = r.getRenderTarget();
@@ -89,6 +109,7 @@
       r.readRenderTargetPixels(target, 0, 0, W, H, pixels);
       r.setRenderTarget(before);
       target.dispose();
+      if (fisher) game.scene.remove(fisher);
 
       const canvas = document.createElement('canvas');
       canvas.width = W; canvas.height = H;
@@ -119,7 +140,7 @@
         '<article class="paper">'
         + '<header class="paper__mast"><span class="paper__date"></span><h1 class="paper__name">The Daily Tide</h1>'
         + '<span class="paper__price">Special edition</span></header>'
-        + '<h2 class="paper__headline">Diver home from two alien oceans</h2>'
+        + '<h2 class="paper__headline"></h2>'
         + '<p class="paper__deck">Rustjaws, a Kraken and a burning sea: NASA calls the haul "the biggest find in history"</p>'
         + '<figure class="paper__photo"><img alt="The diver\'s view on returning to Earth"><figcaption>Home: the street down to NASA, where the research was handed over.</figcaption></figure>'
         + '<div class="paper__body"><p id="paperStory"></p><p id="paperStory2"></p></div>'
@@ -127,6 +148,12 @@
         + '<div class="menu__actions"><button class="screen__cta" type="button" id="paperKeep">The end · keep playing</button>'
         + '<button class="screen__cta screen__cta--quiet" type="button" id="paperLeave">Back to the menu</button></div>');
       el.querySelector('.paper__date').textContent = date;
+      el.querySelector('.paper__headline').textContent = r.fisher
+        ? 'Diver and fisherman home from two alien oceans' : 'Diver home from two alien oceans';
+      if (r.fisher) {
+        el.querySelector('.paper__photo figcaption').textContent =
+          'The fisherman back on his own street, the day the research was handed over to NASA.';
+      }
       const img = el.querySelector('.paper__photo img');
       if (photo) img.src = photo; else el.querySelector('.paper__photo').remove();
       el.querySelector('#paperStory').textContent =

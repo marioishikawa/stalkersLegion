@@ -504,5 +504,8 @@
   /** Distance between two points, for readability above. */
   function d0(a, b) { return a.distanceTo(b); }
 
+  /** A fresh figure of him, for anywhere else that wants one - the newspaper's photo. */
+  People.figure = (diving) => person(diving);
+
   SL.People = People;
 })(window.SL);

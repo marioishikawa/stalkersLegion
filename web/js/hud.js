@@ -144,8 +144,9 @@
 
       this.el.healthFill.style.transform = 'scaleX(' + healthFraction.toFixed(3) + ')';
       this.el.airFill.style.transform = 'scaleX(' + airFraction.toFixed(3) + ')';
-      this.el.healthValue.textContent = Math.ceil(p.health);
-      this.el.airValue.textContent = Math.ceil(p.oxygen) + 's';
+      const mode = SL.Modes ? SL.Modes.of(this.game) : { hurt: true, air: true };
+      this.el.healthValue.textContent = mode.hurt ? Math.ceil(p.health) : '∞';
+      this.el.airValue.textContent = mode.air ? Math.ceil(p.oxygen) + 's' : '∞';
 
       this.el.airFill.classList.toggle('is-critical', airFraction < 0.25);
       this.el.healthFill.classList.toggle('is-critical', healthFraction < 0.3);
@@ -241,6 +242,9 @@
         : (SL.People && SL.People.prompt(p)) || (SL.Earth && SL.Earth.prompt(p)) || (SL.Mech && (SL.Mech.status() || SL.Mech.prompt(p))) || (SL.Aquarium && SL.Aquarium.prompt(p))
           || (SL.Rocket && SL.Rocket.prompt(p)) || null;
       if (mechNote) this.el.hatchNote.textContent = mechNote;
+      // Some notes are two lines: a goal, and an optional one under it.
+      this.el.hatchNote.style.whiteSpace = mechNote && mechNote.indexOf('\n') >= 0 ? 'pre' : '';
+      this.el.hatchNote.style.textAlign = 'center';
       // The cockpit readout sits higher, clear of the health and air bars.
       this.el.hatchNote.style.bottom = SL.Mech && SL.Mech.piloting ? '150px' : '';
       this.el.hatchNote.classList.toggle('is-visible', !!(atHatch || mechNote));
