@@ -1333,6 +1333,43 @@
                jawLength: 0.17, backSpikes: 7, spineSegments: 20, radialSegments: 10 }
     }),
 
+    // ---------------------------------------------- Down in the rustjaws' caves
+    fish('eliterustjaw', 'Elite Rustjaw', 'kelp', 'eel', {
+      planets: [1, 2], groups: 0, cave: true,
+      note: "The rustjaws' protector, half again the size of the others and scarred all over. " +
+            "It lies in the great chamber of their caves and leaves you alone - until one of them " +
+            "is hurt. Then the others call it, and it comes for whoever did it, and it does not " +
+            "stop until they are out of the caves.",
+      diet: 'carnivore',
+      backColor: C(0.30, 0.16, 0.10), bellyColor: C(0.70, 0.52, 0.36), finColor: C(0.46, 0.18, 0.10),
+      eyeColor: C(1.0, 0.30, 0.10), glow: 0.3,
+      maxHealth: 420, cruiseSpeed: 2.6, sprintSpeed: 7.4, turnRate: 2.2,
+      senseRadius: 34, biteDamage: 24, biteInterval: 2.6,
+      schoolSize: 1, altitude: 3, wagRate: 2.4,
+      shape: { length: 3.9, height: 0.12, width: 0.09, bellyPosition: 0.18, noseSharpness: 0.25,
+               crossSection: 2.3, tailHeight: 0.22, tailSweep: 0.22, tailFork: 0.25,
+               dorsalFin: 0.11, ventralFin: 0.05, sideFin: 0.11, eyeSize: 0.022,
+               hiddenTeeth: true,
+               toothColors: [[0.80, 0.76, 0.66], [0.56, 0.40, 0.26], [0.70, 0.62, 0.50]],
+               jawLength: 0.19, backSpikes: 11, stripes: 6, spineSegments: 22, radialSegments: 10 }
+    }),
+    fish('spiderfish', 'Spiderfish', 'kelp', 'bulb', {
+      planets: [1, 2], grounded: true, groups: 0, cave: true,
+      note: "A fish on eight long legs that lives on the floors of the rustjaws' caves. Most of the " +
+            "time it is just there, standing in the dark. Get close and it scuttles at you and bites.",
+      diet: 'carnivore',
+      backColor: C(0.20, 0.16, 0.22), bellyColor: C(0.58, 0.50, 0.56), finColor: C(0.14, 0.10, 0.14),
+      eyeColor: C(0.70, 1.0, 0.40), glow: 0.4,
+      maxHealth: 40, cruiseSpeed: 0.9, sprintSpeed: 3.6, turnRate: 3,
+      senseRadius: 7, biteDamage: 5, schoolSize: 1, altitude: 0.6, wagRate: 1,
+      shape: { length: 0.6, height: 0.34, width: 0.32, bellyPosition: 0.5,
+               noseSharpness: 0.4, crossSection: 2.4, tailHeight: 0.22, tailSweep: 0.2,
+               dorsalFin: 0.12, sideFin: 0.06, eyeSize: 0.07, eyeRing: true,
+               jawLength: 0.12, backSpikes: 3,
+               legPairs: 4, legScale: 1.4, legStyle: 'jointed', legStance: 0.55,
+               spineSegments: 12, radialSegments: 10 }
+    }),
+
     fish('wormstalker', 'Wormstalker Leviathan', 'kelp', 'eel', {
       leviathan: true, markerColor: '#c8a070',
       diet: 'carnivore', groups: 0,

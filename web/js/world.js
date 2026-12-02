@@ -332,6 +332,7 @@
     // have something to not swim into.
     if (SL.Solids) SL.Solids.reset();
     if (SL.LobsterCave) SL.LobsterCave.addSolids();
+    if (SL.Hollows) SL.Hollows.addSolids();
 
     for (const biome of SL.Biomes.list) {
       const patches = Math.round((biome.floraDensity || 0) * 34 * areaFactorOf(biome));

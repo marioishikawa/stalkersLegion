@@ -698,6 +698,8 @@
 
     // The level sand the lobster cave sits on.
     if (SL.LobsterCave) y = SL.LobsterCave.floor(x, z, y);
+    // And the sand the rustjaws' caves are dug into.
+    if (SL.Hollows) y = SL.Hollows.floor(x, z, y);
 
     // Everything is held under the surface - except the islet, whose peak is
     // allowed through by exactly as much as it rises. Written as a lifted cap

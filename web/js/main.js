@@ -266,12 +266,14 @@
       SL.Biomes.buildIndex();
       // Found before the terrain is built, so the sand under it is level.
       if (SL.LobsterCave) SL.LobsterCave.place();
+      if (SL.Hollows) { SL.Hollows.game = this; SL.Hollows.place(this.seed); }
       this.teardownWorld();
 
       SL.World.buildLighting(this);
       SL.World.buildTerrain(this);
       if (SL.Wreck) SL.Wreck.build(this);
       if (SL.LobsterCave) SL.LobsterCave.build(this);
+      if (SL.Hollows) SL.Hollows.build(this);
       SL.World.buildWaterSurface(this);
       if (!this.sky) SL.World.buildSky(this);
       const plants = SL.World.scatterFlora(this);
@@ -302,6 +304,8 @@
         SL.Burrows.settle(this);
         this.spawnWormstalker();
       }
+      // The caves the rustjaws live in, and what lives in them with them.
+      if (SL.Hollows) SL.Hollows.populate(this);
 
       this.stats = {
         plants,
@@ -797,6 +801,7 @@
       }
 
       if (SL.Wreck) SL.Wreck.update(dt);
+      if (SL.Hollows) SL.Hollows.update(dt);
 
       // Jellies are small and slow, so they are culled like the crabs.
       for (const jelly of this.jellies) {

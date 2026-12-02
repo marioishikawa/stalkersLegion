@@ -241,6 +241,17 @@
         }
       }
 
+      // The rustjaws' caves: solid from outside, and the walls that hold in
+      // whatever lives inside.
+      if (SL.Hollows && SL.Hollows.placed) {
+        const margin = Math.max(this.radius, this.bodyLength * 0.25) + 0.3;
+        const fix = this.caveDweller ? SL.Hollows.keepIn(p, margin, _rock) : SL.Hollows.keepOut(p, margin, _rock);
+        if (fix) {
+          p.add(_rock);
+          desired.addScaledVector(_rock.normalize(), speed * 1.4);
+        }
+      }
+
       // Surface: fish are held under it, but an air breather on its way up is
       // allowed through - that is the whole point of the climb.
       if (p.y > ceiling && this.state !== 'surfacing') {
@@ -962,6 +973,7 @@
     }
 
     onHurt(damage, source) {
+      if (SL.Hollows && !this.elite) SL.Hollows.wounded(this, source);
       // Badly hurt stalkers break off; otherwise they turn on whoever hit them.
       if (this.health < this.species.maxHealth * 0.25) {
         this.threat = source;
@@ -1013,8 +1025,21 @@
         || this.state === 'feed' || this.state === 'retreat'
         || this.state === 'veerOff') return;
 
-      // 3. The player, if close.
+      // 3. The player, if close. In the caves, only once they are in too - and
+      //    the Elite only when the others have called it.
       const player = this.game.player;
+      if (this.caveDweller) {
+        const near = player && !player.dead && player.position.distanceTo(p) < sense * 0.45
+          && SL.Hollows.inside(player.position, -1);
+        if (near && !this.elite) {
+          this.threat = player;
+          this.aggro = 8;
+          this.enterState('attack');
+          return;
+        }
+        this.enterState('patrol');
+        return;
+      }
       if (player && !player.dead && player.position.distanceTo(p) < sense * 0.45) {
         this.threat = player;
         this.aggro = 8;

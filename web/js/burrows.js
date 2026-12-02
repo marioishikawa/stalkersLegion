@@ -32,6 +32,7 @@
   function clearSpot(x, z) {
     if (SL.Wreck && (SL.Wreck.inCrater(x, z) || SL.Wreck.covers(x, z, 4))) return false;
     if (SL.LobsterCave && SL.LobsterCave.covers(x, z, 4)) return false;
+    if (SL.Hollows && SL.Hollows.covers(x, z, 6)) return false;
     return ground(x, z) < SL.WATER_LEVEL - 4;
   }
 

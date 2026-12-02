@@ -255,6 +255,16 @@
       const hill = new THREE.MeshLambertMaterial({ color: 0x5f7f52 });
       const rock = new THREE.MeshLambertMaterial({ color: 0x7c7a70 });
       const tower = [0x8e9aa8, 0xa8b0b8, 0x7a8696, 0xb8b2a6];
+      // The land they stand on: a long low shore across the bay, so the city
+      // and the hills are on a coast and not standing in the sea.
+      const shore = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 12), new THREE.MeshLambertMaterial({ color: 0x7d8a5a }));
+      shore.scale.set(340, 5, 130);
+      shore.position.set(0, -1.5, 335);
+      g.add(shore);
+      const sand = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 12), new THREE.MeshLambertMaterial({ color: 0xcdbb88 }));
+      sand.scale.set(350, 3, 140);
+      sand.position.set(0, -1.6, 330);
+      g.add(sand);
       for (let i = 0; i < 9; i++) {
         const a = -0.9 + i * 0.22;
         const r = 300 + (i % 3) * 25;

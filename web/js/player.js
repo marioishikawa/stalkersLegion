@@ -1390,6 +1390,7 @@
      */
     keepOutOfWreck() {
       if (SL.LobsterCave) this.applyShove(SL.LobsterCave.collide(this.position, _before, BODY_RADIUS, _shove));
+      if (SL.Hollows) this.applyShove(SL.Hollows.collide(this.position, _before, BODY_RADIUS, _shove));
       if (!SL.Wreck) return;
       this.applyShove(SL.Wreck.collide(this.position, _before, BODY_RADIUS, _shove));
     }
