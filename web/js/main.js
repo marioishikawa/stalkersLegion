@@ -560,7 +560,7 @@
         title.innerHTML = 'Something went <em>wrong</em>';
         text.textContent = 'Warning lights, a lot of shaking, then a long way down. The new ship '
           + 'is lying on the floor of an ocean on a planet nobody has a name for yet - you call '
-          + 'it Vireth. The water is violet. There are rustjaws here too. But some of the fish '
+          + 'it Vireth. The water is violet. There are stalkers here too. But some of the fish '
           + 'from home, like the Glimmerfin, are nowhere to be seen.';
         button.textContent = 'Climb out';
         return;
@@ -1021,12 +1021,12 @@
     tame(game) {
       game.petDismissed = false;
       if (game.pets.length) {
-        game.hud.toast('CHEAT — your rustjaw is already with you');
+        game.hud.toast('CHEAT — your stalker is already with you');
         return;
       }
       game.petRespawn = 0;
       SL.Pet.spawn(game);
-      game.hud.toast('CHEAT — a rustjaw has bonded to you');
+      game.hud.toast('CHEAT — a stalker has bonded to you');
     },
     // And the undo, for when you would rather dive alone. It stays gone until
     // you type `tame` again - including across a save, and including the
@@ -1034,8 +1034,8 @@
     untame(game) {
       const had = SL.Pet.dismiss(game);
       game.hud.toast(had
-        ? 'CHEAT — your rustjaw has gone'
-        : 'CHEAT — no rustjaw will bond to you');
+        ? 'CHEAT — your stalker has gone'
+        : 'CHEAT — no stalker will bond to you');
     }
   };
 

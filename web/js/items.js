@@ -84,7 +84,7 @@
       }
     },
     tooth: {
-      label: 'Rustjaw Tooth',
+      label: 'Stalker Tooth',
       // A rustjaw's teeth are stained by the metal it chews - greys and
       // browns, never ivory - and no two are quite alike, so each one that
       // drops is one of a few.

@@ -42,6 +42,31 @@
   /** The diver's body, as far as rock and coral are concerned. */
   const BODY_RADIUS = 0.5;
 
+  const _ray = new THREE.Vector3();
+  const _scanEye = new THREE.Vector3();
+  const _scanEye2 = new THREE.Vector3();
+  const _rayHit = new THREE.Vector3();
+
+  /**
+   * Whether the scanner can see from one point to another: nothing solid in
+   * the way - no sea floor, no rock, no wall of the wreck or of a cave.
+   */
+  function clearView(from, to) {
+    // On different sides of a hull or a cave wall: the wall is in the way.
+    if (SL.Wreck && SL.Wreck.isInside(from) !== SL.Wreck.isInside(to)) return false;
+    if (SL.LobsterCave && SL.LobsterCave.placed
+      && SL.LobsterCave.isInside(from) !== SL.LobsterCave.isInside(to)) return false;
+    const length = from.distanceTo(to);
+    const steps = Math.max(2, Math.ceil(length / 0.4));
+    for (let i = 1; i < steps; i++) {
+      _ray.lerpVectors(from, to, i / steps);
+      if (_ray.y < surfaceAt(_ray.x, _ray.z) - 0.05) return false;
+      if (SL.Solids && SL.Solids.count && SL.Solids.correction(_ray, 0, _rayHit)) return false;
+      if (SL.Hollows && SL.Hollows.inWall(_ray)) return false;
+    }
+    return true;
+  }
+
   /** The drawn floor where the generated one is not available yet. */
   function surfaceAt(x, z) {
     const y = SL.Terrain ? SL.Terrain.surfaceAt(x, z) : SL.Biomes.floorHeightAt(x, z);
@@ -682,11 +707,14 @@
       let best = null;
       let bestDot = 0.975;
 
+      const eye = this.camera.getWorldPosition(_scanEye);
       const consider = (creature) => {
+        if (creature.underground) return;
         _toTarget.subVectors(creature.position, this.position);
         if (_toTarget.length() > 16) return;
         const dot = _toTarget.normalize().dot(_forward);
-        if (dot > bestDot) { bestDot = dot; best = creature; }
+        // Only what you can actually see: not through rock, sand or walls.
+        if (dot > bestDot && clearView(eye, creature.position)) { bestDot = dot; best = creature; }
       };
 
       for (const c of this.game.fish) if (!c.dead) consider(c);
@@ -709,7 +737,7 @@
       // The Octopus Coral, if it is what you are pointing at, will not scan.
       if (SL.OctoCoral) {
         const coral = SL.OctoCoral.aimedAt(this.position, _forward, bestDot);
-        if (coral) {
+        if (coral && clearView(eye, _scanEye2.copy(coral.colony.at).setY(coral.colony.at.y + 0.8))) {
           this.scanTarget = null;
           this.scanProgress = 0;
           SL.OctoCoral.refuseScan();
@@ -965,7 +993,7 @@
       }
 
       this.game.audio.crystal();
-      this.game.hud.toast(scared ? 'Repelled ' + scared + ' rustjaw' + (scared === 1 ? '' : 's')
+      this.game.hud.toast(scared ? 'Repelled ' + scared + ' stalker' + (scared === 1 ? '' : 's')
         : 'Charge spent — nothing close enough');
     }
 

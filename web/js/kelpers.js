@@ -76,7 +76,7 @@
       const name = {
         bait: 'bait pod', beacon: 'beacon', medkit: 'medkit', repel: 'repel charge',
         titanium: 'titanium', quartz: 'quartz', gold: 'gold', diamond: 'diamond',
-        simyphit: 'simyphit', tooth: n > 1 ? 'rustjaw teeth' : 'rustjaw tooth'
+        simyphit: 'simyphit', tooth: n > 1 ? 'stalker teeth' : 'stalker tooth'
       }[type] || type;
       return (n > 1 ? n + ' ' : '') + name;
     }

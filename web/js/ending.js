@@ -49,7 +49,7 @@
         + 'the notes you kept. The scientists do not go home for three weeks.');
       if (legion) {
         lines.push('From Staqrust: ' + plural(legion.species || 0, 'species', 'species') + ' catalogued and '
-          + plural(legion.levs || 0, 'leviathan', 'leviathans') + ' brought down - rustjaws, a Kraken, a Megalodon.');
+          + plural(legion.levs || 0, 'leviathan', 'leviathans') + ' brought down - stalkers, a Kraken, a Megalodon.');
       }
       lines.push('From Vireth: ' + plural(r.species || 0, 'species', 'species') + ' catalogued and '
         + plural(r.levs || 0, 'leviathan', 'leviathans') + ' - the Scorchmaw, the Lashwyrm, the Flarebell and the Sunsteed among them.');
@@ -141,7 +141,7 @@
         + '<header class="paper__mast"><span class="paper__date"></span><h1 class="paper__name">The Daily Tide</h1>'
         + '<span class="paper__price">Special edition</span></header>'
         + '<h2 class="paper__headline"></h2>'
-        + '<p class="paper__deck">Rustjaws, a Kraken and a burning sea: NAZA calls the haul "the biggest find in history"</p>'
+        + '<p class="paper__deck">Stalkers, a Kraken and a burning sea: NAZA calls the haul "the biggest find in history"</p>'
         + '<figure class="paper__photo"><img alt="The diver\'s view on returning to Earth"><figcaption>Home: the street down to NAZA, where the research was handed over.</figcaption></figure>'
         + '<div class="paper__body"><p id="paperStory"></p><p id="paperStory2"></p></div>'
         + '</article>'
@@ -160,8 +160,8 @@
         'A diver known to friends as ' + name + ' has come home from not one but two oceans on other worlds, '
         + 'bringing back scans of ' + plural(species, 'creature', 'creatures') + ' nobody on Earth had seen before '
         + 'and the story of ' + plural(levs, 'leviathan', 'leviathans') + ' that will not be troubling anyone again. '
-        + 'The first, Staqrust, was a sea of rusted wrecks and metal-chewing rustjaws. The second, Vireth, '
-        + 'was hotter - red water, a Boiling Field and a Smoulder Plain - and the rustjaws had got there too.';
+        + 'The first, Staqrust, was a sea of rusted wrecks and metal-chewing stalkers. The second, Vireth, '
+        + 'was hotter - red water, a Boiling Field and a Smoulder Plain - and the stalkers had got there too.';
       el.querySelector('#paperStory2').textContent =
         (r.fisher ? '"Best fishing trip of my life," said the local fisherman who went along. '
           : 'NAZA says the second ship\'s crash was "a learning experience". ')

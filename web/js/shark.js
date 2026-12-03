@@ -36,7 +36,7 @@
     patrol: 'cruising',
     hunt: 'hunting',
     feed: 'feeding',
-    spar: 'squaring up to a rustjaw',
+    spar: 'squaring up to a stalker',
     attack: 'coming for you',
     veerOff: 'circling back',
     retreat: 'breaking off'
@@ -216,7 +216,7 @@
             rival.provoke(this);
             this.enterState('spar');
             if (this.game.distanceToPlayer(p) < 55) {
-              this.game.hud.toast('A shark goes for a rustjaw');
+              this.game.hud.toast('A shark goes for a stalker');
             }
             return;
           }

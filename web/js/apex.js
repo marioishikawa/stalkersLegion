@@ -222,7 +222,7 @@
 
   const WHALE_LABELS = {
     drift: 'drifting',
-    hunt: 'hunting rustjaws',
+    hunt: 'hunting stalkers',
     swallow: 'feeding',
     clash: 'fighting the king',
     withdraw: 'withdrawing'
@@ -349,7 +349,7 @@
             this.prey = null;
             this.enterState('swallow');
             if (this.game.distanceToPlayer(this.position) < 70) {
-              this.game.hud.toast('The Glasswhale took a rustjaw');
+              this.game.hud.toast('The Glasswhale took a stalker');
             }
             return _tmp.set(0, 0, 0);
           }

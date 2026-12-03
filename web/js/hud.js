@@ -46,7 +46,7 @@
 
         const cost = Object.entries(recipe.cost)
           .map(([type, n]) => n + ' ' + (SL.Pickup.TYPES[type]
-            ? SL.Pickup.TYPES[type].label.replace('Rustjaw ', '')
+            ? SL.Pickup.TYPES[type].label.replace('Stalker ', '')
             : type))
           .join('  ·  ');
 

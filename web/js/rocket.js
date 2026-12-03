@@ -287,7 +287,7 @@
       const el = document.createElement('div');
       el.className = 'qte';
       el.innerHTML = '<div class="qte__word">PRESS <b>W</b></div><div class="qte__bar"><i></i></div>'
-        + '<div class="qte__note">A rustjaw has the rocket!</div>';
+        + '<div class="qte__note">A stalker has the rocket!</div>';
       el.addEventListener('pointerdown', () => this.shakeOff());
       document.body.appendChild(el);
 
@@ -358,7 +358,7 @@
       game.completionOpen = true;
       document.getElementById('pauseScreen').classList.remove('is-visible');
       document.getElementById('nasaTitle').innerHTML = 'Off <em>course</em>';
-      document.getElementById('nasaText').textContent = 'The rustjaw would not let go. It dragged the rocket '
+      document.getElementById('nasaText').textContent = 'The stalker would not let go. It dragged the rocket '
         + 'round as it cleared the water, the engine screamed, and by the time it fell away you were pointed '
         + 'at the wrong part of the sky. There is no going home now: the rocket comes down hard on a hot, '
         + 'red ocean world - Vireth.';

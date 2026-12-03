@@ -32,11 +32,15 @@
     return Math.abs(d);
   }
 
+  /** How far along the last tube asked about a point was, unclamped. */
+  let rawS = 0;
+
   /** Closest point on a tube's axis to p, and the distance to it. */
   function tubeClosest(t, p, out) {
     const ax = t.b.x - t.a.x, az = t.b.z - t.a.z;
     const len2 = ax * ax + az * az;
     let s = len2 > 0 ? ((p.x - t.a.x) * ax + (p.z - t.a.z) * az) / len2 : 0;
+    rawS = s;
     s = SL.clamp(s, 0, 1);
     out.set(t.a.x + ax * s, N.y0 + TUBE_Y, t.a.z + az * s);
     return s;
@@ -145,7 +149,27 @@
       for (const c of N.chambers) if (p.y > N.y0 - 2 && chamberQ(c, p) < c.R - WALL - s) return true;
       for (const t of N.tubes) {
         tubeClosest(t, p, _q);
+        // Past the open end of the way in is out in the sea, not in a tunnel.
+        if (t.entrance && rawS > 1) continue;
         if (p.distanceTo(_q) < TUBE_R - WALL - s) return true;
+      }
+      return false;
+    },
+
+    /** Whether a point is in the rock of a wall (for the scanner's line of sight). */
+    inWall(p) {
+      if (!N.placed) return false;
+      if (Math.abs(p.x - N.cx) > N.reach || Math.abs(p.z - N.cz) > N.reach) return false;
+      if (this.inside(p, 0)) return false;
+      for (const c of N.chambers) {
+        const q = chamberQ(c, p);
+        if (p.y > N.y0 - 1 && q > c.R - WALL - 0.1 && q < c.R + WALL + 0.1) return true;
+      }
+      for (const t of N.tubes) {
+        tubeClosest(t, p, _q);
+        if (t.entrance && rawS > 1) continue;
+        const d = p.distanceTo(_q);
+        if (d > TUBE_R - WALL - 0.1 && d < TUBE_R + WALL + 0.1) return true;
       }
       return false;
     },
@@ -153,8 +177,14 @@
     /** Inside the outer half of the entrance tunnel: the way in or out. */
     atMouth(p) {
       const t = N.tubes[N.tubes.length - 1];
-      const s = tubeClosest(t, p, _q);
-      return s > 0.55 && p.distanceTo(_q) < TUBE_R + 0.5;
+      tubeClosest(t, p, _q);
+      const len = Math.hypot(t.b.x - t.a.x, t.b.z - t.a.z);
+      if (rawS < 0.55 || rawS > 1 + 3 / len) return false;
+      // Measured from the line of the tunnel, carried on out past its end, so
+      // the hole is the hole from in front of it as well as inside it.
+      const ax = t.b.x - t.a.x, az = t.b.z - t.a.z;
+      const lx = t.a.x + ax * rawS, lz = t.a.z + az * rawS;
+      return Math.hypot(p.x - lx, p.y - (N.y0 + TUBE_Y), p.z - lz) < TUBE_R - WALL * 0.5;
     },
 
     /** The nearest point inside the caves, `shrink` clear of the walls. */
@@ -184,7 +214,7 @@
     },
 
     /** Pushed out of whatever wall it has got into, from the outside. */
-    pushOut(p, margin, out) {
+    pushOut(p, margin, out, open) {
       out.set(0, 0, 0);
       let hit = false;
       for (const c of N.chambers) {
@@ -200,6 +230,8 @@
       }
       for (const t of N.tubes) {
         tubeClosest(t, p, _q);
+        // The way in has no end cap: it is a hole, for whoever can use it.
+        if (open && t.entrance && rawS > 0.97) continue;
         _r.subVectors(p, _q);
         const d = _r.length();
         const clear = TUBE_R + WALL + margin;
@@ -222,7 +254,7 @@
         return this.pullIn(position, radius, out);
       }
       if (this.atMouth(position)) return null;             // on the way in
-      return this.pushOut(position, radius, out);
+      return this.pushOut(position, radius, out, true);
     },
 
     /** For the things that live in the caves: never out. */
@@ -336,8 +368,8 @@
       const rock = new THREE.Color(0.30, 0.30, 0.28);
       const m = N.mouth;
       for (const side of [-1, 1]) {
-        const px = m.x - N.cx - Math.sin(m.angle) * side * (TUBE_R + 1.1);
-        const pz = m.z - N.cz + Math.cos(m.angle) * side * (TUBE_R + 1.1);
+        const px = m.x - N.cx - Math.sin(m.angle) * side * (TUBE_R + 2.1);
+        const pz = m.z - N.cz + Math.cos(m.angle) * side * (TUBE_R + 2.1);
         SL.Geo.sphere(mesh, px, 1.2, pz, 1.9, 9, rock);
         SL.Geo.sphere(mesh, px + Math.cos(m.angle) * 1.5, 3.2, pz + Math.sin(m.angle) * 1.5, 1.3, 8, rock);
       }
@@ -379,8 +411,8 @@
       if (!N.placed || !SL.Solids) return;
       const m = N.mouth;
       for (const side of [-1, 1]) {
-        SL.Solids.add(m.x - Math.sin(m.angle) * side * (TUBE_R + 1.1), N.y0 + 1.2,
-          m.z + Math.cos(m.angle) * side * (TUBE_R + 1.1), 1.7);
+        SL.Solids.add(m.x - Math.sin(m.angle) * side * (TUBE_R + 2.1), N.y0 + 1.2,
+          m.z + Math.cos(m.angle) * side * (TUBE_R + 2.1), 1.7);
       }
     },
 
@@ -420,7 +452,7 @@
       if (!this.elite || this.elite.dead || !game || source !== game.player) return;
       const near = stalker.caveDweller || stalker.position.distanceTo(_p.set(N.cx, N.y0, N.cz)) < N.reach + 30;
       if (!near) return;
-      if (!this.alarm) game.hud.toast('The rustjaws are calling their Elite!');
+      if (!this.alarm) game.hud.toast('The stalkers are calling their Elite!');
       this.alarm = true;
     },
 
@@ -429,7 +461,7 @@
       if (!game || !N.placed) return;
       const p = game.player;
       const inCaves = !p.dead && this.inside(p.position, -1);
-      if (inCaves && !this.wasIn) game.hud.toast('You are in the rustjaws\' hollows');
+      if (inCaves && !this.wasIn) game.hud.toast('You are in the stalkers\' hollows');
       this.wasIn = inCaves;
       const e = this.elite;
       if (!e || e.dead) return;
@@ -443,7 +475,7 @@
           e.aggro = 0;
           e.threat = null;
           e.enterState('patrol');
-          game.hud.toast('The Elite Rustjaw stops at the mouth of the caves');
+          game.hud.toast('The Elite Stalker stops at the mouth of the caves');
         }
       }
     }

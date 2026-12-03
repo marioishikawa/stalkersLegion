@@ -461,7 +461,7 @@
       // Faces down what would chase anything else away.
       confronts: true, pinches: true, knockback: 0.35,
       note: 'A stocky fish that holds one big claw out in front of it. It does ' +
-            'not run: a rustjaw, a shark or a diver that comes near gets turned ' +
+            'not run: a stalker, a shark or a diver that comes near gets turned ' +
             'on and faced down, claw first - and anything that comes right up ' +
             'to it gets pinched.',
       backColor: C(0.36, 0.20, 0.52), bellyColor: C(0.84, 0.76, 0.88), finColor: C(0.90, 0.46, 0.20),
@@ -1277,7 +1277,7 @@
       diet: 'carnivore',
       note: 'Here for the Glimmerfin, and it will cross its whole range for ' +
             'one. It has no interest in scrap and none in you - but it will ' +
-            'pick a fight with a rustjaw that gets in the way, and anything ' +
+            'pick a fight with a stalker that gets in the way, and anything ' +
             'that cuts it has its full attention.',
       backColor: C(0.30, 0.34, 0.38), bellyColor: C(0.92, 0.93, 0.90), finColor: C(0.24, 0.28, 0.32),
       eyeColor: C(0.04, 0.04, 0.05),
@@ -1313,7 +1313,7 @@
                hiddenTeeth: true, toothColors: [[0.96, 0.95, 0.90], [0.90, 0.88, 0.82]],
                jawLength: 0.16, spineSegments: 22, radialSegments: 12 }
     }),
-    fish('stalker', 'Rustjaw', 'kelp', 'eel', {
+    fish('stalker', 'Stalker', 'kelp', 'eel', {
       planets: [1, 2],
       note: "Obsessed with scrap metal. Chews it, hauls it, and bites whatever interrupts.",
       diet: 'carnivore',
@@ -1334,9 +1334,9 @@
     }),
 
     // ---------------------------------------------- Down in the rustjaws' caves
-    fish('eliterustjaw', 'Elite Rustjaw', 'kelp', 'eel', {
+    fish('eliterustjaw', 'Elite Stalker', 'kelp', 'eel', {
       planets: [1, 2], groups: 0, cave: true,
-      note: "The rustjaws' protector, half again the size of the others and scarred all over. " +
+      note: "The stalkers' protector, half again the size of the others and scarred all over. " +
             "It lies in the great chamber of their caves and leaves you alone - until one of them " +
             "is hurt. Then the others call it, and it comes for whoever did it, and it does not " +
             "stop until they are out of the caves.",
@@ -1355,7 +1355,7 @@
     }),
     fish('spiderfish', 'Spiderfish', 'kelp', 'bulb', {
       planets: [1, 2], grounded: true, groups: 0, cave: true,
-      note: "A fish on eight long legs that lives on the floors of the rustjaws' caves. Most of the " +
+      note: "A fish on eight long legs that lives on the floors of the stalkers' caves. Most of the " +
             "time it is just there, standing in the dark. Get close and it scuttles at you and bites.",
       diet: 'carnivore',
       backColor: C(0.20, 0.16, 0.22), bellyColor: C(0.58, 0.50, 0.56), finColor: C(0.14, 0.10, 0.14),
@@ -1373,7 +1373,7 @@
     fish('wormstalker', 'Wormstalker Leviathan', 'kelp', 'eel', {
       leviathan: true, markerColor: '#c8a070',
       diet: 'carnivore', groups: 0,
-      note: 'A rustjaw grown long as a whale and built like a worm. It lives in the rustjaws\' ' +
+      note: 'A stalker grown long as a whale and built like a worm. It lives in the stalkers\' ' +
             'tunnels and digs new ones of its own: the sand heaves, a hole opens, and it comes up ' +
             'out of it a piece at a time. It goes back down the same way - and comes up somewhere else.',
       backColor: C(0.34, 0.28, 0.20), bellyColor: C(0.66, 0.58, 0.44), finColor: C(0.42, 0.30, 0.18),
@@ -1756,7 +1756,7 @@
     }),
 
     // ---------------------------------------------------- The bonded stalker
-    fish('petstalker', 'Bonded Rustjaw', 'kelp', 'eel', {
+    fish('petstalker', 'Bonded Stalker', 'kelp', 'eel', {
       planets: [1, 2],
       // Never spawns on its own - awarded for finishing the databank, which
       // is also why it is not in it. A reward that is also a requirement is a
@@ -1804,7 +1804,7 @@
 
     // ------------------------------------------------------------- The Whale
     fish('whale', 'Glasswhale Leviathan', 'abyss', 'bulb', {
-      note: "Eats rustjaws whole. Has no concept of a diver as prey, never " +
+      note: "Eats stalkers whole. Has no concept of a diver as prey, never " +
             "harms one, and cannot be harmed by one - the knife will not land " +
             "on it. The only animal down here that is simply left alone.",
       leviathan: true, markerColor: '#5fb8e8',
