@@ -261,6 +261,64 @@
       shape: { length: 0.16, height: 0.2, width: 0.1, antennae: 1.2, legPairs: 4, tailFork: 0.2 }
     }),
 
+    // --- Big fish ----------------------------------------------------------
+    //
+    // Not leviathans: just big, slow, gentle fish, three or four metres long,
+    // cruising high over the floor in twos and threes. They spook and bolt like
+    // any other fish. Staqrust has a blue one; Vireth has red, yellow and
+    // orange ones - and one giant, nine metres of every hot colour at once.
+    fish('bluehulk', 'Bluehulk', 'plateau', 'torpedo', {
+      alsoIn: ['shallows', 'kelp', 'boulders'], planets: [1],
+      note: 'A big, slow, deep-blue fish, three and a half metres of it, that cruises high over the plateau in twos and threes. Gentle as a cow.',
+      backColor: C(0.08, 0.22, 0.62), bellyColor: C(0.52, 0.72, 0.96), finColor: C(0.16, 0.40, 0.90),
+      eyeColor: C(0.02, 0.04, 0.10),
+      maxHealth: 160, cruiseSpeed: 1.6, sprintSpeed: 4.4, turnRate: 1.1,
+      senseRadius: 14, schoolSize: 2, groups: 2, altitude: 7, wagRate: 2.2,
+      drops: { titanium: [1, 2] },
+      shape: { length: 3.5, height: 0.26, width: 0.13, noseSharpness: 0.45, tailFork: 0.5,
+               dorsalFin: 0.12, sideFin: 0.12, stripes: 3, eyeSize: 0.03, spineSegments: 18, radialSegments: 12 }
+    }),
+    fish('redhulk', 'Redhulk', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'plateau'], planets: [2],
+      note: 'A big blood-red fish of the ember flats, as long as a diver is tall twice over. It cruises in pairs and turns away from anything that comes close.',
+      backColor: C(0.62, 0.06, 0.04), bellyColor: C(0.98, 0.46, 0.34), finColor: C(0.86, 0.12, 0.06),
+      eyeColor: C(0.10, 0.02, 0.02),
+      maxHealth: 160, cruiseSpeed: 1.7, sprintSpeed: 4.6, turnRate: 1.1,
+      senseRadius: 14, schoolSize: 2, groups: 2, altitude: 6, wagRate: 2.2,
+      shape: { length: 3.4, height: 0.25, width: 0.13, noseSharpness: 0.45, tailFork: 0.5,
+               dorsalFin: 0.12, sideFin: 0.12, eyeSize: 0.03, spineSegments: 18, radialSegments: 12 }
+    }),
+    fish('sunhulk', 'Sunhulk', 'meadow', 'disc', {
+      alsoIn: ['farkelp', 'shallows'], planets: [2],
+      note: 'A big round yellow fish over the saffron meadow, tall as it is long, that drifts along like a slow gold coin.',
+      backColor: C(0.96, 0.78, 0.08), bellyColor: C(1.0, 0.96, 0.60), finColor: C(1.0, 0.62, 0.10),
+      eyeColor: C(0.12, 0.06, 0.02),
+      maxHealth: 140, cruiseSpeed: 1.3, sprintSpeed: 3.8, turnRate: 1.2,
+      senseRadius: 13, schoolSize: 3, groups: 2, altitude: 5, wagRate: 2.6,
+      shape: { length: 2.8, eyeSize: 0.04, spineSegments: 16, radialSegments: 12 }
+    }),
+    fish('emberhulk', 'Emberhulk', 'coral', 'torpedo', {
+      alsoIn: ['plateau', 'coldreef'], planets: [2],
+      note: 'A big orange fish with darker bands, nosing slowly round the magma reef. Three metres of it, and not a tooth worth worrying about.',
+      backColor: C(0.92, 0.38, 0.04), bellyColor: C(1.0, 0.76, 0.42), finColor: C(0.98, 0.52, 0.10),
+      eyeColor: C(0.10, 0.04, 0.02),
+      maxHealth: 150, cruiseSpeed: 1.5, sprintSpeed: 4.2, turnRate: 1.2,
+      senseRadius: 14, schoolSize: 2, groups: 2, altitude: 5, wagRate: 2.3,
+      shape: { length: 3.1, height: 0.28, width: 0.14, noseSharpness: 0.4, tailFork: 0.4,
+               dorsalFin: 0.14, sideFin: 0.12, stripes: 5, eyeSize: 0.032, spineSegments: 18, radialSegments: 12 }
+    }),
+    fish('blazetitan', 'Blaze Titan', 'abyss', 'torpedo', {
+      alsoIn: ['kings', 'boulders', 'trench'], planets: [2],
+      note: 'A giant fish, nine metres long, in every hot colour at once: red on the back, orange down the sides, yellow underneath, with bands of flame between. It glides past slowly and takes no notice of you at all.',
+      backColor: C(0.80, 0.08, 0.02), bellyColor: C(1.0, 0.86, 0.20), finColor: C(1.0, 0.46, 0.04),
+      eyeColor: C(1.0, 0.92, 0.40), glow: 0.3,
+      maxHealth: 600, cruiseSpeed: 1.8, sprintSpeed: 3.6, turnRate: 0.6,
+      senseRadius: 10, schoolSize: 1, groups: 1, altitude: 12, wagRate: 1.2,
+      shape: { length: 9, height: 0.24, width: 0.12, noseSharpness: 0.5, tailFork: 0.6, tailHeight: 0.4,
+               dorsalFin: 0.16, sideFin: 0.14, stripes: 7, backSpikes: 6, eyeSize: 0.018,
+               spineSegments: 24, radialSegments: 12 }
+    }),
+
     // Vireth's leviathans.
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
