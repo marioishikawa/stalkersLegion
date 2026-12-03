@@ -548,13 +548,31 @@
     return null;
   }
 
+  /** The Stalker Leviathan, on Vireth: in the Cinder Basin, on its hoard. */
+  function spawnVirethKing(game) {
+    const basin = SL.Biomes.kingBasin;
+    if (!basin) return;
+    const y = SL.Biomes.floorHeightAt(basin.x, basin.z) + 10;
+    const king = new SL.KingStalker(game, SL.Species.kingStalker, basin.x, y, basin.z);
+    king.territory.set(basin.x, y, basin.z);
+    if (!keepUnlessKilled(game, game.kings, king)) return;
+    for (let j = 0; j < 10; j++) {
+      const angle = SL.random() * Math.PI * 2;
+      const radius = SL.randRange(1.5, 8);
+      game.scrap.push(new SL.Scrap(game, basin.x + Math.cos(angle) * radius,
+        basin.z + Math.sin(angle) * radius, (SL.random() * 1e9) | 0));
+    }
+  }
+
   function spawnLeviathans(game) {
     const basin = SL.Biomes.kingBasin;
     if (basin) {
       const y = SL.Biomes.floorHeightAt(basin.x, basin.z) + 10;
       const king = new SL.KingStalker(game, SL.Species.kingStalker, basin.x, y, basin.z);
-      king.territory.set(basin.x, y, basin.z);
-      keepUnlessKilled(game, game.kings, king);
+      // The Stalker Leviathan lives on Vireth, not here. It is still built
+      // and dropped, so the dice everything after it was dealt with are the
+      // same and an existing Staqrust world keeps its fish where they were.
+      king.destroy();
 
       // The hoard outlives him.
 
@@ -942,6 +960,7 @@
       spawnKraken(game, V.lashwyrm);
       spawnSunJelly(game, V.flarebell);
       spawnSeahorseLeviathan(game, V.sunsteed);
+      spawnVirethKing(game);
       return;
     }
 

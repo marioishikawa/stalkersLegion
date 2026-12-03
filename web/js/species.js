@@ -1371,6 +1371,8 @@
     }),
 
     fish('wormstalker', 'Wormstalker Leviathan', 'kelp', 'eel', {
+      // Vireth's tunnels, not Staqrust's: Staqrust's are the stalkers' own.
+      planets: [2],
       leviathan: true, markerColor: '#c8a070',
       diet: 'carnivore', groups: 0,
       note: 'A stalker grown long as a whale and built like a worm. It lives in the stalkers\' ' +
@@ -1388,7 +1390,8 @@
     }),
 
     // ------------------------------------------------------- The Stalker King
-    fish('kingstalker', 'Rustjaw Leviathan', 'kings', 'eel', {
+    fish('kingstalker', 'Stalker Leviathan', 'kings', 'eel', {
+      planets: [2],
       note: "Sits on a hoard its subjects drag out to it. Ignores divers until struck.",
       leviathan: true, markerColor: '#e08a2c',
       // Three times a stalker in every dimension, sitting on a hoard of scrap

@@ -404,6 +404,79 @@
       group.add(glow);
       group.position.set(N.cx, N.y0, N.cz);
       game.addToWorld(group);
+
+      // The way up: a hole in the floor of one of the side chambers, into the
+      // tunnels that come out at the holes in the sand.
+      const c = N.chambers[3];
+      const away = Math.atan2(c.z - N.cz, c.x - N.cx);
+      N.upHole = { x: c.x + Math.cos(away) * c.R * 0.45, z: c.z + Math.sin(away) * c.R * 0.45 };
+      const up = new THREE.Group();
+      const pit = new THREE.Mesh(new THREE.CircleGeometry(1.3, 18), new THREE.MeshBasicMaterial({ color: 0x050505 }));
+      pit.rotation.x = -Math.PI / 2;
+      pit.position.y = 0.07;
+      up.add(pit);
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.3, 6, 18), new THREE.MeshLambertMaterial({ color: 0x8c7a58 }));
+      lip.rotation.x = -Math.PI / 2;
+      lip.position.y = 0.1;
+      up.add(lip);
+      up.position.set(N.upHole.x, N.y0, N.upHole.z);
+      game.addToWorld(up);
+    },
+
+    /**
+     * The holes are a way in and out. Swim down into any hole in the sand -
+     * the stalkers' own, or one the Wormstalker dug - and the tunnel under it
+     * brings you out in their caves. The hole in the cave floor takes you up
+     * again, out of the nearest hole to the caves.
+     */
+    holePassage(p) {
+      if (this.game.time < (this.passageWait || 0)) return;
+      const game = this.game, me = p.position;
+      if (this.inside(me, -1) && N.upHole) {
+        if (Math.hypot(me.x - N.upHole.x, me.z - N.upHole.z) < 1.3 && me.y < N.y0 + 1.3) {
+          let best = null, bd = Infinity;
+          for (const h of (SL.Burrows ? SL.Burrows.holes : [])) {
+            const d = Math.hypot(h.x - N.cx, h.z - N.cz);
+            if (d < bd) { bd = d; best = h; }
+          }
+          if (!best) return;
+          this.travel(p, best.x, best.y + 2.4, best.z, 'Up through the tunnels, and out of a hole in the sand');
+        }
+        return;
+      }
+      if (!SL.Burrows) return;
+      for (const h of SL.Burrows.holes) {
+        const r = h.dug ? 2.0 : 1.3;
+        if (Math.abs(me.x - h.x) > r || Math.abs(me.z - h.z) > r) continue;
+        if (Math.hypot(me.x - h.x, me.z - h.z) < r && me.y < h.y + 1.3) {
+          const c = N.chambers[3];
+          const tx = SL.lerp(N.upHole.x, c.x, 0.5), tz = SL.lerp(N.upHole.z, c.z, 0.5);
+          this.travel(p, tx, N.y0 + 2, tz, 'Down the hole, through the tunnels - into the stalkers\' caves');
+          return;
+        }
+      }
+    },
+
+    /** Through the tunnels: a moment of dark, and out the other end. */
+    travel(p, x, y, z, note) {
+      const game = this.game;
+      p.position.set(x, y, z);
+      p.velocity.set(0, 0, 0);
+      this.passageWait = game.time + 2.5;
+      game.hud.toast(note);
+      const fade = document.getElementById('tunnelFade') || (() => {
+        const el = document.createElement('div');
+        el.id = 'tunnelFade';
+        el.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity .6s;z-index:40';
+        document.body.appendChild(el);
+        return el;
+      })();
+      fade.style.transition = 'none';
+      fade.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fade.style.transition = 'opacity .9s';
+        fade.style.opacity = '0';
+      }));
     },
 
     /** The rocks by the mouth are solid; added once the rock grid is reset. */
@@ -460,6 +533,7 @@
       const game = this.game;
       if (!game || !N.placed) return;
       const p = game.player;
+      if (!p.dead && !(SL.Mech && SL.Mech.piloting)) this.holePassage(p);
       const inCaves = !p.dead && this.inside(p.position, -1);
       if (inCaves && !this.wasIn) game.hud.toast('You are in the stalkers\' hollows');
       this.wasIn = inCaves;

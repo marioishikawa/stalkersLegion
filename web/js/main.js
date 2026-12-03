@@ -418,7 +418,7 @@
 
     spawnWormstalker() {
       const species = SL.Species.byId.wormstalker;
-      if (!species || !SL.Wormstalker || !SL.Planet || SL.Planet.current !== 1) return;
+      if (!species || !SL.Wormstalker || !SL.Planet || !SL.Planet.onVireth) return;
       if (this.world && this.world.killed && this.world.killed.wormstalker) return;
       // At the warren with the most holes in the kelp.
       const warrens = SL.Burrows.warrens.filter((w) => SL.Biomes.biomeAt(w.x, w.z).id === 'kelp');

@@ -26,10 +26,10 @@
    * the one animal out there that is simply left alone. You still have to
    * catalogue it; you just have to do that with the scanner like anybody else.
    */
-  const LEGION = ['kingstalker', 'redpuff', 'kelperlev', 'glowlev', 'carnilev',
-    'diamondlev', 'seahorselev', 'megalodon', 'sunjelly', 'kraken', 'wormstalker'];
-  /** Vireth has its own. */
-  const VIRETH = ['scorchmaw', 'lashwyrm', 'flarebell', 'sunsteed'];
+  const LEGION = ['redpuff', 'kelperlev', 'glowlev', 'carnilev',
+    'diamondlev', 'seahorselev', 'megalodon', 'sunjelly', 'kraken'];
+  /** Vireth has its own - the Wormstalker among them, in Vireth's tunnels. */
+  const VIRETH = ['scorchmaw', 'lashwyrm', 'flarebell', 'sunsteed', 'wormstalker', 'kingstalker'];
   const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : LEGION);
 
   const Quest = {
