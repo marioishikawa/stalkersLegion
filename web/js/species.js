@@ -308,12 +308,12 @@
                dorsalFin: 0.14, sideFin: 0.12, stripes: 5, eyeSize: 0.032, spineSegments: 18, radialSegments: 12 }
     }),
     fish('ashfish', 'Ash Fish', 'plateau', 'torpedo', {
-      alsoIn: ['boulders', 'abyss'], planets: [2],
+      alsoIn: ['boulders'], planets: [2],
       note: 'A little fish the colour of cold ash, grey all over with a sooty back and two ember-orange eyes. Schools of them hang over the Ash Plateau, where they are almost impossible to see until they move.',
-      backColor: C(0.22, 0.21, 0.20), bellyColor: C(0.66, 0.64, 0.61), finColor: C(0.40, 0.38, 0.36),
+      backColor: C(0.44, 0.43, 0.41), bellyColor: C(0.82, 0.80, 0.77), finColor: C(0.58, 0.56, 0.53),
       eyeColor: C(1.0, 0.48, 0.10), glow: 0.1, spotColor: C(0.12, 0.11, 0.10),
       maxHealth: 12, cruiseSpeed: 1.8, sprintSpeed: 4.6,
-      schoolSize: 9, groups: 4, altitude: 2.5, wagRate: 7,
+      schoolSize: 9, groups: 0.35, altitude: 2.5, wagRate: 7,
       shape: { length: 0.38, height: 0.24, width: 0.12, noseSharpness: 0.5, tailFork: 0.5,
                dorsalFin: 0.16, sideFin: 0.1, spots: 10, spotSize: 0.03, eyeSize: 0.06 }
     }),
