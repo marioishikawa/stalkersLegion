@@ -94,7 +94,9 @@
             const dy = position.y - rock.y;
             const dz = position.z - rock.z;
 
-            const minimum = rock.r + radius;
+            // The noise on a boulder stands its bumps proud of the sphere;
+            // allowed for, so a fish does not swim through a bump.
+            const minimum = rock.r * 1.1 + radius;
             const d2 = dx * dx + dy * dy + dz * dz;
             if (d2 >= minimum * minimum) continue;
 

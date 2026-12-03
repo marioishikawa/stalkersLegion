@@ -14,6 +14,8 @@
 (function (SL) {
   'use strict';
 
+  const _islandRock = new THREE.Vector3();
+
   const _tmp = new THREE.Vector3();
   const _look = new THREE.Vector3();
   const _mouth = new THREE.Vector3();
@@ -159,6 +161,11 @@
       const p = this.position;
       p.x += step.x * dt;
       p.z += step.z * dt;
+      // Round the boulders, not through them.
+      if (SL.Solids && SL.Solids.count) {
+        const push = SL.Solids.correction(p, Math.max(0.2, this.bodyLength * 0.3), _islandRock);
+        if (push) { p.x += push.x; p.z += push.z; }
+      }
 
       const ground = SL.Biomes.floorHeightAt(p.x, p.z);
       p.y = SL.damp(p.y, ground + this.legHeight, 9, dt);

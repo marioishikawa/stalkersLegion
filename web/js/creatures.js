@@ -16,6 +16,14 @@
   const _rock = new THREE.Vector3();
   const _look = new THREE.Vector3();
   const _shore = new THREE.Vector3();
+  const _axis = new THREE.Vector3();
+  const _point = new THREE.Vector3();
+  const _push = new THREE.Vector3();
+  const _sum = new THREE.Vector3();
+
+  function groundUnder(x, z) {
+    return SL.Terrain ? SL.Terrain.surfaceAt(x, z) : SL.Biomes.floorHeightAt(x, z);
+  }
 
   class Creature {
     constructor(game, species, x, y, z) {
@@ -181,6 +189,7 @@
       const floor = Math.max(
         SL.Biomes.floorHeightAt(p.x, p.z),
         SL.Biomes.floorHeightAt(_ahead.x, _ahead.z));
+      this.floorHere = floor;
       const clearance = Math.max(0.6, this.bodyLength * 0.6);
       const ceiling = SL.WATER_LEVEL - (this.isMammal ? 0.35 : 1.2);
 
@@ -219,6 +228,9 @@
         if (SL.Solids.correction(p, bulk, _rock)) {
           p.add(_rock);
           desired.addScaledVector(_rock.normalize(), speed * 1.4);
+        } else if (SL.Solids.correction(_ahead, bulk, _rock)) {
+          // A rock ahead: turn away from it now, rather than meet it and slide.
+          desired.addScaledVector(_rock.normalize(), speed * 1.1);
         }
       }
 
@@ -315,6 +327,7 @@
       }
 
       this.object.position.addScaledVector(this.velocity, dt);
+      this.holdOutOfSolids();
 
       // Checked again on the way out. Far-off fish are stepped in catch-up
       // jumps of up to four tenths of a second, which is long enough for a
@@ -341,6 +354,76 @@
       }
 
       this.animate(dt);
+    }
+
+    /**
+     * The last word on rock and sand, after the move.
+     *
+     * Steering only asks a fish to keep clear, and a fish turning hard, or
+     * diving on prey, or stepped in a long catch-up jump, could still end its
+     * frame with its nose in the sand or its body half through a boulder.
+     * This checks the whole length of the body - nose, middle, tail and the
+     * points between on a long one - against the floor as drawn and against
+     * every rock, and moves the animal out of whatever it has got into, and
+     * takes away the part of its speed that was carrying it in.
+     *
+     * Only for animals near enough to be seen: past the fog nobody can tell.
+     */
+    holdOutOfSolids() {
+      if (this.inSight === false || this.underground) return;
+      const p = this.position;
+      const len = this.bodyLength;
+      const r = Math.max(0.12, Math.min(this.radius || 0.2, len * 0.22));
+      const n = len < 1.0 ? 1 : Math.min(7, 1 + 2 * Math.ceil(len / 3));
+      if (n > 1) this.bodyAxis(_axis);
+
+      // The floor: whichever point is deepest in it lifts the whole body.
+      // Asking the terrain is not cheap, so a fish plainly clear of the sand
+      // (most of them, most of the time) is not asked.
+      const nearFloor = this.floorHere === undefined || p.y - this.floorHere < len * 0.5 + r + 1.5;
+      let lift = 0;
+      _sum.set(0, 0, 0);
+      let pushes = 0;
+      const rocks = SL.Solids && SL.Solids.count;
+      for (let i = 0; i < n; i++) {
+        const along = n > 1 ? (i / (n - 1) - 0.5) * len * 0.85 : 0;
+        _point.copy(p);
+        if (n > 1) _point.addScaledVector(_axis, along);
+        if (nearFloor) {
+          const floor = groundUnder(_point.x, _point.z) + r;
+          if (_point.y < floor) lift = Math.max(lift, floor - _point.y);
+        }
+        if (rocks && SL.Solids.correction(_point, r, _push)) {
+          // The biggest push on each axis, not the sum: two rocks of a patch
+          // each wanting the same half metre should not throw it a metre.
+          if (Math.abs(_push.x) > Math.abs(_sum.x)) _sum.x = _push.x;
+          if (Math.abs(_push.y) > Math.abs(_sum.y)) _sum.y = _push.y;
+          if (Math.abs(_push.z) > Math.abs(_sum.z)) _sum.z = _push.z;
+          pushes++;
+        }
+      }
+      if (lift > 0) {
+        p.y += lift;
+        if (this.velocity.y < 0) this.velocity.y = 0;
+      }
+      if (pushes) {
+        p.add(_sum);
+        const l = _sum.length();
+        if (l > 1e-5) {
+          _sum.divideScalar(l);
+          const into = this.velocity.dot(_sum);
+          if (into < 0) this.velocity.addScaledVector(_sum, -into);
+        }
+      }
+      // Walls: the wreck, the lobster cave and the rustjaws' caves, again
+      // after the move rather than only in the steering before it.
+      const margin = Math.max(this.radius || 0.2, len * 0.25) + 0.2;
+      if (SL.Wreck && SL.Wreck.keepOut(p, margin, _push)) p.add(_push);
+      if (SL.LobsterCave && SL.LobsterCave.placed && SL.LobsterCave.keepOut(p, margin, _push)) p.add(_push);
+      if (SL.Hollows && SL.Hollows.placed) {
+        const fix = this.caveDweller ? SL.Hollows.keepIn(p, margin, _push) : SL.Hollows.keepOut(p, margin, _push);
+        if (fix) p.add(_push);
+      }
     }
 
     /**

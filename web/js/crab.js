@@ -174,6 +174,15 @@
         const push = SL.LobsterCave.collide(p, _prev, this.bodyLength * 0.4, _wall);
         if (push) { p.x += push.x; p.z += push.z; }
       }
+      if (SL.Hollows && SL.Hollows.placed) {
+        const push = SL.Hollows.keepOut(p, this.bodyLength * 0.4, _wall);
+        if (push) { p.x += push.x; p.z += push.z; }
+      }
+      // Boulders: walked round, not through.
+      if (SL.Solids && SL.Solids.count) {
+        const push = SL.Solids.correction(p, Math.max(0.15, this.bodyLength * 0.35), _wall);
+        if (push) { p.x += push.x; p.z += push.z; }
+      }
 
       // Glued to the floor, which is the point of it.
       const ground = groundAt(p.x, p.z);
