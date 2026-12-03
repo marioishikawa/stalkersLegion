@@ -706,6 +706,17 @@
       for (const c of this.game.carniLevs) if (!c.dead) consider(c);
       for (const c of this.game.crabers) if (!c.dead) consider(c);
 
+      // The Octopus Coral, if it is what you are pointing at, will not scan.
+      if (SL.OctoCoral) {
+        const coral = SL.OctoCoral.aimedAt(this.position, _forward, bestDot);
+        if (coral) {
+          this.scanTarget = null;
+          this.scanProgress = 0;
+          SL.OctoCoral.refuseScan();
+          return;
+        }
+      }
+
       if (!best) { this.scanTarget = null; this.scanProgress = 0; return; }
 
       // Losing the target resets the hold.

@@ -306,6 +306,8 @@
       }
       // The caves the rustjaws live in, and what lives in them with them.
       if (SL.Hollows) SL.Hollows.populate(this);
+      // Last of all, so it draws nothing the rest of the world was seeded with.
+      if (SL.OctoCoral) SL.OctoCoral.place(this);
 
       this.stats = {
         plants,
@@ -802,6 +804,7 @@
 
       if (SL.Wreck) SL.Wreck.update(dt);
       if (SL.Hollows) SL.Hollows.update(dt);
+      if (SL.OctoCoral) SL.OctoCoral.update(dt);
 
       // Jellies are small and slow, so they are culled like the crabs.
       for (const jelly of this.jellies) {
