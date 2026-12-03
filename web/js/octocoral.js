@@ -30,6 +30,20 @@
   const _forward = new THREE.Vector3();
 
   let shared = null;
+
+  /** A soft round speck, so close up the plankton is a glow and not a square. */
+  function softDot() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.6)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 32, 32);
+    return new THREE.CanvasTexture(c);
+  }
   function parts() {
     if (shared) return shared;
     const links = [];
@@ -47,8 +61,8 @@
       sticky: new THREE.MeshBasicMaterial({ color: 0xffe7a8 }),
       base: new THREE.MeshLambertMaterial({ color: 0x8a5a66 }),
       mouth: new THREE.MeshBasicMaterial({ color: 0x40121c }),
-      mote: new THREE.PointsMaterial({ color: 0xdfffe0, size: 0.09, transparent: true, opacity: 0.85,
-        depthWrite: false, blending: THREE.AdditiveBlending })
+      mote: new THREE.PointsMaterial({ color: 0xdfffe0, size: 0.07, transparent: true, opacity: 0.9,
+        depthWrite: false, blending: THREE.AdditiveBlending, map: softDot() })
     };
     // Shared between worlds: not disposed when the ocean is torn down.
     for (const g of links) g.userData.shared = true;
