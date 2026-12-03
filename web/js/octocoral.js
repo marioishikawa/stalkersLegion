@@ -10,7 +10,8 @@
  * It cannot be scanned. Point the scanner at it and the scanner gives up: the
  * arms never hold still and the sticky film on them throws the reading off.
  *
- * Lives on the coral seamounts of Staqrust. Purely scenery as far as anything
+ * Lives on the coral seamounts of Staqrust, and on Vireth's Magma Reef in
+ * reds and golds. Purely scenery as far as anything
  * else is concerned: nothing eats it, it hurts nobody, and the stony base is
  * as solid as any rock.
  */
@@ -60,6 +61,11 @@
       armOrange: new THREE.MeshLambertMaterial({ color: 0xe08a4a }),
       sticky: new THREE.MeshBasicMaterial({ color: 0xffe7a8 }),
       base: new THREE.MeshLambertMaterial({ color: 0x8a5a66 }),
+      // Vireth's: the same animal in the colours of a hotter sea.
+      hotArm: new THREE.MeshLambertMaterial({ color: 0xe0482a }),
+      hotArmGold: new THREE.MeshLambertMaterial({ color: 0xf0b030 }),
+      hotSticky: new THREE.MeshBasicMaterial({ color: 0xfff27a }),
+      hotBase: new THREE.MeshLambertMaterial({ color: 0x5a2a1e }),
       mouth: new THREE.MeshBasicMaterial({ color: 0x40121c }),
       mote: new THREE.PointsMaterial({ color: 0xdfffe0, size: 0.07, transparent: true, opacity: 0.9,
         depthWrite: false, blending: THREE.AdditiveBlending, map: softDot() })
@@ -83,7 +89,9 @@
       this.group.scale.setScalar(this.scale);
 
       // The stony base: a squat dome with a dark mouth in the top of it.
-      const base = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), P.base);
+      const hot = !!(SL.Planet && SL.Planet.onVireth);
+      const armA = hot ? P.hotArm : P.arm, armB = hot ? P.hotArmGold : P.armOrange;
+      const base = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hot ? P.hotBase : P.base);
       base.scale.set(1, 0.55, 1);
       this.group.add(base);
       const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.17, 10), P.mouth);
@@ -105,13 +113,13 @@
         const links = [];
         let parent = root;
         for (let i = 0; i < LINKS; i++) {
-          const m = new THREE.Mesh(P.links[i], a % 2 ? P.armOrange : P.arm);
+          const m = new THREE.Mesh(P.links[i], a % 2 ? armB : armA);
           if (i > 0) m.position.y = LINK;
           parent.add(m);
           links.push(m);
           parent = m;
         }
-        const tip = new THREE.Mesh(P.tip, P.sticky);
+        const tip = new THREE.Mesh(P.tip, hot ? P.hotSticky : P.sticky);
         tip.position.y = LINK;
         parent.add(tip);
         this.arms.push({ links, tip, phase: a * 1.7 + seed * 9, curl: 0, want: 0, mote: -1 });
@@ -221,7 +229,8 @@
     place(game) {
       this.game = game;
       this.colonies = [];
-      if (!SL.Planet || SL.Planet.current !== 1) return;
+      // Staqrust's coral seamounts, and Vireth's Magma Reef.
+      if (!SL.Planet || (SL.Planet.current !== 1 && SL.Planet.current !== 2)) return;
       const coral = SL.Biomes.byId.coral;
       if (!coral) return;
       const spots = [];
