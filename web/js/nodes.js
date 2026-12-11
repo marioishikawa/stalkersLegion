@@ -483,17 +483,22 @@
       // dug out of so it belongs to whatever biome it is in.
       const sand = SL.Biomes.floorColorAt(x, z).clone()
         .lerp(new THREE.Color(1, 0.98, 0.90), 0.55);
-      const rimCount = 14;
+      const slimy = !!species.slimy;
+      const rimCount = slimy ? 9 : 14;
       for (let i = 0; i < rimCount; i++) {
         const a = (i / rimCount) * Math.PI * 2 + SL.randRange(-0.1, 0.1);
         const r = this.radius * SL.randRange(0.94, 1.06);
+        // A slime nest is ringed with stones rather than scraped sand: grey,
+        // bigger, and fewer of them, half buried in the goo.
+        const stone = slimy ? new THREE.Color(0.36, 0.37, 0.34).multiplyScalar(SL.randRange(0.8, 1.2)) : sand;
         SL.Geo.sphere(mesh,
-          Math.cos(a) * r, -0.16, Math.sin(a) * r,
-          this.radius * SL.randRange(0.15, 0.21), 6, sand);
+          Math.cos(a) * r, slimy ? -0.08 : -0.16, Math.sin(a) * r,
+          this.radius * (slimy ? SL.randRange(0.2, 0.3) : SL.randRange(0.15, 0.21)), 6, stone);
       }
 
       // The clutch, coloured off the parent so you can tell whose it is.
-      const shell = species.bellyColor.clone().lerp(new THREE.Color(1, 1, 1), 0.35);
+      const shell = slimy ? species.backColor.clone().lerp(new THREE.Color(0.9, 1, 0.7), 0.3)
+        : species.bellyColor.clone().lerp(new THREE.Color(1, 1, 1), 0.35);
       this.eggs = [];
       for (let i = 0; i < this.eggsLeft; i++) {
         const a = SL.random() * Math.PI * 2;
@@ -506,6 +511,25 @@
       this.mesh = new THREE.Mesh(mesh.toGeometry(),
         species.glow > 0.5 ? game.materials.glow : game.materials.surface);
       this.object.add(this.mesh);
+
+      // And over it all, slime: a see-through green pool that fills the ring
+      // and laps up over the stones, with the eggs showing through it.
+      if (slimy) {
+        const goo = new SL.MeshData();
+        const green = species.backColor.clone().lerp(new THREE.Color(0.7, 1, 0.5), 0.25);
+        SL.Geo.sphere(goo, 0, 0, 0, this.radius * 0.95, 12, green);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + SL.randRange(-0.3, 0.3);
+          SL.Geo.sphere(goo, Math.cos(a) * this.radius * 0.9, 0.05, Math.sin(a) * this.radius * 0.9,
+            this.radius * SL.randRange(0.25, 0.38), 8, green);
+        }
+        goo.computeNormals();
+        this.goo = new THREE.Mesh(goo.toGeometry(), game.materials.jelly);
+        this.goo.scale.set(1, 0.32, 1);
+        this.goo.position.y = 0.02;
+        this.object.add(this.goo);
+        this.wobble = SL.random() * 6;
+      }
 
       game.addToWorld(this.object);
     }
@@ -559,6 +583,13 @@
 
     update(dt) {
       if (this.dead) return;
+
+      // The slime on a Slime Fish nest never quite sits still.
+      if (this.goo) {
+        this.wobble += dt * 2.2;
+        this.goo.scale.set(1 + Math.sin(this.wobble) * 0.04, 0.32 + Math.sin(this.wobble * 1.3 + 1) * 0.03,
+          1 + Math.sin(this.wobble + 2) * 0.04);
+      }
 
       this.hatchTimer -= dt;
       if (this.hatchTimer > 0) return;

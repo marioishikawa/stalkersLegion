@@ -1017,7 +1017,7 @@
     }),
 
     fish('slimefish', 'Slime Fish', 'kelp', 'bulb', {
-      alsoIn: ['shallows', 'plateau'], translucent: true, slimy: true, unkillable: true, stalkerFood: true,
+      alsoIn: ['shallows', 'plateau'], translucent: true, slimy: true, unkillable: true, stalkerFood: true, nests: true,
       note: "Not so much a fish as a lump of green slime that swims, with one floppy slime fin along its back. " +
             "You can see right through it. Nothing hurts it - a knife goes in one side and out the other and it just " +
             "wobbles. The one thing that can end it is a stalker, which swallows it whole.",
