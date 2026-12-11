@@ -344,7 +344,11 @@
       if (this.inflated !== undefined) {
         this.inflated = Math.max(0, this.inflated - dt);
         const want = this.inflated > 0.6 ? 1.8 : 1 + 0.8 * (this.inflated / 0.6);
-        this.object.scale.setScalar(SL.damp(this.object.scale.x, want, 10, dt));
+        // Round, not just bigger: a puffer swells up and out far more than it
+        // grows along its length, which is what turns a fish into a ball.
+        this.puffK = SL.damp(this.puffK || 1, want, 10, dt);
+        const k = this.puffK - 1;
+        this.object.scale.set(1 + k * 1.2, 1 + k * 1.2, 1 + k * 0.3);
         if (this.spark) {
           this.sparkTime -= dt;
           this.spark.visible = this.sparkTime > 0;

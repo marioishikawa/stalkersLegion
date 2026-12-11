@@ -1062,7 +1062,7 @@
       backColor: C(0.84, 0.12, 0.06), bellyColor: C(1.0, 0.82, 0.30), finColor: C(1.0, 0.40, 0.10),
       eyeColor: C(0.10, 0.02, 0.02), spotColor: C(0.50, 0.04, 0.02),
       maxHealth: 26, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
-      schoolSize: 2, groups: 0.8, wagRate: 3.5,
+      schoolSize: 2, groups: 1.6, wagRate: 3.5,
       shape: { length: 0.40, height: 0.38, width: 0.36, bellyPosition: 0.44, noseSharpness: 0.06,
                crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
                dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 8, spots: 12, spotSize: 0.03 }
