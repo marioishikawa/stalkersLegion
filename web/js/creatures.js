@@ -151,6 +151,13 @@
         SL.Poison.spawn(this.game, this.position);
       }
 
+      // An Elec Puffer, hit by anything, puffs up and shocks whatever hit it.
+      if (this.species.shock && source && source !== this && source.species !== this.species
+        && this.game.time - (this.lastShock || -99) > 0.6) {
+        this.lastShock = this.game.time;
+        this.shockBack(source);
+      }
+
       // Knocked back along the hit direction, so strikes feel like they land.
       if (source) {
         _tmp.subVectors(this.position, source.position || source).normalize();
@@ -167,6 +174,27 @@
         if (SL.Quest) SL.Quest.recordKill(this.game, this.species, source);
       } else {
         this.onHurt(damage, source);
+      }
+    }
+
+    /** Blown up round, with a crack of blue light - and whatever hit it gets the shock. */
+    shockBack(source) {
+      this.inflated = 4;
+      const damage = this.species.shockDamage || 10;
+      if (!this.spark) {
+        this.spark = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({
+          color: 0x9fe8ff, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+        this.spark.scale.setScalar(this.bodyLength * 1.4);
+        this.object.add(this.spark);
+      }
+      this.spark.visible = true;
+      this.sparkTime = 0.35;
+      if (source === this.game.player) {
+        source.hurt(damage, this);
+        if (source.stun) source.stun(1);
+      } else if (source.hurt && !source.dead) {
+        source.stunTimer = 1;
+        source.hurt(damage, this);
       }
     }
 
@@ -282,6 +310,28 @@
 
     update(dt) {
       if (this.dead) return this.updateDeath(dt);
+
+      // Puffed up after a hit, and slowly letting it out again.
+      if (this.inflated !== undefined) {
+        this.inflated = Math.max(0, this.inflated - dt);
+        const want = this.inflated > 0.6 ? 1.8 : 1 + 0.8 * (this.inflated / 0.6);
+        this.object.scale.setScalar(SL.damp(this.object.scale.x, want, 10, dt));
+        if (this.spark) {
+          this.sparkTime -= dt;
+          this.spark.visible = this.sparkTime > 0;
+          this.spark.material.opacity = Math.max(0, this.sparkTime / 0.35) * 0.6;
+        }
+      }
+
+      // Shocked: it cannot swim for a moment, and just hangs there twitching.
+      if (this.stunTimer > 0) {
+        this.stunTimer -= dt;
+        this.velocity.multiplyScalar(Math.max(0, 1 - 8 * dt));
+        this.object.position.addScaledVector(this.velocity, dt);
+        this.object.rotation.z = Math.sin(this.game.time * 60) * 0.08;
+        this.animate(dt);
+        return;
+      }
 
       const desired = this.avoidEnvironment(this.desiredVelocity(dt));
 

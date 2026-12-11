@@ -1002,6 +1002,20 @@
                dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 9, spots: 14, spotSize: 0.04 }
     }),
 
+    fish('elecpuffer', 'Elec Puffer', 'coral', 'bulb', {
+      alsoIn: ['shallows', 'coldreef'], shock: true, shockDamage: 12,
+      note: "A little blue puffer with yellow spots that crackle. Hit it - with a knife, a bite, " +
+            "anything - and it blows up round as a ball and gives whatever hit it a shock: it hurts, " +
+            "and for a second you cannot move at all.",
+      backColor: C(0.10, 0.36, 0.86), bellyColor: C(0.80, 0.92, 1.0), finColor: C(1.0, 0.90, 0.20),
+      eyeColor: C(1.0, 0.95, 0.30), glow: 0.3, spotColor: C(1.0, 0.92, 0.25),
+      maxHealth: 30, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 3, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.40, width: 0.38, bellyPosition: 0.42, noseSharpness: 0.05,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 7, spots: 16, spotSize: 0.035 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,

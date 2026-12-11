@@ -43,6 +43,8 @@
   const BODY_RADIUS = 0.5;
 
   const _ray = new THREE.Vector3();
+  /** What the controls say while you are stunned: nothing at all. */
+  const STILL = Object.freeze({});
   const _scanEye = new THREE.Vector3();
   const _scanEye2 = new THREE.Vector3();
   const _rayHit = new THREE.Vector3();
@@ -486,6 +488,28 @@
       this.yaw -= dx * sensitivity;
       this.pitch -= dy * sensitivity;
       this.pitch = SL.clamp(this.pitch, -1.5, 1.5);
+    }
+
+    /** An electric shock: no moving at all for `seconds`. */
+    stun(seconds) {
+      if (this.dead || this.invulnerable || (SL.Modes && !SL.Modes.of(this.game).hurt)) return;
+      this.stunned = Math.max(this.stunned || 0, seconds);
+      this.velocity.multiplyScalar(0.1);
+      this.game.hud.toast('Shocked! You can\'t move');
+      const flash = document.getElementById('shockFlash') || (() => {
+        const el = document.createElement('div');
+        el.id = 'shockFlash';
+        el.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:30;'
+          + 'background:radial-gradient(circle, rgba(150,230,255,0) 30%, rgba(120,210,255,0.55) 100%)';
+        document.body.appendChild(el);
+        return el;
+      })();
+      flash.style.transition = 'none';
+      flash.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        flash.style.transition = 'opacity ' + seconds + 's';
+        flash.style.opacity = '0';
+      }));
     }
 
     hurt(damage, source) {
@@ -1098,6 +1122,12 @@
         this.position.addScaledVector(this.velocity, dt);
         this.clampToWorld();
         return;
+      }
+
+      // Shocked: for a moment you cannot move, or do anything else.
+      if (this.stunned > 0) {
+        this.stunned -= dt;
+        input = STILL;
       }
 
       // Riding the rocket home: no steering, just the view.
