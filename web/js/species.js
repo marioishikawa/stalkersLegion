@@ -89,6 +89,18 @@
       schoolSize: 10, groups: 6,
       shape: { length: 0.26, height: 0.26, width: 0.11, noseSharpness: 0.55, tailFork: 0.55, stripes: 4, sideFin: 0.11 }
     }),
+    fish('gluppy', 'Gluppy', 'shallows', 'torpedo', {
+      alsoIn: ['coral', 'kelp'],
+      note: 'A tiny guppy with a huge flowing tail that glows a little - a soft sea-green body and a pink-violet fan of a tail. Little bunches of them drift about the shallows like loose sparks.',
+      // Just over the line where a body is drawn by its own light, with
+      // colours kept soft: a gentle glow, not a lamp.
+      backColor: C(0.30, 0.62, 0.52), bellyColor: C(0.62, 0.86, 0.74), finColor: C(0.78, 0.40, 0.78),
+      eyeColor: C(0.05, 0.05, 0.08), glow: 0.4,
+      maxHealth: 6, cruiseSpeed: 1.2, sprintSpeed: 3.4, turnRate: 3,
+      senseRadius: 8, schoolSize: 6, groups: 2, altitude: 2, wagRate: 9,
+      shape: { length: 0.17, height: 0.24, width: 0.10, noseSharpness: 0.5,
+               tailHeight: 0.75, tailSweep: 0.45, tailFork: 0.05, dorsalFin: 0.2, sideFin: 0.08, eyeSize: 0.07 }
+    }),
     // ---------------------------------------------------------------- Earth
     // These live only in Earth's sea, which you reach by going home.
     fish('clownfish', 'Clownfish', 'coral', 'disc', {
