@@ -1016,6 +1016,58 @@
                dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 7, spots: 16, spotSize: 0.035 }
     }),
 
+    fish('slimefish', 'Slime Fish', 'kelp', 'bulb', {
+      alsoIn: ['shallows', 'plateau'], translucent: true, slimy: true, unkillable: true, stalkerFood: true,
+      note: "Not so much a fish as a lump of green slime that swims, with one floppy slime fin along its back. " +
+            "You can see right through it. Nothing hurts it - a knife goes in one side and out the other and it just " +
+            "wobbles. The one thing that can end it is a stalker, which swallows it whole.",
+      backColor: C(0.30, 0.74, 0.26), bellyColor: C(0.64, 0.96, 0.50), finColor: C(0.46, 0.90, 0.36),
+      eyeColor: C(0.06, 0.16, 0.04), glow: 0.2,
+      maxHealth: 40, cruiseSpeed: 0.9, sprintSpeed: 2.2, turnRate: 1.6,
+      schoolSize: 3, groups: 2, altitude: 2, wagRate: 2.2,
+      shape: { length: 0.55, height: 0.36, width: 0.30, bellyPosition: 0.48, noseSharpness: 0.04,
+               crossSection: 2.0, tailHeight: 0.14, tailSweep: 0.10, tailFork: 0,
+               dorsalFin: 0.32, ventralFin: 0, sideFin: 0, eyeSize: 0.05 }
+    }),
+
+    // --- Puffers: hit one and it blows itself up round, and that is all ---
+    fish('puffer', 'Puffer', 'coral', 'bulb', {
+      alsoIn: ['shallows'], planets: [1, 3], puffs: true,
+      note: "An ordinary puffer fish: speckled tan and cream, slow, a little goggle-eyed. Startle it or hit it " +
+            "and it gulps water and blows up into a round prickly ball until the fright passes.",
+      backColor: C(0.66, 0.56, 0.34), bellyColor: C(0.96, 0.94, 0.86), finColor: C(0.80, 0.66, 0.36),
+      eyeColor: C(0.10, 0.26, 0.20), spotColor: C(0.30, 0.24, 0.14),
+      maxHealth: 26, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 3, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.38, width: 0.36, bellyPosition: 0.44, noseSharpness: 0.06,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 6, spots: 18, spotSize: 0.03 }
+    }),
+    fish('ashpuffer', 'Ash Puffer', 'plateau', 'bulb', {
+      alsoIn: ['boulders'], planets: [2], puffs: true,
+      note: "A grey puffer of the Ash Plateau, sooty on top and pale underneath, with orange eyes. Hit it and it " +
+            "puffs up into a round grey ball - like a lump of ash with spines.",
+      backColor: C(0.42, 0.41, 0.39), bellyColor: C(0.80, 0.78, 0.74), finColor: C(0.56, 0.54, 0.50),
+      eyeColor: C(1.0, 0.50, 0.10), spotColor: C(0.18, 0.17, 0.16),
+      maxHealth: 26, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 0.6, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.38, width: 0.36, bellyPosition: 0.44, noseSharpness: 0.06,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 8, spots: 14, spotSize: 0.03 }
+    }),
+    fish('redpuffer', 'Red Puffer', 'coral', 'bulb', {
+      alsoIn: ['shallows'], planets: [2], puffs: true,
+      note: "A bright red puffer from the Magma Reef with a yellow belly. Hit it and it blows up into a red ball " +
+            "bristling with spines, glowing like a coal, until it calms down.",
+      backColor: C(0.84, 0.12, 0.06), bellyColor: C(1.0, 0.82, 0.30), finColor: C(1.0, 0.40, 0.10),
+      eyeColor: C(0.10, 0.02, 0.02), spotColor: C(0.50, 0.04, 0.02),
+      maxHealth: 26, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 0.8, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.38, width: 0.36, bellyPosition: 0.44, noseSharpness: 0.06,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 8, spots: 12, spotSize: 0.03 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,

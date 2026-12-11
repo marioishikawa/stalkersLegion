@@ -142,6 +142,32 @@
 
     hurt(damage, source) {
       if (this.dead || damage <= 0) return;
+
+      // Slime cannot be cut, stung, shocked or poisoned. It just wobbles. A
+      // stalker is the one thing that ends it: it swallows it whole.
+      if (this.species.unkillable) {
+        const stalker = source && source.species && /stalker|eliterustjaw/.test(source.species.id);
+        if (stalker) {
+          this.dead = true;
+          this.swallowed = true;
+          this.health = 0;
+          if (this.object.parent) this.object.parent.remove(this.object);
+          this.deathTimer = 99;
+          if (this.game.distanceToPlayer(this.position) < 25) this.game.hud.toast('A stalker swallows a Slime Fish whole');
+          return;
+        }
+        this.wobble = 1;
+        if (source) {
+          _tmp.subVectors(this.position, source.position || source).normalize();
+          this.velocity.addScaledVector(_tmp, 1.5);
+        }
+        if (source === this.game.player && this.game.time - (this.slimeNote || -99) > 3) {
+          this.slimeNote = this.game.time;
+          this.game.hud.toast('The knife goes straight through the slime');
+        }
+        return;
+      }
+
       this.health -= damage;
 
       // A Puffpois hit by anything lets go of its poison - once in a while,
@@ -150,6 +176,9 @@
         this.lastPoison = this.game.time;
         SL.Poison.spawn(this.game, this.position);
       }
+
+      // A puffer, hit, blows itself up round.
+      if (this.species.puffs) this.inflated = 4;
 
       // An Elec Puffer, hit by anything, puffs up and shocks whatever hit it.
       if (this.species.shock && source && source !== this && source.species !== this.species
@@ -321,6 +350,14 @@
           this.spark.visible = this.sparkTime > 0;
           this.spark.material.opacity = Math.max(0, this.sparkTime / 0.35) * 0.6;
         }
+      }
+
+      // Slime: always a little wobble in it, and a lot just after it is hit.
+      if (this.species.slimy) {
+        this.wobble = Math.max(0, (this.wobble || 0) - dt * 1.2);
+        const w = 0.06 + this.wobble * 0.28;
+        const t = this.game.time * (5 + this.wobble * 8) + this.swimPhase;
+        this.object.scale.set(1 + Math.sin(t) * w, 1 + Math.sin(t + 2.1) * w, 1 + Math.sin(t + 4.2) * w * 0.6);
       }
 
       // Shocked: it cannot swim for a moment, and just hangs there twitching.
@@ -1191,7 +1228,7 @@
       let closest = null, closestDist = sense * sense;
       for (const fish of this.game.fish) {
         if (fish.dead) continue;
-        if (preyId && fish.species.id !== preyId) continue;
+        if (preyId && fish.species.id !== preyId && !fish.species.stalkerFood) continue;
         const d = fish.position.distanceToSquared(p);
         if (d < closestDist) { closestDist = d; closest = fish; }
       }
