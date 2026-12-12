@@ -825,6 +825,44 @@
         }
       }
 
+      // --- Heating up -------------------------------------------------------------
+      //
+      // A Hot Fish heats up while anything is close to it - you, or a stalker
+      // nosing about - glowing from orange to yellow to nearly white, and it
+      // burns whoever stays near it while it is hot. Left alone, it cools.
+      if (this.species.heats && !this.dead) {
+        const player = this.game.player;
+        const dp = player.dead ? Infinity : player.position.distanceTo(p);
+        let near = dp < 4.5;
+        if (!near) for (const s of this.game.stalkers) {
+          if (!s.dead && !s.underground && s.position.distanceToSquared(p) < 16) { near = true; break; }
+        }
+        this.heat = SL.clamp((this.heat || 0) + (near ? 0.45 : -0.3) * dt, 0, 1);
+        if (this.heat > 0.01 || this.heatGlow) {
+          if (!this.heatGlow) {
+            this.heatGlow = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({
+              color: 0xff6a10, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+            this.heatGlow.scale.set(this.bodyLength * 0.45, this.bodyLength * 0.4, this.bodyLength * 0.7);
+            this.object.add(this.heatGlow);
+          }
+          const h = this.heat;
+          this.heatGlow.visible = h > 0.01;
+          this.heatGlow.material.opacity = h * (0.55 + Math.sin(this.game.time * 9 + this.swimPhase) * 0.1);
+          this.heatGlow.material.color.setRGB(1, 0.35 + h * 0.6, 0.05 + h * h * 0.8);
+        }
+        // The burn: worse the hotter it is and the closer you are.
+        // Gathered up and dealt in small bursts, so it stings rather than
+        // flashing and crying out every frame.
+        if (this.heat > 0.3 && dp < 3.2) {
+          this.burnAcc = (this.burnAcc || 0) + this.heat * 14 * dt * (1.2 - dp / 3.2 * 0.6);
+          if (this.burnAcc >= 3) { player.hurt(this.burnAcc, this); this.burnAcc = 0; }
+          if (this.game.time - (this.burnNote || -99) > 3) {
+            this.burnNote = this.game.time;
+            this.game.hud.toast('Hot! The ' + this.species.name + ' is burning you - get away from it');
+          }
+        }
+      }
+
       // --- Shooting bubbles ------------------------------------------------------
       //
       // Bubbly does it for fun, every few seconds: a spray of bubbles straight

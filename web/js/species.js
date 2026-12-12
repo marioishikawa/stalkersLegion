@@ -1333,6 +1333,18 @@
                spineSegments: 16, radialSegments: 14 }
     }),
 
+    fish('hotfish', 'Hot Fish', 'vents', 'torpedo', {
+      alsoIn: ['shallows', 'coral'], planets: [2], heats: true,
+      note: 'A dark red fish that keeps its heat inside - until something comes near. Then it heats up, glowing orange, ' +
+            'then yellow, then almost white, and anything that stays close gets burned. Back off and it cools down again.',
+      backColor: C(0.56, 0.10, 0.06), bellyColor: C(0.86, 0.36, 0.16), finColor: C(0.96, 0.30, 0.06),
+      eyeColor: C(1.0, 0.80, 0.30),
+      maxHealth: 40, cruiseSpeed: 1.0, sprintSpeed: 2.6, turnRate: 1.6,
+      schoolSize: 2, groups: 1.2, altitude: 2.5, wagRate: 4,
+      shape: { length: 0.55, height: 0.30, width: 0.18, noseSharpness: 0.45, tailFork: 0.4,
+               dorsalFin: 0.16, sideFin: 0.12, backSpikes: 5, eyeSize: 0.05 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
