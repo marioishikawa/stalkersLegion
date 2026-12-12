@@ -895,6 +895,23 @@
       }
     }
 
+    // --- Edges: a ring of sharp stone ridges round the middle ----------------
+    //
+    // Flat blades standing straight out from the body all the way round its
+    // widest part, like the jagged rim of a broken stone.
+    for (let i = 0; i < (S.edges || 0); i++) {
+      const a = (i / S.edges) * Math.PI * 2;
+      const r = ringAt(0.5);
+      const ox = Math.cos(a), oy = Math.sin(a);
+      const x = ox * halfWidths[r] * 0.92, y = oy * halfHeights[r] * 0.92;
+      const len = length * (S.edgeSize || 0.14) * (i % 2 ? 0.75 : 1);
+      addFin(
+        V(x, y, spine[r].z - len * 0.45),
+        V(x, y, spine[r].z + len * 0.45),
+        V(x + ox * len, y + oy * len, spine[r].z),
+        species.finColor);
+    }
+
     // --- Back spikes -----------------------------------------------------------
     for (let i = 0; i < S.backSpikes; i++) {
       const t = SL.lerp(0.25, 0.8, S.backSpikes > 1 ? i / (S.backSpikes - 1) : 0.5);

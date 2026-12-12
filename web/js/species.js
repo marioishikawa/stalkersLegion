@@ -1235,7 +1235,7 @@
       backColor: C(0.98, 0.92, 0.72), bellyColor: C(1.0, 0.98, 0.90), finColor: C(0.12, 0.42, 1.0),
       eyeColor: C(0.04, 0.06, 0.12),
       maxHealth: 14, cruiseSpeed: 1.1, sprintSpeed: 3.0, turnRate: 2.2,
-      schoolSize: 3, groups: 1.2, altitude: 2.5, wagRate: 5,
+      schoolSize: 3, groups: 2.5, altitude: 2.5, wagRate: 5,
       shape: { length: 0.3, height: 0.26, width: 0.12, noseSharpness: 0.3, bellyPosition: 0.4,
                tailHeight: 0.5, tailSweep: 0.3, tailFork: 0.2, dorsalFin: 0.6, sideFin: 0.16,
                eyeSize: 0.075, mouthLine: 0.02, jawLength: 0.08, jawTeeth: false }
@@ -1252,6 +1252,20 @@
       shape: { length: 0.46, height: 0.30, width: 0.26, noseSharpness: 0.1, crossSection: 3.6,
                tailHeight: 0.22, tailSweep: 0.16, tailFork: 0.1, dorsalFin: 0.08, sideFin: 0.12,
                backSpikes: 6, spots: 18, spotSize: 0.05, eyeSize: 0.05 }
+    }),
+
+    fish('roundstone', 'Round Stone', 'boulders', 'torpedo', {
+      alsoIn: ['plateau'], armor: 0.8, stalkerProof: true,
+      note: 'A fish that is a round grey stone with sharp edges: a ball of rock with a jagged rim of stone blades all ' +
+            'the way round its middle, a little tail and two gold eyes. Hard as the Rock Fish, and stalkers leave it alone.',
+      backColor: C(0.44, 0.43, 0.40), bellyColor: C(0.58, 0.56, 0.52), finColor: C(0.30, 0.29, 0.27),
+      eyeColor: C(0.86, 0.66, 0.20), spotColor: C(0.26, 0.25, 0.23),
+      maxHealth: 70, cruiseSpeed: 0.7, sprintSpeed: 2.0, turnRate: 1.6,
+      schoolSize: 2, groups: 1.2, altitude: 2, wagRate: 3,
+      shape: { length: 0.42, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2.4,
+               tailHeight: 0.18, tailSweep: 0.14, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0,
+               edges: 12, edgeSize: 0.16, spots: 14, spotSize: 0.05, eyeSize: 0.06, eyePosition: 0.18,
+               spineSegments: 16, radialSegments: 14 }
     }),
 
     // ------------------------------------------------------------ Boulder Field
