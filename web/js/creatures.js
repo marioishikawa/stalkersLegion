@@ -820,7 +820,7 @@
             // Out of the mouth, which is the nose end of a nose-forward body.
             _look.set(0, 0, this.bodyLength * 0.46).applyQuaternion(this.object.quaternion).add(p);
             SL.Bubbles.puff(this.game, _look, panicking ? SL.randInt(4, 7) : SL.randInt(1, 3),
-              this.bodyLength * 0.16, this.bodyLength * 0.09);
+              this.bodyLength * 0.16, this.species.bubbleSize || this.bodyLength * 0.09);
           }
         }
       }

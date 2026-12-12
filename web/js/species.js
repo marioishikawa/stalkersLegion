@@ -1282,6 +1282,22 @@
                stripes: 1, eyeSize: 0.05 }
     }),
 
+    fish('lavaglooper', 'Lava Glooper', 'vents', 'bulb', {
+      alsoIn: ['coral', 'abyss'], planets: [2],
+      bubbleInterval: [0.25, 0.7], bubbleSize: 0.018,
+      note: 'A fat, slow, round fish that looks like a lump of lava: glowing orange-yellow where it is hot, with dark ' +
+            'cooled crust in patches all over it. It never stops fizzing - a steady trickle of very little bubbles ' +
+            'comes off it wherever it goes. Harmless, however hot it looks.',
+      backColor: C(1.0, 0.36, 0.04), bellyColor: C(1.0, 0.78, 0.22), finColor: C(0.96, 0.20, 0.02),
+      eyeColor: C(1.0, 0.95, 0.60), spotColor: C(0.16, 0.06, 0.04), glow: 0.5,
+      maxHealth: 70, cruiseSpeed: 0.7, sprintSpeed: 1.8, turnRate: 1.0,
+      schoolSize: 2, groups: 1.2, altitude: 2.5, wagRate: 2.2,
+      shape: { length: 0.8, height: 0.44, width: 0.42, bellyPosition: 0.42, noseSharpness: 0.05,
+               crossSection: 2.0, tailHeight: 0.2, tailSweep: 0.14, tailFork: 0.1,
+               dorsalFin: 0.06, sideFin: 0.12, eyeSize: 0.05, spots: 22, spotSize: 0.07,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
