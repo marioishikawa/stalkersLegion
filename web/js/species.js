@@ -1375,6 +1375,21 @@
                jawLength: 0.2, backSpikes: 9, spineSegments: 40, radialSegments: 10 }
     }),
 
+    fish('mantafrog', 'Manta Frog', 'plateau', 'disc', {
+      alsoIn: ['abyss', 'kelp'], tongue: true,
+      note: 'A big green oceanic ray, two and a half metres from wingtip to wingtip, with a wide frog-like mouth. It eats ' +
+            'like a frog, too: it picks out a small fish ahead of it, shoots out a long sticky pink tongue, and reels it ' +
+            'in. Harmless to divers - you are far too big.',
+      backColor: C(0.20, 0.52, 0.22), bellyColor: C(0.78, 0.92, 0.66), finColor: C(0.16, 0.42, 0.18),
+      eyeColor: C(0.90, 0.80, 0.20), spotColor: C(0.10, 0.30, 0.12),
+      maxHealth: 120, cruiseSpeed: 1.6, sprintSpeed: 3.8, turnRate: 1.0,
+      schoolSize: 1, groups: 0.8, altitude: 6, wagRate: 1.4,
+      shape: { length: 1.6, height: 0.08, width: 0.85, bellyPosition: 0.38, noseSharpness: 0.1,
+               crossSection: 1.8, tailHeight: 0.04, tailSweep: 0.5, tailFork: 0,
+               dorsalFin: 0, ventralFin: 0, sideFin: 0, eyeSize: 0.04, eyeRing: true,
+               mouthLine: 0.03, jawLength: 0.12, jawTeeth: false, spots: 16, spotSize: 0.04, spineSegments: 18 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,

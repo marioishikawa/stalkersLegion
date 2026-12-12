@@ -253,6 +253,80 @@
       }
     }
 
+    updateTongue(dt, p) {
+      const game = this.game;
+      if (!this.tongue) {
+        const geo = new THREE.CylinderGeometry(0.035, 0.05, 1, 6, 1);
+        geo.translate(0, 0.5, 0);
+        this.tongue = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xe86a8a }));
+        this.tongue.visible = false;
+        game.addToWorld(this.tongue);
+        this.tongueTimer = SL.randRange(2, 6);
+        this.tonguePhase = null;
+      }
+      const mouth = _ahead.set(0, 0, this.bodyLength * 0.42).applyQuaternion(this.object.quaternion).add(p);
+      const prey = this.tonguePrey;
+      if (!this.tonguePhase) {
+        this.tongue.visible = false;
+        this.tongueTimer -= dt;
+        if (this.tongueTimer > 0 || game.distanceToPlayer(p) > 60) return;
+        this.tongueTimer = SL.randRange(3, 7);
+        // Something small, in front, within reach of the tongue.
+        _look.set(0, 0, 1).applyQuaternion(this.object.quaternion);
+        let best = null, bd = 8 * 8;
+        for (const f of game.fish) {
+          if (f === this || f.dead || f.bodyLength > 0.5 || f.species.leviathan || f.species.unkillable
+            || f.species.armor || f.species.tongue || f.caught) continue;
+          _tmp.subVectors(f.position, mouth);
+          const d = _tmp.lengthSq();
+          if (d > bd || _tmp.normalize().dot(_look) < 0.3) continue;
+          bd = d; best = f;
+        }
+        if (!best) return;
+        this.tonguePrey = best;
+        best.caught = true;
+        this.tonguePhase = 'out';
+        this.tongueT = 0;
+        this.jawOpen = 1;
+        return;
+      }
+      this.tongueT += dt;
+      if (!prey || prey.dead && !prey.caught) { this.tonguePhase = null; this.tonguePrey = null; return; }
+      _tmp.subVectors(prey.position, mouth);
+      const reach = _tmp.length();
+      let length;
+      if (this.tonguePhase === 'out') {
+        length = reach * Math.min(1, this.tongueT / 0.22);
+        if (this.tongueT >= 0.22) { this.tonguePhase = 'back'; this.tongueT = 0; prey.holdStill = true; this.grabbedFrom = reach; }
+      } else {
+        // Reeling it in: the fish comes with the tip of the tongue.
+        length = this.grabbedFrom * Math.max(0, 1 - this.tongueT / 0.4);
+        _tmp.normalize();
+        prey.position.copy(mouth).addScaledVector(_tmp, length);
+        if (this.tongueT >= 0.4) {
+          prey.caught = false;
+          prey.dead = true;
+          prey.health = 0;
+          if (prey.object.parent) prey.object.parent.remove(prey.object);
+          prey.deathTimer = 99;
+          if (game.distanceToPlayer(p) < 25 && game.time - (this.eatNote || -99) > 6) {
+            this.eatNote = game.time;
+            game.hud.toast('A ' + this.species.name + ' snatches a ' + prey.species.name + ' with its tongue');
+          }
+          this.tonguePhase = null;
+          this.tonguePrey = null;
+          this.tongue.visible = false;
+          return;
+        }
+      }
+      _tmp.subVectors(prey.position, mouth).normalize();
+      this.tongue.visible = length > 0.05;
+      this.tongue.position.copy(mouth);
+      this.tongue.quaternion.setFromUnitVectors(_up, _tmp);
+      this.tongue.scale.set(1, Math.max(0.01, length), 1);
+      this.jawOpen = 1;
+    }
+
     /** Blown up round, with a crack of blue light - and whatever hit it gets the shock. */
     shockBack(source) {
       this.inflated = 4;
@@ -637,6 +711,14 @@
 
     updateDeath(dt) {
       this.deathTimer += dt;
+      // Killed mid-catch: the tongue goes, and whatever was on it gets away.
+      if (this.tongue && this.tongue.visible) this.tongue.visible = false;
+      if (this.tonguePrey) {
+        this.tonguePrey.caught = false;
+        this.tonguePrey.holdStill = false;
+        this.tonguePrey = null;
+        this.tonguePhase = null;
+      }
 
       // Roll belly-up and sink, then clean up once out of sight. Something
       // that lived standing up falls on its side instead.
@@ -824,6 +906,13 @@
           }
         }
       }
+
+      // --- The tongue -------------------------------------------------------------
+      //
+      // A Manta Frog eats like a frog: it picks a small fish ahead of it, shoots
+      // out a long sticky tongue, and reels it back into its mouth. Only worth
+      // doing where someone can see it.
+      if (this.species.tongue && !this.dead) this.updateTongue(dt, p);
 
       // --- Heating up -------------------------------------------------------------
       //
