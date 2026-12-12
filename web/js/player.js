@@ -609,7 +609,7 @@
       this.game.audio.swing();
       // Anything quick enough sees the swing coming and gets out of the way.
       this.camera.getWorldDirection(_forward);
-      for (const f of this.game.fish) {
+      for (const f of this.game.nearFish()) {
         if (f.dead || !f.species.dodges) continue;
         _toTarget.subVectors(f.position, this.position);
         const d = _toTarget.length();
@@ -655,7 +655,7 @@
         take(target, pointToSegment(target.position, swingStart, swingEnd), 0.55);
       };
 
-      for (const c of this.game.fish) if (!c.dead) considerCreature(c);
+      for (const c of this.game.nearFish()) if (!c.dead) considerCreature(c);
       for (const c of this.game.stalkers) if (!c.dead) considerCreature(c);
       // Both leviathans were missing from this list, which is why neither of
       // them could be hurt at all.
@@ -749,7 +749,7 @@
         if (dot > bestDot && clearView(eye, creature.position)) { bestDot = dot; best = creature; }
       };
 
-      for (const c of this.game.fish) if (!c.dead) consider(c);
+      for (const c of this.game.nearFish()) if (!c.dead) consider(c);
       for (const c of this.game.stalkers) if (!c.dead) consider(c);
       for (const c of this.game.kings) if (!c.dead) consider(c);
       for (const c of this.game.whales) if (!c.dead) consider(c);
@@ -1076,7 +1076,7 @@
         if (dot > bestDot) { bestDot = dot; this.focusLabel = label; }
       };
 
-      for (const c of this.game.fish) {
+      for (const c of this.game.nearFish()) {
         if (c.dead) continue;
         const small = c.bodyLength <= 0.42 && !c.species.leviathan && c.position.distanceTo(this.position) < 2.4;
         consider(small ? c.species.name + '   [E] catch' : c.species.name, c.position, 14);
@@ -1288,7 +1288,7 @@
         if (typeof creature.startle === 'function') creature.startle(this.position, 2.5);
       };
 
-      for (const c of this.game.fish) resolve(c);
+      for (const c of this.game.nearFish()) resolve(c);
       for (const c of this.game.stalkers) resolve(c);
       for (const c of this.game.kings) resolve(c);
       for (const c of this.game.whales) resolve(c);

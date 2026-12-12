@@ -275,7 +275,7 @@
         // Something small, in front, within reach of the tongue.
         _look.set(0, 0, 1).applyQuaternion(this.object.quaternion);
         let best = null, bd = 8 * 8;
-        for (const f of game.fish) {
+        for (const f of game.nearFish()) {
           if (f === this || f.dead || f.bodyLength > 0.5 || f.species.leviathan || f.species.unkillable
             || f.species.armor || f.species.tongue || f.caught) continue;
           _tmp.subVectors(f.position, mouth);
@@ -1443,7 +1443,11 @@
       if (this.burrow && !this.huntingTrip) { this.enterState('patrol'); return; }
       const preyId = this.burrow && SL.Planet ? SL.Planet.prey : null;
       let closest = null, closestDist = sense * sense;
-      for (const fish of this.game.fish) {
+      // Only worth searching the sea where someone could see the hunt: far
+      // off in the fog it just patrols, and that saves going through every
+      // fish in the sea, several times a second, for every stalker.
+      if (this.game.distanceToPlayer(p) > 90) { this.enterState('patrol'); return; }
+      for (const fish of this.game.nearFish()) {
         if (fish.dead) continue;
         if (preyId && fish.species.id !== preyId && !fish.species.stalkerFood) continue;
         // Not worth the teeth.

@@ -63,7 +63,7 @@
           p.hurt(DIVER_DPS * TICK, null);
           if (!c.warned) { c.warned = true; game.hud.toast('Poison! Swim out of the cloud'); }
         }
-        for (const f of game.fish) {
+        for (const f of game.nearFish()) {
           if (f.dead || f.bodyLength > 1 || f.species.poisonCloud) continue;
           if (f.position.distanceTo(c.mesh.position) < r) f.hurt(FISH_DPS * TICK, null);
         }

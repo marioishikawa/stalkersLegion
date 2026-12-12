@@ -406,6 +406,8 @@
         const patch = SL.buildFloraPatch(instances, game.materials);
         patch.position.set(center.x, 0, center.z);
         patch.userData.flora = true;
+        // Plants never move: worked out once, not every frame.
+        patch.traverse((o) => { o.updateMatrix(); o.matrixAutoUpdate = false; });
         game.addToWorld(patch);
         total += instances.length;
       }

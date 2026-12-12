@@ -172,6 +172,7 @@
       if (SL.Poison) SL.Poison.reset();
       for (const fish of this.fish) fish.object.parent && fish.object.parent.remove(fish.object);
       this.fish.length = 0;
+      this._census = null;
       this.lures = [];
       this.stalkers.length = 0;
       this.scrap.length = 0;
@@ -349,6 +350,30 @@
         this.fishLayer = new THREE.Group();
         this.scene.add(this.fishLayer);
       }
+    }
+
+    /**
+     * The fish near enough to be seen - a few hundred rather than the whole
+     * sea's twenty thousand. Everything the diver does that can only reach a
+     * few metres (bumping, cutting, scanning, the crosshair) looks here.
+     */
+    /**
+     * How many of a species are alive, from a count taken at most every two
+     * seconds - so the nests and the sharks keeping an eye on numbers do not
+     * each go through the whole sea to find out.
+     */
+    countOf(speciesId) {
+      const age = this.time - (this._censusAt || 0);
+      if (!this._census || age < 0 || age > 2) {
+        const c = this._census = {};
+        for (const f of this.fish) if (!f.dead) c[f.species.id] = (c[f.species.id] || 0) + 1;
+        this._censusAt = this.time;
+      }
+      return this._census[speciesId] || 0;
+    }
+
+    nearFish() {
+      return this._nearFish && this.fishLayer ? this._nearFish : this.fish;
     }
 
     distanceToPlayer(position) {
@@ -778,6 +803,8 @@
       crowd.length = 0;
 
       const layer = this.fishLayer;
+      const nearList = this._nearFish || (this._nearFish = []);
+      nearList.length = 0;
       for (const fish of this.fish) {
         const d2 = fish.position.distanceToSquared(playerPos);
         const near = d2 <= NEAR_DISTANCE_SQ;
@@ -795,7 +822,7 @@
 
         if (near || fish.dead) {
           fish.update(dt);
-          if (near && !fish.dead) crowd.push(fish);
+          if (near && !fish.dead) { crowd.push(fish); nearList.push(fish); }
           continue;
         }
 

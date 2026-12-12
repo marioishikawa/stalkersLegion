@@ -144,10 +144,7 @@
       const target = (this.game.startPopulation || {})[preyId()] || 0;
       if (!target) { this.preyHealthy = true; return; }
 
-      let alive = 0;
-      for (const fish of this.game.fish) {
-        if (fish.species.id === preyId() && !fish.dead) alive++;
-      }
+      const alive = this.game.countOf(preyId());
       this.preyHealthy = alive >= target * PREY_FLOOR;
     }
 

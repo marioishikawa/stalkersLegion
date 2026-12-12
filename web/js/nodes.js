@@ -641,10 +641,7 @@
       const target = (this.game.startPopulation || {})[this.species.id] || 0;
       if (!target) { this.hatchTimer = HATCH_IDLE; return; }
 
-      let alive = 0;
-      for (const fish of this.game.fish) {
-        if (fish.species === this.species && !fish.dead) alive++;
-      }
+      const alive = this.game.countOf(this.species.id);
 
       const share = alive / target;
       if (share >= HEALTHY) { this.hatchTimer = HATCH_IDLE; return; }

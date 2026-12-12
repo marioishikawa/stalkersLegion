@@ -111,7 +111,7 @@
     /** The nearest small fish within reach, or null. */
     catchable(p) {
       let best = null, bestD = 2.4;
-      for (const f of this.game.fish) {
+      for (const f of this.game.nearFish()) {
         if (f.dead || f.species.leviathan || f.species.uncatalogued || f.bodyLength > SMALL) continue;
         const d = f.position.distanceTo(p.position);
         if (d < bestD) { bestD = d; best = f; }
