@@ -141,8 +141,38 @@
     onHurt(damage, source) {}
     onDeath(killer) {}
 
+    /**
+     * A Fast Fish, seeing something about to go for it, darts out of the way:
+     * a sudden sideways burst, mostly across the line of the attack. It needs
+     * a moment to be ready again - which is the only time it can be caught.
+     */
+    dodge(from) {
+      if (!this.species.dodges || this.dead || this.game.time < (this.dodgeReadyAt || 0)) return false;
+      this.dodgeReadyAt = this.game.time + 1.0;
+      const at = from && (from.position || from);
+      _tmp.set(Math.random() - 0.5, 0, Math.random() - 0.5);
+      if (at) _tmp.subVectors(this.position, at);
+      _tmp.y = 0;
+      if (_tmp.lengthSq() < 1e-6) _tmp.set(1, 0, 0);
+      _tmp.normalize();
+      const side = Math.random() < 0.5 ? 1 : -1;
+      this.dashVel = (this.dashVel || new THREE.Vector3()).set(-_tmp.z * side, 0.15, _tmp.x * side)
+        .multiplyScalar(0.85).addScaledVector(_tmp, 0.55).normalize().multiplyScalar(11);
+      this.dashTime = 0.25;
+      this.velocity.copy(this.dashVel).setLength(this.species.sprintSpeed);
+      if (from === this.game.player && this.game.time - (this.dodgeNote || -99) > 3) {
+        this.dodgeNote = this.game.time;
+        this.game.hud.toast('Missed - the ' + this.species.name + ' saw it coming');
+      }
+      return true;
+    }
+
     hurt(damage, source) {
       if (this.dead || damage <= 0) return;
+
+      // Something that dodges: mid-dodge it is already gone, and if it is
+      // ready it gets out of the way at the last moment.
+      if (this.species.dodges && ((this.dashTime || 0) > 0 || this.dodge(source))) return;
 
       // Slime cannot be cut, stung, shocked or poisoned. It just wobbles. A
       // stalker is the one thing that ends it: it swallows it whole.
@@ -447,6 +477,11 @@
       }
 
       this.object.position.addScaledVector(this.velocity, dt);
+      // In the middle of a dodge: the burst carries it.
+      if (this.dashTime > 0) {
+        this.dashTime -= dt;
+        this.object.position.addScaledVector(this.dashVel, dt);
+      }
       this.holdOutOfSolids();
 
       // Checked again on the way out. Far-off fish are stepped in catch-up
@@ -1441,6 +1476,13 @@
           }
 
           this.jawOpen = SL.damp(this.jawOpen, distance < 4 ? 1 : 0.2, 5, dt);
+
+          // A fish that dodges sees the lunge coming.
+          if (fish.species.dodges && distance < this.biteReach * 1.8 && fish.dodge(this)) {
+            this.targetFish = null;
+            this.enterState('patrol');
+            return this.steerTo(this.patrolTarget, S.cruiseSpeed);
+          }
 
           if (distance < this.biteReach) {
             // A stalker's bite kills a fish outright.

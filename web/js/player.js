@@ -607,6 +607,14 @@
       this.swingTime = this.swingDuration;
       this.strikeResolved = false;
       this.game.audio.swing();
+      // Anything quick enough sees the swing coming and gets out of the way.
+      this.camera.getWorldDirection(_forward);
+      for (const f of this.game.fish) {
+        if (f.dead || !f.species.dodges) continue;
+        _toTarget.subVectors(f.position, this.position);
+        const d = _toTarget.length();
+        if (d < this.knifeReach + 2 && _toTarget.normalize().dot(_forward) > 0.6) f.dodge(this);
+      }
     }
 
     /** Fired partway through the swing, once per swing. */

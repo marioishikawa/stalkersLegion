@@ -1268,6 +1268,20 @@
                spineSegments: 16, radialSegments: 14 }
     }),
 
+    fish('fastfish', 'Fast Fish', 'shallows', 'arrow', {
+      alsoIn: ['kelp', 'plateau'], dodges: true,
+      note: 'A slim silver-blue streak of a fish, the quickest thing in the sea. It watches everything: the moment ' +
+            'something is about to go for it - a knife, a stalker\'s lunge - it darts sideways out of the way. ' +
+            'It needs a second to be ready again, and that second is the only time anyone ever catches one.',
+      backColor: C(0.30, 0.56, 0.86), bellyColor: C(0.90, 0.94, 0.98), finColor: C(0.60, 0.86, 1.0),
+      eyeColor: C(0.04, 0.05, 0.08),
+      maxHealth: 12, cruiseSpeed: 3.2, sprintSpeed: 9, turnRate: 5,
+      senseRadius: 14, schoolSize: 4, groups: 1.5, altitude: 3, wagRate: 12,
+      shape: { length: 0.36, height: 0.16, width: 0.09, noseSharpness: 0.85, bellyPosition: 0.35,
+               tailHeight: 0.4, tailSweep: 0.35, tailFork: 0.75, dorsalFin: 0.12, sideFin: 0.1,
+               stripes: 1, eyeSize: 0.05 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
