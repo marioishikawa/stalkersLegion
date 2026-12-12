@@ -531,7 +531,7 @@
       note: "A Sphere Fish that makes its own light: a soft cyan ball drifting in the dark over the abyssal plain, like a lost lantern.",
       backColor: C(0.20, 0.80, 0.86), bellyColor: C(0.70, 1.0, 1.0), finColor: C(0.40, 1.0, 0.90),
       eyeColor: C(0.05, 0.04, 0.03),
-      glow: 0.5, maxHealth: 16, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.8, schoolSize: 3, groups: 1, altitude: 6, wagRate: 4,
+      glow: 0.5, maxHealth: 16, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.8, schoolSize: 3, groups: 0.7, altitude: 6, wagRate: 4,
       shape: { length: 0.34, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
                tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
                dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
@@ -567,7 +567,7 @@
       note: "A grey Sphere Fish with orange eyes from the Ash Plateau - a little round lump of ash that swims.",
       backColor: C(0.46, 0.45, 0.43), bellyColor: C(0.82, 0.80, 0.76), finColor: C(0.60, 0.58, 0.54),
       eyeColor: C(1.0, 0.50, 0.10),
-      maxHealth: 16, cruiseSpeed: 1.0, sprintSpeed: 2.4, turnRate: 2.0, schoolSize: 4, groups: 1, altitude: 3, wagRate: 5,
+      maxHealth: 16, cruiseSpeed: 1.0, sprintSpeed: 2.4, turnRate: 2.0, schoolSize: 4, groups: 0.6, altitude: 3, wagRate: 5,
       shape: { length: 0.3, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
                tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
                dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
@@ -1175,10 +1175,10 @@
     }),
     fish('stripetriangle', 'Striped Triangle', 'plateau', 'triangle', {
       alsoIn: ['boulders'],
-      note: 'A black-and-white striped triangle fish from the plateau. The stripes run up and down, so a school of them flickering past is hard to count.',
-      backColor: C(0.10, 0.10, 0.12), bellyColor: C(0.94, 0.94, 0.92), finColor: C(0.94, 0.94, 0.92),
-      schoolSize: 6, groups: 2, altitude: 2.5, wagRate: 6,
-      shape: { length: 0.36, height: 0.44, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, stripes: 5, eyeSize: 0.05 }
+      note: 'A white triangle fish with black stripes, from the plateau. The stripes run up and down, so a school of them flickering past is hard to count.',
+      backColor: C(0.95, 0.95, 0.93), bellyColor: C(1.0, 1.0, 0.98), finColor: C(0.12, 0.12, 0.14),
+      schoolSize: 6, groups: 0.4, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.36, height: 0.44, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, stripes: 6, eyeSize: 0.05 }
     }),
     fish('gianttriangle', 'Giant Triangle', 'abyss', 'triangle', {
       alsoIn: ['trench'],
@@ -1199,7 +1199,7 @@
       alsoIn: ['meadow'], planets: [2],
       note: 'A sulphur-yellow triangle fish with green edges that glows a little, from the Sulphur Caverns of Vireth.',
       backColor: C(0.86, 0.86, 0.12), bellyColor: C(1.0, 1.0, 0.66), finColor: C(0.46, 0.86, 0.22),
-      glow: 0.4, schoolSize: 5, groups: 2, altitude: 2.5, wagRate: 6,
+      glow: 0.4, schoolSize: 5, groups: 0.8, altitude: 2.5, wagRate: 6,
       shape: { length: 0.34, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
     }),
 
