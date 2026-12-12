@@ -1269,7 +1269,7 @@
     }
 
     onHurt(damage, source) {
-      if (SL.Hollows && !this.elite) SL.Hollows.wounded(this, source);
+      if (SL.Hollows && !this.elite && this.species.id === 'stalker') SL.Hollows.wounded(this, source);
       // Badly hurt stalkers break off; otherwise they turn on whoever hit them.
       if (this.health < this.species.maxHealth * 0.25) {
         this.threat = source;
@@ -1343,8 +1343,8 @@
         return;
       }
 
-      // 4. Scrap metal: the obsession.
-      const scrap = SL.Scrap.findNearest(this.game, p, sense * 1.6);
+      // 4. Scrap metal: the obsession - a stalker's, not every eel's.
+      const scrap = this.species.ignoresScrap ? null : SL.Scrap.findNearest(this.game, p, sense * 1.6);
       if (scrap) { this.targetScrap = scrap; this.enterState('seekScrap'); return; }
 
       // 5. Prey - for a rustjaw from the tunnels, only on a hunting trip, and

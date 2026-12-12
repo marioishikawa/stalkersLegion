@@ -244,6 +244,18 @@
       maxHealth: 40, schoolSize: 1, groups: 4, altitude: 1.5, cruiseSpeed: 1.2,
       shape: { length: 1.4, height: 0.1, width: 0.6, crossSection: 3, tailHeight: 0.05, tailFork: 0, sideFin: 0.5, dorsalFin: 0 }
     }),
+    fish('ashray', 'Ash Ray', 'plateau', 'disc', {
+      alsoIn: ['boulders'], planets: [2],
+      note: 'A wide flat ray the colour of ash, pale grey with darker speckles like soot, gliding low over the Ash ' +
+            'Plateau with a long thin whip of a tail. When it settles it all but disappears into the ash. Harmless.',
+      backColor: C(0.52, 0.51, 0.48), bellyColor: C(0.84, 0.82, 0.79), finColor: C(0.42, 0.41, 0.39),
+      eyeColor: C(1.0, 0.50, 0.10), spotColor: C(0.22, 0.21, 0.20),
+      maxHealth: 40, cruiseSpeed: 1.3, sprintSpeed: 3.2, turnRate: 1.3,
+      schoolSize: 2, groups: 1.5, altitude: 1.4, wagRate: 1.8,
+      shape: { length: 1.2, height: 0.05, width: 0.64, bellyPosition: 0.36, noseSharpness: 0.55,
+               crossSection: 1.6, tailHeight: 0.04, tailSweep: 0.62, tailFork: 0,
+               dorsalFin: 0, ventralFin: 0, sideFin: 0, eyeSize: 0.024, spots: 20, spotSize: 0.03, spineSegments: 18 }
+    }),
     fish('ochrefin', 'Ochre Fin', 'coldreef', 'torpedo', {
       planets: [2],
       note: 'A plain, sturdy yellow-brown fish in big schools over the ochre reef, which on Vireth is about as dull as fish get.',
@@ -1343,6 +1355,24 @@
       schoolSize: 2, groups: 2.5, altitude: 2.5, wagRate: 4,
       shape: { length: 0.55, height: 0.30, width: 0.18, noseSharpness: 0.45, tailFork: 0.4,
                dorsalFin: 0.16, sideFin: 0.12, backSpikes: 5, eyeSize: 0.05 }
+    }),
+
+    fish('lavajaw', 'Lava Jaw Eel', 'vents', 'eel', {
+      planets: [2], ignoresScrap: true, groups: 0,
+      note: 'A long black eel crusted like cooled lava, with bright orange cracks glowing in rings all down it, and a ' +
+            'jaw full of teeth that glow like coals. It hunts the Boiling Field and the Smoulder Plain for fish - and ' +
+            'bites anything that comes too close. It has no interest in scrap metal at all.',
+      diet: 'carnivore',
+      backColor: C(0.10, 0.07, 0.06), bellyColor: C(0.36, 0.14, 0.06), finColor: C(1.0, 0.40, 0.06),
+      stripeColor: C(1.0, 0.48, 0.08), eyeColor: C(1.0, 0.86, 0.30), glow: 0.3,
+      maxHealth: 160, cruiseSpeed: 2.4, sprintSpeed: 6.8, turnRate: 2.0,
+      senseRadius: 28, biteDamage: 16, biteInterval: 3, schoolSize: 1, altitude: 3, wagRate: 2.8,
+      shape: { length: 3.0, height: 0.10, width: 0.08, bellyPosition: 0.18, noseSharpness: 0.3,
+               crossSection: 2.2, tailHeight: 0.16, tailSweep: 0.2, tailFork: 0.2,
+               dorsalFin: 0.08, ventralFin: 0.04, sideFin: 0.08, eyeSize: 0.02,
+               stripes: 9, boldStripes: true, hiddenTeeth: true,
+               toothColors: [[1.0, 0.80, 0.30], [1.0, 0.56, 0.12], [1.0, 0.92, 0.50]],
+               jawLength: 0.2, backSpikes: 9, spineSegments: 40, radialSegments: 10 }
     }),
 
     // ------------------------------------------------------------ Boulder Field

@@ -313,6 +313,7 @@
       }
       // The caves the rustjaws live in, and what lives in them with them.
       if (SL.Hollows) SL.Hollows.populate(this);
+      this.spawnLavaJaws();
       // Last of all, so it draws nothing the rest of the world was seeded with.
       if (SL.OctoCoral) SL.OctoCoral.place(this);
 
@@ -421,6 +422,26 @@
       document.getElementById('completionScreen').classList.add('is-visible');
       this.updateCursor();
       this.audio.craft();
+    }
+
+    /** Vireth's Lava Jaw Eels: hunters of the hot places, placed after everything else. */
+    spawnLavaJaws() {
+      const species = SL.Species.byId.lavajaw;
+      if (!species || !SL.Planet || !SL.Planet.onVireth) return;
+      for (const id of ['vents', 'abyss', 'coral']) {
+        const biome = SL.Biomes.byId[id];
+        if (!biome) continue;
+        const n = id === 'vents' ? 8 : 4;
+        for (let i = 0; i < n; i++) {
+          const pt = SL.Biomes.randomPointIn(biome);
+          if (!pt) continue;
+          const y = SL.Biomes.floorHeightAt(pt.x, pt.z) + 4;
+          if (y > SL.WATER_LEVEL - 3) continue;
+          const eel = new SL.Stalker(this, species, pt.x, y, pt.z);
+          eel.territory.set(pt.x, y, pt.z);
+          this.stalkers.push(eel);
+        }
+      }
     }
 
     spawnWormstalker() {
