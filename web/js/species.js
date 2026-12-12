@@ -1071,10 +1071,12 @@
     fish('groffer', 'Groffer', 'kelp', 'bulb', {
       alsoIn: ['shallows', 'plateau'], grows: true, maxGrowth: 2,
       note: "A chubby purple fish with orange fins that gets bigger every time it is hit - a size bigger with " +
-            "each one, up to three times what it started as. Leave it alone and it slowly shrinks back down to normal.",
+            "each one, up to three times what it started as. Leave it alone and it slowly shrinks back down to normal. " +
+            "It has an enormous amount of health - you will not kill it, so do not try.",
       backColor: C(0.46, 0.24, 0.62), bellyColor: C(0.86, 0.74, 0.92), finColor: C(0.98, 0.56, 0.18),
       eyeColor: C(0.06, 0.04, 0.08), spotColor: C(0.30, 0.12, 0.44),
-      maxHealth: 120, cruiseSpeed: 1.0, sprintSpeed: 2.6, turnRate: 1.4,
+      // A huge amount of health: it is there to grow, not to be killed.
+      maxHealth: 50000, cruiseSpeed: 1.0, sprintSpeed: 2.6, turnRate: 1.4,
       schoolSize: 2, groups: 1.5, altitude: 3, wagRate: 3,
       shape: { length: 0.5, height: 0.36, width: 0.26, bellyPosition: 0.44, noseSharpness: 0.2,
                tailHeight: 0.3, tailSweep: 0.2, tailFork: 0.3, dorsalFin: 0.14, sideFin: 0.14,
