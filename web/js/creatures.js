@@ -779,6 +779,26 @@
         }
       }
 
+      // --- Shooting bubbles ------------------------------------------------------
+      //
+      // Bubbly does it for fun, every few seconds: a spray of bubbles straight
+      // out ahead of it - at you, if you are close. They do nothing to anyone.
+      if (this.species.shootsBubbles && !this.dead && SL.Bubbles) {
+        this.shootTimer = (this.shootTimer === undefined ? SL.randRange(0, 3) : this.shootTimer) - dt;
+        const d = this.game.distanceToPlayer(p);
+        if (this.shootTimer <= 0 && d < 40) {
+          this.shootTimer = SL.randRange(1.4, 3.2);
+          const player = this.game.player;
+          _look.set(0, 0, 1).applyQuaternion(this.object.quaternion);
+          if (d < 7 && !player.dead) _look.subVectors(player.position, p).normalize();
+          const mouth = _ahead.copy(p).addScaledVector(_look, this.bodyLength * 0.5);
+          SL.Bubbles.puff(this.game, mouth, SL.randInt(7, 12), this.bodyLength * 0.06,
+            this.bodyLength * 0.07, _look.multiplyScalar(5));
+          this.jawOpen = 1;
+        }
+        this.jawOpen = SL.damp(this.jawOpen, 0, 3, dt);
+      }
+
       // --- Breathing ----------------------------------------------------------
       //
       // An air breather that is running out of air stops caring about anything

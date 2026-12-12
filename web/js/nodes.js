@@ -403,6 +403,13 @@
       this.life += dt;
       const p = this.object.position;
 
+      // Shot out of something: carried on by the push it was given, which the
+      // water soon takes off it.
+      if (this.vel) {
+        p.addScaledVector(this.vel, dt);
+        this.vel.multiplyScalar(Math.exp(-2.2 * dt));
+      }
+
       // Bubbles accelerate as they rise and swell as the pressure drops.
       this.rise = Math.min(this.rise + dt * 0.35, 2.4);
       p.y += this.rise * dt;
@@ -417,17 +424,24 @@
 
   SL.Bubbles = {
     /** A burst of bubbles out of a point. Silently does nothing once capped. */
-    puff(game, position, count, spread, radius) {
+    puff(game, position, count, spread, radius, velocity) {
       spread = spread || 0.12;
       radius = radius || 0.035;
 
       for (let i = 0; i < count; i++) {
         if (game.bubbles.length >= BUBBLE_LIMIT) return;
-        game.bubbles.push(new Bubble(game,
+        const b = new Bubble(game,
           position.x + SL.randRange(-spread, spread),
           position.y + SL.randRange(-spread * 0.5, spread),
           position.z + SL.randRange(-spread, spread),
-          radius * SL.randRange(0.6, 1.5)));
+          radius * SL.randRange(0.6, 1.5));
+        // Fired, not just let go: each one a little off the line and a little
+        // slower or faster, so a shot comes out as a spray.
+        if (velocity) {
+          b.vel = velocity.clone().multiplyScalar(SL.randRange(0.6, 1.2));
+          b.vel.x += SL.randRange(-0.5, 0.5); b.vel.y += SL.randRange(-0.3, 0.5); b.vel.z += SL.randRange(-0.5, 0.5);
+        }
+        game.bubbles.push(b);
       }
     }
   };

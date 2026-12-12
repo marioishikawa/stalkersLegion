@@ -1227,6 +1227,20 @@
                spineSegments: 44, radialSegments: 10 }
     }),
 
+    fish('bubbly', 'Bubbly', 'shallows', 'torpedo', {
+      alsoIn: ['coral'], shootsBubbles: true,
+      note: 'A little cream-coloured fish with a huge blue fin along its back, like a sail. It loves shooting bubbles: ' +
+            'every few seconds it puffs a spray of them out ahead of it - and if you swim up close, it shoots them at you. ' +
+            'They do not hurt at all.',
+      backColor: C(0.98, 0.92, 0.72), bellyColor: C(1.0, 0.98, 0.90), finColor: C(0.12, 0.42, 1.0),
+      eyeColor: C(0.04, 0.06, 0.12),
+      maxHealth: 14, cruiseSpeed: 1.1, sprintSpeed: 3.0, turnRate: 2.2,
+      schoolSize: 3, groups: 1.2, altitude: 2.5, wagRate: 5,
+      shape: { length: 0.3, height: 0.26, width: 0.12, noseSharpness: 0.3, bellyPosition: 0.4,
+               tailHeight: 0.5, tailSweep: 0.3, tailFork: 0.2, dorsalFin: 0.6, sideFin: 0.16,
+               eyeSize: 0.075, mouthLine: 0.02, jawLength: 0.08, jawTeeth: false }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
