@@ -1241,6 +1241,19 @@
                eyeSize: 0.075, mouthLine: 0.02, jawLength: 0.08, jawTeeth: false }
     }),
 
+    fish('rockfish', 'Rock Fish', 'boulders', 'boxy', {
+      alsoIn: ['plateau', 'coral'], armor: 0.8, stalkerProof: true,
+      note: 'A lumpy grey fish that looks exactly like a stone, rough skin and all. It is hard as one too: a knife ' +
+            'barely chips it, and stalkers do not bother hunting it - the ones that have tried broke their teeth.',
+      backColor: C(0.40, 0.39, 0.36), bellyColor: C(0.56, 0.54, 0.50), finColor: C(0.32, 0.31, 0.29),
+      eyeColor: C(0.80, 0.62, 0.20), spotColor: C(0.24, 0.23, 0.21),
+      maxHealth: 60, cruiseSpeed: 0.8, sprintSpeed: 2.2, turnRate: 1.4,
+      schoolSize: 2, groups: 1.5, altitude: 1.4, wagRate: 2.5,
+      shape: { length: 0.46, height: 0.30, width: 0.26, noseSharpness: 0.1, crossSection: 3.6,
+               tailHeight: 0.22, tailSweep: 0.16, tailFork: 0.1, dorsalFin: 0.08, sideFin: 0.12,
+               backSpikes: 6, spots: 18, spotSize: 0.05, eyeSize: 0.05 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,

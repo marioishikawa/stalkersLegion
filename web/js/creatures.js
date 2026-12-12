@@ -169,6 +169,17 @@
         return;
       }
 
+      // Hard as stone: a Rock Fish takes a fraction of any hit - and a stalker's
+      // bite, nothing at all.
+      if (this.species.armor) {
+        if (this.species.stalkerProof && source && source.species && /stalker|eliterustjaw/.test(source.species.id)) return;
+        damage *= 1 - this.species.armor;
+        if (source === this.game.player && this.game.time - (this.clangNote || -99) > 3) {
+          this.clangNote = this.game.time;
+          this.game.hud.toast('Clang! The ' + this.species.name + ' is hard as stone');
+        }
+      }
+
       this.health -= damage;
 
       // A Puffpois hit by anything lets go of its poison - once in a while,
@@ -1271,6 +1282,8 @@
       for (const fish of this.game.fish) {
         if (fish.dead) continue;
         if (preyId && fish.species.id !== preyId && !fish.species.stalkerFood) continue;
+        // Not worth the teeth.
+        if (fish.species.stalkerProof) continue;
         const d = fish.position.distanceToSquared(p);
         if (d < closestDist) { closestDist = d; closest = fish; }
       }
