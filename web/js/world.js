@@ -456,7 +456,9 @@
    * drawn nor stepped at full rate, so what this really sets is how many fish
    * are near you, not how many exist.
    */
-  const POPULATION = 1.35;
+  // The sea had grown to over thirty thousand fish as species were added, and
+  // most of the frame went on them. Fewer, evenly across every species.
+  const POPULATION = 0.8;
 
   /**
    * The sea floor a biome covers, in square metres.

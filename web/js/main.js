@@ -10,6 +10,7 @@
   /** The three fish update tiers: full rate, quarter rate, sixteenth rate. */
   const NEAR_DISTANCE_SQ = CULL_DISTANCE * CULL_DISTANCE;
   const MID_DISTANCE_SQ = (CULL_DISTANCE * 2.6) * (CULL_DISTANCE * 2.6);
+  const FAR_DISTANCE_SQ = 300 * 300;
 
   /** Frame rate below which the renderer drops resolution to keep input snappy. */
   const TARGET_FPS = 48;
@@ -304,6 +305,7 @@
       if (SL.Earth && SL.Planet && SL.Planet.onEarth) SL.Earth.enter(this, true);
 
       SL.World.spawnCreatures(this);
+      this.detachFish();
       // The rustjaws' tunnels, round wherever they were placed - then, on
       // Legion, the Wormstalker that lives in them.
       if (SL.Burrows) {
@@ -327,6 +329,26 @@
       console.log('[Rustjaw Legion] ocean generated in ' + this.stats.ms + 'ms:',
         this.stats.fish + ' fish,', this.stats.stalkers + ' stalkers,',
         this.stats.scrap + ' scrap,', plants + ' plants');
+    }
+
+    /**
+     * Takes every fish out of the scene. They are put back, a few at a time,
+     * as they come near enough to see (see the fish loop in update).
+     *
+     * The renderer walks the whole scene every frame working out where every
+     * object is - visible or not - and with tens of thousands of fish, each
+     * several meshes, that walk was costing more than drawing the picture.
+     * Done in one sweep, not one removal at a time, which would be slow.
+     */
+    detachFish() {
+      const fishObjects = new Set(this.fish.map((f) => f.object));
+      const kids = this.worldGroup.children;
+      this.worldGroup.children = kids.filter((o) => !fishObjects.has(o));
+      for (const o of fishObjects) o.parent = null;
+      if (!this.fishLayer) {
+        this.fishLayer = new THREE.Group();
+        this.scene.add(this.fishLayer);
+      }
     }
 
     distanceToPlayer(position) {
@@ -755,10 +777,17 @@
       const crowd = this._crowd || (this._crowd = []);
       crowd.length = 0;
 
+      const layer = this.fishLayer;
       for (const fish of this.fish) {
         const d2 = fish.position.distanceToSquared(playerPos);
         const near = d2 <= NEAR_DISTANCE_SQ;
-        fish.object.visible = near;
+        // In the scene only while near enough to be seen.
+        const obj = fish.object;
+        if (layer && !fish.dead) {
+          if (near) { if (obj.parent !== layer) layer.add(obj); }
+          else if (obj.parent) obj.parent.remove(obj);
+        }
+        obj.visible = near;
         // Close enough for the expensive parts of avoidance to be worth doing:
         // the middle tier rather than the near one, so nothing pops out of a
         // rock as you swim up to it.
@@ -773,12 +802,15 @@
         if (d2 <= MID_DISTANCE_SQ) {
           if ((this.frame & 3) !== 0) continue;
           fish.update(dt * 4);
-        } else {
+        } else if (d2 <= FAR_DISTANCE_SQ) {
           if ((this.frame & 15) !== 0) continue;
           // Capped, because a long step and a fast fish is how something ends
           // up on the wrong side of a seamount.
           fish.update(Math.min(dt * 16, 0.4));
         }
+        // Further still, it waits where it is until you come within 300 m:
+        // a fish idling in its territory far past the fog looks exactly like
+        // one swimming about in it.
       }
 
       // Stalkers always think - one hunting you from out in the murk is the point.
