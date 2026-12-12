@@ -79,6 +79,7 @@
     uniform sampler2D tScene;
     uniform sampler2D tBloom;
     uniform float uBloom;
+    uniform float uExposure;
     uniform float uVignette;
     uniform float uSaturation;
     uniform float uContrast;
@@ -87,6 +88,8 @@
     void main() {
       vec3 c = texture2D(tScene, vUv).rgb;
       c += texture2D(tBloom, vUv).rgb * uBloom;
+      // Brought down overall: the lit materials and the glow together came out too bright.
+      c *= uExposure;
       // A touch richer and a touch more contrast, round the middle grey.
       float l = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(vec3(l), c, uSaturation);
@@ -189,11 +192,11 @@
         sceneRT: target(w, h, game, true),
         a: target(qw, qh, game, false),
         b: target(qw, qh, game, false),
-        bright: mat(BRIGHT_FRAG, { tScene: { value: null }, uThreshold: { value: 0.6 } }),
+        bright: mat(BRIGHT_FRAG, { tScene: { value: null }, uThreshold: { value: 0.78 } }),
         blur: mat(BLUR_FRAG, { tInput: { value: null }, uStep: { value: new THREE.Vector2() } }),
         final: mat(FINAL_FRAG, {
-          tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.85 },
-          uVignette: { value: 0.32 }, uSaturation: { value: 1.12 }, uContrast: { value: 1.06 }, uTime: { value: 0 }
+          tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.4 }, uExposure: { value: 0.86 },
+          uVignette: { value: 0.32 }, uSaturation: { value: 1.08 }, uContrast: { value: 1.04 }, uTime: { value: 0 }
         }),
         quadScene: scene
       };
@@ -250,6 +253,8 @@
       const cam = game.camera;
       // Keep the rim the colour of the water you are in.
       rim.uRim.value.copy(game.scene.fog.color).multiplyScalar(2.2).addScalar(0.06);
+      // The new materials catch the sun's net on the sand much more strongly; softened to match.
+      if (SL.Light && SL.Light.uniforms) SL.Light.uniforms.uCaustic.value = this.high ? 0.2 : 0.32;
       if (this.high) {
         if (!this.snow) this.buildSnow();
         const under = cam.getWorldPosition(_v).y < SL.WATER_LEVEL;
