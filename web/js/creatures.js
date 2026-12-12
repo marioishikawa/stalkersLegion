@@ -50,7 +50,8 @@
       this.object = new THREE.Group();
       this.object.position.set(x, y, z);
 
-      const material = species.translucent
+      const material = species.slimy && game.materials.slime ? game.materials.slime
+        : species.translucent
         ? (species.glow > 0.35 ? game.materials.jellyGlow : game.materials.jelly)
         : (species.glow > 0.35 ? game.materials.glow : game.materials.surface);
 

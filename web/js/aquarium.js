@@ -78,7 +78,8 @@
         if (!species) return;
         const built = SL.buildBody(species);
         const mesh = new THREE.Group();
-        const material = species.translucent ? this.game.materials.jelly : this.game.materials.surface;
+        const material = species.slimy && this.game.materials.slime ? this.game.materials.slime
+          : species.translucent ? this.game.materials.jelly : this.game.materials.surface;
         mesh.add(new THREE.Mesh(built.segments[0].geometry, material));
         const tail = new THREE.Mesh(built.tail, material);
         tail.position.copy(built.tailPivot);

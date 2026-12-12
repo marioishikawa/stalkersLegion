@@ -108,6 +108,13 @@
           vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.6,
           depthWrite: false
         }),
+        // Slime: thinner than a jelly - mostly see-through - and wet, with
+        // sharp bright highlights where the light catches it, and a faint
+        // green of its own so it never goes dead grey in the dark.
+        slime: new THREE.MeshPhongMaterial({
+          vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.38,
+          depthWrite: false, shininess: 120, specular: 0xeaffe0, emissive: 0x0c2a08
+        }),
         // The same, glowing, for the deep one that makes its own light.
         jellyGlow: new THREE.MeshBasicMaterial({
           vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.75,

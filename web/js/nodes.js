@@ -517,14 +517,22 @@
       if (slimy) {
         const goo = new SL.MeshData();
         const green = species.backColor.clone().lerp(new THREE.Color(0.7, 1, 0.5), 0.25);
-        SL.Geo.sphere(goo, 0, 0, 0, this.radius * 0.95, 12, green);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2 + SL.randRange(-0.3, 0.3);
-          SL.Geo.sphere(goo, Math.cos(a) * this.radius * 0.9, 0.05, Math.sin(a) * this.radius * 0.9,
-            this.radius * SL.randRange(0.25, 0.38), 8, green);
+        // A lumpy, uneven pool rather than one smooth lid: a big soft middle,
+        // tongues of it slumped over the stones, and beads of it here and there.
+        SL.Geo.sphere(goo, 0, 0, 0, this.radius * 0.95, 14, green);
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2 + SL.randRange(-0.3, 0.3);
+          const r = this.radius * SL.randRange(0.55, 1.0);
+          SL.Geo.sphere(goo, Math.cos(a) * r, SL.randRange(0, 0.15), Math.sin(a) * r,
+            this.radius * SL.randRange(0.18, 0.36), 9, green);
+        }
+        for (let i = 0; i < 7; i++) {
+          const a = SL.random() * Math.PI * 2, r = this.radius * SL.randRange(0.9, 1.25);
+          SL.Geo.sphere(goo, Math.cos(a) * r, SL.randRange(0.2, 0.55), Math.sin(a) * r,
+            this.radius * SL.randRange(0.06, 0.12), 7, green);
         }
         goo.computeNormals();
-        this.goo = new THREE.Mesh(goo.toGeometry(), game.materials.jelly);
+        this.goo = new THREE.Mesh(goo.toGeometry(), game.materials.slime || game.materials.jelly);
         this.goo.scale.set(1, 0.32, 1);
         this.goo.position.y = 0.02;
         this.object.add(this.goo);
