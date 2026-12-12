@@ -123,8 +123,20 @@
         })
       };
 
+      // The High / Low look, which decides which lit materials are used.
+      if (SL.Graphics) SL.Graphics.setup(this);
       // Sunlight under the water: caustics on everything lit, and sun shafts.
       if (SL.Light) SL.Light.attach(this);
+      const gfxButton = document.getElementById('graphicsButton');
+      if (gfxButton && SL.Graphics) {
+        const label = () => { gfxButton.textContent = 'Graphics: ' + (SL.Graphics.high ? 'High' : 'Low'); };
+        label();
+        gfxButton.addEventListener('click', () => {
+          SL.Graphics.set(SL.Graphics.high ? 'low' : 'high');
+          label();
+          this.audio.click();
+        });
+      }
 
       // 'pointerlock' is the good path. Some embeddings (an iframe without the
       // pointer-lock permission, for one) refuse it, and without a fallback the
@@ -1012,7 +1024,8 @@
       this.measurePerformance(dt);
 
       if (dt > 0) this.update(dt);
-      this.renderer.render(this.scene, this.camera);
+      if (SL.Graphics) SL.Graphics.render(this);
+      else this.renderer.render(this.scene, this.camera);
     }
 
     /**

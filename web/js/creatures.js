@@ -53,7 +53,7 @@
       const material = species.slimy && game.materials.slime ? game.materials.slime
         : species.translucent
         ? (species.glow > 0.35 ? game.materials.jellyGlow : game.materials.jelly)
-        : (species.glow > 0.35 ? game.materials.glow : game.materials.surface);
+        : (species.glow > 0.35 ? game.materials.glow : (game.materials.skin || game.materials.surface));
 
       // Most bodies are a single mesh. A serpentine one comes back as a chain
       // of links, each parented to the one ahead of it, so yawing a joint

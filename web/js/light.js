@@ -66,15 +66,16 @@
   `;
 
   /** Teaches a lit material to draw caustics. */
-  function addCaustics(material) {
+  function addCaustics(material, extra) {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
+      if (extra) Object.assign(shader.uniforms, extra.uniforms);
       shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace(
         '#include <project_vertex>', '#include <project_vertex>' + VERTEX_BODY);
-      shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader.replace(
-        '#include <fog_fragment>', FRAGMENT_BODY + '\n#include <fog_fragment>');
+      shader.fragmentShader = FRAGMENT_HEAD + (extra ? extra.head : '') + shader.fragmentShader.replace(
+        '#include <fog_fragment>', FRAGMENT_BODY + (extra ? extra.body : '') + '\n#include <fog_fragment>');
     };
-    material.customProgramCacheKey = () => 'caustics';
+    material.customProgramCacheKey = () => 'caustics' + (extra ? '-skin' : '') + material.type;
     material.needsUpdate = true;
   }
 
@@ -110,7 +111,16 @@
 
     attach(game) {
       this.game = game;
-      addCaustics(game.materials.surface);
+      // Every lit look gets the sunlight - both of the Graphics setting's, so
+      // switching between them keeps it.
+      const G = SL.Graphics;
+      if (G && G.highSet) {
+        addCaustics(G.low.surface);
+        addCaustics(G.highSet.surface);
+        addCaustics(G.highSet.skin, G.skinExtras());
+      } else {
+        addCaustics(game.materials.surface);
+      }
       addCaustics(game.materials.jelly);
       uniforms.uSea.value = SL.WATER_LEVEL;
 
