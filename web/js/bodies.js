@@ -629,7 +629,7 @@
     const halfWidths = [];
     const halfHeights = [];
     const ringColors = [];
-    const dark = species.backColor.clone().multiplyScalar(0.25);
+    const dark = species.stripeColor || species.backColor.clone().multiplyScalar(0.25);
 
     for (let ring = 0; ring < rings; ring++) {
       const t = ring / (rings - 1);
@@ -644,7 +644,9 @@
       halfHeights.push(maxHalfHeight * h * nose);
 
       // Stripes darken bands of rings.
-      const stripe = S.stripes > 0 ? Math.pow(Math.abs(Math.sin(t * Math.PI * S.stripes)), 6) : 0;
+      // Bold stripes are half and half, with crisp edges, like a zebra's.
+      const band = Math.abs(Math.sin(t * Math.PI * S.stripes));
+      const stripe = S.stripes > 0 ? (S.boldStripes ? SL.smoothstep((band - 0.62) / 0.12) : Math.pow(band, 6)) : 0;
       ringColors.push(species.backColor.clone().lerp(dark, stripe));
     }
 

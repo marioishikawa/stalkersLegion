@@ -1203,6 +1203,18 @@
       shape: { length: 0.34, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
     }),
 
+    fish('zebrafish', 'Zebra Fish', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'coral'],
+      note: 'A little white fish with bold black stripes all the way down it, exactly like a zebra. Schools of them ' +
+            'flash past in the shallows, and the stripes make it hard to tell where one fish ends and the next begins.',
+      backColor: C(0.97, 0.97, 0.95), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.08, 0.08, 0.09),
+      stripeColor: C(0.05, 0.05, 0.06), eyeColor: C(0.04, 0.04, 0.05),
+      schoolSize: 7, groups: 2, altitude: 2.5, wagRate: 7,
+      shape: { length: 0.32, height: 0.26, width: 0.11, noseSharpness: 0.55, tailFork: 0.5,
+               dorsalFin: 0.14, sideFin: 0.1, stripes: 7, boldStripes: true, eyeSize: 0.055,
+               spineSegments: 44, radialSegments: 10 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
