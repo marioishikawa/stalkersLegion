@@ -270,7 +270,8 @@
         this.tongue.visible = false;
         this.tongueTimer -= dt;
         if (this.tongueTimer > 0 || game.distanceToPlayer(p) > 60) return;
-        this.tongueTimer = SL.randRange(3, 7);
+        // Nothing in reach: look again in a moment rather than giving up for long.
+        this.tongueTimer = 1;
         // Something small, in front, within reach of the tongue.
         _look.set(0, 0, 1).applyQuaternion(this.object.quaternion);
         let best = null, bd = 8 * 8;
@@ -279,10 +280,11 @@
             || f.species.armor || f.species.tongue || f.caught) continue;
           _tmp.subVectors(f.position, mouth);
           const d = _tmp.lengthSq();
-          if (d > bd || _tmp.normalize().dot(_look) < 0.3) continue;
+          if (d > bd || _tmp.normalize().dot(_look) < -0.2) continue;
           bd = d; best = f;
         }
         if (!best) return;
+        this.tongueTimer = SL.randRange(3, 7);
         this.tonguePrey = best;
         best.caught = true;
         this.tonguePhase = 'out';
