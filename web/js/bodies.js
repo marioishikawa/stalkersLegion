@@ -620,7 +620,9 @@
     // Teeth that only show when the mouth opens, for the species that want it.
     const teethMesh = new MeshData();
 
-    const rings = SL.clamp(S.spineSegments, 5, 40);
+    // Smoother than they were: four in ten more rings along the body, and the
+    // same again round it, so curves read as curves rather than as facets.
+    const rings = SL.clamp(Math.round(S.spineSegments * 1.4), 8, 48);
     const length = Math.max(0.04, S.length);
     const maxHalfHeight = length * Math.max(0.01, S.height);
     const maxHalfWidth = length * Math.max(0.01, S.width);
@@ -660,7 +662,7 @@
     // and the loft caps both ends of each, so the joints stay closed however
     // far they bend.
     const pieceCount = SL.clamp(Math.round(S.bodySegments || 1), 1, 16);
-    const radial = SL.clamp(S.radialSegments, 5, 24);
+    const radial = SL.clamp(Math.round(S.radialSegments * 1.4), 8, 24);
     const pieces = [];
 
     if (pieceCount === 1) {
@@ -939,7 +941,11 @@
           addSphere(ex * 0.97, ey, spine[r].z, eyeRadius * 1.45, 7,
             new THREE.Color(0.92, 0.90, 0.84));
         }
-        addSphere(ex, ey, spine[r].z, eyeRadius, 7, species.eyeColor);
+        addSphere(ex, ey, spine[r].z, eyeRadius, 9, species.eyeColor);
+        // A glint: a speck of reflected light up and forward in each eye,
+        // which is most of what makes an animal look alive rather than made.
+        addSphere(ex + side * eyeRadius * 0.55, ey + eyeRadius * 0.42, spine[r].z + eyeRadius * 0.42,
+          eyeRadius * 0.3, 5, new THREE.Color(1, 1, 1));
       }
     }
 

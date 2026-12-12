@@ -131,8 +131,9 @@
       vec3 p = mod(position + drift - uCam + uBox * 0.5, uBox) - uBox * 0.5 + uCam;
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       float dist = -mv.z;
-      vFade = smoothstep(uBox * 0.5, uBox * 0.15, dist) * smoothstep(0.2, 1.2, dist);
-      gl_PointSize = uScale * (0.6 + aSeed * 0.8) / max(dist, 0.1);
+      // Gone right in front of the mask, where a speck would be a blurry blob.
+      vFade = smoothstep(uBox * 0.5, uBox * 0.15, dist) * smoothstep(1.2, 3.0, dist);
+      gl_PointSize = min(uScale * (0.6 + aSeed * 0.8) / max(dist, 0.1), uScale * 0.09);
       gl_Position = projectionMatrix * mv;
     }
   `;
@@ -188,7 +189,7 @@
         sceneRT: target(w, h, game, true),
         a: target(qw, qh, game, false),
         b: target(qw, qh, game, false),
-        bright: mat(BRIGHT_FRAG, { tScene: { value: null }, uThreshold: { value: 0.72 } }),
+        bright: mat(BRIGHT_FRAG, { tScene: { value: null }, uThreshold: { value: 0.6 } }),
         blur: mat(BLUR_FRAG, { tInput: { value: null }, uStep: { value: new THREE.Vector2() } }),
         final: mat(FINAL_FRAG, {
           tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.85 },
