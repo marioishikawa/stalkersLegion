@@ -180,6 +180,11 @@
 
       // A puffer, hit, blows itself up round.
       if (this.species.puffs) this.inflated = 4;
+      // A Groffer, hit, grows - a size bigger each time, up to its limit.
+      if (this.species.grows) {
+        this.growth = Math.min(this.species.maxGrowth || 2, (this.growth || 0) + 0.35);
+        this.growWait = 4;
+      }
 
       // An Elec Puffer, hit by anything, puffs up and shocks whatever hit it.
       if (this.species.shock && source && source !== this && source.species !== this.species
@@ -355,6 +360,18 @@
           this.spark.visible = this.sparkTime > 0;
           this.spark.material.opacity = Math.max(0, this.sparkTime / 0.35) * 0.6;
         }
+      }
+
+      // A Groffer: grown by its hits, and shrinking back once they stop.
+      if (this.species.grows && this.growth) {
+        this.growWait = Math.max(0, (this.growWait || 0) - dt);
+        if (this.growWait <= 0) this.growth = Math.max(0, this.growth - 0.12 * dt);
+        this.growScale = SL.damp(this.growScale || 1, 1 + this.growth, 6, dt);
+        this.object.scale.setScalar(this.growScale);
+      } else if (this.species.grows && this.growScale && this.growScale !== 1) {
+        this.growScale = SL.damp(this.growScale, 1, 6, dt);
+        if (Math.abs(this.growScale - 1) < 0.002) this.growScale = 1;
+        this.object.scale.setScalar(this.growScale);
       }
 
       // Slime: always a little wobble in it, and a lot just after it is hit.
