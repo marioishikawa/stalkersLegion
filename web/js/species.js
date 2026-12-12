@@ -1215,6 +1215,18 @@
                spineSegments: 44, radialSegments: 10 }
     }),
 
+    fish('ashzebra', 'Ash Zebra Fish', 'plateau', 'torpedo', {
+      alsoIn: ['boulders'], planets: [2],
+      note: 'The Zebra Fish of Vireth: ash grey instead of white, but with the same bold black stripes all the way down, ' +
+            'and orange eyes. Schools of them flicker over the Ash Plateau like smoke with stripes in it.',
+      backColor: C(0.60, 0.59, 0.56), bellyColor: C(0.80, 0.78, 0.75), finColor: C(0.08, 0.08, 0.09),
+      stripeColor: C(0.05, 0.05, 0.06), eyeColor: C(1.0, 0.50, 0.10),
+      schoolSize: 7, groups: 0.6, altitude: 2.5, wagRate: 7,
+      shape: { length: 0.32, height: 0.26, width: 0.11, noseSharpness: 0.55, tailFork: 0.5,
+               dorsalFin: 0.14, sideFin: 0.1, stripes: 7, boldStripes: true, eyeSize: 0.055,
+               spineSegments: 44, radialSegments: 10 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
