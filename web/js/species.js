@@ -501,6 +501,80 @@
                eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
                spineSegments: 16, radialSegments: 14 }
     }),
+    // --- More Sphere Fish: the same perfect ball, in other colours and sizes.
+    fish('bluesphere', 'Blue Sphere', 'kelp', 'torpedo', {
+      alsoIn: ['farkelp'],
+      note: "A Sphere Fish in deep blue with a white belly, bobbing slowly through the kelp forest in little groups.",
+      backColor: C(0.12, 0.34, 0.86), bellyColor: C(0.80, 0.90, 1.0), finColor: C(0.30, 0.62, 1.0),
+      eyeColor: C(0.05, 0.04, 0.03),
+      maxHealth: 16, cruiseSpeed: 1.0, sprintSpeed: 2.4, turnRate: 2.0, schoolSize: 4, groups: 2, altitude: 3, wagRate: 5,
+      shape: { length: 0.32, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
+               tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
+               dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
+               eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+    fish('spottedsphere', 'Spotted Sphere', 'coral', 'torpedo', {
+      alsoIn: ['shallows'],
+      note: "A white Sphere Fish covered in black spots, round the reefs. It looks like a little floating ball of dice.",
+      backColor: C(0.94, 0.94, 0.90), bellyColor: C(1.0, 1.0, 0.98), finColor: C(0.20, 0.20, 0.22),
+      eyeColor: C(0.05, 0.04, 0.03),
+      spotColor: C(0.06, 0.06, 0.08), maxHealth: 16, cruiseSpeed: 1.0, sprintSpeed: 2.4, turnRate: 2.0, schoolSize: 4, groups: 2, altitude: 3, wagRate: 5,
+      shape: { length: 0.3, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
+               tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
+               dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
+               eyeSize: 0.075, eyeRing: true, eyePosition: 0.16, spots: 14, spotSize: 0.05,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+    fish('glowsphere', 'Glow Sphere', 'abyss', 'torpedo', {
+      alsoIn: ['trench'],
+      note: "A Sphere Fish that makes its own light: a soft cyan ball drifting in the dark over the abyssal plain, like a lost lantern.",
+      backColor: C(0.20, 0.80, 0.86), bellyColor: C(0.70, 1.0, 1.0), finColor: C(0.40, 1.0, 0.90),
+      eyeColor: C(0.05, 0.04, 0.03),
+      glow: 0.5, maxHealth: 16, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.8, schoolSize: 3, groups: 1, altitude: 6, wagRate: 4,
+      shape: { length: 0.34, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
+               tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
+               dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
+               eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+    fish('giantsphere', 'Giant Sphere', 'plateau', 'torpedo', {
+      alsoIn: ['boulders'],
+      note: "A Sphere Fish a metre and a half across - a great orange ball rolling slowly through the water over the plateau. Still harmless. Still round.",
+      backColor: C(0.92, 0.50, 0.14), bellyColor: C(1.0, 0.86, 0.60), finColor: C(0.96, 0.36, 0.10),
+      eyeColor: C(0.05, 0.04, 0.03),
+      maxHealth: 90, cruiseSpeed: 1.0, sprintSpeed: 2.2, turnRate: 1.2, schoolSize: 1, groups: 0.4, altitude: 5, wagRate: 2.5,
+      shape: { length: 1.5, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
+               tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
+               dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
+               eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+    fish('embersphere', 'Ember Sphere', 'shallows', 'torpedo', {
+      alsoIn: ['kelp'], planets: [2],
+      note: "The Sphere Fish of Vireth: a glowing red-orange ball, like a hot coal with a tail, over the ember flats.",
+      backColor: C(0.94, 0.24, 0.06), bellyColor: C(1.0, 0.72, 0.30), finColor: C(1.0, 0.86, 0.20),
+      eyeColor: C(0.05, 0.04, 0.03),
+      glow: 0.3, maxHealth: 16, cruiseSpeed: 1.0, sprintSpeed: 2.4, turnRate: 2.0, schoolSize: 4, groups: 2, altitude: 3, wagRate: 5,
+      shape: { length: 0.3, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
+               tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
+               dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
+               eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+    fish('ashsphere', 'Ash Sphere', 'plateau', 'torpedo', {
+      alsoIn: ['boulders'], planets: [2],
+      note: "A grey Sphere Fish with orange eyes from the Ash Plateau - a little round lump of ash that swims.",
+      backColor: C(0.46, 0.45, 0.43), bellyColor: C(0.82, 0.80, 0.76), finColor: C(0.60, 0.58, 0.54),
+      eyeColor: C(1.0, 0.50, 0.10),
+      maxHealth: 16, cruiseSpeed: 1.0, sprintSpeed: 2.4, turnRate: 2.0, schoolSize: 4, groups: 1, altitude: 3, wagRate: 5,
+      shape: { length: 0.3, height: 0.5, width: 0.5, bellyPosition: 0.5, noseSharpness: 0, crossSection: 2,
+               tailHeight: 0.16, tailSweep: 0.14, tailFork: 0.3,
+               dorsalFin: 0.07, ventralFin: 0.05, sideFin: 0.09,
+               eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               spineSegments: 16, radialSegments: 14 }
+    }),
+
     fish('bubblepeep', 'Bubblepeep', 'shallows', 'bulb', {
       alsoIn: ['islet'],
       note: "Round, slow and comically wide-eyed. Bumps into things.",
@@ -1081,6 +1155,52 @@
       shape: { length: 0.5, height: 0.36, width: 0.26, bellyPosition: 0.44, noseSharpness: 0.2,
                tailHeight: 0.3, tailSweep: 0.2, tailFork: 0.3, dorsalFin: 0.14, sideFin: 0.14,
                eyeSize: 0.07, spots: 8, spotSize: 0.04 }
+    }),
+
+    // --- Triangle fish: a sharp point at the front, flat as a blade, and the
+    //     back end the full height of the fish. Several kinds.
+    fish('trianglefish', 'Triangle Fish', 'shallows', 'triangle', {
+      alsoIn: ['coral'],
+      note: 'A flat yellow fish shaped exactly like a triangle: a sharp point at the front and a straight back edge. Little schools of them flick about the shallows like thrown darts.',
+      backColor: C(0.96, 0.82, 0.14), bellyColor: C(1.0, 0.96, 0.66), finColor: C(1.0, 0.66, 0.10),
+      schoolSize: 5, groups: 2, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.34, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
+    }),
+    fish('bluetriangle', 'Blue Triangle', 'kelp', 'triangle', {
+      alsoIn: ['farkelp'],
+      note: 'The kelp forest\'s triangle fish: deep blue with a pale edge, a little bigger, darting between the fronds in pairs.',
+      backColor: C(0.10, 0.30, 0.80), bellyColor: C(0.70, 0.86, 1.0), finColor: C(0.30, 0.60, 1.0),
+      schoolSize: 4, groups: 2, altitude: 3, wagRate: 5,
+      shape: { length: 0.44, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
+    }),
+    fish('stripetriangle', 'Striped Triangle', 'plateau', 'triangle', {
+      alsoIn: ['boulders'],
+      note: 'A black-and-white striped triangle fish from the plateau. The stripes run up and down, so a school of them flickering past is hard to count.',
+      backColor: C(0.10, 0.10, 0.12), bellyColor: C(0.94, 0.94, 0.92), finColor: C(0.94, 0.94, 0.92),
+      schoolSize: 6, groups: 2, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.36, height: 0.44, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, stripes: 5, eyeSize: 0.05 }
+    }),
+    fish('gianttriangle', 'Giant Triangle', 'abyss', 'triangle', {
+      alsoIn: ['trench'],
+      note: 'A triangle fish two and a half metres long, dark violet with a faint glow along its back edge, gliding slowly over the abyssal plain on its own.',
+      backColor: C(0.22, 0.10, 0.36), bellyColor: C(0.56, 0.40, 0.78), finColor: C(0.70, 0.46, 1.0),
+      glow: 0.25, maxHealth: 140, cruiseSpeed: 1.4, sprintSpeed: 3.6, turnRate: 1.0,
+      schoolSize: 1, groups: 0.5, altitude: 8, wagRate: 2,
+      shape: { length: 2.5, height: 0.42, width: 0.06, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.03, spineSegments: 18 }
+    }),
+    fish('embertriangle', 'Ember Triangle', 'shallows', 'triangle', {
+      alsoIn: ['coral'], planets: [2],
+      note: 'Vireth\'s triangle fish: orange shading to red at the back edge, like the tip of a flame, in quick little schools over the ember flats.',
+      backColor: C(0.96, 0.34, 0.06), bellyColor: C(1.0, 0.78, 0.36), finColor: C(0.86, 0.10, 0.04),
+      schoolSize: 5, groups: 2, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.36, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
+    }),
+    fish('sulphurtriangle', 'Sulphur Triangle', 'crystal', 'triangle', {
+      alsoIn: ['meadow'], planets: [2],
+      note: 'A sulphur-yellow triangle fish with green edges that glows a little, from the Sulphur Caverns of Vireth.',
+      backColor: C(0.86, 0.86, 0.12), bellyColor: C(1.0, 1.0, 0.66), finColor: C(0.46, 0.86, 0.22),
+      glow: 0.4, schoolSize: 5, groups: 2, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.34, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
     }),
 
     // ------------------------------------------------------------ Boulder Field

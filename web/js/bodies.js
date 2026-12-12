@@ -72,6 +72,14 @@
         h = w * 0.95;
         break;
 
+      case 'triangle':
+        // A triangle seen side on: a sharp point at the nose, straight edges
+        // opening out to the full height at the back, then a quick step down
+        // to the tail. Flat, like a blade on its edge.
+        h = t <= peak ? t / peak : SL.lerp(1, 0.18, (t - peak) / (1 - peak));
+        w = t <= peak ? 0.3 + 0.7 * (t / peak) : SL.lerp(1, 0.25, (t - peak) / (1 - peak));
+        break;
+
       case 'shrimp':
         // A crustacean: heavy head and thorax, a narrowing abdomen, then a
         // slight flare where the tail fan attaches.
