@@ -113,6 +113,29 @@
       shape: { length: 0.16, height: 0.22, width: 0.09, noseSharpness: 0.5,
                tailHeight: 1.25, tailSweep: 0.75, tailFork: 0.04, dorsalFin: 0.42, sideFin: 0.1, eyeSize: 0.07 }
     }),
+    fish('ashtuppy', 'Ash Tuppy', 'plateau', 'torpedo', {
+      alsoIn: ['boulders'], planets: [2],
+      note: 'The Tuppy of Vireth\'s Ash Plateau: a little ash-grey guppy with orange eyes, trailing a huge smoky-grey ' +
+            'fan of a tail, edged darker, like a wisp of smoke with a fish on the front.',
+      backColor: C(0.56, 0.55, 0.52), bellyColor: C(0.80, 0.78, 0.75), finColor: C(0.36, 0.35, 0.33),
+      eyeColor: C(1.0, 0.50, 0.10),
+      maxHealth: 6, cruiseSpeed: 0.9, sprintSpeed: 2.8, turnRate: 2.6,
+      senseRadius: 8, schoolSize: 5, groups: 0.5, altitude: 2, wagRate: 7,
+      shape: { length: 0.16, height: 0.22, width: 0.09, noseSharpness: 0.5,
+               tailHeight: 1.25, tailSweep: 0.75, tailFork: 0.04, dorsalFin: 0.42, sideFin: 0.1, eyeSize: 0.07 }
+    }),
+    fish('firetuppy', 'Fire Tuppy', 'shallows', 'torpedo', {
+      alsoIn: ['coral', 'vents'], planets: [2],
+      note: 'A Tuppy that looks like it is on fire: a glowing yellow body and an enormous tail of orange and red that ' +
+            'flickers like a flame as it swims. It makes its own light, so a school of them over the ember flats is a ' +
+            'little moving fire.',
+      backColor: C(1.0, 0.70, 0.12), bellyColor: C(1.0, 0.92, 0.50), finColor: C(1.0, 0.26, 0.04),
+      eyeColor: C(0.10, 0.02, 0.02), glow: 0.4,
+      maxHealth: 6, cruiseSpeed: 0.9, sprintSpeed: 2.8, turnRate: 2.6,
+      senseRadius: 8, schoolSize: 5, groups: 1.2, altitude: 2, wagRate: 8,
+      shape: { length: 0.16, height: 0.22, width: 0.09, noseSharpness: 0.5,
+               tailHeight: 1.25, tailSweep: 0.75, tailFork: 0.04, dorsalFin: 0.42, sideFin: 0.1, eyeSize: 0.07 }
+    }),
     // ---------------------------------------------------------------- Earth
     // These live only in Earth's sea, which you reach by going home.
     fish('clownfish', 'Clownfish', 'coral', 'disc', {
