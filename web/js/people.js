@@ -16,7 +16,7 @@
 
   const PAY = 200;
   const SHOP = [
-    { id: 'seafins', name: 'Sea Fins', price: 80, blurb: 'Swim speed up to 8' },
+    { id: 'seafins', name: 'Sea Fins', price: 80, blurb: 'Swim speed up to 9.5' },
     { id: 'diversuit', name: 'Diver Suit', price: 120, blurb: 'Take at least 55% less damage' }
   ];
   const BOAT_SPEED = 12;

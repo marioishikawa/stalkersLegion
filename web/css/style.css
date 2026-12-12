@@ -748,6 +748,9 @@ body.is-drag-look:not(.is-cursor-free) #scene { cursor: crosshair; }
 .resource__swatch--gold { background: #f2c230; }
 .resource__swatch--diamond { background: #d3f0fa; }
 .resource__swatch--simyphit { background: #3fe0b0; }
+.resource__swatch--emberite { background: #ff7a1e; }
+.resource__swatch--ashstone { background: #6e6c68; }
+.resource__swatch--sulphur { background: #ecea3a; }
 
 .resource--kit .resource__count { color: var(--kelp); }
 

@@ -19,7 +19,7 @@
         'biomeName', 'focus', 'warning', 'warningText', 'hitMarker', 'damageFlash',
         'deathScreen', 'carryNote', 'hatchNote', 'hint', 'muteNote', 'titaniumCount', 'toothCount',
         'fabricator', 'recipeList', 'toasts', 'lookMode', 'fps', 'worldName',
-        'quartzCount', 'goldCount', 'diamondCount', 'simyphitCount', 'medkitCount', 'resources',
+        'quartzCount', 'goldCount', 'diamondCount', 'simyphitCount', 'emberiteCount', 'ashstoneCount', 'sulphurCount', 'medkitCount', 'resources',
         'beaconCount', 'baitCount', 'repelCount', 'lureCount', 'minimap', 'chartLegend',
         'scan', 'scanFill', 'scanLabel']) {
         this.el[id] = document.getElementById(id);
@@ -90,6 +90,9 @@
       this.el.goldCount.textContent = inventory.gold;
       this.el.diamondCount.textContent = inventory.diamond;
       this.el.simyphitCount.textContent = inventory.simyphit || 0;
+      this.el.emberiteCount.textContent = inventory.emberite || 0;
+      this.el.ashstoneCount.textContent = inventory.ashstone || 0;
+      this.el.sulphurCount.textContent = inventory.sulphur || 0;
       this.el.medkitCount.textContent = SL.Crafting.stacks.medkit;
       this.el.beaconCount.textContent = SL.Crafting.stacks.beacon;
       this.el.baitCount.textContent = SL.Crafting.stacks.bait;

@@ -83,6 +83,34 @@
         return mesh.toGeometry();
       }
     },
+    emberite: {
+      label: 'Emberite',
+      build() {
+        const mesh = new MeshData();
+        Geo.cone(mesh, 0, -0.04, 0, 0.065, 0.2, 6, new THREE.Color(0.6, 0.12, 0.02), new THREE.Color(1.0, 0.8, 0.3));
+        mesh.computeNormals();
+        return mesh.toGeometry();
+      }
+    },
+    ashstone: {
+      label: 'Ashstone',
+      build() {
+        const mesh = new MeshData();
+        Geo.sphere(mesh, 0, 0, 0, 0.08, 6, new THREE.Color(0.42, 0.41, 0.39));
+        Geo.box(mesh, 0.04, 0.03, 0, 0.04, 0.03, 0.05, new THREE.Color(0.24, 0.23, 0.22));
+        mesh.computeNormals();
+        return mesh.toGeometry();
+      }
+    },
+    sulphur: {
+      label: 'Sulphur',
+      build() {
+        const mesh = new MeshData();
+        Geo.cone(mesh, 0, -0.04, 0, 0.06, 0.16, 5, new THREE.Color(0.8, 0.72, 0.1), new THREE.Color(1.0, 1.0, 0.5));
+        mesh.computeNormals();
+        return mesh.toGeometry();
+      }
+    },
     tooth: {
       label: 'Stalker Tooth',
       // A rustjaw's teeth are stained by the metal it chews - greys and

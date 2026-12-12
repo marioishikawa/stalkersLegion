@@ -13,9 +13,9 @@
     {
       id: 'fins',
       name: 'Reinforced Fins',
-      blurb: 'Swim 30% faster. The cheapest way to make the crossing shorter.',
+      blurb: 'Swim speed 4.2 → 6.5. The cheapest way to make the crossing shorter.',
       cost: { titanium: 3 },
-      apply(player) { player.swimSpeed = 5.5; }
+      apply(player) { player.swimSpeed = Math.max(player.swimSpeed, 6.5); }
     },
     {
       id: 'tank2',
@@ -155,10 +155,10 @@
     {
       id: 'simfins',
       name: 'Simyphit Fins',
-      blurb: 'Swim speed 5.5 → 7. Light, stiff and very quick through the water.',
+      blurb: 'Swim speed 6.5 → 8.5. Light, stiff and very quick through the water.',
       cost: { simyphit: 4, titanium: 4 },
       requires: 'fins',
-      apply(player) { player.swimSpeed = 7; }
+      apply(player) { player.swimSpeed = Math.max(player.swimSpeed, 8.5); }
     },
     {
       id: 'deeptank',
@@ -177,16 +177,42 @@
       apply(player) { player.damageResist = 0.8; }
     },
 
+    // --- Vireth's materials: emberite, ashstone and sulphur ---------------------
+    {
+      id: 'emberfins',
+      name: 'Ember Fins',
+      blurb: 'Swim speed up to 11. Fins with glowing emberite in the ribs - the fastest thing you can wear.',
+      cost: { emberite: 5, sulphur: 3, titanium: 4 },
+      requires: 'simfins',
+      apply(player) { player.swimSpeed = Math.max(player.swimSpeed, 11); }
+    },
+    {
+      id: 'asharmour',
+      name: 'Ashstone Armour',
+      blurb: 'Take 88% less damage. Plates of Vireth ashstone, harder than anything else down here.',
+      cost: { ashstone: 8, emberite: 3, titanium: 6 },
+      requires: 'simarmour',
+      apply(player) { player.damageResist = Math.max(player.damageResist, 0.88); }
+    },
+    {
+      id: 'sulphurtank',
+      name: 'Sulphur Tank',
+      blurb: 'Air 600s → 800s. A tank lined with sulphur crystal that holds far more under pressure.',
+      cost: { sulphur: 6, ashstone: 3, gold: 2 },
+      requires: 'deeptank',
+      apply(player) { player.maxOxygen = Math.max(player.maxOxygen, 800); player.oxygen = player.maxOxygen; }
+    },
+
     // --- Bought from the fisherman on Earth, never built --------------------------
     // Last, and as floors rather than settings, so whichever order gear is put
     // back on after a load, the better of two never loses to the worse.
     {
       id: 'seafins',
       name: 'Sea Fins',
-      blurb: 'Bought from the fisherman. Swim speed up to 8.',
+      blurb: 'Bought from the fisherman. Swim speed up to 9.5.',
       cost: {},
       hidden: true,
-      apply(player) { player.swimSpeed = Math.max(player.swimSpeed, 8); }
+      apply(player) { player.swimSpeed = Math.max(player.swimSpeed, 9.5); }
     },
     {
       id: 'diversuit',
@@ -200,7 +226,7 @@
 
   const Crafting = {
     recipes: RECIPES,
-    inventory: { titanium: 0, tooth: 0, quartz: 0, gold: 0, diamond: 0, simyphit: 0 },
+    inventory: { titanium: 0, tooth: 0, quartz: 0, gold: 0, diamond: 0, simyphit: 0, emberite: 0, ashstone: 0, sulphur: 0 },
     /** Consumables held, keyed by recipe stack name. */
     stacks: { medkit: 0, beacon: 0, bait: 0, repel: 0, lure: 0 },
     built: {},
@@ -254,7 +280,7 @@
 
       // And fast, because the map is 800 m across and the point of this is to
       // go and look at it. Double cruise, and a sprint that covers ground.
-      game.player.swimSpeed = 9.4;
+      game.player.swimSpeed = Math.max(game.player.swimSpeed, 12);
       game.player.sprintMultiplier = 2.4;
     },
 

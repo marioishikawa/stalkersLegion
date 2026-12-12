@@ -961,6 +961,7 @@
       spawnSunJelly(game, V.flarebell);
       spawnSeahorseLeviathan(game, V.sunsteed);
       spawnVirethKing(game);
+      scatterVirethOres(game);
       return;
     }
 
@@ -1074,6 +1075,24 @@
    * are unchanged. They are crystals of a different kind - the knife breaks
    * them the same way, they are just harder and give up the green stone.
    */
+  /** Vireth's three materials, each in its own places. Placed last, so the rest of the sea is unchanged. */
+  function scatterVirethOres(game) {
+    const plan = { emberite: ['vents', 'coral'], ashstone: ['plateau', 'boulders'], sulphur: ['crystal', 'meadow'] };
+    for (const kind of Object.keys(plan)) {
+      for (const id of plan[kind]) {
+        const biome = SL.Biomes.byId[id];
+        if (!biome) continue;
+        const n = Math.max(6, Math.round(18 * areaFactorOf(biome)));
+        for (let i = 0; i < n; i++) {
+          const pt = SL.Biomes.randomPointIn(biome);
+          if (!pt || SL.Biomes.biomeAt(pt.x, pt.z) !== biome) continue;
+          if (SL.Biomes.floorHeightAt(pt.x, pt.z) > SL.WATER_LEVEL - 3) continue;
+          game.crystals.push(new SL.Crystal(game, pt.x, pt.z, (SL.random() * 1e9) | 0, kind));
+        }
+      }
+    }
+  }
+
   function scatterSimyphit(game) {
     for (const biome of SL.Biomes.list) {
       const nodes = Math.round((biome.simyphitDensity || 0) * 14 * areaFactorOf(biome));

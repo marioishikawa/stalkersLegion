@@ -28,6 +28,22 @@
       integrity: 120,
       base: new THREE.Color(0.04, 0.34, 0.30),
       tips: [new THREE.Color(0.42, 1.0, 0.74), new THREE.Color(0.60, 0.94, 1.0)]
+    },
+    // Vireth's own: glowing emberite, dark ashstone and bright sulphur.
+    emberite: {
+      integrity: 110, drop: [1, 3],
+      base: new THREE.Color(0.40, 0.06, 0.02),
+      tips: [new THREE.Color(1.0, 0.52, 0.08), new THREE.Color(1.0, 0.86, 0.30)]
+    },
+    ashstone: {
+      integrity: 150, drop: [2, 3],
+      base: new THREE.Color(0.14, 0.13, 0.12),
+      tips: [new THREE.Color(0.46, 0.45, 0.42), new THREE.Color(0.62, 0.60, 0.56)]
+    },
+    sulphur: {
+      integrity: 90, drop: [2, 4],
+      base: new THREE.Color(0.56, 0.48, 0.04),
+      tips: [new THREE.Color(1.0, 0.96, 0.30), new THREE.Color(0.86, 1.0, 0.40)]
     }
   };
 
@@ -87,6 +103,12 @@
       this.game.audio.crystal();
 
       if (this.integrity <= 0) {
+        const K = KINDS[this.kind];
+        if (K.drop) {
+          SL.Pickup.burst(this.game, this.kind, this.position, SL.randInt(K.drop[0], K.drop[1]));
+          this.destroy();
+          return true;
+        }
         if (this.kind === 'simyphit') {
           SL.Pickup.burst(this.game, 'simyphit', this.position, SL.randInt(1, 3));
           this.destroy();
