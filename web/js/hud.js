@@ -90,9 +90,9 @@
       this.el.goldCount.textContent = inventory.gold;
       this.el.diamondCount.textContent = inventory.diamond;
       this.el.simyphitCount.textContent = inventory.simyphit || 0;
-      this.el.emberiteCount.textContent = inventory.emberite || 0;
-      this.el.ashstoneCount.textContent = inventory.ashstone || 0;
-      this.el.sulphurCount.textContent = inventory.sulphur || 0;
+      for (const type of ['emberite', 'ashstone', 'sulphur']) {
+        if (this.el[type + 'Count']) this.el[type + 'Count'].textContent = inventory[type] || 0;
+      }
       this.el.medkitCount.textContent = SL.Crafting.stacks.medkit;
       this.el.beaconCount.textContent = SL.Crafting.stacks.beacon;
       this.el.baitCount.textContent = SL.Crafting.stacks.bait;
