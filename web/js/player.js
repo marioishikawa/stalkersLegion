@@ -714,7 +714,7 @@
         this.game.hud.showHitMarker(wrecked ? 'Nest wrecked' : 'Egg', wrecked);
       } else if (best instanceof SL.Crystal) {
         const broken = best.bite(this.knifeDamage);
-        const name = best.kind === 'simyphit' ? 'Simyphit' : 'Crystal';
+        const name = best.kind === 'quartz' ? 'Crystal' : best.kind.charAt(0).toUpperCase() + best.kind.slice(1);
         this.game.hud.showHitMarker(broken ? name + ' broken' : name, broken);
       } else {
         best.bite(this.knifeDamage, _forward);
@@ -1105,7 +1105,7 @@
       for (const c of this.game.crystals) {
         // Each cluster says what it gives: the green ones are not quartz.
         if (!c.dead) {
-          consider(c.kind === 'simyphit' ? 'Simyphit   [knife] for simyphit' : 'Crystal   [knife] for quartz',
+          consider(c.kind === 'quartz' ? 'Crystal   [knife] for quartz' : (c.kind.charAt(0).toUpperCase() + c.kind.slice(1)) + '   [knife] for ' + c.kind,
             c.position, 12);
         }
       }

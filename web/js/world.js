@@ -1082,7 +1082,8 @@
       for (const id of plan[kind]) {
         const biome = SL.Biomes.byId[id];
         if (!biome) continue;
-        const n = Math.max(6, Math.round(18 * areaFactorOf(biome)));
+        // Enough to find without hunting for it, not so many that a big biome is carpeted.
+        const n = SL.clamp(Math.round(7 * areaFactorOf(biome)), 6, 70);
         for (let i = 0; i < n; i++) {
           const pt = SL.Biomes.randomPointIn(biome);
           if (!pt || SL.Biomes.biomeAt(pt.x, pt.z) !== biome) continue;
