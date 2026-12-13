@@ -1577,6 +1577,23 @@
                spots: 10, spotSize: 0.02, stripes: 1, eyeSize: 0.025, spineSegments: 22 }
     }),
 
+    fish('ashmouth', 'Ash Mouth Eel', 'plateau', 'eel', {
+      planets: [2], ignoresScrap: true, ashCloud: true, groups: 0,
+      note: 'A long ash-grey eel with an enormous black mouth, hunting low over the Ash Plateau. It bites anything that ' +
+            'comes close - and hurt it, and it blows a thick cloud of ash out of that mouth and slips away inside it.',
+      diet: 'carnivore',
+      backColor: C(0.36, 0.35, 0.33), bellyColor: C(0.66, 0.64, 0.60), finColor: C(0.22, 0.21, 0.20),
+      eyeColor: C(1.0, 0.50, 0.10), spotColor: C(0.16, 0.15, 0.14),
+      maxHealth: 140, cruiseSpeed: 2.2, sprintSpeed: 6.2, turnRate: 2.0,
+      senseRadius: 26, biteDamage: 12, biteInterval: 3, schoolSize: 1, altitude: 2, wagRate: 2.6,
+      shape: { length: 2.6, height: 0.11, width: 0.09, bellyPosition: 0.16, noseSharpness: 0.15,
+               crossSection: 2.2, tailHeight: 0.14, tailSweep: 0.2, tailFork: 0.2,
+               dorsalFin: 0.07, ventralFin: 0.04, sideFin: 0.07, eyeSize: 0.02,
+               spots: 18, spotSize: 0.03, hiddenTeeth: true,
+               toothColors: [[0.30, 0.29, 0.27], [0.20, 0.19, 0.18]],
+               jawLength: 0.26, mouthLine: 0.03, backSpikes: 6, spineSegments: 36, radialSegments: 10 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,

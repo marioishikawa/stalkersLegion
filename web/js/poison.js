@@ -23,22 +23,25 @@
       this.clouds = [];
     },
 
-    spawn(game, at) {
+    spawn(game, at, kind) {
       this.game = game;
+      // An ash cloud is thick and grey and hides things, and does no harm.
+      const ash = kind === 'ash';
       const material = new THREE.MeshBasicMaterial({
-        color: 0x8fe04a, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide
+        color: ash ? 0x5a5753 : 0x8fe04a, transparent: true, opacity: ash ? 0.55 : 0.32, depthWrite: false, side: THREE.DoubleSide
       });
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), material);
       mesh.position.copy(at);
       mesh.scale.setScalar(0.3);
       // A lumpier second skin, so it reads as a cloud and not a bubble.
       const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), new THREE.MeshBasicMaterial({
-        color: 0xb8f060, transparent: true, opacity: 0.22, depthWrite: false
+        color: ash ? 0x3a3835 : 0xb8f060, transparent: true, opacity: ash ? 0.45 : 0.22, depthWrite: false
       }));
       mesh.add(inner);
       game.addToWorld(mesh);
-      this.clouds.push({ mesh, inner, age: 0, tick: 0 });
-      if (game.distanceToPlayer(at) < 40) game.hud.toast('The Puffpois lets out a cloud of poison');
+      this.clouds.push({ mesh, inner, age: 0, tick: 0, ash });
+      if (game.distanceToPlayer(at) < 40) game.hud.toast(ash ? 'The Ash Mouth Eel blows out a cloud of ash and vanishes into it'
+        : 'The Puffpois lets out a cloud of poison');
     },
 
     update(dt) {
@@ -51,13 +54,13 @@
         const fade = SL.clamp((LIFE - c.age) / 3, 0, 1);
         const r = RADIUS * (0.3 + 0.7 * grow);
         c.mesh.scale.setScalar(r);
-        c.mesh.material.opacity = 0.32 * fade;
-        c.inner.material.opacity = 0.22 * fade;
+        c.mesh.material.opacity = (c.ash ? 0.55 : 0.32) * fade;
+        c.inner.material.opacity = (c.ash ? 0.45 : 0.22) * fade;
         c.inner.rotation.y += dt * 0.4;
         c.mesh.position.y += dt * 0.15;            // it drifts up, slowly
 
         c.tick -= dt;
-        if (c.tick > 0 || fade <= 0.05) continue;
+        if (c.ash || c.tick > 0 || fade <= 0.05) continue;
         c.tick = TICK;
         if (!p.dead && p.position.distanceTo(c.mesh.position) < r) {
           p.hurt(DIVER_DPS * TICK, null);

@@ -485,12 +485,18 @@
 
     /** Vireth's Lava Jaw Eels: hunters of the hot places, placed after everything else. */
     spawnLavaJaws() {
-      const species = SL.Species.byId.lavajaw;
-      if (!species || !SL.Planet || !SL.Planet.onVireth) return;
-      for (const id of ['vents', 'abyss', 'coral']) {
+      if (!SL.Planet || !SL.Planet.onVireth) return;
+      this.spawnEels(SL.Species.byId.lavajaw, { vents: 8, abyss: 4, coral: 4 });
+      this.spawnEels(SL.Species.byId.ashmouth, { plateau: 8, boulders: 5, kings: 3 });
+    }
+
+    /** Hunting eels, so many to each place. */
+    spawnEels(species, plan) {
+      if (!species) return;
+      for (const id of Object.keys(plan)) {
         const biome = SL.Biomes.byId[id];
         if (!biome) continue;
-        const n = id === 'vents' ? 8 : 4;
+        const n = plan[id];
         for (let i = 0; i < n; i++) {
           const pt = SL.Biomes.randomPointIn(biome);
           if (!pt) continue;

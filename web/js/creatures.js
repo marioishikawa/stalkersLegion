@@ -1379,6 +1379,14 @@
 
     onHurt(damage, source) {
       if (SL.Hollows && !this.elite && this.species.id === 'stalker') SL.Hollows.wounded(this, source);
+      // An Ash Mouth Eel, hurt, blows a cloud of ash out of its mouth and slips away inside it.
+      if (this.species.ashCloud && SL.Poison && this.game.time - (this.lastAsh || -99) > 8) {
+        this.lastAsh = this.game.time;
+        SL.Poison.spawn(this.game, this.position, 'ash');
+        this.threat = source;
+        this.enterState('retreat');
+        return;
+      }
       // Badly hurt stalkers break off; otherwise they turn on whoever hit them.
       if (this.health < this.species.maxHealth * 0.25) {
         this.threat = source;
