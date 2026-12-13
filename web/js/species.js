@@ -561,6 +561,134 @@
                eyeSize: 0.06, eyeRing: true }
     }),
 
+    // --- Vireth, the third shoal -------------------------------------------
+    fish('ashseahorse', 'Ash Seahorse', 'plateau', 'seahorse', {
+      alsoIn: ['boulders'], planets: [2], upright: true,
+      note: 'A grey seahorse speckled like soot, with orange eyes, clinging upright to the ash and almost invisible until it moves.',
+      backColor: C(0.46, 0.45, 0.42), bellyColor: C(0.72, 0.70, 0.66), finColor: C(0.30, 0.29, 0.27),
+      eyeColor: C(1.0, 0.50, 0.10), schoolSize: 2, groups: 1, cruiseSpeed: 0.4, altitude: 1.4,
+      shape: { length: 0.24, belly: 1.1, snout: 0.16, spots: 10, eyeSize: 0.04 }
+    }),
+    fish('embersquid', 'Ember Squid', 'shallows', 'squid', {
+      alsoIn: ['coral'], planets: [2], glow: 0.4,
+      note: 'Little squid that glow like sparks, darting over the Ember Flats in quick bright schools.',
+      backColor: C(1.0, 0.46, 0.10), bellyColor: C(1.0, 0.80, 0.40), finColor: C(1.0, 0.30, 0.06),
+      schoolSize: 6, groups: 1.2, altitude: 3,
+      shape: { length: 0.3, width: 0.08, mantle: 0.45, fins: 0.18, eyeSize: 0.34, spots: 4 }
+    }),
+    fish('magmaclown', 'Magma Clownfish', 'coral', 'disc', {
+      alsoIn: ['tentacles'], planets: [2],
+      note: 'A little orange fish with bold black bands, never far from the tentacles of the Lash Grounds and the Magma Reef.',
+      backColor: C(1.0, 0.40, 0.06), bellyColor: C(1.0, 0.70, 0.30), finColor: C(0.10, 0.04, 0.02),
+      stripeColor: C(0.06, 0.03, 0.02),
+      schoolSize: 3, groups: 1.5, altitude: 1.6, wagRate: 7,
+      shape: { length: 0.16, height: 0.55, width: 0.12, stripes: 3, boldStripes: true, spineSegments: 30, eyeSize: 0.08 }
+    }),
+    fish('cindermoray', 'Cinder Moray', 'boulders', 'eel', {
+      alsoIn: ['vents'], planets: [2],
+      note: 'A thick charcoal-black moray with glowing orange speckles, that pokes its head out between the boulders and gapes. It looks fierce; it eats only shrimp.',
+      backColor: C(0.12, 0.10, 0.09), bellyColor: C(0.30, 0.22, 0.18), finColor: C(0.20, 0.14, 0.12),
+      spotColor: C(1.0, 0.46, 0.10), eyeColor: C(1.0, 0.80, 0.30),
+      maxHealth: 50, cruiseSpeed: 1.0, schoolSize: 1, groups: 1.2, altitude: 1, wagRate: 2.4,
+      shape: { length: 1.3, height: 0.09, width: 0.08, spots: 22, spotSize: 0.02, jawLength: 0.12, mouthLine: 0.02,
+               bodySegments: 6, bodySwing: 0.28, spineSegments: 32, eyeSize: 0.016 }
+    }),
+    fish('flameshrimp', 'Flame Shrimp', 'vents', 'shrimp', {
+      alsoIn: ['coral'], planets: [2], glow: 0.45,
+      note: 'Tiny glowing red shrimp that swarm over the vents of the Boiling Field like a cloud of sparks.',
+      backColor: C(1.0, 0.24, 0.06), bellyColor: C(1.0, 0.62, 0.30), finColor: C(1.0, 0.40, 0.10),
+      schoolSize: 8, groups: 1, altitude: 1,
+      shape: { length: 0.12, height: 0.2, width: 0.1, antennae: 1.4, legPairs: 4, tailFork: 0.2 }
+    }),
+    fish('ochregrouper', 'Ochre Grouper', 'coldreef', 'bulb', {
+      planets: [2],
+      note: 'A big lazy ochre fish with brown blotches, a metre long, hanging in the shade of the Ochre Reef.',
+      backColor: C(0.76, 0.54, 0.20), bellyColor: C(0.94, 0.82, 0.56), finColor: C(0.60, 0.38, 0.14),
+      spotColor: C(0.40, 0.24, 0.10), maxHealth: 80, cruiseSpeed: 0.8, schoolSize: 1, groups: 1, altitude: 2, wagRate: 2.4,
+      shape: { length: 1.0, height: 0.34, width: 0.28, noseSharpness: 0.1, tailFork: 0.1, dorsalFin: 0.14,
+               spots: 16, spotSize: 0.05, jawLength: 0.1, mouthLine: 0.02, eyeSize: 0.03 }
+    }),
+    fish('smokeray', 'Smoke Ray', 'kings', 'disc', {
+      alsoIn: ['abyss'], planets: [2], translucent: true,
+      note: 'A pale grey see-through ray, like a drift of smoke, gliding low over the Cinder Basin.',
+      backColor: C(0.62, 0.60, 0.58), bellyColor: C(0.84, 0.82, 0.80), finColor: C(0.50, 0.48, 0.46),
+      maxHealth: 40, cruiseSpeed: 1.1, schoolSize: 1, groups: 1, altitude: 1.6, wagRate: 1.6,
+      shape: { length: 1.2, height: 0.05, width: 0.64, bellyPosition: 0.36, noseSharpness: 0.55, crossSection: 1.6,
+               tailHeight: 0.04, tailSweep: 0.62, tailFork: 0, dorsalFin: 0, ventralFin: 0, sideFin: 0, eyeSize: 0.024, spineSegments: 18 }
+    }),
+    fish('burntcuda', 'Burnt Barracuda', 'abyss', 'arrow', {
+      alsoIn: ['trench', 'kings'], planets: [2],
+      note: 'A long silver-and-charcoal barracuda, a metre and a half of it, that hangs perfectly still over the Smoulder Plain and then is suddenly somewhere else.',
+      backColor: C(0.22, 0.22, 0.23), bellyColor: C(0.80, 0.80, 0.80), finColor: C(0.16, 0.16, 0.17),
+      maxHealth: 60, cruiseSpeed: 2.2, sprintSpeed: 9, turnRate: 2.6, schoolSize: 3, groups: 0.6, altitude: 6, wagRate: 4,
+      shape: { length: 1.5, height: 0.1, width: 0.07, noseSharpness: 0.9, bellyPosition: 0.4, tailFork: 0.7,
+               jawLength: 0.12, stripes: 6, eyeSize: 0.02, spineSegments: 24 }
+    }),
+    fish('glowtetra', 'Ember Tetra', 'trench', 'torpedo', {
+      alsoIn: ['abyss'], planets: [2], glow: 0.5,
+      note: 'Tiny fish with a glowing orange stripe down each side, in schools that look like a string of lights wandering through the dark of the Burning Trench.',
+      backColor: C(1.0, 0.50, 0.12), bellyColor: C(1.0, 0.80, 0.50), finColor: C(1.0, 0.30, 0.08),
+      schoolSize: 12, groups: 0.8, altitude: 4, wagRate: 10,
+      shape: { length: 0.12, height: 0.24, width: 0.08, tailFork: 0.5, eyeSize: 0.08 }
+    }),
+    fish('pumicefish', 'Pumice Fish', 'plateau', 'bulb', {
+      alsoIn: ['islet'], planets: [2],
+      note: 'A round pale-grey fish full of little holes like a lump of pumice, so light it bobs about near the surface.',
+      backColor: C(0.80, 0.78, 0.74), bellyColor: C(0.92, 0.90, 0.86), finColor: C(0.70, 0.68, 0.64),
+      spotColor: C(0.46, 0.44, 0.40),
+      schoolSize: 3, groups: 0.6, altitude: 14, cruiseSpeed: 0.6, wagRate: 3,
+      shape: { length: 0.34, height: 0.42, width: 0.4, bellyPosition: 0.48, noseSharpness: 0.05, crossSection: 2,
+               tailHeight: 0.18, tailFork: 0.1, spots: 26, spotSize: 0.035, eyeSize: 0.06 }
+    }),
+    fish('saffronshrimp', 'Saffron Shrimp', 'meadow', 'shrimp', {
+      planets: [2],
+      note: 'Little yellow shrimp that hop about the Saffron Meadow in clouds whenever anything swims past.',
+      backColor: C(1.0, 0.82, 0.16), bellyColor: C(1.0, 0.94, 0.60), finColor: C(1.0, 0.60, 0.10),
+      schoolSize: 7, groups: 1, altitude: 0.8,
+      shape: { length: 0.14, height: 0.2, width: 0.1, antennae: 1.2, legPairs: 4, tailFork: 0.2 }
+    }),
+    fish('lashpipe', 'Lash Pipefish', 'tentacles', 'ribbon', {
+      alsoIn: ['coral'], planets: [2],
+      note: 'A thin red pipe of a fish, as long as your arm and as thick as your finger, drifting upright among the tentacles like one of them.',
+      backColor: C(0.84, 0.16, 0.10), bellyColor: C(1.0, 0.56, 0.36), finColor: C(1.0, 0.70, 0.30),
+      cruiseSpeed: 0.4, schoolSize: 2, groups: 1, altitude: 1.5, wagRate: 2,
+      shape: { length: 0.6, height: 0.05, width: 0.04, dorsalFin: 0.04, tailHeight: 0.1, spineSegments: 24, eyeSize: 0.02 }
+    }),
+    fish('sparkpuffer', 'Spark Puffer', 'vents', 'bulb', {
+      alsoIn: ['coral'], planets: [2], shock: true, shockDamage: 12,
+      note: 'Vireth\'s Elec Puffer: orange with crackling yellow spots. Hit it and it blows up round and shocks whatever hit it - it hurts, and for a second you cannot move.',
+      backColor: C(0.96, 0.46, 0.08), bellyColor: C(1.0, 0.86, 0.50), finColor: C(1.0, 0.90, 0.20),
+      eyeColor: C(0.10, 0.06, 0.02), glow: 0.3, spotColor: C(1.0, 0.94, 0.30),
+      maxHealth: 30, cruiseSpeed: 0.8, sprintSpeed: 2.0, schoolSize: 2, groups: 1, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.40, width: 0.38, bellyPosition: 0.42, noseSharpness: 0.05, crossSection: 2.1,
+               tailHeight: 0.18, tailSweep: 0.14, tailFork: 0, dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08,
+               backSpikes: 7, spots: 16, spotSize: 0.035 }
+    }),
+    fish('scorchlion', 'Scorch Lionfish', 'coral', 'torpedo', {
+      alsoIn: ['farkelp'], planets: [2],
+      note: 'A red-and-white striped fish with a crown of long spiny fins fanned out all round it, hanging still on the Magma Reef as if it owns it.',
+      backColor: C(0.94, 0.90, 0.86), bellyColor: C(1.0, 0.96, 0.92), finColor: C(0.86, 0.16, 0.08),
+      stripeColor: C(0.80, 0.12, 0.06),
+      maxHealth: 30, cruiseSpeed: 0.6, schoolSize: 1, groups: 1.2, altitude: 2, wagRate: 3,
+      shape: { length: 0.4, height: 0.3, width: 0.12, stripes: 6, boldStripes: true, dorsalFin: 0.55, ventralFin: 0.35,
+               sideFin: 0.5, backSpikes: 10, spineSegments: 32, eyeSize: 0.05 }
+    }),
+    fish('isleparrot', 'Isle Parrotfish', 'islet', 'torpedo', {
+      alsoIn: ['shallows', 'coral'], planets: [2],
+      note: 'A chunky red-and-gold parrotfish with a beak, crunching away at the rocks round Volcano Isle.',
+      backColor: C(0.90, 0.22, 0.12), bellyColor: C(1.0, 0.80, 0.30), finColor: C(1.0, 0.66, 0.10),
+      schoolSize: 2, groups: 1.2, altitude: 2, wagRate: 5,
+      shape: { length: 0.55, height: 0.3, width: 0.16, noseSharpness: 0.15, tailFork: 0.25, dorsalFin: 0.16,
+               jawLength: 0.06, mouthLine: 0.02, eyeSize: 0.05 }
+    }),
+    fish('flarecoin', 'Flare Coin', 'farkelp', 'disc', {
+      alsoIn: ['meadow', 'kelp'], planets: [2],
+      note: 'A flat round gold fish no bigger than a coin, in big shimmering schools that flash in the light of the Flare Forest.',
+      backColor: C(1.0, 0.80, 0.22), bellyColor: C(1.0, 0.94, 0.66), finColor: C(1.0, 0.60, 0.12),
+      schoolSize: 10, groups: 0.8, altitude: 3, wagRate: 9,
+      shape: { length: 0.1, height: 0.8, width: 0.06, eyeSize: 0.09 }
+    }),
+
     // Vireth's leviathans.
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
