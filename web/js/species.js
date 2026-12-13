@@ -367,12 +367,12 @@
                dorsalFin: 0.14, sideFin: 0.12, stripes: 5, eyeSize: 0.032, spineSegments: 18, radialSegments: 12 }
     }),
     fish('ashfish', 'Ash Fish', 'plateau', 'torpedo', {
-      alsoIn: ['boulders'], planets: [2],
+      alsoIn: ['boulders', 'shallows', 'kings'], planets: [2],
       note: 'A little fish the colour of cold ash, grey all over with a sooty back and two ember-orange eyes. Schools of them hang over the Ash Plateau, where they are almost impossible to see until they move.',
       backColor: C(0.44, 0.43, 0.41), bellyColor: C(0.82, 0.80, 0.77), finColor: C(0.58, 0.56, 0.53),
       eyeColor: C(1.0, 0.48, 0.10), glow: 0.1, spotColor: C(0.12, 0.11, 0.10),
       maxHealth: 12, cruiseSpeed: 1.8, sprintSpeed: 4.6,
-      schoolSize: 9, groups: 0.35, altitude: 2.5, wagRate: 7,
+      schoolSize: 10, groups: 1.0, altitude: 2.5, wagRate: 7,
       shape: { length: 0.38, height: 0.24, width: 0.12, noseSharpness: 0.5, tailFork: 0.5,
                dorsalFin: 0.16, sideFin: 0.1, spots: 10, spotSize: 0.03, eyeSize: 0.06 }
     }),
@@ -533,6 +533,18 @@
       backColor: C(1.0, 0.76, 0.10), bellyColor: C(1.0, 0.94, 0.60), finColor: C(1.0, 0.56, 0.06),
       schoolSize: 2, groups: 2, altitude: 2.5, wagRate: 5,
       shape: { length: 0.3, height: 0.82, width: 0.08, dorsalFin: 0.3, ventralFin: 0.26, eyeSize: 0.06, eyeRing: true }
+    }),
+
+    fish('firefin', 'Fire Fin', 'vents', 'torpedo', {
+      alsoIn: ['shallows', 'coral'], planets: [2], flicker: true,
+      note: 'A dark red fish with enormous fins the colours of a flame - red at the root, orange, then yellow at the tips - ' +
+            'and a glow round it that flickers and dances like real fire. It looks as if it is burning. It is not, and it is harmless.',
+      backColor: C(0.56, 0.06, 0.04), bellyColor: C(0.96, 0.42, 0.10), finColor: C(1.0, 0.62, 0.08),
+      eyeColor: C(1.0, 0.92, 0.50), glow: 0.3,
+      maxHealth: 20, cruiseSpeed: 1.3, sprintSpeed: 3.8, turnRate: 2.4,
+      schoolSize: 3, groups: 1.4, altitude: 3, wagRate: 6,
+      shape: { length: 0.36, height: 0.26, width: 0.11, noseSharpness: 0.5,
+               tailHeight: 0.85, tailSweep: 0.5, tailFork: 0.35, dorsalFin: 0.5, ventralFin: 0.22, sideFin: 0.24, eyeSize: 0.06 }
     }),
 
     // Vireth's leviathans.
