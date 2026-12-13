@@ -372,7 +372,7 @@
       backColor: C(0.44, 0.43, 0.41), bellyColor: C(0.82, 0.80, 0.77), finColor: C(0.58, 0.56, 0.53),
       eyeColor: C(1.0, 0.48, 0.10), glow: 0.1, spotColor: C(0.12, 0.11, 0.10),
       maxHealth: 12, cruiseSpeed: 1.8, sprintSpeed: 4.6,
-      schoolSize: 10, groups: 1.0, altitude: 2.5, wagRate: 7,
+      schoolSize: 10, groups: 2.6, altitude: 2.5, wagRate: 7,
       shape: { length: 0.38, height: 0.24, width: 0.12, noseSharpness: 0.5, tailFork: 0.5,
                dorsalFin: 0.16, sideFin: 0.1, spots: 10, spotSize: 0.03, eyeSize: 0.06 }
     }),
@@ -542,7 +542,7 @@
       backColor: C(0.56, 0.06, 0.04), bellyColor: C(0.96, 0.42, 0.10), finColor: C(1.0, 0.62, 0.08),
       eyeColor: C(1.0, 0.92, 0.50), glow: 0.3,
       maxHealth: 20, cruiseSpeed: 1.3, sprintSpeed: 3.8, turnRate: 2.4,
-      schoolSize: 3, groups: 1.4, altitude: 3, wagRate: 6,
+      schoolSize: 3, groups: 2.5, altitude: 3, wagRate: 6,
       shape: { length: 0.36, height: 0.26, width: 0.11, noseSharpness: 0.5,
                tailHeight: 0.85, tailSweep: 0.5, tailFork: 0.35, dorsalFin: 0.5, ventralFin: 0.22, sideFin: 0.24, eyeSize: 0.06 }
     }),

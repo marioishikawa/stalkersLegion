@@ -924,14 +924,14 @@
         if (!this.flame) {
           this.flame = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({
             color: 0xff7a1a, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
-          this.flame.scale.set(this.bodyLength * 0.55, this.bodyLength * 0.6, this.bodyLength * 0.75);
+          this.flame.scale.set(this.bodyLength * 0.45, this.bodyLength * 0.5, this.bodyLength * 0.65);
           this.object.add(this.flame);
         }
         const t = this.game.time * 11 + this.swimPhase * 3;
         const f = 0.5 + 0.25 * Math.sin(t) + 0.15 * Math.sin(t * 2.7 + 1.3) + 0.1 * Math.sin(t * 5.1);
-        this.flame.material.opacity = 0.14 + f * 0.24;
+        this.flame.material.opacity = 0.07 + f * 0.15;
         this.flame.material.color.setRGB(1, 0.36 + f * 0.3, 0.06 + f * 0.08);
-        this.flame.scale.y = this.bodyLength * (0.52 + f * 0.18);
+        this.flame.scale.y = this.bodyLength * (0.42 + f * 0.16);
       }
 
       // --- Heating up -------------------------------------------------------------
