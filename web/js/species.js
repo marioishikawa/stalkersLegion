@@ -636,7 +636,7 @@
       note: 'A round pale-grey fish full of little holes like a lump of pumice, so light it bobs about near the surface.',
       backColor: C(0.80, 0.78, 0.74), bellyColor: C(0.92, 0.90, 0.86), finColor: C(0.70, 0.68, 0.64),
       spotColor: C(0.46, 0.44, 0.40),
-      schoolSize: 3, groups: 0.6, altitude: 14, cruiseSpeed: 0.6, wagRate: 3,
+      schoolSize: 3, groups: 1.8, altitude: 14, cruiseSpeed: 0.6, wagRate: 3,
       shape: { length: 0.34, height: 0.42, width: 0.4, bellyPosition: 0.48, noseSharpness: 0.05, crossSection: 2,
                tailHeight: 0.18, tailFork: 0.1, spots: 26, spotSize: 0.035, eyeSize: 0.06 }
     }),
@@ -669,7 +669,7 @@
       note: 'A red-and-white striped fish with a crown of long spiny fins fanned out all round it, hanging still on the Magma Reef as if it owns it.',
       backColor: C(0.94, 0.90, 0.86), bellyColor: C(1.0, 0.96, 0.92), finColor: C(0.86, 0.16, 0.08),
       stripeColor: C(0.80, 0.12, 0.06),
-      maxHealth: 30, cruiseSpeed: 0.6, schoolSize: 1, groups: 1.2, altitude: 2, wagRate: 3,
+      maxHealth: 30, cruiseSpeed: 0.6, schoolSize: 1, groups: 3.5, altitude: 2, wagRate: 3,
       shape: { length: 0.4, height: 0.3, width: 0.12, stripes: 6, boldStripes: true, dorsalFin: 0.55, ventralFin: 0.35,
                sideFin: 0.5, backSpikes: 10, spineSegments: 32, eyeSize: 0.05 }
     }),
