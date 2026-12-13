@@ -1549,6 +1549,34 @@
                mouthLine: 0.03, jawLength: 0.12, jawTeeth: false, spots: 16, spotSize: 0.04, spineSegments: 18 }
     }),
 
+    fish('bigfinfast', 'Big Fin Fast Fish', 'plateau', 'arrow', {
+      alsoIn: ['kelp', 'abyss'], dodges: true,
+      note: 'A bigger, faster cousin of the Fast Fish: a metre and a half of sleek blue and silver with a pointed snout ' +
+            'and an enormous spotted sail of a fin along its back, which it raises when it turns. It is the fastest thing ' +
+            'in the sea, and like the Fast Fish it sees an attack coming and is somewhere else before it lands.',
+      backColor: C(0.10, 0.26, 0.62), bellyColor: C(0.86, 0.90, 0.94), finColor: C(0.18, 0.40, 0.90),
+      eyeColor: C(0.04, 0.05, 0.08), spotColor: C(0.10, 0.18, 0.40),
+      maxHealth: 70, cruiseSpeed: 4.2, sprintSpeed: 12, turnRate: 3.2,
+      senseRadius: 18, schoolSize: 2, groups: 0.8, altitude: 5, wagRate: 6,
+      shape: { length: 1.45, height: 0.14, width: 0.08, noseSharpness: 0.95, bellyPosition: 0.35,
+               tailHeight: 0.42, tailSweep: 0.4, tailFork: 0.85, dorsalFin: 0.75, ventralFin: 0.1, sideFin: 0.08,
+               spots: 10, spotSize: 0.02, stripes: 1, eyeSize: 0.025, spineSegments: 22 }
+    }),
+
+    fish('ashfinfast', 'Ash Fin Fast Fish', 'plateau', 'arrow', {
+      alsoIn: ['boulders', 'abyss'], planets: [2], dodges: true,
+      note: 'The Big Fin Fast Fish of Vireth: ash grey all over, with a great charcoal sail of a fin speckled like soot ' +
+            'and two orange eyes. It streaks over the Ash Plateau faster than anything else there, and dodges anything ' +
+            'that tries to catch it.',
+      backColor: C(0.40, 0.39, 0.37), bellyColor: C(0.80, 0.78, 0.75), finColor: C(0.20, 0.19, 0.18),
+      eyeColor: C(1.0, 0.50, 0.10), spotColor: C(0.10, 0.10, 0.09),
+      maxHealth: 70, cruiseSpeed: 4.2, sprintSpeed: 12, turnRate: 3.2,
+      senseRadius: 18, schoolSize: 2, groups: 0.6, altitude: 5, wagRate: 6,
+      shape: { length: 1.45, height: 0.14, width: 0.08, noseSharpness: 0.95, bellyPosition: 0.35,
+               tailHeight: 0.42, tailSweep: 0.4, tailFork: 0.85, dorsalFin: 0.75, ventralFin: 0.1, sideFin: 0.08,
+               spots: 10, spotSize: 0.02, stripes: 1, eyeSize: 0.025, spineSegments: 22 }
+    }),
+
     // ------------------------------------------------------------ Boulder Field
     fish('gulper', 'Stone Gulper', 'boulders', 'bulb', {
       nests: true,
