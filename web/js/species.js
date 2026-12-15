@@ -2701,7 +2701,7 @@
     }),
 
     // ------------------------------------------------------------- The Whale
-    fish('whale', 'Glasswhale Leviathan', 'abyss', 'bulb', {
+    fish('whale', 'Glasswhale Leviathan', 'abyss', 'whale', {
       note: "Eats stalkers whole. Has no concept of a diver as prey, never " +
             "harms one, and cannot be harmed by one - the knife will not land " +
             "on it. The only animal down here that is simply left alone.",
@@ -2709,7 +2709,7 @@
       // The only thing out here that eats stalkers. It has no interest in
       // anything as small as a diver and will never harm one.
       diet: 'whale',
-      backColor: C(0.16, 0.30, 0.46), bellyColor: C(0.72, 0.86, 0.92), finColor: C(0.22, 0.42, 0.58),
+      backColor: C(0.24, 0.42, 0.60), bellyColor: C(0.80, 0.90, 0.95), finColor: C(0.30, 0.50, 0.66),
       eyeColor: C(0.06, 0.10, 0.14), glow: 0.18,
       maxHealth: 2600, cruiseSpeed: 1.8, sprintSpeed: 4.4, turnRate: 0.5,
       senseRadius: 60, biteDamage: 0, biteInterval: 5,

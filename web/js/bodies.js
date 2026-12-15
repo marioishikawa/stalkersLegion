@@ -742,8 +742,180 @@
     };
   }
 
+  /**
+   * A whale: a real one, not a fish with a big head. A long smooth body with a
+   * rounded head, a pale grooved throat, a lower jaw that drops open, long
+   * flippers, a small hooked fin far down the back, and a narrow tail stock
+   * ending in flat flukes that beat up and down, not side to side. Built
+   * facing +z, centred on its middle.
+   */
+  function buildWhale(species) {
+    const S = species.shape;
+    const L = Math.max(1, S.length);
+    const body = new MeshData();
+    const tailMesh = new MeshData();
+    const jawMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const back = species.backColor, belly = species.bellyColor, fin = species.finColor;
+    const dark = back.clone().multiplyScalar(0.45);
+
+    // --- Head and body: [z, half width, half height, centre height] ----------
+    const trunk = [
+      [0.500, 0.020, 0.016, 0.004], [0.485, 0.052, 0.040, 0.008], [0.455, 0.076, 0.062, 0.012],
+      [0.410, 0.094, 0.080, 0.014], [0.340, 0.110, 0.098, 0.012], [0.250, 0.120, 0.108, 0.010],
+      [0.140, 0.118, 0.106, 0.008], [0.030, 0.104, 0.094, 0.008], [-0.070, 0.084, 0.078, 0.010],
+      [-0.150, 0.062, 0.062, 0.012], [-0.200, 0.050, 0.054, 0.012]
+    ];
+    const spine = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) {
+      spine.push(V(0, y, z)); ws.push(w * L); hs.push(h * L);
+      cs.push(back.clone().lerp(dark, SL.clamp((0.3 - z) * 0.4, 0, 0.25)));
+    }
+    Geo.loft(body, spine, ws, hs, cs, 18, 2.2, belly, 0.8);
+
+    /** A point on the skin at height-angle a (0 = straight down) at z. */
+    const at = (z, a, lift) => {
+      let i = 0;
+      while (i < trunk.length - 2 && trunk[i + 1][0] > z) i++;
+      const k = SL.clamp((trunk[i][0] - z) / (trunk[i][0] - trunk[i + 1][0]), 0, 1);
+      const w = SL.lerp(trunk[i][1], trunk[i + 1][1], k), h = SL.lerp(trunk[i][2], trunk[i + 1][2], k);
+      const y = SL.lerp(trunk[i][3], trunk[i + 1][3], k);
+      const m = 1 + (lift || 0.012);
+      return V(Math.sin(a) * w * m, y - Math.cos(a) * h * m, z);
+    };
+
+    // --- Throat grooves: dark pleats down the pale throat --------------------
+    const groove = belly.clone().multiplyScalar(0.62);
+    for (let g = -5; g <= 5; g++) {
+      const a = g * 0.17, d = 0.018;
+      const zs = [0.46, 0.40, 0.33, 0.26, 0.19, 0.12, 0.06];
+      for (let i = 0; i < zs.length - 1; i++) {
+        Geo.quadPoly(body, at(zs[i], a - d), at(zs[i + 1], a - d), at(zs[i + 1], a + d), at(zs[i], a + d), groove, true);
+      }
+    }
+
+    // --- The mouth: a long seam curving back under the eye -------------------
+    for (const side of [1, -1]) {
+      const zs = [0.49, 0.45, 0.40, 0.34, 0.29];
+      const as = [0.5, 0.95, 1.12, 1.2, 1.25];
+      for (let i = 0; i < zs.length - 1; i++) {
+        Geo.quadPoly(body, at(zs[i], side * as[i]), at(zs[i + 1], side * as[i + 1]),
+          at(zs[i + 1], side * (as[i + 1] - 0.05)), at(zs[i], side * (as[i] - 0.05)), dark, true);
+      }
+    }
+
+    // --- Eyes, small and low, just behind the corner of the mouth ------------
+    const eyeR = L * 0.009;
+    for (const side of [1, -1]) {
+      const e = at(0.275, side * 1.42, 0);
+      Geo.sphere(body, e.x * 0.99, e.y, e.z, eyeR * 1.6, 8, belly.clone().lerp(new THREE.Color(1, 1, 1), 0.3));
+      Geo.sphere(body, e.x + side * eyeR * 0.5, e.y, e.z + eyeR * 0.2, eyeR, 8, species.eyeColor);
+      Geo.sphere(body, e.x + side * eyeR * 1.1, e.y + eyeR * 0.45, e.z + eyeR * 0.6, eyeR * 0.3, 5, new THREE.Color(1, 1, 1));
+    }
+
+    // --- Blowholes on top of the head -----------------------------------------
+    for (const side of [1, -1]) {
+      const b = at(0.36, Math.PI - side * 0.07, 0);
+      Geo.sphere(body, b.x, b.y, b.z, L * 0.008, 6, dark.clone().multiplyScalar(0.4));
+    }
+
+    // --- Glassy knobs on the head and back: what gives it its name ------------
+    const glassC = new THREE.Color(0.70, 0.92, 1.0);
+    for (let i = 0; i < 26; i++) {
+      const z = SL.lerp(0.44, -0.12, ((i * 0.618034) % 1));
+      const a = Math.PI + ((i * 0.7548777 + 0.2) % 1 - 0.5) * 2.6;
+      const q = at(z, a, -0.01);
+      Geo.sphere(body, q.x, q.y, q.z, L * (0.006 + (i % 3) * 0.002), 6, glassC);
+    }
+
+    // --- Flippers: long and narrow, swept back and down ----------------------
+    for (const side of [1, -1]) {
+      const rf = at(0.24, side * 1.0, -0.05), rb = at(0.15, side * 1.0, -0.05);
+      const mid = V(side * 0.24, -0.075, 0.17), tip = V(side * 0.36, -0.12, 0.06);
+      const midB = V(side * 0.22, -0.08, 0.11);
+      Geo.fin(body, rf, mid, rb, fin); Geo.fin(body, mid, midB, rb, fin);
+      Geo.fin(body, mid, tip, midB, fin);
+      // A pale leading edge, as a humpback's has.
+      Geo.fin(body, rf, mid.clone().add(V(0, 0.006, 0.008)), mid, belly);
+    }
+
+    // --- A small hooked fin, far down the back --------------------------------
+    {
+      const f = at(-0.03, Math.PI, -0.05), b = at(-0.12, Math.PI, -0.05);
+      Geo.fin(body, f, b, V(0, b.y / L + 0.045, -0.125), fin);
+    }
+
+    // --- The tail stock and flukes, one piece that beats up and down ----------
+    const tailPivot = V(0, 0.012, -0.18);
+    {
+      const ts = [], tw = [], th = [], tc = [];
+      const steps = 8;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        ts.push(V(0, 0.012 - 0.008 * t, SL.lerp(-0.18, -0.43, t)));
+        // Flattened side to side towards the end, the way a real tail stock is.
+        tw.push(SL.lerp(0.056, 0.012, Math.pow(t, 0.8)) * L);
+        th.push(SL.lerp(0.058, 0.026, t) * L);
+        tc.push(back.clone().lerp(dark, 0.3));
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 12, 2.1, belly, 0.6);
+      const y = 0.004;
+      for (const side of [1, -1]) {
+        const root = V(0, y, -0.41), notch = V(0, y, -0.455);
+        const tip = V(side * 0.2, y + 0.012, -0.53);
+        const lead = V(side * 0.1, y + 0.004, -0.44);
+        const trail = V(side * 0.09, y, -0.5);
+        Geo.fin(tailMesh, root, lead, tip, fin);
+        Geo.fin(tailMesh, root, tip, trail, fin);
+        Geo.fin(tailMesh, root, trail, notch, fin);
+      }
+    }
+
+    // --- The lower jaw: drops open to take a stalker --------------------------
+    const jawPivot = V(0, -0.03, 0.29);
+    {
+      const js = [], jw = [], jh = [], jc = [];
+      const rows = [[0.0, 0.098, 0.05, -0.035], [0.06, 0.092, 0.046, -0.04], [0.12, 0.078, 0.04, -0.038],
+        [0.17, 0.056, 0.03, -0.03], [0.2, 0.024, 0.016, -0.022]];
+      for (const [z, w, h, y] of rows) { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(belly); }
+      Geo.loft(jawMesh, js, jw, jh, jc, 12, 2.2, belly, 0.9);
+      // Dark inside, with a fringe of baleen along each side.
+      Geo.quadPoly(jawMesh, V(-0.07, 0.006, 0.02), V(0.07, 0.006, 0.02), V(0.03, 0.002, 0.18), V(-0.03, 0.002, 0.18),
+        new THREE.Color(0.18, 0.05, 0.06), true);
+      const plate = new THREE.Color(0.16, 0.14, 0.12);
+      for (let i = 0; i < 10; i++) {
+        const z = SL.lerp(0.03, 0.17, i / 9), w = SL.lerp(0.075, 0.035, i / 9);
+        for (const side of [1, -1]) {
+          Geo.fin(jawMesh, V(side * w, 0.006, z - 0.006), V(side * w, 0.006, z + 0.006), V(side * w * 0.95, 0.04, z), plate);
+        }
+      }
+    }
+
+    body.computeNormals();
+    tailMesh.computeNormals();
+    jawMesh.computeNormals();
+    const geometry = body.toGeometry();
+    const tailCentred = new MeshData();
+    tailCentred.append(tailMesh, new THREE.Matrix4().makeTranslation(-tailPivot.x, -tailPivot.y, -tailPivot.z));
+    return {
+      body: geometry,
+      segments: [{ geometry, span: 0 }],
+      rootOffset: new THREE.Vector3(0, 0, 0),
+      tailSegment: 0,
+      jawSegment: 0,
+      tail: tailCentred.toGeometry(),
+      jaw: jawMesh.toGeometry(),
+      teeth: null,
+      tailPivot,
+      jawPivot,
+      length: L,
+      radius: L * 0.12
+    };
+  }
+
   function build(species) {
     if (species.profile === 'lizard') return buildLizard(species);
+    if (species.profile === 'whale') return buildWhale(species);
     if (species.profile === 'jelly') return buildJelly(species);
     if (species.profile === 'squid' || species.profile === 'octopus') return buildCephalopod(species);
     if (species.profile === 'star') return buildStar(species);

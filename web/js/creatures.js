@@ -819,7 +819,14 @@
         this.bodyMesh.rotation.y = Math.sin(this.swimPhase) * 0.07 * amp;
       }
 
-      this.tailMesh.rotation.y = Math.sin(this.swimPhase - 0.9) * 0.38 * amp;
+      if (this.species.profile === 'whale') {
+        // A whale's flukes beat up and down, and its body rocks with them.
+        this.bodyMesh.rotation.y = 0;
+        this.bodyMesh.rotation.x = Math.sin(this.swimPhase) * 0.03 * amp;
+        this.tailMesh.rotation.x = Math.sin(this.swimPhase - 0.9) * 0.32 * amp;
+      } else {
+        this.tailMesh.rotation.y = Math.sin(this.swimPhase - 0.9) * 0.38 * amp;
+      }
       if (this.jawMesh) this.jawMesh.rotation.x = this.jawOpen * 0.55;
       if (this.teethMesh) this.teethMesh.visible = this.jawOpen > 0.4;
       // The lure bobs, slowly, the way a bait does on a line.
