@@ -300,6 +300,7 @@
       if (SL.Wreck) SL.Wreck.build(this);
       if (SL.LobsterCave) SL.LobsterCave.build(this);
       if (SL.Hollows) SL.Hollows.build(this);
+      if (SL.Volcano) SL.Volcano.build(this);
       SL.World.buildWaterSurface(this);
       if (!this.sky) SL.World.buildSky(this);
       const plants = SL.World.scatterFlora(this);
@@ -915,6 +916,7 @@
       if (SL.Wreck) SL.Wreck.update(dt);
       if (SL.Hollows) SL.Hollows.update(dt);
       if (SL.OctoCoral) SL.OctoCoral.update(dt);
+      if (SL.Volcano) SL.Volcano.update(dt);
 
       // Jellies are small and slow, so they are culled like the crabs.
       for (const jelly of this.jellies) {

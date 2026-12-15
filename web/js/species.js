@@ -486,14 +486,14 @@
     }),
     fish('isleleaper', 'Isle Leaper', 'islet', 'arrow', {
       alsoIn: ['shallows'], planets: [2], dodges: true,
-      note: 'A slim orange-and-white fish round Volcano Isle, so quick it dodges a knife before it lands.',
+      note: 'A slim orange-and-white fish round Lizard Isle, so quick it dodges a knife before it lands.',
       backColor: C(1.0, 0.56, 0.18), bellyColor: C(1.0, 0.96, 0.90), finColor: C(1.0, 0.84, 0.40),
       cruiseSpeed: 3, sprintSpeed: 8.5, turnRate: 5, schoolSize: 4, groups: 1.2, altitude: 2.5, wagRate: 11,
       shape: { length: 0.34, height: 0.16, width: 0.09, noseSharpness: 0.85, tailFork: 0.7, eyeSize: 0.05 }
     }),
     fish('volcanosunfish', 'Volcano Sunfish', 'islet', 'disc', {
       alsoIn: ['shallows'], planets: [2],
-      note: 'A huge round flat fish, a metre and a half tall, the orange of a lava flow, lying on its side at the surface off Volcano Isle to soak up the heat.',
+      note: 'A huge round flat fish, a metre and a half tall, the orange of a lava flow, lying on its side at the surface off Lizard Isle to soak up the heat.',
       backColor: C(0.96, 0.44, 0.10), bellyColor: C(1.0, 0.80, 0.50), finColor: C(0.90, 0.30, 0.06),
       maxHealth: 120, cruiseSpeed: 0.7, sprintSpeed: 1.8, turnRate: 0.8, schoolSize: 1, groups: 0.6, altitude: 4, wagRate: 1.2,
       shape: { length: 1.5, height: 1.1, width: 0.12, dorsalFin: 0.5, ventralFin: 0.5, tailHeight: 0.3, tailFork: 0, eyeSize: 0.03 }
@@ -687,7 +687,7 @@
     }),
     fish('isleparrot', 'Isle Parrotfish', 'islet', 'torpedo', {
       alsoIn: ['shallows', 'coral'], planets: [2],
-      note: 'A chunky red-and-gold parrotfish with a beak, crunching away at the rocks round Volcano Isle.',
+      note: 'A chunky red-and-gold parrotfish with a beak, crunching away at the rocks round Lizard Isle.',
       backColor: C(0.90, 0.22, 0.12), bellyColor: C(1.0, 0.80, 0.30), finColor: C(1.0, 0.66, 0.10),
       schoolSize: 2, groups: 1.2, altitude: 2, wagRate: 5,
       shape: { length: 0.55, height: 0.3, width: 0.16, noseSharpness: 0.15, tailFork: 0.25, dorsalFin: 0.16,
@@ -733,7 +733,7 @@
     fish('lavalizard', 'Lava Lizard', 'islet', 'boxy', {
       planets: [2], diet: 'carnivore', groups: 0,
       note: 'A black lizard cracked all over with glowing orange, like cooling lava, with a pair of leathery red wings. ' +
-            'It lives on Volcano Isle and guards it: come near and it lifts off the ground and flaps down at you, jaws open. ' +
+            'It lives on Lizard Isle and guards it: come near and it lifts off the ground and flaps down at you, jaws open. ' +
             'It cannot follow you into deep water.',
       backColor: C(0.12, 0.08, 0.07), bellyColor: C(0.40, 0.16, 0.08), finColor: C(0.90, 0.30, 0.08),
       eyeColor: C(1.0, 0.84, 0.20), spotColor: C(1.0, 0.46, 0.08), glow: 0.25,
@@ -750,6 +750,27 @@
     }),
 
     // Vireth's leviathans.
+    fish('komodolev', 'Komodo Lava Lizard Leviathan', 'volcano', 'boxy', {
+      leviathan: true, markerColor: '#ff6a1a', planets: [2],
+      diet: 'carnivore', groups: 0,
+      note: 'A lava lizard the size of a bus: seven metres of black, crusted hide split with glowing orange, a heavy ' +
+            'tail, a jaw full of ember-coloured teeth, and no wings - it does not need them. It owns Fire Mountain, walks ' +
+            'its slopes and the shallows round its foot, and comes down the mountain at anything that sets foot on it. ' +
+            'It cannot swim. Deep water is the only safe place near it.',
+      backColor: C(0.10, 0.07, 0.06), bellyColor: C(0.34, 0.14, 0.08), finColor: C(0.80, 0.26, 0.06),
+      eyeColor: C(1.0, 0.80, 0.20), spotColor: C(1.0, 0.44, 0.08), glow: 0.25,
+      maxHealth: 2400, cruiseSpeed: 1.8, sprintSpeed: 6.6, turnRate: 1.6,
+      senseRadius: 95, biteDamage: 30, biteInterval: 3,
+      schoolSize: 1, altitude: 1.4, wagRate: 1.4,
+      drops: { tooth: [8, 12], emberite: [5, 8], titanium: [4, 6] },
+      shape: { length: 7, height: 0.2, width: 0.28, bellyPosition: 0.46,
+               noseSharpness: 0.36, crossSection: 4.6, tailHeight: 0.07,
+               tailSweep: 0.7, tailFork: 0, dorsalFin: 0, ventralFin: 0,
+               sideFin: 0, eyeSize: 0.026, eyeRing: true, eyePosition: 0.1,
+               mouthLine: 0.012, jawLength: 0.22, backSpikes: 14, spots: 30, spotSize: 0.02,
+               hiddenTeeth: true, toothColors: [[1.0, 0.70, 0.30], [1.0, 0.50, 0.14]],
+               legPairs: 2, legScale: 0.3, spineSegments: 22, radialSegments: 12 }
+    }),
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
       diet: 'carnivore', groups: 0,

@@ -794,7 +794,7 @@
     }
   }
 
-  /** Volcano Isle's Lava Lizards: a few, from the summit down to the tideline. */
+  /** Lizard Isle's Lava Lizards: a few, from the summit down to the tideline. */
   function spawnLavaLizards(game) {
     const islet = SL.Biomes.islet;
     if (!islet || !SL.LavaLizard || !SL.Species.byId.lavalizard) return;
@@ -802,6 +802,21 @@
       const spot = highestPointOn(islet, SL.lerp(0.8, 1.8, i / 3), 12);
       if (spot) game.carniLevs.push(new SL.LavaLizard(game, spot.x, spot.z));
     }
+  }
+
+  /** Fire Mountain's leviathan, on the volcano's lower slopes. */
+  function spawnKomodo(game) {
+    const v = SL.Biomes.volcano;
+    if (!v || !SL.KomodoLeviathan || !SL.Species.byId.komodolev) return;
+    let spot = null;
+    for (let i = 0; i < 60 && !spot; i++) {
+      const a = (i / 60) * Math.PI * 2, r = v.coneRadius * 0.9;
+      const x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r;
+      const y = SL.Biomes.floorHeightAt(x, z);
+      if (y > 1 && y < 14) spot = { x, z };
+    }
+    spot = spot || { x: v.x + v.coneRadius * 0.7, z: v.z };
+    keepUnlessKilled(game, game.carniLevs, new SL.KomodoLeviathan(game, spot.x, spot.z));
   }
 
   /** Crabs, on the sand of the Safe Shallows and nowhere else. */
@@ -967,7 +982,7 @@
     }
 
     if (earth) return;
-    if (vireth) spawnLavaLizards(game);
+    if (vireth) { spawnLavaLizards(game); spawnKomodo(game); }
     if (vireth) {
       scatterSimyphit(game);
       const V = SL.Species.byId;

@@ -37,7 +37,8 @@
     abyss: { name: 'Smoulder Plain', water: C(0.16, 0.06, 0.04), floor: C(0.24, 0.12, 0.08) },
     coldreef: { name: 'Ochre Reef', water: C(0.30, 0.18, 0.06), floor: C(0.66, 0.46, 0.18) },
     vents: { name: 'Boiling Field', water: C(0.42, 0.10, 0.02), floor: C(0.18, 0.08, 0.06) },
-    islet: { name: 'Volcano Isle', water: C(0.48, 0.26, 0.10), floor: C(0.40, 0.22, 0.16) },
+    islet: { name: 'Lizard Isle', water: C(0.48, 0.26, 0.10), floor: C(0.40, 0.22, 0.16) },
+    volcano: { name: 'Fire Mountain', water: C(0.42, 0.14, 0.06), floor: C(0.18, 0.13, 0.12) },
     meadow: { name: 'Saffron Meadow', water: C(0.46, 0.34, 0.08), floor: C(0.86, 0.64, 0.16) },
     tentacles: { name: 'Lash Grounds', water: C(0.40, 0.12, 0.10), floor: C(0.62, 0.22, 0.20) }
   };

@@ -486,7 +486,7 @@
   // The Lava Lizard
   // ---------------------------------------------------------------------------
   //
-  // Volcano Isle's own: a black lizard cracked with glowing orange, with a pair
+  // Lizard Isle's own: a black lizard cracked with glowing orange, with a pair
   // of leathery wings. It guards its island like the Walkingcarni Leviathan
   // guards Staqrust's, but it is smaller, there are several of them, and it
   // does not walk so much as flap - lifting off the ground and hovering as it
@@ -549,4 +549,47 @@
   }
 
   SL.LavaLizard = LavaLizard;
+
+  // ---------------------------------------------------------------------------
+  // The Komodo Lava Lizard Leviathan
+  // ---------------------------------------------------------------------------
+  //
+  // Fire Mountain's master: a lava lizard as big as a bus, with no wings and no
+  // need of them. It walks the volcano's slopes and the shallows round its
+  // feet, and anything that comes onto its mountain it comes down to meet.
+  // It cannot swim, and that - deep water - is the only safe place near it.
+
+  class KomodoLeviathan extends WalkingcarniLeviathan {
+    constructor(game, x, z) {
+      super(game, x, z, SL.Species.byId.komodolev);
+      const v = SL.Biomes.volcano;
+      if (v) {
+        this.islandCentre.set(v.x, 0, v.z);
+        this.leash = v.coneRadius * 1.7;
+      }
+      this.rangeRadius = 110;
+      this.guardNote = 'The Komodo Lava Lizard Leviathan comes down the mountain at you';
+      this.deathNote = 'The Komodo Lava Lizard Leviathan is dead';
+    }
+
+    get wadeDepth() { return 6; }
+    get guardRadius() { return 80; }
+
+    /** Somewhere on its mountain: the slopes and the shallows round the foot. */
+    pickTarget() {
+      const v = SL.Biomes.volcano;
+      if (!v) return super.pickTarget();
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const a = SL.random() * Math.PI * 2, r = SL.randRange(v.craterRadius * 1.6, v.coneRadius * 1.5);
+        const x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r;
+        const depth = -SL.Biomes.floorHeightAt(x, z);
+        if (depth > this.wadeDepth) continue;
+        this.target.set(x, 0, z);
+        return;
+      }
+      this.target.set(v.x + v.coneRadius, 0, v.z);
+    }
+  }
+
+  SL.KomodoLeviathan = KomodoLeviathan;
 })(window.SL);

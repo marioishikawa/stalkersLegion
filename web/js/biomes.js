@@ -184,6 +184,17 @@
       flora: ['coralFan', 'seagrass', 'coralTube', 'boulder'], floraDensity: 1.6
     },
     {
+      // Only on Vireth: a volcano island. Black rock above the water, dark
+      // ash below it, and warm red water round its feet.
+      id: 'volcano', name: 'The Volcano',
+      floorColor: new THREE.Color(0.20, 0.16, 0.15),
+      waterColor: new THREE.Color(0.40, 0.14, 0.06),
+      fogDensity: 0.016,
+      populationBoost: 1.2,
+      scrapDensity: 0, stalkerDensity: 0,
+      flora: ['boulder', 'boulder', 'seagrass'], floraDensity: 0.8
+    },
+    {
       // A broad drowned plateau out past where the old map ended, lifted out
       // of the deep into green, sunlit water and grown over with seagrass -
       // which is where seahorses live, holding on to it by their tails.
@@ -260,6 +271,8 @@
   let whaleGround = null;
   let farBank = null;
   let islet = null;
+  /** Vireth's volcano island, or null on a planet without one. */
+  let volcano = null;
   let ventField = null;
   let meadow = null;
   let tentacles = null;
@@ -433,6 +446,31 @@
         Math.hypot(mount.x - tentacles.x, mount.z - tentacles.z) > tentacles.radius * 1.5 + mount.width * 2.4);
     }
 
+    // The volcano: on Vireth only, a second island - a tall cone that comes
+    // forty metres out of the sea with a crater of lava in its top. Put on the
+    // bearing furthest from every other far place, and clear of the trench.
+    volcano = null;
+    if (SL.Planet && SL.Planet.onVireth) {
+      const others = [bankAngle, isletAngle, ventAngle, Math.atan2(meadow.z, meadow.x), Math.atan2(tentacles.z, tentacles.x)];
+      const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+      let best = 0, bestGap = -1;
+      for (let i = 0; i < 72; i++) {
+        const angle = (i / 72) * Math.PI * 2;
+        if (Math.abs(Math.sin(angle)) < 0.5) continue;
+        const gap = Math.min(...others.map((o) => apart(angle, o)));
+        if (gap > bestGap) { bestGap = gap; best = angle; }
+      }
+      volcano = {
+        x: Math.cos(best) * 1280,
+        z: Math.sin(best) * 1280,
+        flatRadius: 180, flatRise: 90,
+        coneRadius: 70, coneRise: 52,
+        craterRadius: 16, craterDepth: 20
+      };
+      seamounts = seamounts.filter((mount) =>
+        Math.hypot(mount.x - volcano.x, mount.z - volcano.z) > volcano.flatRadius * 1.6 + mount.width * 2.4);
+    }
+
     // More coral seamounts: tall ones whose tops reach up into the light,
     // scattered between the shelf break and the rim. Each is as tall as it
     // needs to be for its top to sit ten to twenty metres down, which is reef
@@ -444,6 +482,7 @@
           if (Math.hypot(x - f.x, z - f.z) < (f.radius || 100) * 1.6 + reach) return false;
         }
         if (Math.hypot(x - islet.x, z - islet.z) < islet.flatRadius * 1.6 + reach) return false;
+        if (volcano && Math.hypot(x - volcano.x, z - volcano.z) < volcano.flatRadius * 1.6 + reach) return false;
         if (trenchInfluence(x, z) > 0.02) return false;
         return true;
       };
@@ -541,6 +580,32 @@
     if (peak < 3) rise += islet.peakRise * Math.exp(-peak * peak * 0.85);
 
     return rise;
+  }
+
+  /**
+   * The volcano: a reef flat lifting the floor into the light, and on it a
+   * steep cone that carries on far above the waterline, with a crater sunk
+   * into its top.
+   */
+  function volcanoCone(d) {
+    const c = d / volcano.coneRadius;
+    if (c > 3) return 0;
+    let h = volcano.coneRise * Math.exp(-c * c * 0.75);
+    const k = d / volcano.craterRadius;
+    if (k < 2.5) h -= volcano.craterDepth * Math.exp(-k * k * 1.4);
+    return h;
+  }
+  function volcanoRise(x, z) {
+    if (!volcano) return 0;
+    const d = Math.hypot(x - volcano.x, z - volcano.z);
+    const f = d / volcano.flatRadius;
+    let rise = f < 2.4 ? volcano.flatRise * Math.exp(-f * f * 1.2) : 0;
+    return rise + volcanoCone(d);
+  }
+  /** How far above the waterline the volcano reaches at a point. */
+  function volcanoHead(x, z) {
+    if (!volcano) return 0;
+    return Math.max(0, volcanoCone(Math.hypot(x - volcano.x, z - volcano.z)));
   }
 
   /** How far above the waterline the islet reaches at a point, 0 elsewhere. */
@@ -672,6 +737,7 @@
     y += seamountRise(x, z);
     y += bankRise(x, z);
     y += isletRise(x, z);
+    y += volcanoRise(x, z);
     y += ventRise(x, z);
     y += meadowRise(x, z);
     y += tentacleRise(x, z);
@@ -704,7 +770,7 @@
     // Everything is held under the surface - except the islet, whose peak is
     // allowed through by exactly as much as it rises. Written as a lifted cap
     // rather than a branch so the shoreline is smooth instead of stepped.
-    return Math.min(y, SL.WATER_LEVEL - 2.2 + isletHead(x, z));
+    return Math.min(y, SL.WATER_LEVEL - 2.2 + isletHead(x, z) + volcanoHead(x, z));
   }
 
   /** Which biome the sea floor at this point belongs to. */
@@ -738,6 +804,9 @@
 
     // The islet and its reef flat, which includes the dry part.
     if (isletRise(x, z) > 14) return depth < 22 ? byId.islet : byId.boulders;
+
+    // The volcano, its slopes and the shallow reef round it.
+    if (volcano && volcanoRise(x, z) > 14) return depth < 22 ? byId.volcano : byId.boulders;
 
     // The Tentacle Grounds, spires and all; their skirt is rubble.
     if (tentacleInfluence(x, z) > 0) return byId.tentacles;
@@ -855,11 +924,12 @@
     get whaleGround() { return whaleGround; },
     get farBank() { return farBank; },
     get islet() { return islet; },
+    get volcano() { return volcano; },
     get ventField() { return ventField; },
     get meadow() { return meadow; },
     get tentacles() { return tentacles; },
     tentacleRise, tentacleInfluence,
-    bankRise, isletRise, isletHead, ventRise, ventInfluence, meadowRise,
+    bankRise, isletRise, isletHead, volcanoRise, volcanoHead, ventRise, ventInfluence, meadowRise,
     trenchInfluence, seamountRise
   };
 })(window.SL);
