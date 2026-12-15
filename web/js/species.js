@@ -2778,10 +2778,10 @@
       alsoIn: ['islet', 'kelp', 'coral'], planets: [4],
       note: 'A Glimmerfin that adapted to the cold: the same quick, mirror-bright little fish, but wrapped in a ' +
             'coat of soft white fur that keeps it warm in the freezing water. The first fish you see on Frostmere.',
-      backColor: C(0.70, 0.86, 0.94), bellyColor: C(0.98, 0.98, 0.96), finColor: C(0.95, 0.80, 0.36),
+      backColor: C(0.84, 0.92, 0.97), bellyColor: C(1.0, 1.0, 0.98), finColor: C(0.95, 0.80, 0.36),
       schoolSize: 10, groups: 4,
       shape: { length: 0.26, height: 0.28, width: 0.13, noseSharpness: 0.55, tailFork: 0.55, stripes: 4, sideFin: 0.11,
-               fur: 200, furLength: 0.07 }
+               fur: 280, furLength: 0.05, furThick: 0.02 }
     }),
     fish('icecod', 'Ice Cod', 'shallows', 'torpedo', {
       alsoIn: ['kelp', 'plateau', 'islet'], planets: [4],

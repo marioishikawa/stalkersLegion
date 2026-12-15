@@ -1574,7 +1574,7 @@
         q.setFromUnitVectors(up, dir);
         const len = length * (S.furLength || 0.06) * (0.7 + ((i * 0.37) % 1) * 0.6);
         const tuft = new MeshData();
-        Geo.cone(tuft, 0, 0, 0, length * 0.012, len, 3, furCols[i % 3], furCols[(i + 1) % 3]);
+        Geo.cone(tuft, 0, 0, 0, length * (S.furThick || 0.012), len, 4, furCols[i % 3], furCols[(i + 1) % 3]);
         pieceFor(root.z).mesh.append(tuft, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
       }
     }
