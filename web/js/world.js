@@ -973,7 +973,7 @@
       }
 
       // --- Stalkers -----------------------------------------------------------
-      const stalkers = earth || frost ? 0 : Math.round((biome.stalkerDensity || 0) * 9 * areaFactorOf(biome));
+      const stalkers = earth ? 0 : Math.round((biome.stalkerDensity || 0) * 9 * areaFactorOf(biome));
       for (let i = 0; i < stalkers; i++) {
         const point = SL.Biomes.randomPointIn(biome);
         if (!point) continue;
@@ -988,6 +988,7 @@
     if (frost) {
       if (SL.Frost) SL.Frost.populate(game, keepUnlessKilled);
       spawnBlueEyes(game);
+      scatterJellies(game);
       return;
     }
     if (vireth) { spawnLavaLizards(game); spawnKomodo(game); }
@@ -1220,6 +1221,15 @@
       SL._blueEyeGlow = new THREE.SpriteMaterial({ map: SL._softGlow || null, color: 0x3ab8ff,
         transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
     }
+    // White fur stays white down in the dark: a skin with a little light of its own.
+    if (!SL._blueEyeSkin) {
+      SL._blueEyeSkin = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0xa8b0b8 });
+    }
+    (lev.object || lev.bodyMesh).traverse((m) => {
+      if (m.isMesh && m.material && m.material.isMeshLambertMaterial && m.material.vertexColors && !m.material.transparent) {
+        m.material = SL._blueEyeSkin;
+      }
+    });
     const r = L * (lev.species.shape.whaleEye || 0.018);
     for (const at of built.eyes || []) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), SL._blueEyeMat);
@@ -1262,6 +1272,8 @@
     for (const species of SL.Species.list) {
       // The Sun Jelly is a leviathan, placed on its own below.
       if (!species.drifter || species.leviathan) continue;
+      // Each planet keeps its own jellies.
+      if (SL.Planet && SL.Planet.absent(species)) continue;
       for (const id of [species.biome].concat(species.alsoIn || [])) {
         const biome = SL.Biomes.byId[id];
         if (!biome) continue;

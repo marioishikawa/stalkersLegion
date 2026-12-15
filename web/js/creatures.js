@@ -50,10 +50,16 @@
       this.object = new THREE.Group();
       this.object.position.set(x, y, z);
 
-      const material = species.slimy && game.materials.slime ? game.materials.slime
+      let material = species.slimy && game.materials.slime ? game.materials.slime
         : species.translucent
         ? (species.glow > 0.35 ? game.materials.jellyGlow : game.materials.jelly)
         : (species.glow > 0.35 ? game.materials.glow : (game.materials.skin || game.materials.surface));
+      // A white coat - fur, or a snow-white shell - stays white in dim water:
+      // lit a little from within, so it does not go grey.
+      if (species.whiteCoat) {
+        if (!SL._whiteCoat) SL._whiteCoat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x5a6268 });
+        material = SL._whiteCoat;
+      }
 
       // Most bodies are a single mesh. A serpentine one comes back as a chain
       // of links, each parented to the one ahead of it, so yawing a joint
@@ -208,7 +214,7 @@
         damage *= 1 - this.species.armor;
         if (source === this.game.player && this.game.time - (this.clangNote || -99) > 3) {
           this.clangNote = this.game.time;
-          this.game.hud.toast('Clang! The ' + this.species.name + ' is hard as stone');
+          this.game.hud.toast(this.species.armorNote || ('Clang! The ' + this.species.name + ' is hard as stone'));
         }
       }
 
@@ -918,6 +924,8 @@
           .multiply(new THREE.Quaternion().setFromAxisAngle(_right, -Math.PI / 2))
         : null;
 
+      if (species.hidesInShell) this.buildShellParts();
+
       this.leader = null;
       this.slot = new THREE.Vector3();
       this.wanderTarget = new THREE.Vector3();
@@ -930,6 +938,130 @@
     }
 
     setLeader(leader, slot) { this.leader = leader; this.slot.copy(slot); }
+
+    // --- A turtle that hides in its shell ------------------------------------
+    //
+    // The shell is the body mesh; the head and the four flippers are parts of
+    // their own, so they can be pulled in. Danger close - a predator, a diver
+    // right on top of it, a hit - and in they go: it stops, sinks, and lies
+    // there as a shut white shell that a knife barely scratches. A few quiet
+    // seconds later the head comes out first, then the flippers.
+
+    buildShellParts() {
+      const S = this.species;
+      const geo = this.bodyMesh.geometry;
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      const front = bb.max.z + this.bodyMesh.position.z, back = bb.min.z + this.bodyMesh.position.z;
+      const halfW = bb.max.x, low = bb.min.y + this.bodyMesh.position.y;
+      const L = front - back;
+      const skin = new THREE.MeshLambertMaterial({ color: S.finColor });
+      const dark = new THREE.MeshBasicMaterial({ color: 0x101418 });
+      this.shellParts = [];
+      const part = (mesh, out, inside) => {
+        mesh.userData.out = out.clone();
+        mesh.userData.inside = inside.clone();
+        mesh.position.copy(out);
+        this.object.add(mesh);
+        this.shellParts.push(mesh);
+        return mesh;
+      };
+      // The head: a round head on a short neck, a beak, two dark eyes.
+      const head = new THREE.Group();
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(L * 0.11, 12, 10), skin);
+      skull.scale.set(1, 0.85, 1.25);
+      head.add(skull);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(L * 0.07, L * 0.08, L * 0.14, 10), skin);
+      neck.rotation.x = Math.PI / 2;
+      neck.position.z = -L * 0.09;
+      head.add(neck);
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(L * 0.05, L * 0.08, 8), new THREE.MeshLambertMaterial({ color: 0x8a8070 }));
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, -L * 0.02, L * 0.14);
+      head.add(beak);
+      for (const side of [1, -1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(L * 0.022, 8, 6), dark);
+        eye.position.set(side * L * 0.075, L * 0.03, L * 0.07);
+        head.add(eye);
+      }
+      this.turtleHead = part(head, new THREE.Vector3(0, low * 0.3, front + L * 0.06), new THREE.Vector3(0, low * 0.3, front - L * 0.16));
+      // Flippers: the big front pair, the small back pair.
+      this.turtleFlippers = [];
+      for (const [z, size, side] of [[0.25, 1, 1], [0.25, 1, -1], [-0.3, 0.55, 1], [-0.3, 0.55, -1]]) {
+        const f = new THREE.Mesh(new THREE.SphereGeometry(L * 0.2 * size, 10, 6), skin);
+        f.scale.set(1, 0.14, 0.42);
+        const pivot = new THREE.Group();
+        f.position.x = side * L * 0.17 * size;
+        pivot.add(f);
+        pivot.userData.side = side;
+        pivot.userData.front = size === 1;
+        const zz = back + (z + 0.5) * L;
+        part(pivot, new THREE.Vector3(side * halfW * 0.85, low * 0.4, zz), new THREE.Vector3(side * halfW * 0.25, low * 0.3, zz * 0.6));
+        this.turtleFlippers.push(pivot);
+      }
+      this.shellOut = 1;
+      this.hiding = 0;
+    }
+
+    /** Pull in, or stay in a while longer. */
+    hide(seconds) {
+      if (!this.hiding && this.game.distanceToPlayer && this.game.distanceToPlayer(this.position) < 14
+        && this.game.time - (this.species._hideNote || -99) > 20) {
+        this.species._hideNote = this.game.time;
+        this.game.hud.toast('The ' + this.species.name + ' pulls its head and flippers into its shell');
+      }
+      this.hiding = Math.max(this.hiding || 0, seconds);
+    }
+
+    /** Head and flippers, in or out; paddling when out. Returns true while hidden. */
+    updateShell(dt) {
+      if (this.hiding > 0) this.hiding = Math.max(0, this.hiding - dt);
+      const want = this.hiding > 0 ? 0 : 1;
+      // In fast, out slowly: a turtle snaps shut and only creeps out again.
+      this.shellOut = SL.damp(this.shellOut, want, want ? 1.2 : 9, dt);
+      const k = this.shellOut;
+      for (const m of this.shellParts) {
+        m.position.lerpVectors(m.userData.inside, m.userData.out, k);
+        m.scale.setScalar(0.25 + 0.75 * k);
+        m.visible = k > 0.08;
+      }
+      const t = this.game.time * 2.2 + this.swimPhase;
+      for (const f of this.turtleFlippers) {
+        const beat = f.userData.front ? Math.sin(t) * 0.55 : Math.sin(t + 1.2) * 0.3;
+        f.rotation.z = f.userData.side * beat * k;
+        f.rotation.y = f.userData.side * (f.userData.front ? -0.35 : 0.5);
+      }
+      this.turtleHead.rotation.y = Math.sin(this.game.time * 0.5 + this.swimPhase) * 0.25 * k;
+
+      if (this.hiding <= 0 && k > 0.6) return false;
+      // Shut: no swimming. It drifts to a stop and sinks to the floor.
+      this.velocity.multiplyScalar(Math.max(0, 1 - 3 * dt));
+      const floor = (SL.Terrain ? SL.Terrain.surfaceAt(this.position.x, this.position.z)
+        : SL.Biomes.floorHeightAt(this.position.x, this.position.z)) + this.radius * 0.6;
+      if (this.position.y > floor) this.velocity.y = Math.max(this.velocity.y - 2 * dt, -1.2);
+      else { this.velocity.y = 0; this.position.y = floor; }
+      this.object.position.addScaledVector(this.velocity, dt);
+      this.bodyMesh.rotation.y = 0;
+      this.tailMesh.rotation.y = 0;
+      return true;
+    }
+
+    update(dt) {
+      if (this.shellParts && !this.dead && this.updateShell(dt)) return;
+      return super.update(dt);
+    }
+
+    hurt(damage, source) {
+      // Shut in its shell, a hit mostly glances off.
+      if (this.shellParts && this.shellOut < 0.4) {
+        damage *= 0.15;
+        if (source === this.game.player && this.game.time - (this.shellNote || -99) > 3) {
+          this.shellNote = this.game.time;
+          this.game.hud.toast('The knife skids off the shell');
+        }
+      }
+      return super.hurt(damage, source);
+    }
 
     /**
      * A mimic in the act does not animate.
@@ -949,6 +1081,7 @@
 
     startle(from, duration) {
       if (this.dead) return;
+      if (this.shellParts) { this.hide(Math.max(5, duration + 3)); return; }
       // Drawn in by a lure, it holds its nerve until the lure goes out.
       if (this.luredUntil && this.game.time < this.luredUntil) return;
       this.fleeFrom.copy(from);
@@ -975,6 +1108,15 @@
     sense() {
       const p = this.position;
       const r = this.species.senseRadius;
+
+      // A shelled turtle watches for the big hunters, too.
+      if (this.shellParts) {
+        for (const list of [this.game.megalodons, this.game.carniLevs]) {
+          for (const c of list || []) {
+            if (!c.dead && c.position.distanceToSquared(p) < r * r * 2.2) { this.startle(c.position, 4); return; }
+          }
+        }
+      }
 
       // Stalkers are the thing fish actually fear.
       for (const stalker of this.game.stalkers) {

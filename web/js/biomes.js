@@ -195,6 +195,17 @@
       flora: ['boulder', 'boulder', 'seagrass'], floraDensity: 0.8
     },
     {
+      // Only on Frostmere: Penguin Isle, a second, smaller snowy island far
+      // out from Frost Isle, where the penguins live.
+      id: 'penguins', name: 'Penguin Isle',
+      floorColor: new THREE.Color(0.92, 0.95, 0.98),
+      waterColor: new THREE.Color(0.20, 0.42, 0.54),
+      fogDensity: 0.012,
+      populationBoost: 1.1,
+      scrapDensity: 0, stalkerDensity: 0,
+      flora: ['boulder', 'seagrass'], floraDensity: 0.6
+    },
+    {
       // A broad drowned plateau out past where the old map ended, lifted out
       // of the deep into green, sunlit water and grown over with seagrass -
       // which is where seahorses live, holding on to it by their tails.
@@ -273,6 +284,8 @@
   let islet = null;
   /** Vireth's volcano island, or null on a planet without one. */
   let volcano = null;
+  /** Frostmere's Penguin Isle, or null. */
+  let penguinIsle = null;
   let ventField = null;
   let meadow = null;
   let tentacles = null;
@@ -471,6 +484,28 @@
         Math.hypot(mount.x - volcano.x, mount.z - volcano.z) > volcano.flatRadius * 1.6 + mount.width * 2.4);
     }
 
+    // Penguin Isle: on Frostmere only, a low snowy island on the bearing
+    // furthest from every other far place.
+    penguinIsle = null;
+    if (SL.Planet && SL.Planet.onFrost) {
+      const others = [bankAngle, isletAngle, ventAngle, Math.atan2(meadow.z, meadow.x), Math.atan2(tentacles.z, tentacles.x)];
+      const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+      let best = 0, bestGap = -1;
+      for (let i = 0; i < 72; i++) {
+        const angle = (i / 72) * Math.PI * 2;
+        if (Math.abs(Math.sin(angle)) < 0.5) continue;
+        const gap = Math.min(...others.map((o) => apart(angle, o)));
+        if (gap > bestGap) { bestGap = gap; best = angle; }
+      }
+      const x = Math.cos(best) * 1150, z = Math.sin(best) * 1150;
+      // Lifted so its top stands about seven metres out of the water.
+      const base = marginProfile(1150);
+      penguinIsle = { x, z, flatRadius: 170, flatRise: Math.max(20, -base - 6), coneRadius: 60, coneRise: 13,
+        peakRadius: 60 };
+      seamounts = seamounts.filter((mount) =>
+        Math.hypot(mount.x - penguinIsle.x, mount.z - penguinIsle.z) > penguinIsle.flatRadius * 1.6 + mount.width * 2.4);
+    }
+
     // More coral seamounts: tall ones whose tops reach up into the light,
     // scattered between the shelf break and the rim. Each is as tall as it
     // needs to be for its top to sit ten to twenty metres down, which is reef
@@ -483,6 +518,7 @@
         }
         if (Math.hypot(x - islet.x, z - islet.z) < islet.flatRadius * 1.6 + reach) return false;
         if (volcano && Math.hypot(x - volcano.x, z - volcano.z) < volcano.flatRadius * 1.6 + reach) return false;
+        if (penguinIsle && Math.hypot(x - penguinIsle.x, z - penguinIsle.z) < penguinIsle.flatRadius * 1.6 + reach) return false;
         if (trenchInfluence(x, z) > 0.02) return false;
         return true;
       };
@@ -728,6 +764,22 @@
     return -66 - (r - 849) * 0.022;
   }
 
+  /** Penguin Isle: a reef flat, and a low rounded hump of snow on it. */
+  function penguinCone(d) {
+    const c = d / penguinIsle.coneRadius;
+    return c > 3 ? 0 : penguinIsle.coneRise * Math.exp(-c * c * 0.9);
+  }
+  function penguinRise(x, z) {
+    if (!penguinIsle) return 0;
+    const d = Math.hypot(x - penguinIsle.x, z - penguinIsle.z);
+    const f = d / penguinIsle.flatRadius;
+    return (f < 2.4 ? penguinIsle.flatRise * Math.exp(-f * f * 1.2) : 0) + penguinCone(d);
+  }
+  function penguinHead(x, z) {
+    if (!penguinIsle) return 0;
+    return Math.max(0, penguinCone(Math.hypot(x - penguinIsle.x, z - penguinIsle.z)));
+  }
+
   function floorHeightAt(x, z) {
     const r = Math.hypot(x, z);
     let y = marginProfile(r);
@@ -738,6 +790,7 @@
     y += bankRise(x, z);
     y += isletRise(x, z);
     y += volcanoRise(x, z);
+    y += penguinRise(x, z);
     y += ventRise(x, z);
     y += meadowRise(x, z);
     y += tentacleRise(x, z);
@@ -770,7 +823,7 @@
     // Everything is held under the surface - except the islet, whose peak is
     // allowed through by exactly as much as it rises. Written as a lifted cap
     // rather than a branch so the shoreline is smooth instead of stepped.
-    return Math.min(y, SL.WATER_LEVEL - 2.2 + isletHead(x, z) + volcanoHead(x, z));
+    return Math.min(y, SL.WATER_LEVEL - 2.2 + isletHead(x, z) + volcanoHead(x, z) + penguinHead(x, z));
   }
 
   /** Which biome the sea floor at this point belongs to. */
@@ -807,6 +860,9 @@
 
     // The volcano, its slopes and the shallow reef round it.
     if (volcano && volcanoRise(x, z) > 14) return depth < 22 ? byId.volcano : byId.boulders;
+
+    // Penguin Isle and the shallow ground round it.
+    if (penguinIsle && penguinRise(x, z) > 14) return depth < 22 ? byId.penguins : byId.boulders;
 
     // The Tentacle Grounds, spires and all; their skirt is rubble.
     if (tentacleInfluence(x, z) > 0) return byId.tentacles;
@@ -925,6 +981,7 @@
     get farBank() { return farBank; },
     get islet() { return islet; },
     get volcano() { return volcano; },
+    get penguinIsle() { return penguinIsle; },
     get ventField() { return ventField; },
     get meadow() { return meadow; },
     get tentacles() { return tentacles; },

@@ -824,7 +824,11 @@
     // --- Fur, for a whale of the cold: thousands of short shaggy tufts --------
     // Lying back along the body the way wet fur does, in a few shades of
     // white and pale grey so it reads as a coat rather than a smooth skin.
-    const shades = [back, back.clone().multiplyScalar(0.86), belly, back.clone().lerp(new THREE.Color(0.66, 0.70, 0.74), 0.35)];
+    // A white animal keeps a white coat: only the faintest shading in it.
+    const white = back.r + back.g + back.b > 2.5;
+    const shades = white
+      ? [back, back.clone().multiplyScalar(0.95), belly, back.clone().lerp(new THREE.Color(1, 1, 1), 0.5)]
+      : [back, back.clone().multiplyScalar(0.86), belly, back.clone().lerp(new THREE.Color(0.66, 0.70, 0.74), 0.35)];
     const furTuft = (mesh, root, outX, outY, len, i) => {
       const dir = new THREE.Vector3(outX * 0.45, outY * 0.45, -1).normalize();
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
@@ -1601,6 +1605,14 @@
       lureMesh.computeNormals();
     }
 
+    // --- A tusk straight out of the nose, like a narwhal's --------------------
+    if (S.tusk) {
+      const k = new MeshData();
+      const ivory = new THREE.Color(0.94, 0.92, 0.84), tipC = new THREE.Color(0.99, 0.98, 0.94);
+      Geo.cone(k, 0, 0, 0, length * 0.016, length * S.tusk, 6, ivory, tipC);
+      pieceFor(0).mesh.append(k, new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, 0, length * 0.02));
+    }
+
     // --- Eye-spot: a false eye by the tail, ringed in colour -----------------
     //
     // Real fish do this - the Oscar most famously - so that whatever goes for
@@ -1806,16 +1818,18 @@
   // A school of ten shares one shape, so build each species once.
   const cache = {};
   SL.buildBody = function (species) {
-    if (!cache[species.id]) {
+    // A species that changes coat from planet to planet is built once per coat.
+    const key = species.id + (species.variant ? '|' + species.variant : '');
+    if (!cache[key]) {
       const built = build(species);
       // Shared across every individual of the species and across worlds, so
       // world teardown must not dispose these.
       for (const geometry of [built.tail, built.jaw, built.teeth, built.lure, built.glass].concat(built.segments.map((s) => s.geometry))) {
         if (geometry) geometry.userData.shared = true;
       }
-      cache[species.id] = built;
+      cache[key] = built;
     }
-    return cache[species.id];
+    return cache[key];
   };
   SL.profileAt = profileAt;
 })(window.SL);

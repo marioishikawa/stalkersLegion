@@ -62,7 +62,8 @@
     vents: { name: 'Steam Vents', water: C(0.14, 0.24, 0.30), floor: C(0.30, 0.32, 0.34) },
     islet: { name: 'Frost Isle', water: C(0.22, 0.44, 0.54), floor: C(0.92, 0.95, 0.98) },
     meadow: { name: 'Snow Meadow', water: C(0.20, 0.40, 0.50), floor: C(0.88, 0.92, 0.95) },
-    tentacles: { name: 'Icicle Grounds', water: C(0.12, 0.28, 0.40), floor: C(0.62, 0.74, 0.82) }
+    tentacles: { name: 'Icicle Grounds', water: C(0.12, 0.28, 0.40), floor: C(0.62, 0.74, 0.82) },
+    penguins: { name: 'Penguin Isle', water: C(0.20, 0.42, 0.54), floor: C(0.94, 0.96, 0.99) }
   };
   const COLD = { water: C(0.14, 0.32, 0.44), floor: C(0.70, 0.78, 0.84) };
 
@@ -99,6 +100,8 @@
     /** Switches to a planet: call before the ocean is built. */
     set(n) {
       this.current = NAMES[n] ? n : 1;
+      // The rustjaw wears this planet's coat: red on Vireth, white fur on Frostmere.
+      if (SL.Species && SL.Species.dressForPlanet) SL.Species.dressForPlanet(this.current);
       if (!SL.Biomes) return;
       if (!originals) {
         originals = SL.Biomes.list.map((b) => ({ water: b.waterColor.clone(), floor: b.floorColor.clone(), name: b.name }));

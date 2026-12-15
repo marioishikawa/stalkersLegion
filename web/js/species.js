@@ -2209,7 +2209,7 @@
                jawLength: 0.16, spineSegments: 22, radialSegments: 12 }
     }),
     fish('stalker', 'Stalker', 'kelp', 'eel', {
-      planets: [1, 2],
+      planets: [1, 2, 4],
       note: "Obsessed with scrap metal. Chews it, hauls it, and bites whatever interrupts.",
       diet: 'carnivore',
       backColor: C(0.22, 0.26, 0.20), bellyColor: C(0.62, 0.60, 0.46), finColor: C(0.30, 0.34, 0.24),
@@ -2768,7 +2768,7 @@
       note: 'A huge white whale covered in thick shaggy fur against the cold, with two big glowing blue ' +
             'eyes you can see coming through the dark long before the rest of it. There are three of them on ' +
             'Frostmere, each in its own deep place. They circle, then charge - but they are weaker than most leviathans.',
-      backColor: C(0.90, 0.92, 0.94), bellyColor: C(0.97, 0.98, 0.99), finColor: C(0.80, 0.84, 0.88),
+      backColor: C(0.97, 0.98, 0.99), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.92, 0.94, 0.96),
       eyeColor: C(0.30, 0.80, 1.0),
       maxHealth: 1100, cruiseSpeed: 2.6, sprintSpeed: 8.5, turnRate: 1.0,
       senseRadius: 50, biteDamage: 26, biteInterval: 4, schoolSize: 1, altitude: 16, wagRate: 1.0,
@@ -2848,6 +2848,169 @@
       eyeColor: C(0.40, 0.80, 1.0),
       maxHealth: 30, cruiseSpeed: 0.7, schoolSize: 2, groups: 1.5, altitude: 6, wagRate: 3,
       shape: { length: 0.45, height: 0.4, width: 0.34, bellyPosition: 0.45, noseSharpness: 0.05, tailFork: 0.1, eyeSize: 0.08 }
+    }),
+    // --- More of Frostmere ---------------------------------------------------------
+    fish('aurorajelly', 'Aurora Jelly', 'meadow', 'jelly', {
+      alsoIn: ['shallows', 'coldreef', 'abyss'], planets: [4], drifter: true, upright: true, translucent: true,
+      stings: true, diet: 'stinger', glow: 0.6,
+      note: 'A clear bell that glows green and violet in slow waves, like the northern lights. Blooms of them ' +
+            'light up the Snow Meadow at the surface. Pretty - and it stings.',
+      backColor: C(0.40, 1.0, 0.70), bellyColor: C(0.70, 0.50, 1.0), finColor: C(0.80, 0.50, 1.0),
+      maxHealth: 8, cruiseSpeed: 0.25, sprintSpeed: 0.7, turnRate: 3,
+      senseRadius: 2, biteDamage: 6, schoolSize: 4, groups: 1.2, altitude: 4, wagRate: 1.8,
+      shape: { bell: 0.32, bellHeight: 0.8, tentacleLength: 0.9, tentacles: 20 }
+    }),
+    fish('iciclesquid', 'Icicle Squid', 'tentacles', 'squid', {
+      alsoIn: ['crystal', 'trench'], planets: [4], translucent: true, glow: 0.45,
+      note: 'A long, pointed squid as clear as an icicle, with a cold blue light running down its middle. ' +
+            'Schools of them hang still in the Icicle Grounds and dart off all at once.',
+      backColor: C(0.70, 0.90, 1.0), bellyColor: C(0.90, 0.98, 1.0), finColor: C(0.50, 0.80, 1.0),
+      schoolSize: 6, groups: 3, altitude: 5, cruiseSpeed: 2.0, sprintSpeed: 6.8,
+      shape: { length: 0.7, width: 0.06, mantle: 0.55, fins: 0.16, eyeSize: 0.3, spots: 4 }
+    }),
+    fish('frosthorse', 'Frost Seahorse', 'meadow', 'seahorse', {
+      alsoIn: ['kelp', 'coldreef'], planets: [4], upright: true,
+      note: 'A little white seahorse with pale blue rings, holding on to the icekelp with its tail so the cold ' +
+            'currents do not carry it away.',
+      backColor: C(0.94, 0.96, 0.98), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.50, 0.76, 0.96),
+      spotColor: C(0.46, 0.72, 0.96),
+      schoolSize: 3, groups: 4, cruiseSpeed: 0.4, altitude: 1.5,
+      shape: { length: 0.24, belly: 1.1, snout: 0.17, spots: 8, eyeSize: 0.04 }
+    }),
+    fish('penguinfish', 'Penguin Fish', 'islet', 'torpedo', {
+      alsoIn: ['shallows', 'plateau'], planets: [4],
+      note: 'Black on top, white underneath, with a bright orange beak of a nose - it looks like a penguin and ' +
+            'swims like one, in fast, zig-zagging little gangs round Frost Isle.',
+      backColor: C(0.08, 0.09, 0.11), bellyColor: C(0.98, 0.98, 0.98), finColor: C(0.10, 0.10, 0.12),
+      eyeColor: C(1.0, 0.56, 0.10),
+      cruiseSpeed: 2.6, sprintSpeed: 7.5, turnRate: 4, schoolSize: 7, groups: 3, altitude: 3, wagRate: 7,
+      shape: { length: 0.45, height: 0.3, width: 0.2, noseSharpness: 0.75, tailFork: 0.3, sideFin: 0.16, eyeSize: 0.05 }
+    }),
+    fish('frostangler', 'Frost Angler', 'trench', 'bulb', {
+      alsoIn: ['abyss', 'kings'], planets: [4], glow: 0.15,
+      note: 'A dark blue anglerfish with a glowing ice-blue lure. In the black of the Frozen Trench the lure is ' +
+            'the only light for a long way - so everything swims towards it.',
+      backColor: C(0.06, 0.10, 0.20), bellyColor: C(0.14, 0.22, 0.36), finColor: C(0.08, 0.14, 0.26),
+      diet: 'ambusher', schoolSize: 1, groups: 3, cruiseSpeed: 0.6, lureColor: C(0.40, 0.90, 1.0),
+      shape: { length: 0.55, height: 0.5, width: 0.42, lure: true, jawLength: 0.32, eyeSize: 0.03, noseSharpness: 0.04 }
+    }),
+    fish('crystalray', 'Crystal Ray', 'crystal', 'disc', {
+      alsoIn: ['plateau', 'coldreef', 'shallows'], planets: [4], translucent: true, glow: 0.35,
+      note: 'A ray you can see straight through, with a faint blue light along the edges of its wings. It glides ' +
+            'over the Ice Caverns like a sheet of ice that came loose.',
+      backColor: C(0.66, 0.88, 1.0), bellyColor: C(0.90, 0.97, 1.0), finColor: C(0.56, 0.84, 1.0),
+      maxHealth: 34, cruiseSpeed: 1.4, schoolSize: 1, groups: 2.5, altitude: 3, wagRate: 1.2,
+      shape: { length: 1.1, height: 0.06, width: 1.2, crossSection: 1.6, tailHeight: 0.06, tailSweep: 0.6,
+               tailFork: 0, dorsalFin: 0, sideFin: 0, eyeSize: 0.025 }
+    }),
+    fish('rimemoray', 'Rime Moray', 'boulders', 'eel', {
+      alsoIn: ['coldreef', 'tentacles'], planets: [4],
+      note: 'A thick white moray speckled with ice-blue, that pokes its head out of cracks in the icebergs and ' +
+            'gapes at you. All show: it only eats krill.',
+      backColor: C(0.88, 0.92, 0.95), bellyColor: C(0.96, 0.98, 1.0), finColor: C(0.80, 0.86, 0.92),
+      spotColor: C(0.36, 0.70, 1.0), eyeColor: C(0.20, 0.50, 0.90),
+      maxHealth: 50, cruiseSpeed: 1.0, schoolSize: 1, groups: 1.6, altitude: 1, wagRate: 2.4,
+      shape: { length: 1.4, height: 0.09, width: 0.08, spots: 24, spotSize: 0.02, jawLength: 0.12, mouthLine: 0.02,
+               bodySegments: 6, bodySwing: 0.28, spineSegments: 32, eyeSize: 0.016 }
+    }),
+    fish('auroratetra', 'Aurora Tetra', 'coldreef', 'torpedo', {
+      alsoIn: ['coral', 'meadow', 'shallows'], planets: [4], glow: 0.5,
+      note: 'Tiny fish striped in glowing green and violet. A school of them turning all at once looks like a ' +
+            'scrap of the aurora fell into the sea.',
+      backColor: C(0.36, 1.0, 0.66), bellyColor: C(0.76, 0.56, 1.0), finColor: C(0.70, 0.46, 1.0),
+      schoolSize: 14, groups: 2.5, altitude: 3, cruiseSpeed: 2.0, sprintSpeed: 5.5, wagRate: 8,
+      shape: { length: 0.1, height: 0.22, width: 0.07, tailFork: 0.5, eyeSize: 0.08, stripes: 3 }
+    }),
+    fish('icefang', 'Ice Fang', 'abyss', 'bulb', {
+      alsoIn: ['trench', 'kings'], planets: [4],
+      note: 'A squat, dark fish of the Polar Plain with a mouth full of long, clear fangs like icicles, always on ' +
+            'show. It looks like a monster and is the size of a football.',
+      backColor: C(0.12, 0.16, 0.22), bellyColor: C(0.28, 0.34, 0.42), finColor: C(0.18, 0.24, 0.32),
+      eyeColor: C(0.50, 0.90, 1.0),
+      maxHealth: 22, cruiseSpeed: 0.5, sprintSpeed: 1.8, turnRate: 1.4,
+      senseRadius: 6, schoolSize: 1, groups: 2.2, altitude: 4, wagRate: 2.0,
+      shape: { length: 0.5, height: 0.42, width: 0.34, bellyPosition: 0.45, noseSharpness: 0.04, crossSection: 2.2,
+               tailHeight: 0.2, tailSweep: 0.16, tailFork: 0.1, dorsalFin: 0.06, ventralFin: 0.05, sideFin: 0.11,
+               eyeSize: 0.04, eyePosition: 0.18, mouthLine: 0.01, jawLength: 0.3,
+               toothColors: [[0.80, 0.94, 1.0], [0.66, 0.86, 0.98], [0.92, 0.98, 1.0]] }
+    }),
+    fish('snowcapoctopus', 'Snowcap Octopus', 'tentacles', 'octopus', {
+      alsoIn: ['boulders', 'kelp'], planets: [4],
+      note: 'A white octopus with blue-tipped arms that hides against the snow on the sea floor. Startle it and ' +
+            'it blows a cloud and is gone.',
+      backColor: C(0.92, 0.95, 0.98), bellyColor: C(0.70, 0.84, 0.96), finColor: C(0.40, 0.66, 0.94),
+      spotColor: C(0.56, 0.76, 0.96),
+      maxHealth: 30, schoolSize: 1, groups: 3, altitude: 1, cruiseSpeed: 0.9,
+      shape: { length: 0.9, width: 0.13, mantle: 0.32, eyeSize: 0.3, spots: 8, spotSize: 0.13 }
+    }),
+    fish('tusker', 'Tusk Dart', 'farkelp', 'arrow', {
+      alsoIn: ['kelp', 'boulders', 'plateau'], planets: [4],
+      note: 'A slim grey fish with one long, spiral tusk out of its nose, like a tiny narwhal. Pairs of them ' +
+            'joust over the Pale Forest with their tusks.',
+      backColor: C(0.56, 0.60, 0.64), bellyColor: C(0.90, 0.92, 0.94), finColor: C(0.46, 0.52, 0.58),
+      spotColor: C(0.36, 0.40, 0.46),
+      cruiseSpeed: 2.4, sprintSpeed: 7, schoolSize: 2, groups: 3, altitude: 3,
+      shape: { length: 0.8, height: 0.16, width: 0.09, noseSharpness: 1.0, tailFork: 0.4, spots: 12, spotSize: 0.02, eyeSize: 0.03,
+               tusk: 0.55 }
+    }),
+    fish('whiteturtle', 'White Shell Turtle', 'shallows', 'disc', {
+      alsoIn: ['islet', 'plateau', 'meadow'], planets: [4], diet: 'mammal', hidesInShell: true, whiteCoat: true,
+      note: 'A turtle with a thick, snow-white shell. It is shy: when something dangerous comes near - the orca, ' +
+            'a Blue Eye, or you, too close - it pulls its head and flippers into the shell and sinks to the floor ' +
+            'like a stone. A shut shell is almost impossible to hurt. Wait, keep still, and it peeks out again.',
+      backColor: C(0.95, 0.96, 0.97), bellyColor: C(0.90, 0.88, 0.80), finColor: C(0.62, 0.68, 0.66),
+      stripeColor: C(0.80, 0.83, 0.86),
+      eyeColor: C(0.06, 0.05, 0.03),
+      maxHealth: 90, cruiseSpeed: 1.1, sprintSpeed: 2.4, turnRate: 1.3,
+      senseRadius: 22, schoolSize: 1, groups: 2.2, altitude: 3, wagRate: 1.5,
+      breathSeconds: 110, voice: 'blow',
+      shape: { length: 1.1, height: 0.24, width: 0.42, bellyPosition: 0.48, noseSharpness: 0.12, crossSection: 2.2,
+               tailHeight: 0.02, tailSweep: 0.02, tailFork: 0, dorsalFin: 0, ventralFin: 0, sideFin: 0,
+               backSpikes: 0, stripes: 5, eyeSize: 0.001, mouthLine: 0, spineSegments: 14, radialSegments: 14 }
+    }),
+    // --- Penguin Isle ------------------------------------------------------------
+    fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
+      planets: [4], diet: 'carnivore', grounded: true, penguin: true,
+      note: 'A small penguin with a shiny blue back and a white front. Crowds of them stand about on Penguin ' +
+            'Isle, waddle down to the water, and then shoot through it like little torpedoes, flying with their wings.',
+      backColor: C(0.20, 0.42, 0.78), bellyColor: C(0.97, 0.98, 1.0), finColor: C(0.20, 0.42, 0.78),
+      beakColor: 0x2a2a2e, eyeColor: C(0.03, 0.03, 0.04),
+      maxHealth: 25, cruiseSpeed: 0.8, sprintSpeed: 6, turnRate: 3,
+      schoolSize: 1, groups: 0, altitude: 2, wagRate: 3,
+      shape: { length: 0.62 }
+    }),
+    fish('blackpenguin', 'Black Penguin', 'penguins', 'seal', {
+      planets: [4], diet: 'carnivore', grounded: true, penguin: true, whiteFace: true,
+      note: 'A big penguin, black as coal on top, with a white front, an orange beak and a tuft of yellow ' +
+            'feathers over each eye. It stands taller than the blue ones and is the boss of Penguin Isle.',
+      backColor: C(0.06, 0.06, 0.08), bellyColor: C(0.98, 0.98, 0.98), finColor: C(0.06, 0.06, 0.08),
+      beakColor: 0xf08a18, crestColor: 0xffd22a, eyeColor: C(0.03, 0.03, 0.04),
+      maxHealth: 40, cruiseSpeed: 0.7, sprintSpeed: 5.5, turnRate: 2.6,
+      schoolSize: 1, groups: 0, altitude: 2, wagRate: 3,
+      shape: { length: 0.95 }
+    }),
+    fish('blackfish', 'Black Fish', 'kelp', 'torpedo', {
+      alsoIn: ['farkelp', 'boulders', 'penguins', 'trench'], planets: [4],
+      note: 'A fish as black as ink from nose to tail, with pale blue eyes. Against the white snow of the sea ' +
+            'floor it stands out a mile - so it keeps to the dark of the icekelp and the deep water.',
+      backColor: C(0.04, 0.04, 0.05), bellyColor: C(0.10, 0.10, 0.12), finColor: C(0.06, 0.06, 0.08),
+      eyeColor: C(0.60, 0.90, 1.0),
+      schoolSize: 5, groups: 3, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 5,
+      shape: { length: 0.55, height: 0.26, width: 0.12, tailFork: 0.45, dorsalFin: 0.14, sideFin: 0.1, eyeSize: 0.06 }
+    }),
+    fish('flufffish', 'Fluff Fish', 'plateau', 'bulb', {
+      alsoIn: ['shallows', 'meadow', 'penguins', 'islet'], planets: [4],
+      whiteCoat: true, armor: 0.55, armorNote: 'The knife sinks into the Fluff Fish\'s fur - it hardly feels it',
+      note: 'A round little fish so covered in thick white fur that it looks like a swimming snowball. All that ' +
+            'fluff keeps it warm, and it works as armour too: bites and blades get lost in it, so it takes much ' +
+            'less damage than anything its size.',
+      backColor: C(0.96, 0.95, 0.93), bellyColor: C(1.0, 1.0, 0.98), finColor: C(0.86, 0.84, 0.80),
+      eyeColor: C(0.10, 0.08, 0.06),
+      maxHealth: 40, cruiseSpeed: 0.9, sprintSpeed: 2.6, turnRate: 1.8,
+      schoolSize: 3, groups: 3, altitude: 2, wagRate: 3.5,
+      shape: { length: 0.36, height: 0.36, width: 0.32, bellyPosition: 0.45, noseSharpness: 0.05, crossSection: 2.1,
+               tailHeight: 0.16, tailFork: 0.1, sideFin: 0.1, eyeSize: 0.08,
+               fur: 1100, furLength: 0.09, furThick: 0.035 }
     })
   ];
 
@@ -2864,8 +3027,44 @@
     if (byId[id]) byId[id].maxHealth = Math.round(byId[id].maxHealth * TOUGHER[id]);
   }
 
+  /**
+   * The rustjaw, in each planet's coat. The same animal everywhere - same
+   * hunting, same bite - but on Vireth it came out red, and on Frostmere it
+   * grew a thick white fur coat against the cold.
+   */
+  const STALKER_COATS = {
+    2: { variant: 'red', name: 'Red Rustjaw',
+      note: 'The rustjaw of Vireth: the same scrap-obsessed hunter as the stalkers of Staqrust, but blood-red ' +
+            'from nose to tail, the colour of the hot water it lives in.',
+      backColor: C(0.60, 0.10, 0.07), bellyColor: C(0.92, 0.50, 0.32), finColor: C(0.80, 0.18, 0.08),
+      eyeColor: C(1.0, 0.86, 0.20) },
+    4: { variant: 'fur', name: 'White Fur Rustjaw', whiteCoat: true,
+      note: 'The rustjaw of Frostmere grew a thick coat of white fur against the cold. It is just as fierce as ' +
+            'its cousins and just as mad about scrap metal - only fluffier, and much harder to see against the snow.',
+      backColor: C(0.95, 0.96, 0.97), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.82, 0.86, 0.90),
+      eyeColor: C(0.40, 0.85, 1.0), shape: { fur: 900, furLength: 0.028, furThick: 0.006 } }
+  };
+  let stalkerBase = null;
+  function dressStalker(planet) {
+    const st = byId.stalker;
+    if (!st) return;
+    if (!stalkerBase) {
+      stalkerBase = { name: st.name, note: st.note, backColor: st.backColor.clone(), bellyColor: st.bellyColor.clone(),
+        finColor: st.finColor.clone(), eyeColor: st.eyeColor.clone(), shape: Object.assign({}, st.shape) };
+    }
+    const coat = STALKER_COATS[planet];
+    st.name = coat ? coat.name : stalkerBase.name;
+    st.note = coat ? coat.note : stalkerBase.note;
+    for (const k of ['backColor', 'bellyColor', 'finColor', 'eyeColor']) st[k].copy(coat ? coat[k] : stalkerBase[k]);
+    st.shape = Object.assign({}, stalkerBase.shape, (coat && coat.shape) || {});
+    st.variant = coat ? coat.variant : null;
+    st.whiteCoat = !!(coat && coat.whiteCoat);
+  }
+
   SL.Species = {
     list: SPECIES,
+    /** Called when the world changes planet. */
+    dressForPlanet: dressStalker,
 
     /**
      * The species the databank keeps cards for.

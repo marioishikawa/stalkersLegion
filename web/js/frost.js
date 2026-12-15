@@ -193,12 +193,84 @@
       this.target = new THREE.Vector3(spot.x, 0, spot.z);
       this.stride = SL.random() * 6;
       this.roll = 0;
+      this.penguin = !!species.penguin;
+      if (this.penguin) this.buildPenguin();
+    }
+
+    /**
+     * A penguin: built here rather than by the body builder, because it is the
+     * one animal that stands up on land and lies flat in the water. Upright
+     * round a pivot at its middle, so the same body tips forward to swim.
+     */
+    buildPenguin() {
+      const S = this.species, H = S.shape.length;
+      for (const m of [this.bodyMesh, this.tailMesh, this.jawMesh]) if (m) m.visible = false;
+      const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+      const back = mat(S.backColor), white = mat(S.bellyColor), orange = mat(S.beakColor || 0xf09020);
+      const black = new THREE.MeshBasicMaterial({ color: 0x0a0a0c });
+      const pivot = new THREE.Group();
+      pivot.position.y = 0;
+      const inner = new THREE.Group();
+      inner.position.y = -H * 0.45;            // feet at the bottom of the pivot's reach
+      pivot.add(inner);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(H * 0.24, 16, 12), back);
+      body.scale.set(1, 1.55, 0.95);
+      body.position.y = H * 0.4;
+      inner.add(body);
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(H * 0.21, 16, 12), white);
+      belly.scale.set(0.95, 1.5, 0.75);
+      belly.position.set(0, H * 0.38, H * 0.07);
+      inner.add(belly);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(H * 0.15, 14, 10), back);
+      head.position.set(0, H * 0.8, H * 0.02);
+      inner.add(head);
+      const face = new THREE.Mesh(new THREE.SphereGeometry(H * 0.11, 12, 8), white);
+      face.scale.set(1, 0.9, 0.6);
+      face.position.set(0, H * 0.77, H * 0.1);
+      if (S.whiteFace) inner.add(face);
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(H * 0.04, H * 0.14, 8), orange);
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, H * 0.78, H * 0.19);
+      inner.add(beak);
+      for (const side of [1, -1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(H * 0.022, 8, 6), black);
+        eye.position.set(side * H * 0.075, H * 0.84, H * 0.11);
+        inner.add(eye);
+        // The crest: yellow plumes over the eyes, on the ones that have them.
+        if (S.crestColor) {
+          const crest = new THREE.Mesh(new THREE.ConeGeometry(H * 0.025, H * 0.2, 5), mat(S.crestColor));
+          crest.position.set(side * H * 0.1, H * 0.88, H * 0.02);
+          crest.rotation.set(-1.1, 0, side * 0.5);
+          inner.add(crest);
+        }
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(H * 0.09, H * 0.025, H * 0.13), orange);
+        foot.position.set(side * H * 0.08, H * 0.012, H * 0.05);
+        inner.add(foot);
+        const wing = new THREE.Group();
+        wing.position.set(side * H * 0.22, H * 0.58, 0);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(H * 0.04, H * 0.38, H * 0.12), back);
+        blade.position.y = -H * 0.18;
+        wing.add(blade);
+        wing.userData.side = side;
+        inner.add(wing);
+        (this.wings = this.wings || []).push(wing);
+      }
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(H * 0.06, H * 0.12, 6), back);
+      tail.position.set(0, H * 0.08, -H * 0.2);
+      tail.rotation.x = -2.2;
+      inner.add(tail);
+      this.object.add(pivot);
+      this.penguinPivot = pivot;
+      this.tip = 0;
     }
 
     get stateLabel() { return MAMMAL_LABELS[this.state] || ''; }
     get hunting() { return false; }
     /** How high its middle sits above the ground it is lying or standing on. */
-    get rideHeight() { return this.bodyLength * (this.otter ? 0.09 : 0.07); }
+    get rideHeight() {
+      if (this.penguin) return this.species.shape.length * 0.45 * (1 - this.tip * 0.75);
+      return this.bodyLength * (this.otter ? 0.09 : 0.07);
+    }
 
     enterState(state) { this.state = state; this.stateTimer = 0; }
 
@@ -259,6 +331,15 @@
       this.object.rotateZ(this.roll + (this.mode === 'land' ? Math.sin(this.stride) * 0.08 * Math.min(1, speed) : 0));
       if (this.mode === 'land' && speed > 0.05) this.object.position.y += Math.abs(Math.sin(this.stride * 2)) * 0.04 * this.bodyLength;
       if (this.tailMesh) this.tailMesh.rotation.y = Math.sin(this.stride * (this.mode === 'swim' ? 1.6 : 1)) * (speed > 0.05 ? 0.35 : 0.06);
+      if (this.penguin) {
+        // Standing on land, flat out and flying with its wings in the water.
+        this.tip = SL.damp(this.tip, this.mode === 'swim' ? 1 : 0, 4, dt);
+        this.penguinPivot.rotation.x = this.tip * Math.PI / 2;
+        const flap = this.mode === 'swim' ? Math.sin(this.stride * 2.4) * 0.9 : (speed > 0.05 ? 0.35 + Math.sin(this.stride * 2) * 0.2 : 0.15);
+        for (const w of this.wings) w.rotation.z = w.userData.side * flap;
+        // A waddle: a bigger rock side to side than any other animal here.
+        if (this.mode === 'land' && speed > 0.05) this.object.rotateZ(Math.sin(this.stride) * 0.18);
+      }
     }
 
     /** Away from a diver who walks right up to it. */
@@ -267,7 +348,7 @@
       const from = this.fleeFor > 0 && this.fleeFrom ? this.fleeFrom : player.position;
       _look.subVectors(this.position, from).setY(0);
       const d = _look.length();
-      if ((this.fleeFor > 0 || d < (this.otter ? 4 : 3)) && d > 1e-3 && !player.dead) {
+      if ((this.fleeFor > 0 || d < (this.otter || this.penguin ? 4 : 3)) && d > 1e-3 && !player.dead) {
         return _tmp.copy(_look).divideScalar(d).multiplyScalar(speed);
       }
       return null;
@@ -280,8 +361,8 @@
       if (this.state === 'rest') {
         if (this.stateTimer < this.restFor) return _tmp.set(0, 0, 0);
         // Time to move: a swim (more often for an otter), or somewhere else on the beach.
-        const swim = SL.random() < (this.otter ? 0.6 : 0.4) && !SL.Frost.orcaNear(this.position, 60);
-        const spot = swim ? SL.Frost.waterSpot(this.position) : SL.Frost.beachSpot(this.position);
+        const swim = SL.random() < (this.otter || this.penguin ? 0.6 : 0.4) && !SL.Frost.orcaNear(this.position, 60);
+        const spot = swim ? SL.Frost.waterSpot(this.position, this.site) : SL.Frost.beachSpot(this.position, this.site);
         if (spot) { this.target.set(spot.x, 0, spot.z); this.goingSwimming = swim; this.enterState('walk'); }
         else this.restFor += 10;
         return _tmp.set(0, 0, 0);
@@ -307,7 +388,7 @@
         }
       }
       if (this.state === 'home') {
-        const spot = this.homeSpot || (this.homeSpot = SL.Frost.beachSpot(this.position));
+        const spot = this.homeSpot || (this.homeSpot = SL.Frost.beachSpot(this.position, this.site));
         if (!spot) return _tmp.set(0, 0, 0);
         _tmp.set(spot.x - this.position.x, SL.WATER_LEVEL - 0.3 - this.position.y, spot.z - this.position.z);
         return _tmp.normalize().multiplyScalar(S.sprintSpeed);
@@ -325,7 +406,7 @@
       if (run) return run.setY(-0.5);
       _look.set(this.target.x - this.position.x, 0, this.target.z - this.position.z);
       if (_look.length() < 2) {
-        const spot = SL.Frost.waterSpot(this.position);
+        const spot = SL.Frost.waterSpot(this.position, this.site);
         if (spot) this.target.set(spot.x, 0, spot.z);
       }
       _look.normalize().multiplyScalar(S.cruiseSpeed * 1.6);
@@ -348,10 +429,11 @@
     water: [],
     timer: 0,
 
-    /** Every point round the island that is a beach (just above the water) or shallow water. */
+    /** Every point round an island that is a beach (just above the water) or shallow water. */
     survey(isle) {
-      this.beach = [];
-      this.water = [];
+      const site = { isle, beach: [], water: [] };
+      this.beach = site.beach;
+      this.water = site.water;
       const reach = isle.peakRadius * 2.4;
       for (let r = 6; r < reach; r += 3) {
         const n = Math.max(12, Math.round(r * 0.6));
@@ -359,10 +441,11 @@
           const a = (i / n) * Math.PI * 2 + r;
           const x = isle.x + Math.cos(a) * r, z = isle.z + Math.sin(a) * r;
           const h = floorAt(x, z) - SL.WATER_LEVEL;
-          if (h > 0.3 && h < 4) this.beach.push({ x, z });
-          else if (h < -2 && h > -9 && r < reach) this.water.push({ x, z });
+          if (h > 0.3 && h < 4) site.beach.push({ x, z });
+          else if (h < -2 && h > -9 && r < reach) site.water.push({ x, z });
         }
       }
+      return site;
     },
 
     nearestOf(list, from, within) {
@@ -380,8 +463,8 @@
       }
       return best;
     },
-    beachSpot(from) { return this.nearestOf(this.beach, from, 25); },
-    waterSpot(from) { return this.nearestOf(this.water, from, 30); },
+    beachSpot(from, site) { return this.nearestOf((site || this.site).beach, from, 25); },
+    waterSpot(from, site) { return this.nearestOf((site || this.site).water, from, 30); },
 
     orcaNear(p, within) {
       const o = this.orca;
@@ -389,9 +472,12 @@
     },
 
     spawnMammal(game, species) {
-      const spot = this.beach.length ? this.beach[Math.floor(SL.random() * this.beach.length)] : null;
+      const site = species.penguin ? this.penguinSite : this.site;
+      if (!site) return null;
+      const spot = site.beach.length ? site.beach[Math.floor(SL.random() * site.beach.length)] : null;
       if (!spot) return null;
-      const m = new IsleMammal(game, species, { x: spot.x + SL.randRange(-1, 1), z: spot.z + SL.randRange(-1, 1) }, this.isle);
+      const m = new IsleMammal(game, species, { x: spot.x + SL.randRange(-1, 1), z: spot.z + SL.randRange(-1, 1) }, site.isle);
+      m.site = site;
       this.mammals.push(m);
       game.carniLevs.push(m);
       return m;
@@ -404,11 +490,21 @@
       const B = SL.Species.byId;
       if (!isle || !B.bluefinorca) return;
       this.isle = isle;
-      this.survey(isle);
+      this.site = this.survey(isle);
+      // Penguin Isle, far out, and its penguins.
+      const pi = SL.Biomes.penguinIsle;
+      this.penguinSite = pi ? this.survey(pi) : null;
+      this.site = this.site;
       this.orca = keep(game, game.carniLevs, new Orca(game, B.bluefinorca, isle));
       for (let i = 0; i < 9; i++) this.spawnMammal(game, B.whitesealion);
       for (let i = 0; i < 7; i++) this.spawnMammal(game, B.whiteotter);
       this.want = { whitesealion: 9, whiteotter: 7 };
+      if (this.penguinSite && B.bluepenguin) {
+        for (let i = 0; i < 14; i++) this.spawnMammal(game, B.bluepenguin);
+        for (let i = 0; i < 10; i++) this.spawnMammal(game, B.blackpenguin);
+        this.want.bluepenguin = 14;
+        this.want.blackpenguin = 10;
+      }
     },
 
     /** Now and then, a new one turns up on the beach to replace one the orca took. */

@@ -163,6 +163,12 @@
         () => arriveAt(islet.x, islet.z, 3), ['summit', 'top', 'sand', 'dryland']);
     }
 
+    const penguins = SL.Biomes.penguinIsle;
+    if (penguins) {
+      add('Penguin Isle', 'dry land, with penguins',
+        () => arriveAt(penguins.x + penguins.coneRadius * 0.9, penguins.z, 3), ['penguin', 'penguins', 'penguinisle']);
+    }
+
     const ground = SL.Biomes.whaleGround;
     if (ground) {
       add('The Whale Ground', 'open water',
