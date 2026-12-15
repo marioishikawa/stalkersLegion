@@ -76,6 +76,9 @@
     return SL.Earth && SL.Earth.active ? Math.max(y, SL.Earth.groundAt(x, z)) : y;
   }
 
+  /** How much harder a leviathan hits than its listed damage. */
+  const LEVIATHAN_DAMAGE = 1.35;
+
   /** Out of the water, metres per second squared. Brisk, not lunar. */
   const GRAVITY = 16;
 
@@ -519,6 +522,9 @@
       // Creative and No Health: nothing hurts you.
       if (SL.Modes && !SL.Modes.of(this.game).hurt) return;
 
+      // Leviathans hit harder: every bite, sting, grab and charge from one
+      // does a third more than its number says.
+      if (source && source.species && source.species.leviathan) damage *= LEVIATHAN_DAMAGE;
       damage *= (1 - this.damageResist);
       // The mech's plating takes half of anything that gets at you in it.
       if (SL.Mech && SL.Mech.piloting) damage *= 0.5;
