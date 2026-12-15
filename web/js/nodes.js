@@ -414,6 +414,15 @@
       game.addToWorld(this.object);
     }
 
+    /** A bubble of lava-heated water: glowing orange, and it burns whoever it touches. */
+    makeHot() {
+      this.hot = true;
+      if (!SL._hotBubbleMat) {
+        SL._hotBubbleMat = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85 });
+      }
+      this.object.material = SL._hotBubbleMat;
+    }
+
     destroy() {
       this.dead = true;
       if (this.object.parent) this.object.parent.remove(this.object);
@@ -440,13 +449,31 @@
 
       this.object.scale.setScalar(this.radius * (1 + this.life * 0.16));
 
+      // A hot bubble that reaches the diver bursts against them and burns.
+      if (this.hot && this.life < 3) {
+        const player = this.game.player;
+        if (!player.dead && player.position.distanceToSquared(p) < 0.55 * 0.55) {
+          const g = this.game;
+          if (g.time - (g._hotBubbleAt || -99) > 0.5) {
+            g._hotBubbleAt = g.time;
+            player.hurt(3, null);
+            if (g.time - (g._hotBubbleNote || -99) > 4) {
+              g._hotBubbleNote = g.time;
+              g.hud.toast('Ow! Those bubbles are boiling hot');
+            }
+          }
+          this.destroy();
+          return;
+        }
+      }
+
       if (this.life > BUBBLE_LIFE || p.y > SL.WATER_LEVEL - 0.15) this.destroy();
     }
   }
 
   SL.Bubbles = {
     /** A burst of bubbles out of a point. Silently does nothing once capped. */
-    puff(game, position, count, spread, radius, velocity) {
+    puff(game, position, count, spread, radius, velocity, hot) {
       spread = spread || 0.12;
       radius = radius || 0.035;
 
@@ -459,6 +486,7 @@
           radius * SL.randRange(0.6, 1.5));
         // Fired, not just let go: each one a little off the line and a little
         // slower or faster, so a shot comes out as a spray.
+        if (hot) b.makeHot();
         if (velocity) {
           b.vel = velocity.clone().multiplyScalar(SL.randRange(0.6, 1.2));
           b.vel.x += SL.randRange(-0.5, 0.5); b.vel.y += SL.randRange(-0.3, 0.5); b.vel.z += SL.randRange(-0.5, 0.5);

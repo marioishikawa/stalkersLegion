@@ -704,6 +704,20 @@
                jawLength: 0.2, mouthLine: 0.03, eyeSize: 0.05, eyeRing: true }
     }),
 
+    fish('blublava', 'Blub Lava Mouth', 'vents', 'torpedo', {
+      alsoIn: ['shallows', 'coral'], planets: [2], shootsBubbles: true, hotBubbles: true, glow: 0.35,
+      note: 'A little guppy with a body like a lump of glowing lava and a big flame-coloured fan of a tail. Like Bubbly, ' +
+            'it loves shooting bubbles - but these come out of a mouth full of lava-heat, glowing orange, and they burn. ' +
+            'Swim up close and it shoots them at you.',
+      backColor: C(0.96, 0.32, 0.06), bellyColor: C(1.0, 0.72, 0.24), finColor: C(1.0, 0.50, 0.08),
+      eyeColor: C(0.10, 0.02, 0.02), spotColor: C(0.30, 0.06, 0.02),
+      maxHealth: 12, cruiseSpeed: 1.0, sprintSpeed: 3.0, turnRate: 2.4,
+      schoolSize: 3, groups: 1.5, altitude: 2.5, wagRate: 7,
+      shape: { length: 0.2, height: 0.24, width: 0.1, noseSharpness: 0.4,
+               tailHeight: 0.9, tailSweep: 0.55, tailFork: 0.05, dorsalFin: 0.3, sideFin: 0.1,
+               spots: 10, spotSize: 0.05, eyeSize: 0.07, mouthLine: 0.03, jawLength: 0.08, jawTeeth: false }
+    }),
+
     // Vireth's leviathans.
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
