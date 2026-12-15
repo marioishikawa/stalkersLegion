@@ -242,8 +242,8 @@
       }
       // Or the mech: its deployer, the mech itself, and its cockpit readout.
       const mechNote = atHatch ? null
-        : (SL.People && SL.People.prompt(p)) || (SL.Earth && SL.Earth.prompt(p)) || (SL.Mech && (SL.Mech.status() || SL.Mech.prompt(p))) || (SL.Aquarium && SL.Aquarium.prompt(p))
-          || (SL.Rocket && SL.Rocket.prompt(p)) || (SL.Computer && SL.Computer.prompt(p)) || null;
+        : (SL.Computer && SL.Computer.prompt(p)) || (SL.People && SL.People.prompt(p)) || (SL.Earth && SL.Earth.prompt(p)) || (SL.Mech && (SL.Mech.status() || SL.Mech.prompt(p))) || (SL.Aquarium && SL.Aquarium.prompt(p))
+          || (SL.Rocket && SL.Rocket.prompt(p)) || null;
       if (mechNote) this.el.hatchNote.textContent = mechNote;
       // Some notes are two lines: a goal, and an optional one under it.
       this.el.hatchNote.style.whiteSpace = mechNote && mechNote.indexOf('\n') >= 0 ? 'pre' : '';

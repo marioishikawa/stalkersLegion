@@ -225,7 +225,8 @@
         return SL.Planet && SL.Planet.onVireth ? '[E] climb aboard the Ember Lance and fly back to Earth'
           : '[E] climb aboard the rocket and go home';
       }
-      if (!SL.Quest.finished) return 'Rocket pad · finish every objective first · ' + SL.Quest.summary();
+      // In creative the rocket can be built straight away; otherwise it waits for every objective.
+      if (!SL.Quest.finished && this.game.mode !== 'creative') return 'Rocket pad · finish every objective first · ' + SL.Quest.summary();
       const what = SL.Planet && SL.Planet.onVireth ? 'the Ember Lance' : 'the rocket';
       return '[E] build ' + what + ' · ' + costLine() + ' · takes 5 minutes';
     },
@@ -236,7 +237,7 @@
       const hud = this.game.hud;
       if (this.state === 'building') { hud.toast('The rocket will be ready in ' + clock(this.remaining)); return true; }
       if (this.state === 'built') { this.launch(p); return true; }
-      if (!SL.Quest.finished) {
+      if (!SL.Quest.finished && this.game.mode !== 'creative') {
         hud.toast('The rocket needs every objective done first — ' + SL.Quest.summary());
         return true;
       }

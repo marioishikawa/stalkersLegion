@@ -45,7 +45,8 @@
       const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
       const rx = -fz, rz = fx;
       const feet = p.y - (SL.Wreck && SL.Wreck.absent ? 1.7 : 1.4);
-      const base = new THREE.Vector3(p.x + rx * 1.6 + fx * 1.2, feet, p.z + rz * 1.6 + fz * 1.2);
+      // To the left as you arrive: the mech console is on the right.
+      const base = new THREE.Vector3(p.x - rx * 1.6 + fx * 0.6, feet, p.z - rz * 1.6 + fz * 0.6);
 
       const g = new THREE.Group();
       const metal = new THREE.MeshLambertMaterial({ color: 0x4a5560 });
@@ -80,7 +81,7 @@
 
     near(p) {
       return !!(this.at && this.game && this.game.mode === 'creative'
-        && p.position.distanceTo(_v.copy(this.at)) < 2.8);
+        && p.position.distanceTo(_v.copy(this.at)) < 2.2);
     },
 
     prompt(p) {
