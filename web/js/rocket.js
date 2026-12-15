@@ -222,13 +222,20 @@
       if (p.dead || !this.near(p)) return null;
       if (this.state === 'building') return 'Rocket pad · building the rocket · ' + clock(this.remaining) + ' to go';
       if (this.state === 'built') {
+        if (!this.canLaunch()) return 'Rocket ready · finish every objective to launch it · ' + SL.Quest.summary();
         return SL.Planet && SL.Planet.onVireth ? '[E] climb aboard the Ember Lance and fly back to Earth'
           : '[E] climb aboard the rocket and go home';
       }
-      // In creative the rocket can be built straight away; otherwise it waits for every objective.
-      if (!SL.Quest.finished && this.game.mode !== 'creative') return 'Rocket pad · finish every objective first · ' + SL.Quest.summary();
       const what = SL.Planet && SL.Planet.onVireth ? 'the Ember Lance' : 'the rocket';
       return '[E] build ' + what + ' · ' + costLine() + ' · takes 5 minutes';
+    },
+
+    /**
+     * Anyone can build the rocket at any time; launching it needs every
+     * objective done - except in creative, where it goes whenever you like.
+     */
+    canLaunch() {
+      return !!(SL.Quest.finished || (this.game && this.game.mode === 'creative'));
     },
 
     /** E. Returns true if it used the key. */
@@ -236,9 +243,12 @@
       if (!this.game || p.dead || !this.near(p) || this.state === 'flying') return false;
       const hud = this.game.hud;
       if (this.state === 'building') { hud.toast('The rocket will be ready in ' + clock(this.remaining)); return true; }
-      if (this.state === 'built') { this.launch(p); return true; }
-      if (!SL.Quest.finished && this.game.mode !== 'creative') {
-        hud.toast('The rocket needs every objective done first — ' + SL.Quest.summary());
+      if (this.state === 'built') {
+        if (!this.canLaunch()) {
+          hud.toast('The rocket is built, but it cannot launch until every objective is done — ' + SL.Quest.summary());
+          return true;
+        }
+        this.launch(p);
         return true;
       }
       const inv = SL.Crafting.inventory;

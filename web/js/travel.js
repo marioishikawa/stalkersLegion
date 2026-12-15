@@ -283,6 +283,11 @@
       // many beacons are planted is a thing about this moment.
       this.places = placesIn(game, this.computer);
       if (this.el.title) this.el.title.textContent = this.computer ? 'Ship\'s Computer' : 'Where To';
+      const hint = document.getElementById('travelHint');
+      if (hint && this.computer) {
+        hint.innerHTML = 'Write where to go and press <kbd>Enter</kbd> — a place, any fish or animal, a leviathan, '
+          + 'another planet, or one of your beacons. Spelling it roughly is enough.';
+      }
       this.showInfinite(game);
 
       game.travelOpen = true;
