@@ -988,6 +988,7 @@
     if (frost) {
       if (SL.Frost) SL.Frost.populate(game, keepUnlessKilled);
       spawnBlueEyes(game);
+      spawnBlueSlime(game);
       scatterJellies(game);
       return;
     }
@@ -1202,6 +1203,25 @@
       lev.territoryRadius = 200;
       if (keepUnlessKilled(game, game.megalodons, lev)) addBlueEyes(lev);
     }
+  }
+
+  /** The Blue Slime Leviathan, over the Glacier Basin. */
+  function spawnBlueSlime(game) {
+    const species = SL.Species.byId.blueslime;
+    const biome = species && SL.Biomes.byId[species.biome];
+    if (!SL.SlimeLeviathan || !biome) return;
+    let point = null;
+    for (let i = 0; i < 20 && !point; i++) {
+      const p = SL.Biomes.randomPointIn(biome);
+      if (p && SL.Biomes.floorHeightAt(p.x, p.z) < SL.WATER_LEVEL - 30) point = p;
+    }
+    point = point || SL.Biomes.randomPointIn(biome);
+    if (!point) return;
+    const floor = SL.Biomes.floorHeightAt(point.x, point.z);
+    const y = Math.min(floor + species.altitude, SL.WATER_LEVEL - 12);
+    const lev = new SL.SlimeLeviathan(game, species, point.x, y, point.z);
+    lev.territory.set(point.x, y, point.z);
+    keepUnlessKilled(game, game.megalodons, lev);
   }
 
   /** The eyes themselves: two glowing blue lights, and a soft glow round each. */

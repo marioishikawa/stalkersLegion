@@ -2968,6 +2968,18 @@
                tailHeight: 0.02, tailSweep: 0.02, tailFork: 0, dorsalFin: 0, ventralFin: 0, sideFin: 0,
                backSpikes: 0, stripes: 5, eyeSize: 0.001, mouthLine: 0, spineSegments: 14, radialSegments: 14 }
     }),
+    fish('blueslime', 'Blue Slime Leviathan', 'kings', 'bulb', {
+      leviathan: true, markerColor: '#3a8cff', planets: [4], diet: 'carnivore', groups: 0,
+      note: 'A huge wobbling blob of blue slime in the Glacier Basin. It never bites - it spits big, slow ' +
+            'bubbles of slime, and one touch of a bubble is the end of you. Dodge them. Every bubble is made of ' +
+            'its own slime, so each one leaves it smaller - and a knife only cuts it once it has shrunk right down.',
+      backColor: C(0.24, 0.52, 0.96), bellyColor: C(0.50, 0.76, 1.0), finColor: C(0.30, 0.62, 1.0),
+      eyeColor: C(0.05, 0.12, 0.30),
+      maxHealth: 240, cruiseSpeed: 1.8, sprintSpeed: 3, turnRate: 1.2,
+      senseRadius: 48, biteDamage: 0, schoolSize: 1, altitude: 12, wagRate: 1,
+      shape: { length: 9, height: 0.42, width: 0.40, bellyPosition: 0.5, noseSharpness: 0.02, crossSection: 2,
+               tailHeight: 0.12, tailSweep: 0.1, tailFork: 0, dorsalFin: 0.04, sideFin: 0.08, eyeSize: 0.03 }
+    }),
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
