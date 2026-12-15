@@ -30,7 +30,9 @@
     'diamondlev', 'seahorselev', 'megalodon', 'sunjelly', 'kraken'];
   /** Vireth has its own - the Wormstalker among them, in Vireth's tunnels. */
   const VIRETH = ['scorchmaw', 'lashwyrm', 'flarebell', 'sunsteed', 'wormstalker', 'kingstalker', 'komodolev'];
-  const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : LEGION);
+  /** Frostmere's: the orca, and all three Blue Eye Leviathans. */
+  const FROST = ['bluefinorca', 'blueeye', 'blueeye2', 'blueeye3'];
+  const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : SL.Planet && SL.Planet.onFrost ? FROST : LEGION);
 
   const Quest = {
     /** Leviathan species ids killed in this world. */

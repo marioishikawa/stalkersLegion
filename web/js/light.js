@@ -159,7 +159,9 @@
 
       // The colour of the sun through this planet's water.
       const hot = SL.Planet && SL.Planet.onVireth;
-      uniforms.uLight.value.setRGB(hot ? 1.0 : 0.85, hot ? 0.72 : 0.95, hot ? 0.42 : 1.0);
+      const cold = SL.Planet && SL.Planet.onFrost;
+      if (cold) uniforms.uLight.value.setRGB(0.78, 0.92, 1.0);
+      else uniforms.uLight.value.setRGB(hot ? 1.0 : 0.85, hot ? 0.72 : 0.95, hot ? 0.42 : 1.0);
 
       const p = game.player.position;
       const depth = SL.WATER_LEVEL - p.y;

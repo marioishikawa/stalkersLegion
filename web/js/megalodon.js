@@ -95,7 +95,7 @@
       SL.Pickup.burst(this.game, 'gold', this.position, 6);
       SL.Pickup.burst(this.game, 'simyphit', this.position, 4);
       SL.Pickup.burst(this.game, 'titanium', this.position, 8);
-      this.game.hud.toast('The Megalodon Leviathan sinks into the dark');
+      this.game.hud.toast('The ' + this.species.name + ' sinks into the dark');
     }
 
     desiredVelocity(dt) {

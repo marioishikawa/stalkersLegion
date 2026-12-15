@@ -913,9 +913,246 @@
     };
   }
 
+  /** A squashed sphere: a patch of colour lying on the skin. */
+  function patch(mesh, at, rx, ry, rz, colour) {
+    const m = new MeshData();
+    Geo.sphere(m, 0, 0, 0, 1, 10, colour);
+    mesh.append(m, new THREE.Matrix4().makeScale(rx, ry, rz).setPosition(at.x, at.y, at.z));
+  }
+
+  /** The pieces every hand-built animal hands back. */
+  function finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, radius) {
+    body.computeNormals();
+    tailMesh.computeNormals();
+    const geometry = body.toGeometry();
+    const tailCentred = new MeshData();
+    tailCentred.append(tailMesh, new THREE.Matrix4().makeTranslation(-tailPivot.x, -tailPivot.y, -tailPivot.z));
+    let jaw = null;
+    if (jawMesh && !jawMesh.isEmpty) { jawMesh.computeNormals(); jaw = jawMesh.toGeometry(); }
+    return {
+      body: geometry,
+      segments: [{ geometry, span: 0 }],
+      rootOffset: new THREE.Vector3(0, 0, 0),
+      tailSegment: 0,
+      jawSegment: 0,
+      tail: tailCentred.toGeometry(),
+      jaw,
+      teeth: null,
+      tailPivot,
+      jawPivot: jaw ? jawPivot : null,
+      length: L,
+      radius
+    };
+  }
+
+  /**
+   * An orca: black on top, white underneath, with the white patch behind the
+   * eye, a tall fin standing up off its back, round paddle flippers, a jaw
+   * full of teeth and flat flukes. Built facing +z, centred on its middle.
+   */
+  function buildOrca(species) {
+    const L = Math.max(1, species.shape.length);
+    const body = new MeshData(), tailMesh = new MeshData(), jawMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const black = species.backColor, white = species.bellyColor, blue = species.finColor;
+    const grey = new THREE.Color(0.62, 0.66, 0.70);
+
+    const trunk = [
+      [0.500, 0.016, 0.014, -0.010], [0.480, 0.046, 0.040, -0.004], [0.440, 0.074, 0.068, 0.002],
+      [0.380, 0.098, 0.094, 0.006], [0.300, 0.118, 0.114, 0.008], [0.200, 0.128, 0.124, 0.010],
+      [0.090, 0.124, 0.122, 0.010], [-0.020, 0.108, 0.108, 0.010], [-0.120, 0.082, 0.088, 0.010],
+      [-0.200, 0.056, 0.066, 0.010]
+    ];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(black); }
+    Geo.loft(body, sp, ws, hs, cs, 18, 2.1, white, 0.95);
+
+    const at = (z, a, lift) => {
+      let i = 0;
+      while (i < trunk.length - 2 && trunk[i + 1][0] > z) i++;
+      const k = SL.clamp((trunk[i][0] - z) / (trunk[i][0] - trunk[i + 1][0]), 0, 1);
+      const w = SL.lerp(trunk[i][1], trunk[i + 1][1], k), h = SL.lerp(trunk[i][2], trunk[i + 1][2], k);
+      const y = SL.lerp(trunk[i][3], trunk[i + 1][3], k);
+      const m = 1 + (lift === undefined ? 0 : lift);
+      return V(Math.sin(a) * w * m, y - Math.cos(a) * h * m, z);
+    };
+
+    // The white patch behind each eye, the eye in front of it, and the pale
+    // grey saddle behind the fin.
+    for (const side of [1, -1]) {
+      patch(body, at(0.33, side * 1.9, -0.02), L * 0.012, L * 0.026, L * 0.06, white);
+      const e = at(0.40, side * 1.62, 0);
+      Geo.sphere(body, e.x, e.y, e.z, L * 0.008, 8, species.eyeColor);
+      Geo.sphere(body, e.x + side * L * 0.004, e.y + L * 0.003, e.z + L * 0.004, L * 0.0025, 5, new THREE.Color(1, 1, 1));
+      // White flank flash, sweeping up behind the belly.
+      patch(body, at(-0.09, side * 1.2, -0.03), L * 0.02, L * 0.035, L * 0.07, white);
+      patch(body, at(-0.04, side * 2.6, -0.03), L * 0.022, L * 0.02, L * 0.06, grey);
+    }
+
+    // The tall fin on its back, in that bright blue.
+    {
+      const f = at(0.06, Math.PI, -0.06), b = at(-0.06, Math.PI, -0.06);
+      const tip = V(0, f.y / L + 0.2, -0.04);
+      Geo.fin(body, f, b, tip, blue);
+      Geo.fin(body, f, tip, V(0, f.y / L + 0.1, 0.0), blue);
+    }
+
+    // Round paddle flippers, low on the chest.
+    for (const side of [1, -1]) {
+      const rf = at(0.28, side * 0.8, -0.05), rb = at(0.20, side * 0.8, -0.05);
+      const a = V(side * 0.2, -0.13, 0.26), b = V(side * 0.25, -0.17, 0.19), c = V(side * 0.2, -0.16, 0.14);
+      Geo.fin(body, rf, a, rb, blue); Geo.fin(body, a, b, rb, blue); Geo.fin(body, b, c, rb, blue);
+    }
+
+    // Tail stock and flukes.
+    const tailPivot = V(0, 0.01, -0.18);
+    {
+      const ts = [], tw = [], th = [], tc = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        ts.push(V(0, 0.01 - 0.006 * t, SL.lerp(-0.18, -0.42, t)));
+        tw.push(SL.lerp(0.062, 0.016, Math.pow(t, 0.8)) * L);
+        th.push(SL.lerp(0.072, 0.028, t) * L);
+        tc.push(black);
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 12, 2.1, white, 0.4);
+      const y = 0.004;
+      for (const side of [1, -1]) {
+        const root = V(0, y, -0.40), notch = V(0, y, -0.45);
+        const tip = V(side * 0.17, y + 0.01, -0.52), lead = V(side * 0.08, y, -0.42), trail = V(side * 0.08, y, -0.49);
+        Geo.fin(tailMesh, root, lead, tip, blue);
+        Geo.fin(tailMesh, root, tip, trail, blue);
+        Geo.fin(tailMesh, root, trail, notch, blue);
+      }
+    }
+
+    // A white lower jaw with a row of teeth along it.
+    const jawPivot = V(0, -0.03, 0.36);
+    {
+      const rows = [[0.0, 0.07, 0.03, -0.02], [0.07, 0.058, 0.026, -0.022], [0.12, 0.036, 0.018, -0.02], [0.145, 0.012, 0.008, -0.016]];
+      const js = [], jw = [], jh = [], jc = [];
+      for (const [z, w, h, y] of rows) { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(white); }
+      Geo.loft(jawMesh, js, jw, jh, jc, 10, 2.1, white, 0.9);
+      const tooth = new THREE.Color(0.96, 0.95, 0.9);
+      for (let i = 0; i < 7; i++) {
+        const z = SL.lerp(0.02, 0.13, i / 6), w = SL.lerp(0.062, 0.022, i / 6);
+        for (const side of [1, -1]) {
+          Geo.cone(jawMesh, side * w * L, 0.005 * L, z * L, L * 0.005, L * 0.016, 4, tooth, tooth);
+        }
+      }
+    }
+    return finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, L * 0.13);
+  }
+
+  /**
+   * A sea lion: a long smooth body, chest held up off the ground on two big
+   * front flippers, a neck, a small head with a pointed snout, little ears and
+   * whiskers, and the back flippers trailing behind. Built facing +z, centred,
+   * with its belly resting on y = -0.07 of its length.
+   */
+  function buildSeal(species) {
+    const L = Math.max(0.3, species.shape.length);
+    const body = new MeshData(), tailMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const fur = species.backColor, pale = species.bellyColor, flip = species.finColor;
+    const dark = new THREE.Color(0.08, 0.08, 0.09);
+    // [z, half width, half height, centre height]
+    const trunk = [
+      [0.50, 0.012, 0.012, 0.150], [0.48, 0.030, 0.028, 0.150], [0.44, 0.048, 0.046, 0.150],
+      [0.40, 0.052, 0.050, 0.140], [0.34, 0.050, 0.050, 0.110], [0.27, 0.070, 0.066, 0.070],
+      [0.18, 0.100, 0.082, 0.030], [0.06, 0.116, 0.080, 0.008], [-0.08, 0.110, 0.070, -0.002],
+      [-0.20, 0.084, 0.056, -0.012], [-0.30, 0.054, 0.040, -0.020], [-0.36, 0.034, 0.028, -0.024]
+    ];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(fur); }
+    Geo.loft(body, sp, ws, hs, cs, 14, 2.1, pale, 0.6);
+
+    // Face: dark eyes, a nose, little ears, whiskers.
+    for (const side of [1, -1]) {
+      Geo.sphere(body, side * 0.034 * L, 0.168 * L, 0.452 * L, L * 0.012, 8, species.eyeColor);
+      Geo.sphere(body, side * 0.04 * L, 0.172 * L, 0.458 * L, L * 0.004, 5, new THREE.Color(1, 1, 1));
+      Geo.cone(body, side * 0.04 * L, 0.18 * L, 0.405 * L, L * 0.006, L * 0.016, 5, fur, flip);
+      for (let k = 0; k < 3; k++) {
+        const root = V(side * 0.018, 0.142 - k * 0.006, 0.49);
+        Geo.fin(body, root, root.clone().add(V(0, 0.002, 0)), V(side * 0.09, 0.15 - k * 0.018, 0.47), pale);
+      }
+    }
+    Geo.sphere(body, 0, 0.156 * L, 0.502 * L, L * 0.009, 6, dark);
+
+    // Front flippers: big flat paddles splayed out on the ground.
+    for (const side of [1, -1]) {
+      const r1 = V(side * 0.09, 0.0, 0.2), r2 = V(side * 0.1, -0.01, 0.1);
+      const tip = V(side * 0.26, -0.068, 0.2), back = V(side * 0.22, -0.068, 0.09);
+      Geo.fin(body, r1, tip, r2, flip); Geo.fin(body, r2, tip, back, flip);
+    }
+
+    // Back flippers, trailing behind as a pair: the piece that swings.
+    const tailPivot = V(0, -0.02, -0.34);
+    for (const side of [1, -1]) {
+      const r = V(side * 0.02, -0.022, -0.34);
+      Geo.fin(tailMesh, r, V(side * 0.1, -0.068, -0.52), V(side * 0.03, -0.06, -0.5), flip);
+      Geo.fin(tailMesh, r, V(side * 0.07, -0.068, -0.55), V(side * 0.1, -0.068, -0.52), flip);
+    }
+    return finish(body, tailMesh, tailPivot, null, null, L, L * 0.1);
+  }
+
+  /**
+   * An otter: a long slim body on short legs with little paws, a round head
+   * with small ears, a dark nose and whiskers, and a thick tail that tapers to
+   * a point. Built facing +z, centred, standing with its paws on y = -0.09 of
+   * its length.
+   */
+  function buildOtter(species) {
+    const L = Math.max(0.2, species.shape.length);
+    const body = new MeshData(), tailMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const fur = species.backColor, pale = species.bellyColor, dark = species.finColor;
+    const trunk = [
+      [0.50, 0.012, 0.012, 0.020], [0.48, 0.034, 0.030, 0.024], [0.44, 0.054, 0.050, 0.030],
+      [0.39, 0.058, 0.054, 0.030], [0.34, 0.046, 0.044, 0.022], [0.28, 0.058, 0.052, 0.016],
+      [0.16, 0.072, 0.062, 0.012], [0.02, 0.074, 0.062, 0.010], [-0.08, 0.064, 0.054, 0.008],
+      [-0.12, 0.048, 0.042, 0.006]
+    ];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(fur); }
+    Geo.loft(body, sp, ws, hs, cs, 14, 2.1, pale, 0.5);
+
+    for (const side of [1, -1]) {
+      Geo.sphere(body, side * 0.032 * L, 0.05 * L, 0.46 * L, L * 0.011, 8, new THREE.Color(0.03, 0.03, 0.04));
+      Geo.sphere(body, side * 0.036 * L, 0.054 * L, 0.466 * L, L * 0.0035, 5, new THREE.Color(1, 1, 1));
+      Geo.sphere(body, side * 0.048 * L, 0.07 * L, 0.39 * L, L * 0.014, 7, fur);
+      for (let k = 0; k < 3; k++) {
+        const root = V(side * 0.016, 0.018 - k * 0.006, 0.492);
+        Geo.fin(body, root, root.clone().add(V(0, 0.002, 0)), V(side * 0.1, 0.03 - k * 0.02, 0.47), pale);
+      }
+      // Short legs ending in dark paws.
+      for (const [z, out] of [[0.24, 0.06], [-0.04, 0.062]]) {
+        const top = V(side * out, -0.01, z), paw = V(side * (out + 0.02), -0.085, z + 0.02);
+        Geo.loft(body, [top, paw], [L * 0.022, L * 0.016], [L * 0.022, L * 0.016], [fur, fur], 7, 2, pale, 0);
+        patch(body, paw, L * 0.02, L * 0.008, L * 0.026, dark);
+      }
+    }
+    Geo.sphere(body, 0, 0.026 * L, 0.505 * L, L * 0.01, 6, dark);
+
+    const tailPivot = V(0, 0.006, -0.1);
+    {
+      const ts = [], tw = [], th = [], tc = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        ts.push(V(0, 0.006 - 0.02 * t, SL.lerp(-0.1, -0.5, t)));
+        tw.push(SL.lerp(0.042, 0.006, t) * L); th.push(SL.lerp(0.036, 0.006, t) * L); tc.push(fur);
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 10, 2, pale, 0.3);
+    }
+    return finish(body, tailMesh, tailPivot, null, null, L, L * 0.08);
+  }
+
   function build(species) {
     if (species.profile === 'lizard') return buildLizard(species);
     if (species.profile === 'whale') return buildWhale(species);
+    if (species.profile === 'orca') return buildOrca(species);
+    if (species.profile === 'seal') return buildSeal(species);
+    if (species.profile === 'otter') return buildOtter(species);
     if (species.profile === 'jelly') return buildJelly(species);
     if (species.profile === 'squid' || species.profile === 'octopus') return buildCephalopod(species);
     if (species.profile === 'star') return buildStar(species);

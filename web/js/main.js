@@ -700,6 +700,30 @@
       this.hud.toast('You crashed on Vireth');
     }
 
+    /** Off to Frostmere, the cold planet: a new world there, with your gear and aquarium. */
+    async goToFrost() {
+      try {
+        if (SL.Earth) SL.Earth.leave();
+        if (SL.Wreck) { const sp = SL.Wreck.spawnPoint(); this.player.position.copy(sp.position); this.player.yaw = sp.yaw; }
+        const from = this.world;
+        const world = SL.Saves.create(this.baseName(from) + ' · Frostmere');
+        world.planet = 4;
+        world.mode = (from && from.mode) || 'normal';
+        world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
+        if (SL.People && SL.People.joined) world.people = { stage: 'joined', coins: SL.People.coins, joined: true };
+        world.biome = 'Frost Shallows';
+        world.crafting = { inventory: {}, stacks: {}, built: Object.assign({}, SL.Crafting.built) };
+        world.aquarium = SL.Aquarium && SL.Aquarium.fish.length ? { fish: SL.Aquarium.fish.slice(), net: [] } : null;
+        await this.saveWorld();
+        await SL.Saves.put(world);
+        this.enterWorld(world);
+        this.hud.toast('You landed on Frostmere. The water is freezing');
+      } catch (e) {
+        console.error(e);
+        this.hud.toast('Could not reach Frostmere: ' + (e && e.message ? e.message : e));
+      }
+    }
+
     closeHome(andLeave) {
       this.completionOpen = false;
       document.getElementById('homeScreen').classList.remove('is-visible');
@@ -934,7 +958,8 @@
       // catalogue-able after you have killed the thing the objective told you
       // to kill.
       // Kelpers belong to Legion's far forest.
-      if (SL.Kelpers && !(SL.Planet && (SL.Planet.onEarth || SL.Planet.onVireth))) SL.Kelpers.tick(this, dt);
+      if (SL.Kelpers && !(SL.Planet && (SL.Planet.onEarth || SL.Planet.onVireth || SL.Planet.onFrost))) SL.Kelpers.tick(this, dt);
+      if (SL.Frost) SL.Frost.tick(this, dt);
 
       // Sharks always think, the same way stalkers do: a hunt that only runs
       // when you are watching is not a population, it is a cutscene.
@@ -1118,6 +1143,15 @@
       game.completionOpen = false;
       game.hud.toast('CHEAT — crashing on Vireth');
       game.crashOnNewPlanet();
+    },
+    // Off to Frostmere, the cold planet.
+    frostsus(game) {
+      if (SL.Rocket && SL.Rocket.flying) return;
+      if (SL.Planet && SL.Planet.onFrost) { game.hud.toast('CHEAT — you are already on Frostmere'); return; }
+      ['homeScreen', 'completionScreen', 'nasaScreen'].forEach((id) => document.getElementById(id).classList.remove('is-visible'));
+      game.completionOpen = false;
+      game.hud.toast('CHEAT — flying to Frostmere');
+      game.goToFrost();
     },
     // Straight to the end: back to Earth from Vireth with your research.
     endingsus(game) {

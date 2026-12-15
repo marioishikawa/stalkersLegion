@@ -6,6 +6,8 @@
  *     and yellow, with its own places and its own animals. Of everything from
  *     Legion only the rustjaw made it there.
  * 3 - Earth, home: a real sea, a little town, and a fisherman.
+ * 4 - Frostmere, the cold one: pale icy water, snow on the islands, and a
+ *     Blue Fin Orca patrolling round Frost Isle.
  *
  * A world's planet is set before its ocean is generated. Everything that asks
  * which species exist, which ones count for the databank, what a place is
@@ -14,8 +16,9 @@
 (function (SL) {
   'use strict';
 
-  const NAMES = { 1: 'Staqrust', 2: 'Vireth', 3: 'Earth' };
+  const NAMES = { 1: 'Staqrust', 2: 'Vireth', 3: 'Earth', 4: 'Frostmere' };
   const EARTH = 3;
+  const FROSTMERE = 4;
 
   const C = (r, g, b) => new THREE.Color(r, g, b);
 
@@ -43,6 +46,26 @@
     tentacles: { name: 'Lash Grounds', water: C(0.40, 0.12, 0.10), floor: C(0.62, 0.22, 0.20) }
   };
 
+  /** Frostmere's places: the same sea floor, frozen. */
+  const FROST = {
+    shallows: { name: 'Frost Shallows', water: C(0.20, 0.42, 0.52), floor: C(0.78, 0.84, 0.88) },
+    kelp: { name: 'Icekelp Forest', water: C(0.12, 0.30, 0.40), floor: C(0.52, 0.60, 0.66) },
+    plateau: { name: 'Snow Plateau', water: C(0.16, 0.34, 0.46), floor: C(0.86, 0.90, 0.94) },
+    coral: { name: 'Rime Reef', water: C(0.16, 0.38, 0.50), floor: C(0.70, 0.82, 0.90) },
+    boulders: { name: 'Iceberg Slope', water: C(0.10, 0.24, 0.34), floor: C(0.46, 0.54, 0.60) },
+    crystal: { name: 'Ice Caverns', water: C(0.14, 0.36, 0.50), floor: C(0.66, 0.86, 0.96) },
+    trench: { name: 'Frozen Trench', water: C(0.03, 0.08, 0.14), floor: C(0.16, 0.22, 0.28) },
+    kings: { name: 'Glacier Basin', water: C(0.06, 0.16, 0.24), floor: C(0.36, 0.44, 0.52) },
+    farkelp: { name: 'Pale Forest', water: C(0.14, 0.32, 0.42), floor: C(0.60, 0.68, 0.72) },
+    abyss: { name: 'Polar Plain', water: C(0.05, 0.12, 0.20), floor: C(0.28, 0.34, 0.40) },
+    coldreef: { name: 'Blue Reef', water: C(0.12, 0.32, 0.48), floor: C(0.50, 0.68, 0.82) },
+    vents: { name: 'Steam Vents', water: C(0.14, 0.24, 0.30), floor: C(0.30, 0.32, 0.34) },
+    islet: { name: 'Frost Isle', water: C(0.22, 0.44, 0.54), floor: C(0.92, 0.95, 0.98) },
+    meadow: { name: 'Snow Meadow', water: C(0.20, 0.40, 0.50), floor: C(0.88, 0.92, 0.95) },
+    tentacles: { name: 'Icicle Grounds', water: C(0.12, 0.28, 0.40), floor: C(0.62, 0.74, 0.82) }
+  };
+  const COLD = { water: C(0.14, 0.32, 0.44), floor: C(0.70, 0.78, 0.84) };
+
   /** Everything not listed above on Vireth still gets the heat. */
   const HOT = { water: C(0.40, 0.18, 0.06), floor: C(0.70, 0.42, 0.20) };
 
@@ -59,6 +82,9 @@
 
     /** Whether this world is Earth. */
     get onEarth() { return this.current === EARTH; },
+    /** Whether this world is Frostmere. */
+    get onFrost() { return this.current === FROSTMERE; },
+    FROSTMERE,
     /** Whether this world is Vireth. */
     get onVireth() { return this.current === 2; },
     EARTH,
@@ -88,6 +114,11 @@
           if (v.name) b.name = v.name;
           b.waterColor.copy(v.water);
           b.floorColor.copy(v.floor);
+        } else if (this.current === FROSTMERE) {
+          const f = FROST[b.id] || COLD;
+          if (f.name) b.name = f.name;
+          b.waterColor.copy(f.water);
+          b.floorColor.copy(f.floor);
         }
       });
     }

@@ -894,14 +894,17 @@
     // Vireth: the rustjaws came, and nothing else did. Its own fish come in
     // through the ordinary schools below; its leviathans are placed at the end.
     const vireth = SL.Planet && SL.Planet.onVireth;
-    if (!earth && !vireth) {
+    // Frostmere: nothing from the other planets at all - its own fish, and
+    // round Frost Isle the orca, the sea lions and the otters.
+    const frost = SL.Planet && SL.Planet.onFrost;
+    if (!earth && !vireth && !frost) {
       spawnLeviathans(game);
       scatterNests(game);
       spawnIslander(game);
       scatterCrabers(game);
     }
     if (vireth) scatterNests(game);
-    if (!vireth) scatterSharks(game);
+    if (!vireth && !frost) scatterSharks(game);
 
     for (const biome of SL.Biomes.list) {
       const density = POPULATION * areaFactorOf(biome);
@@ -970,7 +973,7 @@
       }
 
       // --- Stalkers -----------------------------------------------------------
-      const stalkers = earth ? 0 : Math.round((biome.stalkerDensity || 0) * 9 * areaFactorOf(biome));
+      const stalkers = earth || frost ? 0 : Math.round((biome.stalkerDensity || 0) * 9 * areaFactorOf(biome));
       for (let i = 0; i < stalkers; i++) {
         const point = SL.Biomes.randomPointIn(biome);
         if (!point) continue;
@@ -982,6 +985,11 @@
     }
 
     if (earth) return;
+    if (frost) {
+      if (SL.Frost) SL.Frost.populate(game, keepUnlessKilled);
+      spawnBlueEyes(game);
+      return;
+    }
     if (vireth) { spawnLavaLizards(game); spawnKomodo(game); }
     if (vireth) {
       scatterSimyphit(game);
@@ -1171,6 +1179,59 @@
     const lev = new SL.MegalodonLeviathan(game, species, best.x, y, best.z);
     lev.territory.set(best.x, y, best.z);
     keepUnlessKilled(game, game.megalodons, lev);
+  }
+
+  /** Frostmere's three Blue Eye Leviathans, each in a deep place of its own. */
+  function spawnBlueEyes(game) {
+    if (!SL.MegalodonLeviathan) return;
+    for (const id of ['blueeye', 'blueeye2', 'blueeye3']) {
+      const species = SL.Species.byId[id];
+      const biome = species && SL.Biomes.byId[species.biome];
+      if (!biome) continue;
+      let point = null;
+      for (let i = 0; i < 20 && !point; i++) {
+        const p = SL.Biomes.randomPointIn(biome);
+        if (p && SL.Biomes.floorHeightAt(p.x, p.z) < SL.WATER_LEVEL - 30) point = p;
+      }
+      if (!point) continue;
+      const floor = SL.Biomes.floorHeightAt(point.x, point.z);
+      const y = Math.min(floor + species.altitude, SL.WATER_LEVEL - 14);
+      const lev = new SL.MegalodonLeviathan(game, species, point.x, y, point.z);
+      lev.territory.set(point.x, y, point.z);
+      lev.territoryRadius = 200;
+      if (keepUnlessKilled(game, game.megalodons, lev)) addBlueEyes(lev);
+    }
+  }
+
+  /** The eyes themselves: two glowing blue lights, and a soft glow round each. */
+  function addBlueEyes(lev) {
+    const S = lev.species.shape, L = S.length;
+    const t = S.eyePosition;
+    const { w, h } = SL.profileAt(lev.species.profile, t, S.bellyPosition);
+    const nose = Math.pow(Math.min(t / 0.2, 1), 0.35 + S.noseSharpness * 0.9);
+    const hw = L * S.width * w * nose, hh = L * S.height * h * nose;
+    if (!SL._softGlow) {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.45)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      SL._softGlow = new THREE.CanvasTexture(c);
+    }
+    if (!SL._blueEyeMat) {
+      SL._blueEyeMat = new THREE.MeshBasicMaterial({ color: 0x8fe4ff });
+      SL._blueEyeGlow = new THREE.SpriteMaterial({ map: SL._softGlow || null, color: 0x3ab8ff,
+        transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+    }
+    const head = lev.segmentMeshes[0];
+    for (const side of [1, -1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(L * S.eyeSize * 1.05, 12, 10), SL._blueEyeMat);
+      eye.position.set(side * hw * 0.78, hh * S.eyeHeight, -t * L);
+      head.add(eye);
+      const glow = new THREE.Sprite(SL._blueEyeGlow);
+      glow.scale.setScalar(L * S.eyeSize * 9);
+      eye.add(glow);
+    }
   }
 
   /**

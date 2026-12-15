@@ -2722,6 +2722,114 @@
                eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
                mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
                spineSegments: 26, radialSegments: 12 }
+    }),
+
+    // ============================================================ Frostmere
+    //
+    // The cold planet. Pale icy water, snow on the islands, and fish built for
+    // the cold - silver and white and pale blue.
+    fish('bluefinorca', 'Blue Fin Orca', 'islet', 'orca', {
+      planets: [4], leviathan: true, markerColor: '#3aa0ff', diet: 'carnivore', grounded: true,
+      note: 'A black and white orca with bright blue fins, patrolling round Frost Isle. It hunts the white ' +
+            'sea lions and otters when they swim out, and it does not like divers coming near its island.',
+      backColor: C(0.04, 0.05, 0.07), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.10, 0.46, 0.92),
+      eyeColor: C(0.02, 0.02, 0.03),
+      maxHealth: 2400, cruiseSpeed: 3.2, sprintSpeed: 9, turnRate: 1.1,
+      senseRadius: 45, biteDamage: 22, biteInterval: 2.5,
+      schoolSize: 1, groups: 0, altitude: 6, wagRate: 1.4,
+      shape: { length: 8 }
+    }),
+    fish('whitesealion', 'White Sea Lion', 'islet', 'seal', {
+      planets: [4], diet: 'carnivore', grounded: true,
+      note: 'A sea lion as white as the snow it lies on - it adapted to the cold. It basks on the ' +
+            'beach of Frost Isle in a noisy crowd, and slides into the water to catch fish.',
+      backColor: C(0.90, 0.92, 0.94), bellyColor: C(0.98, 0.98, 0.99), finColor: C(0.62, 0.66, 0.70),
+      eyeColor: C(0.03, 0.03, 0.04),
+      maxHealth: 60, cruiseSpeed: 1.2, sprintSpeed: 5, turnRate: 2.4,
+      schoolSize: 1, groups: 0, altitude: 2, wagRate: 2,
+      shape: { length: 2.2 }
+    }),
+    fish('whiteotter', 'White Otter', 'islet', 'otter', {
+      planets: [4], diet: 'carnivore', grounded: true,
+      note: 'A small white otter, adapted to the cold like the sea lions. It floats on its back in the ' +
+            'shallows round Frost Isle, and scampers up onto the snow when the orca comes by.',
+      backColor: C(0.94, 0.94, 0.92), bellyColor: C(0.99, 0.99, 0.98), finColor: C(0.40, 0.36, 0.34),
+      eyeColor: C(0.03, 0.03, 0.04),
+      maxHealth: 30, cruiseSpeed: 1.0, sprintSpeed: 4, turnRate: 3,
+      schoolSize: 1, groups: 0, altitude: 0.5, wagRate: 3,
+      shape: { length: 1.1 }
+    }),
+    // Three of them, and all three have to die - but each is weaker than the
+    // other planets' leviathans. One databank card covers all three.
+    ...['blueeye', 'blueeye2', 'blueeye3'].map((id, i) => fish(id, 'Blue Eye Leviathan', ['abyss', 'trench', 'kings'][i], 'eel', {
+      leviathan: true, markerColor: '#58c8ff', planets: [4], diet: 'carnivore', groups: 0,
+      scanAs: i ? 'blueeye' : undefined, uncatalogued: i > 0,
+      blueEyes: true,
+      note: 'A long pale leviathan, white as ice, with two huge glowing blue eyes you can see coming through ' +
+            'the dark long before the rest of it. There are three of them on Frostmere, each in its own deep ' +
+            'place. They circle, then charge - but they are weaker than most leviathans.',
+      backColor: C(0.78, 0.84, 0.90), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.50, 0.72, 0.92),
+      eyeColor: C(0.30, 0.80, 1.0),
+      maxHealth: 1100, cruiseSpeed: 2.6, sprintSpeed: 8.5, turnRate: 1.2,
+      senseRadius: 50, biteDamage: 26, biteInterval: 4, schoolSize: 1, altitude: 16, wagRate: 1.2,
+      shape: { length: 16, height: 0.07, width: 0.06, noseSharpness: 0.5, dorsalFin: 0.05, ventralFin: 0.03,
+               sideFin: 0.08, tailHeight: 0.1, tailSweep: 0.12, tailFork: 0.2, eyeSize: 0.022, eyePosition: 0.08,
+               eyeHeight: 0.35, eyeRing: true, jawLength: 0.1, hiddenTeeth: true, backSpikes: 10,
+               bodySegments: 8, bodySwing: 0.26, spineSegments: 34, radialSegments: 12 }
+    })),
+    fish('icecod', 'Ice Cod', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'plateau', 'islet'], planets: [4],
+      note: 'A pale silver cod with a faint blue shine. Its blood has its own antifreeze, so the freezing water does not bother it.',
+      backColor: C(0.62, 0.72, 0.80), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.50, 0.64, 0.78),
+      schoolSize: 6, groups: 2.5, altitude: 3,
+      shape: { length: 0.5, height: 0.22, width: 0.12, tailFork: 0.2, eyeSize: 0.05, dorsalFin: 0.12 }
+    }),
+    fish('snowherring', 'Snow Herring', 'shallows', 'torpedo', {
+      alsoIn: ['coral', 'coldreef', 'islet', 'farkelp'], planets: [4],
+      note: 'Small white herring that swim in big, glittering schools - the main food of everything bigger on Frostmere.',
+      backColor: C(0.80, 0.86, 0.92), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.70, 0.80, 0.90),
+      schoolSize: 12, groups: 2, altitude: 4,
+      shape: { length: 0.22, height: 0.22, width: 0.08, tailFork: 0.6, eyeSize: 0.06 }
+    }),
+    fish('frostminnow', 'Frost Minnow', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'meadow', 'islet'], planets: [4], glow: 0.2,
+      note: 'A tiny see-through minnow with a pale blue glow, like a chip of ice that learned to swim.',
+      translucent: true,
+      backColor: C(0.60, 0.86, 1.0), bellyColor: C(0.86, 0.96, 1.0), finColor: C(0.70, 0.90, 1.0),
+      schoolSize: 9, groups: 2, altitude: 2,
+      shape: { length: 0.12, height: 0.2, width: 0.08, tailFork: 0.4, eyeSize: 0.08 }
+    }),
+    fish('iceflounder', 'Ice Flounder', 'plateau', 'disc', {
+      alsoIn: ['shallows', 'abyss'], planets: [4],
+      note: 'A flat white flounder that lies on the snowy sea floor and is almost impossible to see until it moves.',
+      backColor: C(0.84, 0.88, 0.90), bellyColor: C(0.96, 0.96, 0.96), finColor: C(0.76, 0.80, 0.84),
+      maxHealth: 30, cruiseSpeed: 0.9, schoolSize: 1, groups: 2, altitude: 0.6, wagRate: 2,
+      shape: { length: 0.6, height: 0.05, width: 0.42, crossSection: 1.6, tailHeight: 0.08, tailSweep: 0.3,
+               tailFork: 0, dorsalFin: 0, sideFin: 0, eyeSize: 0.03 }
+    }),
+    fish('bluechar', 'Blue Char', 'kelp', 'torpedo', {
+      alsoIn: ['farkelp', 'boulders'], planets: [4],
+      note: 'A fat char with a deep blue back and pale spots, cruising the icekelp forests in pairs.',
+      backColor: C(0.16, 0.30, 0.56), bellyColor: C(0.86, 0.90, 0.94), finColor: C(0.24, 0.40, 0.70),
+      spotColor: C(0.80, 0.88, 0.96),
+      maxHealth: 36, schoolSize: 2, groups: 2, altitude: 4,
+      shape: { length: 0.7, height: 0.24, width: 0.13, tailFork: 0.25, eyeSize: 0.04, spots: 10, spotSize: 0.02 }
+    }),
+    fish('polarkrill', 'Polar Krill', 'coldreef', 'shrimp', {
+      alsoIn: ['crystal', 'shallows', 'trench'], planets: [4], glow: 0.3,
+      note: 'Little pink-and-white krill that drift about in clouds. Everything on Frostmere eats them.',
+      backColor: C(0.96, 0.74, 0.76), bellyColor: C(1.0, 0.92, 0.92), finColor: C(0.96, 0.66, 0.70),
+      cruiseSpeed: 0.7, sprintSpeed: 2, schoolSize: 12, groups: 1.5, altitude: 3,
+      shape: { length: 0.08, height: 0.12, width: 0.1, antennae: 0.5, legPairs: 4, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('glacierfish', 'Glacierfish', 'trench', 'bulb', {
+      alsoIn: ['abyss', 'kings'], planets: [4], glow: 0.4,
+      note: 'A round, slow fish of the Frozen Trench with a body clear as ice and a soft blue light inside it.',
+      translucent: true,
+      backColor: C(0.56, 0.78, 0.96), bellyColor: C(0.80, 0.92, 1.0), finColor: C(0.60, 0.84, 1.0),
+      eyeColor: C(0.40, 0.80, 1.0),
+      maxHealth: 30, cruiseSpeed: 0.7, schoolSize: 2, groups: 1.5, altitude: 6, wagRate: 3,
+      shape: { length: 0.45, height: 0.4, width: 0.34, bellyPosition: 0.45, noseSharpness: 0.05, tailFork: 0.1, eyeSize: 0.08 }
     })
   ];
 

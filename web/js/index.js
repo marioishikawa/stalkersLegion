@@ -788,6 +788,8 @@
       // Not everything that can be scanned has a card. The bonded stalker is
       // the reward for filling the databank and is kept out of it.
       const species = SL.Species.byId[id];
+      // Some animals come several to a card: scanning any of them fills it.
+      if (species && species.scanAs) return this.record(species.scanAs);
       if (species && species.uncatalogued) return false;
       if (this.scanned[id]) return false;
       this.scanned[id] = Date.now();

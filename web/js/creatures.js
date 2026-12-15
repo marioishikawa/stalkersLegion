@@ -819,7 +819,7 @@
         this.bodyMesh.rotation.y = Math.sin(this.swimPhase) * 0.07 * amp;
       }
 
-      if (this.species.profile === 'whale') {
+      if (this.species.profile === 'whale' || this.species.profile === 'orca') {
         // A whale's flukes beat up and down, and its body rocks with them.
         this.bodyMesh.rotation.y = 0;
         this.bodyMesh.rotation.x = Math.sin(this.swimPhase) * 0.03 * amp;
