@@ -738,7 +738,7 @@
       backColor: C(0.12, 0.08, 0.07), bellyColor: C(0.40, 0.16, 0.08), finColor: C(0.90, 0.30, 0.08),
       eyeColor: C(1.0, 0.84, 0.20), spotColor: C(1.0, 0.46, 0.08), glow: 0.25,
       maxHealth: 220, cruiseSpeed: 1.8, sprintSpeed: 6, turnRate: 2.2,
-      senseRadius: 30, biteDamage: 15, biteInterval: 2.4,
+      senseRadius: 30, biteDamage: 10, biteInterval: 3,
       schoolSize: 1, altitude: 0.6, wagRate: 2.4,
       drops: { tooth: [2, 4], emberite: [1, 2] },
       shape: { length: 2.2, height: 0.22, width: 0.28, bellyPosition: 0.46,

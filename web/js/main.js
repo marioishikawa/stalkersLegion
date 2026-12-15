@@ -257,7 +257,7 @@
 
     leviathans() {
       return this.kings.concat(this.whales, this.puffers, this.kelperLevs,
-        this.glowLevs, this.carniLevs, this.diamondLevs, this.seahorseLevs, this.megalodons,
+        this.glowLevs, this.carniLevs.filter((c) => c.species.leviathan), this.diamondLevs, this.seahorseLevs, this.megalodons,
         this.jellies.filter((j) => j.species.leviathan));
     }
 
