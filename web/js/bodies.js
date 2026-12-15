@@ -613,8 +613,8 @@
    * a neck, a rounded body, a long tail that tapers to a point, and four legs
    * that sprawl out to the side, bend at the elbow and knee, and end in little
    * hands and feet with toes spread on the ground. Built facing +z, centred
-   * on its middle, standing with its feet on y = -0.16 of its length - which
-   * is where the walking code puts the ground.
+   * on its middle, standing with its feet on y = -0.1 of its length - which
+   * is where the walking code puts the ground for a lizard.
    */
   function buildLizard(species) {
     const S = species.shape;
@@ -636,8 +636,10 @@
       [0.04, 0.092, 0.060, 0.002], [-0.02, 0.070, 0.050, 0.000]
     ];
     const spine = [], ws = [], hs = [], cs = [];
+    // Chunkier than a salamander: a lizard is heavy through the middle.
     for (const [z, w, h, y] of trunk) {
-      spine.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(back);
+      const mid = z < 0.3 ? 1.22 : 1.08;
+      spine.push(V(0, y, z)); ws.push(w * L * mid); hs.push(h * L * mid * 0.95); cs.push(back);
     }
     Geo.loft(body, spine, ws, hs, cs, radial, 2.1, belly, 0.55);
 
@@ -672,11 +674,13 @@
       }
     };
     const legT = L * 0.026;
+    // Sprawled the way a lizard stands: the upper leg out sideways from the
+    // body, bent at the elbow, and the lower leg down to a hand set wide - so
+    // it stands low, belly near the ground, not up on stilts.
+    const foot = -0.098;
     for (const side of [1, -1]) {
-      // Front: out from the shoulder, up a little at the elbow, down to the hand.
-      limb(V(side * 0.07, -0.01, 0.25), V(side * 0.15, 0.015, 0.27), V(side * 0.19, -0.152, 0.31), legT, body);
-      // Back: thicker thighs, out and forward a touch at the knee.
-      limb(V(side * 0.08, -0.01, 0.03), V(side * 0.17, 0.03, 0.05), V(side * 0.21, -0.152, -0.01), legT * 1.25, body);
+      limb(V(side * 0.08, -0.02, 0.25), V(side * 0.17, -0.005, 0.27), V(side * 0.22, foot, 0.32), legT * 1.15, body);
+      limb(V(side * 0.09, -0.02, 0.03), V(side * 0.19, 0.0, 0.04), V(side * 0.25, foot, -0.03), legT * 1.4, body);
     }
 
     // --- Eyes, high on the head, with a glint -------------------------------

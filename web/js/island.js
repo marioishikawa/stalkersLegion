@@ -84,7 +84,7 @@
     get hunting() { return !this.dead && this.state === 'angry'; }
 
     /** How high its belly rides above whatever it is standing on. */
-    get legHeight() { return this.bodyLength * 0.16; }
+    get legHeight() { return this.bodyLength * (this.species.profile === 'lizard' ? 0.1 : 0.16); }
 
     enterState(state) {
       if (this.state === state) return;
