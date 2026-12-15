@@ -2787,7 +2787,7 @@
       alsoIn: ['shallows', 'coldreef', 'islet'], planets: [4], puffs: true,
       note: 'A grey puffer fish of Frostmere, speckled with white like a snowy rock. Slow and round already - ' +
             'startle it or hit it and it gulps icy water and blows up into a big grey prickly ball.',
-      backColor: C(0.52, 0.55, 0.58), bellyColor: C(0.86, 0.88, 0.90), finColor: C(0.62, 0.66, 0.70),
+      backColor: C(0.64, 0.67, 0.70), bellyColor: C(0.90, 0.92, 0.94), finColor: C(0.70, 0.74, 0.78),
       eyeColor: C(0.08, 0.14, 0.20), spotColor: C(0.94, 0.96, 0.98),
       maxHealth: 28, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
       schoolSize: 2, groups: 3, wagRate: 3.5,
