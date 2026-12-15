@@ -1107,7 +1107,7 @@
           if (d < 7 && !player.dead) _look.subVectors(player.position, p).normalize();
           const mouth = _ahead.copy(p).addScaledVector(_look, this.bodyLength * 0.5);
           SL.Bubbles.puff(this.game, mouth, SL.randInt(7, 12), this.bodyLength * 0.06,
-            this.bodyLength * 0.07, _look.multiplyScalar(5), this.species.hotBubbles);
+            this.bodyLength * 0.07, _look.multiplyScalar(7.5), this.species.hotBubbles);
           this.jawOpen = 1;
         }
         this.jawOpen = SL.damp(this.jawOpen, 0, 3, dt);

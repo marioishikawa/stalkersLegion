@@ -452,7 +452,7 @@
       // A hot bubble that reaches the diver bursts against them and burns.
       if (this.hot && this.life < 3) {
         const player = this.game.player;
-        if (!player.dead && player.position.distanceToSquared(p) < 0.55 * 0.55) {
+        if (!player.dead && player.position.distanceToSquared(p) < 0.75 * 0.75) {
           const g = this.game;
           if (g.time - (g._hotBubbleAt || -99) > 0.5) {
             g._hotBubbleAt = g.time;
