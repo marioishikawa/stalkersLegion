@@ -572,7 +572,7 @@
 
     /** A world's name without the planet on the end. */
     baseName(world) {
-      return ((world && world.name) || 'Untitled Reef').replace(/ · (Vireth|Earth)$/, '');
+      return ((world && world.name) || 'Untitled Reef').replace(/ · (Vireth|Earth|Frostmere)$/, '');
     }
 
     /**

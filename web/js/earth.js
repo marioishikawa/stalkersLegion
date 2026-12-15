@@ -346,6 +346,9 @@
       if (this.researchWaiting()) {
         return this.nearDoor(p) ? '[E] hand NAZA your research from Vireth' : 'Take your research to NAZA, at the end of the street' + this.fisherLine();
       }
+      if (this.frostOffered()) {
+        return this.nearDoor(p) ? '[E] ask NAZA about the next mission' : 'NAZA wants to see you again - walk down the street to NAZA' + this.fisherLine();
+      }
       if (this.stage === 'arrived') {
         return this.nearDoor(p) ? '[E] give NAZA your materials to build a new ship' : 'Walk down the street to NAZA' + this.fisherLine();
       }
@@ -359,6 +362,10 @@
       const hud = this.game.hud;
       if (this.researchWaiting() && this.nearDoor(p)) {
         if (SL.Ending) SL.Ending.showResearch(this.game);
+        return true;
+      }
+      if (this.frostOffered() && this.nearDoor(p)) {
+        if (SL.Ending) SL.Ending.showFrostMission(this.game);
         return true;
       }
       if (this.stage === 'arrived' && this.nearDoor(p)) {
@@ -395,6 +402,12 @@
           : '\nFind and scan a whale shark for the fisherman [optional]';
       }
       return '';
+    },
+
+    /** The game is finished, and NAZA has a new mission: the cold planet. */
+    frostOffered() {
+      const w = this.game && this.game.world;
+      return !!(w && w.gameFinished && w.researchDone && this.stage !== 'building' && this.stage !== 'flying');
     },
 
     /** Back from Vireth, with research NAZA has not had yet. */

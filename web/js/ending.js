@@ -168,7 +168,11 @@
         + (r.fish && r.fish.length ? 'Also returned: ' + plural(r.fish.length, 'small fish', 'small fish')
           + ' in a tiny aquarium, now the most famous fish on the planet. ' : '')
         + 'Asked what comes next, the diver said only that the sea at home looked very calm.';
-      el.querySelector('#paperKeep').addEventListener('click', () => { close(game, el); game.enter(); });
+      el.querySelector('#paperKeep').addEventListener('click', () => {
+        close(game, el);
+        game.enter();
+        game.hud.toast('NAZA wants to see you again - they have found a frozen planet');
+      });
       el.querySelector('#paperLeave').addEventListener('click', () => { close(game, el); game.quitToMenu(); });
 
       if (game.world) {
@@ -178,6 +182,44 @@
       game.saveWorld();
       open(game, el);
     }
+  };
+
+  /**
+   * After the ending: NAZA's next mission. A signal from a frozen world, and
+   * a ship built for the cold - and this time it lands where it should.
+   */
+  Ending.showFrostMission = function (game) {
+    const el = screen('frostScreen',
+      '<h1 class="screen__title">A new <em>mission</em></h1><div class="screen__rule"></div>'
+      + '<p class="screen__sub" id="frostText"></p>'
+      + '<div class="menu__actions"><button class="screen__cta" type="button" id="frostGo">Fly to Frostmere</button>'
+      + '<button class="screen__cta screen__cta--quiet" type="button" id="frostStay">Not yet</button></div>');
+    const step = (n) => {
+      const text = el.querySelector('#frostText');
+      const go = el.querySelector('#frostGo');
+      if (n === 0) {
+        text.textContent = 'The scientists at NAZA have been busy since the newspaper came out. While they went '
+          + 'through your research, their telescopes picked up a third ocean - on a planet so cold its islands '
+          + 'are white with snow. They have called it Frostmere. Something big swims round one of those islands, '
+          + 'and something with glowing blue eyes lives in the deep. They want you to go and look.';
+        go.textContent = 'Go';
+      } else {
+        text.textContent = 'This time the ship is built for the cold: thick hull, heaters, a proper landing. '
+          + 'A long flight, a lot of stars - and then a sea of pale blue ice water, and a white island on the '
+          + 'horizon. You land in the Frost Shallows. Mind the orca.';
+        go.textContent = 'Climb out';
+      }
+      el.dataset.step = n;
+    };
+    step(0);
+    el.querySelector('#frostGo').addEventListener('click', () => {
+      if (el.dataset.step === '0') { game.audio.blow(0); step(1); return; }
+      close(game, el);
+      game.goToFrost();
+    });
+    el.querySelector('#frostStay').addEventListener('click', () => { close(game, el); game.enter(); });
+    open(game, el);
+    game.audio.craft();
   };
 
   SL.Ending = Ending;

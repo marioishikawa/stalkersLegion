@@ -2774,6 +2774,15 @@
       senseRadius: 50, biteDamage: 26, biteInterval: 4, schoolSize: 1, altitude: 16, wagRate: 1.0,
       shape: { length: 16, fur: 3200, whaleEye: 0.018 }
     })),
+    fish('glimmerfur', 'Glimmer Fur', 'shallows', 'torpedo', {
+      alsoIn: ['islet', 'kelp', 'coral'], planets: [4],
+      note: 'A Glimmerfin that adapted to the cold: the same quick, mirror-bright little fish, but wrapped in a ' +
+            'coat of soft white fur that keeps it warm in the freezing water. The first fish you see on Frostmere.',
+      backColor: C(0.70, 0.86, 0.94), bellyColor: C(0.98, 0.98, 0.96), finColor: C(0.95, 0.80, 0.36),
+      schoolSize: 10, groups: 4,
+      shape: { length: 0.26, height: 0.28, width: 0.13, noseSharpness: 0.55, tailFork: 0.55, stripes: 4, sideFin: 0.11,
+               fur: 200, furLength: 0.07 }
+    }),
     fish('icecod', 'Ice Cod', 'shallows', 'torpedo', {
       alsoIn: ['kelp', 'plateau', 'islet'], planets: [4],
       note: 'A pale silver cod with a faint blue shine. Its blood has its own antifreeze, so the freezing water does not bother it.',

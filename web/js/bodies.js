@@ -1556,6 +1556,29 @@
       }
     }
 
+    // --- Fur: a coat of short tufts, for fish that adapted to the cold -------
+    //
+    // Small cones set into the skin all over the body, swept back towards the
+    // tail the way fur lies in moving water, in the body's own colours.
+    if (S.fur > 0) {
+      const furCols = [species.backColor, species.bellyColor, species.backColor.clone().lerp(species.bellyColor, 0.5)];
+      const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), q = new THREE.Quaternion();
+      for (let i = 0; i < S.fur; i++) {
+        const along = SL.lerp(0.1, 0.94, (i * 0.6180339887) % 1);
+        const r = SL.clamp(ringAt(along), 1, rings - 1);
+        const a = ((i * 0.7548776662) % 1) * Math.PI * 2;
+        const ox = Math.sin(a), oy = Math.cos(a);
+        const root = V(ox * halfWidths[r] * 0.93, oy * halfHeights[r] * 0.93, spine[r].z);
+        // Out from the skin and back along the body (+z is towards the tail here).
+        dir.set(ox * 0.6, oy * 0.6, 1).normalize();
+        q.setFromUnitVectors(up, dir);
+        const len = length * (S.furLength || 0.06) * (0.7 + ((i * 0.37) % 1) * 0.6);
+        const tuft = new MeshData();
+        Geo.cone(tuft, 0, 0, 0, length * 0.012, len, 3, furCols[i % 3], furCols[(i + 1) % 3]);
+        pieceFor(root.z).mesh.append(tuft, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+      }
+    }
+
     // --- A lure: a rod off the forehead with a light on the end -------------
     //
     // Its own mesh, drawn unlit, so the bulb reads as a light in the dark and
