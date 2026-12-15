@@ -893,6 +893,7 @@
       if (SL.Mech && SL.Mech.interact(this)) return;
       if (SL.Aquarium && SL.Aquarium.interactTank(this)) return;
       if (SL.Rocket && SL.Rocket.interact(this)) return;
+      if (SL.Computer && SL.Computer.interact(this)) return;
 
       if (this.carriedScrap) {
         this.camera.getWorldDirection(_forward);

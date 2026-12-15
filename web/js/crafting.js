@@ -305,6 +305,16 @@
     }
   };
 
+  /**
+   * Creative's infinite materials: every material and every consumable kept
+   * topped right up, so nothing ever runs short however much is built or spent.
+   */
+  Crafting.infinite = false;
+  Crafting.topUp = function () {
+    for (const key of Object.keys(this.inventory)) if (this.inventory[key] < 999) this.inventory[key] = 999;
+    for (const key of Object.keys(this.stacks)) if (this.stacks[key] < 99) this.stacks[key] = 99;
+  };
+
   /** Spends one consumable of a kind. Returns false if none are held. */
   Crafting.consume = function (stack) {
     if (!this.stacks[stack]) return false;

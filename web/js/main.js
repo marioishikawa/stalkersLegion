@@ -4,6 +4,13 @@
 (function (SL) {
   'use strict';
 
+  /** A developer's copy: the cheats only work here. */
+  SL.devMode = (() => {
+    try {
+      return /[?&]dev(=|&|$)/.test(window.location.search) || window.localStorage.getItem('rustjaw.dev') === '1';
+    } catch (e) { return false; }
+  })();
+
   /** Distance past which creatures stop being drawn and think at a lower rate. */
   const CULL_DISTANCE = 55;
 
@@ -319,6 +326,7 @@
       this.player.resetLoadout();
       if (SL.Mech) SL.Mech.setup(this);
       if (SL.Rocket) SL.Rocket.setup(this);
+      if (SL.Computer) SL.Computer.setup(this);
       if (SL.Aquarium) SL.Aquarium.setup(this);
       if (SL.People) { SL.People.reset(); SL.People.game = this; }
       if (SL.Earth && SL.Planet && SL.Planet.onEarth) SL.Earth.enter(this, true);
@@ -597,6 +605,7 @@
         world = SL.Saves.create(this.baseName(from) + ' · Earth');
         world.planet = 3;
         world.mode = (from && from.mode) || 'normal';
+      world.infinite = !!(from && from.infinite);
         world.biome = 'Safe Shallows';
         if (from) from.earthId = world.id;
       }
@@ -606,6 +615,7 @@
         built: Object.assign({}, SL.Crafting.built)
       };
       if (SL.Aquarium && SL.Aquarium.fish.length) world.aquarium = SL.Aquarium.capture();
+      if (from && from.infinite) world.infinite = true;
       // What you did on Legion, for the newspaper.
       if (from && (from.planet || 1) === 1) {
         world.legion = { species: SL.Index.count, total: SL.Index.total,
@@ -686,6 +696,7 @@
       const world = SL.Saves.create(this.baseName(from) + ' · Vireth');
       world.planet = 2;
       world.mode = (from && from.mode) || 'normal';
+      world.infinite = !!(from && from.infinite);
       // The Earth this trip set off from, for the flight back.
       world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
       // The fisherman, if you asked him along.
@@ -709,6 +720,7 @@
         const world = SL.Saves.create(this.baseName(from) + ' · Frostmere');
         world.planet = 4;
         world.mode = (from && from.mode) || 'normal';
+      world.infinite = !!(from && from.infinite);
         world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
         if (SL.People && SL.People.joined) world.people = { stage: 'joined', coins: SL.People.coins, joined: true };
         world.biome = 'Frost Shallows';
@@ -761,6 +773,8 @@
       document.getElementById('completionScreen').classList.remove('is-visible');
       this.build(world.seed);
       SL.Saves.restore(world, this);
+      // Infinite materials are a creative world's, switched on at the ship's computer.
+      SL.Crafting.infinite = !!(world.infinite && this.mode === 'creative');
       this.hud.refreshFabricator();
       this.hud.setWorldName(world.name);
       this.enter();
@@ -960,6 +974,7 @@
       // Kelpers belong to Legion's far forest.
       if (SL.Kelpers && !(SL.Planet && (SL.Planet.onEarth || SL.Planet.onVireth || SL.Planet.onFrost))) SL.Kelpers.tick(this, dt);
       if (SL.Frost) SL.Frost.tick(this, dt);
+      if (SL.Crafting.infinite) SL.Crafting.topUp();
 
       // Sharks always think, the same way stalkers do: a hunt that only runs
       // when you are watching is not a population, it is a cutscene.
@@ -1201,6 +1216,10 @@
    */
   function checkCheat(game, key) {
     if (!game.started) return 'none';
+    // Cheats are off for players. They only work in a developer's copy (the
+    // page opened with ?dev, or the rustjaw.dev setting) - in a creative world
+    // the ship's computer does the useful parts of them instead.
+    if (!SL.devMode) return 'none';
     // A space in the middle of a code ("vireth sus") is ignored, not a reset.
     if (key === ' ') return 'none';
 

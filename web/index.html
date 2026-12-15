@@ -212,7 +212,7 @@
 <div class="fabricator" id="travelScreen">
   <div class="fabricator__panel">
     <header class="fabricator__head">
-      <h2 class="fabricator__title">Where To</h2>
+      <h2 class="fabricator__title" id="travelTitle">Where To</h2>
       <p class="fabricator__hint">
         Write a place and press <kbd>Enter</kbd> — a biome, a landmark, a
         leviathan that is still alive, or one of your own beacons. Spelling it
@@ -221,6 +221,7 @@
       <input class="menu__input" id="travelInput" type="text" maxlength="40"
              placeholder="deep trench" autocomplete="off" spellcheck="false">
       <p class="fabricator__hint fabricator__hint--warn" id="travelFeedback"></p>
+      <button class="screen__cta screen__cta--quiet travel__infinite" type="button" id="travelInfinite" hidden>All materials (infinite)</button>
     </header>
     <div class="travel-list" id="travelList"></div>
     <footer class="fabricator__foot"><kbd>Enter</kbd> go &nbsp;·&nbsp; <kbd>Esc</kbd> stay put</footer>
@@ -353,6 +354,7 @@
 <script src="js/octocoral.js"></script>
 <script src="js/volcano.js"></script>
 <script src="js/frost.js"></script>
+<script src="js/computer.js"></script>
 <script src="js/shark.js"></script>
 <script src="js/pet.js"></script>
 <script src="js/nodes.js"></script>

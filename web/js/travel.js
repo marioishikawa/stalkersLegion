@@ -55,7 +55,7 @@
    * than on the water it lives in - "diamond" is far more likely to mean the
    * thing that can kill you than the caverns it does it in.
    */
-  function placesIn(game) {
+  function placesIn(game, everything) {
     const places = [];
     const add = (name, hint, at, aliases) => places.push({
       name, hint, at, keys: [key(name)].concat((aliases || []).map(key))
@@ -89,13 +89,18 @@
       const species = creature.species;
       // Leviathans are already above, under their own names.
       if (alreadyOffered[species.name]) continue;
-      if (species.uncatalogued || SL.Index.has(species.id)) continue;
+      if (species.uncatalogued && !species.scanAs) continue;
+      // From the ship's computer, every animal out there; from the cheat,
+      // only the ones still missing from the databank.
+      if (!everything && SL.Index.has(species.id)) continue;
+      if (everything && alreadyOffered[species.name]) continue;
       missing[species.id] = species;
+      alreadyOffered[species.name] = true;
     }
 
     for (const id of Object.keys(missing)) {
       const species = missing[id];
-      add(species.name, 'not yet catalogued', () => {
+      add(species.name, SL.Index.has(species.id) ? 'animal' : 'not yet catalogued', () => {
         // Found when you press Enter rather than when the box opened: a school
         // moves, and the nearest one may have been eaten in the meantime.
         let best = null;
@@ -107,6 +112,14 @@
         }
         return best ? besideCreature(best) : null;
       }, [species.id]);
+    }
+
+    // --- Other planets, from the ship's computer -------------------------------
+    if (everything) {
+      const here = SL.Planet ? SL.Planet.current : 1;
+      if (here !== 2) add('Vireth', 'planet - the hot one', () => ({ planet: 'vireth' }), ['vireth']);
+      if (here !== 4) add('Frostmere', 'planet - the cold one', () => ({ planet: 'frostmere' }), ['frostmere', 'frost', 'cold']);
+      if (here !== 3) add('Earth', 'planet - home', () => ({ planet: 'earth' }), ['earth', 'home planet']);
     }
 
     // --- Biomes ---------------------------------------------------------------
@@ -251,20 +264,26 @@
   }
 
   const Travel = {
-    open(game) {
+    open(game, options) {
       if (!game.started || game.player.dead) return;
+      /** Opened at the ship's computer, in creative, rather than by the cheat. */
+      this.computer = !!(options && options.computer);
 
       this.el = this.el || {
         screen: document.getElementById('travelScreen'),
         input: document.getElementById('travelInput'),
         list: document.getElementById('travelList'),
-        feedback: document.getElementById('travelFeedback')
+        feedback: document.getElementById('travelFeedback'),
+        title: document.getElementById('travelTitle'),
+        infinite: document.getElementById('travelInfinite')
       };
       if (!this.el.screen) return;
 
       // Read the world now, not at load: which leviathans are alive and how
       // many beacons are planted is a thing about this moment.
-      this.places = placesIn(game);
+      this.places = placesIn(game, this.computer);
+      if (this.el.title) this.el.title.textContent = this.computer ? 'Ship\'s Computer' : 'Where To';
+      this.showInfinite(game);
 
       game.travelOpen = true;
       game.setPaused(true);
@@ -283,6 +302,7 @@
 
       if (!this.bound) {
         this.bound = true;
+        if (this.el.infinite) this.el.infinite.addEventListener('click', () => this.toggleInfinite(game));
         this.el.input.addEventListener('input', () => this.render(game, this.el.input.value));
         this.el.input.addEventListener('keydown', (e) => {
           e.stopPropagation();
@@ -290,6 +310,28 @@
           else if (e.key === 'Escape') { e.preventDefault(); this.close(game); }
         });
       }
+    },
+
+    /** The infinite-materials button: on the computer, in creative, and nowhere else. */
+    showInfinite(game) {
+      const b = this.el.infinite;
+      if (!b) return;
+      b.hidden = !(this.computer && game.mode === 'creative');
+      b.textContent = SL.Crafting.infinite ? 'Infinite materials: ON  (turn off)' : 'All materials (infinite)';
+    },
+
+    toggleInfinite(game) {
+      if (!(this.computer && game.mode === 'creative')) return;
+      SL.Crafting.infinite = !SL.Crafting.infinite;
+      if (game.world) game.world.infinite = SL.Crafting.infinite;
+      if (SL.Crafting.infinite) SL.Crafting.topUp();
+      if (game.hud.updateResources) game.hud.updateResources();
+      if (game.hud.refreshFabricator) game.hud.refreshFabricator();
+      game.audio.craft();
+      this.el.feedback.textContent = SL.Crafting.infinite
+        ? 'Every material, as much as you want - build anything.' : 'Infinite materials off.';
+      this.showInfinite(game);
+      game.saveWorld();
     },
 
     close(game) {
@@ -328,7 +370,11 @@
     go(game, text) {
       // Other planets are a trip, not a place in this sea.
       const k = key(text).replace(/sus$/, '');
-      if (k === 'vireth' || k === 'earth') {
+      if (this.computer && (k === 'vireth' || k === 'earth' || k === 'frostmere' || k === 'frost')) {
+        const planet = this.places.find((p) => p.keys.indexOf(k) >= 0);
+        if (planet) { this.jump(game, planet); return; }
+      }
+      if (!this.computer && (k === 'vireth' || k === 'earth')) {
         this.close(game);
         game.audio.cheat();
         if (k === 'vireth') { game.hud.toast('CHEAT — crashing on Vireth'); game.crashOnNewPlanet(); }
@@ -337,7 +383,7 @@
       }
       const place = find(this.places, text);
       if (!place) {
-        this.el.feedback.textContent = 'Nowhere called "' + text.trim() + '". Try a biome, a leviathan, or a beacon.';
+        this.el.feedback.textContent = 'Nowhere called "' + text.trim() + '". Try a place, a fish, a leviathan, a planet or a beacon.';
         return;
       }
       this.jump(game, place);
@@ -349,6 +395,15 @@
         this.el.feedback.textContent = 'This world has no ' + place.name + '.';
         return;
       }
+      if (at.planet) {
+        this.close(game);
+        game.audio.craft();
+        game.hud.toast('Flying to ' + place.name);
+        if (at.planet === 'vireth') game.crashOnNewPlanet();
+        else if (at.planet === 'frostmere') game.goToFrost();
+        else game.goToEarth();
+        return;
+      }
 
       const p = game.player;
       p.position.set(at.x, at.y, at.z);
@@ -357,8 +412,13 @@
       p.velocity.set(0, 0, 0);
 
       this.close(game);
-      game.audio.cheat();
-      game.hud.toast('CHEAT — ' + place.name);
+      if (this.computer) {
+        game.audio.craft();
+        game.hud.toast('Travelled to ' + place.name);
+      } else {
+        game.audio.cheat();
+        game.hud.toast('CHEAT — ' + place.name);
+      }
     }
   };
 
