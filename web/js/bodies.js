@@ -608,7 +608,138 @@
   }
 
   /** Builds the three geometries and the pivots that animate them. */
+  /**
+   * A lizard: a real one, not a fish with legs. A head with a snout and a jaw,
+   * a neck, a rounded body, a long tail that tapers to a point, and four legs
+   * that sprawl out to the side, bend at the elbow and knee, and end in little
+   * hands and feet with toes spread on the ground. Built facing +z, centred
+   * on its middle, standing with its feet on y = -0.16 of its length - which
+   * is where the walking code puts the ground.
+   */
+  function buildLizard(species) {
+    const S = species.shape;
+    const L = Math.max(0.2, S.length);
+    const body = new MeshData();
+    const tailMesh = new MeshData();
+    const jawMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const back = species.backColor, belly = species.bellyColor;
+    const dark = back.clone().multiplyScalar(0.7);
+    const radial = 12;
+
+    // --- Head, neck and body: one smooth loft, snout to hips ------------------
+    // [z, half width, half height, centre height]
+    const trunk = [
+      [0.50, 0.010, 0.008, 0.010], [0.48, 0.030, 0.022, 0.012], [0.45, 0.045, 0.034, 0.016],
+      [0.41, 0.054, 0.040, 0.020], [0.37, 0.048, 0.036, 0.018], [0.33, 0.044, 0.034, 0.012],
+      [0.28, 0.070, 0.050, 0.008], [0.20, 0.096, 0.064, 0.006], [0.12, 0.104, 0.068, 0.004],
+      [0.04, 0.092, 0.060, 0.002], [-0.02, 0.070, 0.050, 0.000]
+    ];
+    const spine = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) {
+      spine.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(back);
+    }
+    Geo.loft(body, spine, ws, hs, cs, radial, 2.1, belly, 0.55);
+
+    // --- The tail, its own piece so it can swing -----------------------------
+    const tailPivot = V(0, 0, -0.02);
+    const tSpine = [], tw = [], th = [], tc = [];
+    const tailSteps = 12;
+    for (let i = 0; i <= tailSteps; i++) {
+      const t = i / tailSteps;
+      tSpine.push(V(0, -0.004 * t - 0.03 * t * t, -t * 0.48));
+      const r = SL.lerp(0.07, 0.006, Math.pow(t, 0.8));
+      tw.push(r * L); th.push(r * 0.8 * L); tc.push(i % 3 === 0 ? dark : back);
+    }
+    Geo.loft(tailMesh, tSpine, tw, th, tc, 10, 2.1, belly, 0.5);
+
+    // --- Legs: shoulder, elbow, wrist - then a hand with four toes ------------
+    const limb = (root, elbow, foot, thick, mesh) => {
+      Geo.loft(mesh, [root, elbow], [thick, thick * 0.8], [thick, thick * 0.8], [back, back], 8, 2, belly, 0.3);
+      Geo.loft(mesh, [elbow, foot], [thick * 0.8, thick * 0.5], [thick * 0.8, thick * 0.5], [back, dark], 8, 2, belly, 0.3);
+      // The hand, flat on the ground, and its toes spread out ahead and to the side.
+      Geo.sphere(mesh, foot.x, foot.y, foot.z, thick * 0.75, 7, dark);
+      const out = Math.sign(foot.x);
+      for (let k = 0; k < 4; k++) {
+        const spread = (k - 1.5) * 0.42 + out * 0.35;
+        const dir = new THREE.Vector3(Math.sin(spread) * out * 0.6 + out * 0.2, 0, Math.cos(spread)).normalize();
+        const toe = new MeshData();
+        Geo.cone(toe, 0, 0, 0, thick * 0.22, thick * 1.6, 5, dark, back);
+        const m = new THREE.Matrix4().makeRotationFromQuaternion(
+          new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir))
+          .setPosition(foot.x, foot.y - thick * 0.2, foot.z);
+        mesh.append(toe, m);
+      }
+    };
+    const legT = L * 0.026;
+    for (const side of [1, -1]) {
+      // Front: out from the shoulder, up a little at the elbow, down to the hand.
+      limb(V(side * 0.07, -0.01, 0.25), V(side * 0.15, 0.015, 0.27), V(side * 0.19, -0.152, 0.31), legT, body);
+      // Back: thicker thighs, out and forward a touch at the knee.
+      limb(V(side * 0.08, -0.01, 0.03), V(side * 0.17, 0.03, 0.05), V(side * 0.21, -0.152, -0.01), legT * 1.25, body);
+    }
+
+    // --- Eyes, high on the head, with a glint -------------------------------
+    const eyeR = L * 0.013;
+    for (const side of [1, -1]) {
+      const ex = side * 0.042 * L, ey = 0.036 * L, ez = 0.43 * L;
+      Geo.sphere(body, ex, ey, ez, eyeR * 1.35, 8, belly.clone().lerp(new THREE.Color(1, 1, 1), 0.3));
+      Geo.sphere(body, ex + side * eyeR * 0.4, ey, ez + eyeR * 0.2, eyeR, 8, species.eyeColor);
+      Geo.sphere(body, ex + side * eyeR * 0.9, ey + eyeR * 0.45, ez + eyeR * 0.5, eyeR * 0.3, 5, new THREE.Color(1, 1, 1));
+    }
+    // Nostrils.
+    for (const side of [1, -1]) Geo.sphere(body, side * 0.012 * L, 0.02 * L, 0.494 * L, L * 0.004, 5, dark.clone().multiplyScalar(0.5));
+
+    // --- Spines down the back, and markings ---------------------------------
+    const spikes = S.backSpikes || 0;
+    for (let i = 0; i < spikes; i++) {
+      const z = SL.lerp(0.33, -0.3, i / Math.max(1, spikes - 1));
+      const onTail = z < -0.02;
+      const tz = z + 0.02;
+      const h = onTail ? 0.068 * (1 + tz / 0.5) : 0.064;
+      const y = onTail ? -0.004 * (-tz / 0.48) : 0.06;
+      Geo.cone(onTail ? tailMesh : body, 0, (onTail ? y + h * 0.45 : y) * L, z * L,
+        L * 0.012, L * 0.03, 5, back, species.finColor);
+    }
+    const spots = S.spots || 0;
+    const spotColor = species.spotColor || dark;
+    for (let i = 0; i < spots; i++) {
+      const a = i * 2.39996;
+      const z = SL.lerp(0.3, -0.01, (i + 0.5) / spots);
+      const x = Math.sin(a) * 0.07, y = 0.05 + Math.cos(a) * 0.012;
+      Geo.sphere(body, x * L, y * L, z * L, L * (S.spotSize || 0.02) * 0.5, 5, spotColor);
+    }
+
+    // --- The lower jaw, hinged under the eyes --------------------------------
+    const jawPivot = V(0, -0.006, 0.37);
+    Geo.loft(jawMesh, [V(0, -0.012, 0.0), V(0, -0.016, 0.07), V(0, -0.01, 0.125)],
+      [0.04 * L, 0.034 * L, 0.012 * L], [0.014 * L, 0.012 * L, 0.006 * L], [belly, belly, belly], 8, 2, belly, 0);
+
+    body.computeNormals();
+    tailMesh.computeNormals();
+    jawMesh.computeNormals();
+    const geometry = body.toGeometry();
+    // The tail mesh was built where it sits; the creature hangs it on its pivot.
+    const tailCentred = new MeshData();
+    tailCentred.append(tailMesh, new THREE.Matrix4().makeTranslation(-tailPivot.x, -tailPivot.y, -tailPivot.z));
+    return {
+      body: geometry,
+      segments: [{ geometry, span: 0 }],
+      rootOffset: new THREE.Vector3(0, 0, 0),
+      tailSegment: 0,
+      jawSegment: 0,
+      tail: tailCentred.toGeometry(),
+      jaw: jawMesh.toGeometry(),
+      teeth: null,
+      tailPivot,
+      jawPivot,
+      length: L,
+      radius: L * 0.09
+    };
+  }
+
   function build(species) {
+    if (species.profile === 'lizard') return buildLizard(species);
     if (species.profile === 'jelly') return buildJelly(species);
     if (species.profile === 'squid' || species.profile === 'octopus') return buildCephalopod(species);
     if (species.profile === 'star') return buildStar(species);

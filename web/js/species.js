@@ -730,7 +730,7 @@
                spots: 10, spotSize: 0.05, eyeSize: 0.07, mouthLine: 0.03, jawLength: 0.08, jawTeeth: false }
     }),
 
-    fish('lavalizard', 'Lava Lizard', 'islet', 'boxy', {
+    fish('lavalizard', 'Lava Lizard', 'islet', 'lizard', {
       planets: [2], diet: 'carnivore', groups: 0,
       note: 'A black lizard cracked all over with glowing orange, like cooling lava, with a pair of leathery red wings. ' +
             'It lives on Lizard Isle and guards it: come near and it lifts off the ground and flaps down at you, jaws open. ' +
@@ -750,7 +750,7 @@
     }),
 
     // Vireth's leviathans.
-    fish('komodolev', 'Komodo Lava Lizard Leviathan', 'volcano', 'boxy', {
+    fish('komodolev', 'Komodo Lava Lizard Leviathan', 'volcano', 'lizard', {
       leviathan: true, markerColor: '#ff6a1a', planets: [2],
       diet: 'carnivore', groups: 0,
       note: 'A lava lizard the size of a bus: seven metres of black, crusted hide split with glowing orange, a heavy ' +
@@ -2352,11 +2352,11 @@
                mouthLine: 0.010, jawLength: 0.14, stripes: 7,
                spineSegments: 26, radialSegments: 12 }
     }),
-    fish('carnilev', 'Walkingcarni Leviathan', 'islet', 'boxy', {
+    fish('carnilev', 'Walkingcarni Leviathan', 'islet', 'lizard', {
       leviathan: true, markerColor: '#e2a33c',
       diet: 'carnivore', groups: 0,
       note: 'What the Walkingcarni grows into if nothing on the island eats ' +
-            'it. Six and a half metres, six legs, and none of its smaller ' +
+            'it. Six and a half metres of lizard, and none of its smaller ' +
             "relative's indifference: the island is its island, and it comes " +
             'down the slope at anything that walks up it. It cannot follow ' +
             'you into deep water. That is the whole of your defence.',
@@ -2599,7 +2599,7 @@
                backSpikes: 6, shellSpikes: 10, antennae: 0.3, legPairs: 4, legScale: 0.42,
                legStance: 0.2, spineSegments: 12, radialSegments: 10 }
     }),
-    fish('walkingcarni', 'Walkingcarni', 'islet', 'boxy', {
+    fish('walkingcarni', 'Walkingcarni', 'islet', 'lizard', {
       diet: 'carnivore', groups: 0,
       note: 'Lives on the islet and walks it. Four legs, a long jaw and very ' +
             'little appetite - it takes a fish or two a day out of the reef ' +
