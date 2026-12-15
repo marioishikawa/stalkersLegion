@@ -136,6 +136,18 @@
       shape: { length: 0.16, height: 0.22, width: 0.09, noseSharpness: 0.5,
                tailHeight: 1.25, tailSweep: 0.75, tailFork: 0.04, dorsalFin: 0.42, sideFin: 0.1, eyeSize: 0.07 }
     }),
+    fish('bluppy', 'Bluppy', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'coral'], shootsBubbles: true,
+      note: 'A little bright-blue guppy with a big sky-blue fan of a tail that loves shooting bubbles. Every few seconds ' +
+            'it puffs a spray of them out ahead of it, and if you swim up close it shoots them at you. They do not hurt at all.',
+      backColor: C(0.16, 0.44, 0.96), bellyColor: C(0.76, 0.88, 1.0), finColor: C(0.40, 0.76, 1.0),
+      eyeColor: C(0.04, 0.05, 0.10),
+      maxHealth: 8, cruiseSpeed: 1.0, sprintSpeed: 3.0, turnRate: 2.4,
+      schoolSize: 4, groups: 1.5, altitude: 2.5, wagRate: 8,
+      shape: { length: 0.17, height: 0.24, width: 0.1, noseSharpness: 0.45,
+               tailHeight: 0.85, tailSweep: 0.55, tailFork: 0.05, dorsalFin: 0.3, sideFin: 0.1,
+               eyeSize: 0.07, mouthLine: 0.02, jawLength: 0.06, jawTeeth: false }
+    }),
     // ---------------------------------------------------------------- Earth
     // These live only in Earth's sea, which you reach by going home.
     fish('clownfish', 'Clownfish', 'coral', 'disc', {
