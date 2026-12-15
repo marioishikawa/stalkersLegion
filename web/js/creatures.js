@@ -274,14 +274,14 @@
         for (let i = 0; i < n; i++) {
           const t = i / (n - 1);
           const m = new THREE.Mesh(geo, this.dotMat.clone());
-          m.scale.setScalar(len * 0.012 * (0.8 + (i % 3) * 0.25));
+          m.scale.setScalar(len * 0.024 * (0.8 + (i % 3) * 0.25));
           m.position.set((i % 2 ? 1 : -1) * len * 0.025, top * (0.8 + Math.sin(t * Math.PI) * 0.3), (0.32 - t * 0.6) * len);
           this.object.add(m);
           this.dots.push({ m, phase: i * 2.1 });
         }
         this.flashHalo = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({
           color: 0xe6dcff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-        this.flashHalo.scale.setScalar(len * 1.6);
+        this.flashHalo.scale.setScalar(len * 0.85);
         this.flashHalo.visible = false;
         this.object.add(this.flashHalo);
         this.ambush = { mode: 'drift', t: SL.randRange(4, 10), prey: null };
@@ -351,10 +351,10 @@
       for (const d of this.dots) {
         const tw = L.mode === 'drift' ? 0.55 + 0.45 * Math.sin(time * 2.2 + d.phase) : 1;
         d.m.material.opacity = SL.damp(d.m.material.opacity, glow * tw, L.mode === 'flash' ? 30 : 3, dt);
-        d.m.scale.setScalar(this.bodyLength * 0.012 * (L.mode === 'flash' ? 2.2 : 1) * (1 + (d.phase % 3) * 0.12));
+        d.m.scale.setScalar(this.bodyLength * 0.024 * (L.mode === 'flash' ? 1.8 : 1) * (1 + (d.phase % 3) * 0.12));
       }
       if (this.flashHalo.visible) {
-        const o = L.mode === 'flash' ? 0.5 * Math.max(0, L.t / 0.45) + 0.15 : SL.damp(this.flashHalo.material.opacity, 0, 6, dt);
+        const o = L.mode === 'flash' ? 0.22 * Math.min(1, Math.max(0, L.t / 0.45)) + 0.06 : SL.damp(this.flashHalo.material.opacity, 0, 6, dt);
         this.flashHalo.material.opacity = o;
         if (o < 0.01 && L.mode !== 'flash') this.flashHalo.visible = false;
       }
