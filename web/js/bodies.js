@@ -695,7 +695,9 @@
     // Everything hung on the body goes onto whichever piece carries that part
     // of the spine, so it bends with the flesh underneath it. With one piece
     // these are exactly the calls they replaced.
-    const addFin = (a, b, c, colour) => Geo.fin(pieceFor((a.z + b.z + c.z) / 3).mesh, a, b, c, colour);
+    // Glass fins are built apart from the body, so they can be drawn see-through.
+    const glass = species.glassFins ? new MeshData() : null;
+    const addFin = (a, b, c, colour) => Geo.fin(glass || pieceFor((a.z + b.z + c.z) / 3).mesh, a, b, c, colour);
     const addSphere = (x, y, z, r, seg, colour) => Geo.sphere(pieceFor(z).mesh, x, y, z, r, seg, colour);
     const addQuad = (a, b, c, d, colour, flat) =>
       Geo.quadPoly(pieceFor((a.z + b.z + c.z + d.z) / 4).mesh, a, b, c, d, colour, flat);
@@ -1166,7 +1168,16 @@
     tailPivot.applyMatrix4(recentreAt(pieces[pieces.length - 1].originZ));
     if (jawPivot) jawPivot.applyMatrix4(recentreAt(pieces[jawPiece].originZ));
 
+    let glassGeometry = null;
+    if (glass && glass.count) {
+      glass.computeNormals();
+      const centred = new MeshData();
+      centred.append(glass, recentreAt(pieces[0].originZ));
+      glassGeometry = centred.toGeometry();
+    }
+
     return {
+      glass: glassGeometry,
       body: segments[0].geometry,
       // One entry for a rigid animal, several for a serpentine one. Each is
       // parented to the one in front of it, so bending a joint carries
@@ -1198,7 +1209,7 @@
       const built = build(species);
       // Shared across every individual of the species and across worlds, so
       // world teardown must not dispose these.
-      for (const geometry of [built.tail, built.jaw, built.teeth, built.lure].concat(built.segments.map((s) => s.geometry))) {
+      for (const geometry of [built.tail, built.jaw, built.teeth, built.lure, built.glass].concat(built.segments.map((s) => s.geometry))) {
         if (geometry) geometry.userData.shared = true;
       }
       cache[species.id] = built;

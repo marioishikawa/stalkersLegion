@@ -116,6 +116,11 @@
           vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.38,
           depthWrite: false, shininess: 120, specular: 0xeaffe0, emissive: 0x0c2a08
         }),
+        // Glass: fins you can see straight through, with a hard bright shine.
+        glass: new THREE.MeshPhongMaterial({
+          vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.2,
+          depthWrite: false, shininess: 140, specular: 0xffffff, emissive: 0x0a0816
+        }),
         // The same, glowing, for the deep one that makes its own light.
         jellyGlow: new THREE.MeshBasicMaterial({
           vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.75,

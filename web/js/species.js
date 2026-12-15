@@ -689,6 +689,21 @@
       shape: { length: 0.1, height: 0.8, width: 0.06, eyeSize: 0.09 }
     }),
 
+    fish('gloomfin', 'Gloomfin', 'trench', 'bulb', {
+      planets: [2], lurker: true, glassFins: true,
+      note: 'A dark purple fish of the cold bottom of the Burning Trench, with fins as clear as glass and a line of tiny ' +
+            'glowing dots along its back like stars. It does not chase anything. It floats still, puts its lights out, ' +
+            'and waits - and when a small fish swims close it flashes every dot at once, stunning it, and gulps it down. ' +
+            'Quiet, sneaky, a little creepy, and beautiful when it lights up.',
+      backColor: C(0.17, 0.05, 0.26), bellyColor: C(0.30, 0.14, 0.40), finColor: C(0.86, 0.82, 1.0),
+      eyeColor: C(0.70, 0.62, 1.0),
+      maxHealth: 40, cruiseSpeed: 0.6, sprintSpeed: 1.8, turnRate: 1.2,
+      schoolSize: 1, groups: 2, altitude: 4, wagRate: 2,
+      shape: { length: 0.7, height: 0.32, width: 0.2, bellyPosition: 0.38, noseSharpness: 0.15,
+               tailHeight: 0.6, tailSweep: 0.45, tailFork: 0.2, dorsalFin: 0.45, ventralFin: 0.3, sideFin: 0.3,
+               jawLength: 0.2, mouthLine: 0.03, eyeSize: 0.05, eyeRing: true }
+    }),
+
     // Vireth's leviathans.
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],

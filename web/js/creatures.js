@@ -74,7 +74,9 @@
 
       // On a rigid animal the tail and jaw hang off the creature itself, as
       // they always have. On a chain they ride the link they grow out of.
-      this.tailMesh = new THREE.Mesh(built.tail, material);
+      this.tailMesh = new THREE.Mesh(built.tail, species.glassFins && game.materials.glass ? game.materials.glass : material);
+      // Glass fins: drawn see-through, riding the body.
+      if (built.glass) this.segmentMeshes[0].add(new THREE.Mesh(built.glass, game.materials.glass || material));
       this.tailMesh.position.copy(built.tailPivot);
       (this.segmented ? this.segmentMeshes[built.tailSegment] : this.object).add(this.tailMesh);
 
@@ -250,6 +252,111 @@
         if (SL.Quest) SL.Quest.recordKill(this.game, this.species, source);
       } else {
         this.onHurt(damage, source);
+      }
+    }
+
+    /**
+     * The Gloomfin's hunt. It does not chase anything. It drifts with its back
+     * spangled with little lights like stars; then it stops, goes still, and
+     * puts every light out. When something small swims close it lights them
+     * all at once - a burst that stuns - and gulps the fish before it recovers.
+     */
+    updateLurker(dt, p) {
+      const game = this.game;
+      if (!this.dots) {
+        const len = this.bodyLength, top = len * (this.species.shape.height || 0.3) * 0.5;
+        const geo = SL._dotGeo || (SL._dotGeo = new THREE.SphereGeometry(1, 6, 4));
+        geo.userData.shared = true;
+        this.dotMat = new THREE.MeshBasicMaterial({ color: 0xd8c8ff, transparent: true, opacity: 0.5,
+          depthWrite: false, blending: THREE.AdditiveBlending });
+        this.dots = [];
+        const n = 11;
+        for (let i = 0; i < n; i++) {
+          const t = i / (n - 1);
+          const m = new THREE.Mesh(geo, this.dotMat.clone());
+          m.scale.setScalar(len * 0.012 * (0.8 + (i % 3) * 0.25));
+          m.position.set((i % 2 ? 1 : -1) * len * 0.025, top * (0.8 + Math.sin(t * Math.PI) * 0.3), (0.32 - t * 0.6) * len);
+          this.object.add(m);
+          this.dots.push({ m, phase: i * 2.1 });
+        }
+        this.flashHalo = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({
+          color: 0xe6dcff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+        this.flashHalo.scale.setScalar(len * 1.6);
+        this.flashHalo.visible = false;
+        this.object.add(this.flashHalo);
+        this.ambush = { mode: 'drift', t: SL.randRange(4, 10), prey: null };
+      }
+      const L = this.ambush, time = game.time;
+      L.t -= dt;
+      let glow = 0;
+      switch (L.mode) {
+        case 'drift':
+          glow = 0.55;
+          if (L.t <= 0) { L.mode = 'lurk'; L.t = SL.randRange(14, 26); }
+          break;
+        case 'lurk': {
+          this.holdStill = true;
+          glow = 0.02;
+          // Something small, close, and not too clever to fall for it.
+          if (game.distanceToPlayer(p) < 70) {
+            let best = null, bd = 3.6 * 3.6;
+            for (const f of game.nearFish()) {
+              if (f === this || f.dead || f.caught || f.bodyLength > 0.45 || f.species.unkillable || f.species.armor
+                || f.species.lurker) continue;
+              const d = f.position.distanceToSquared(p);
+              if (d < bd) { bd = d; best = f; }
+            }
+            if (best) {
+              L.mode = 'flash'; L.t = 0.45; L.prey = best;
+              best.caught = true;
+              best.stunTimer = 1.8;
+              this.flashHalo.visible = true;
+              if (game.distanceToPlayer(p) < 22 && time - (this.flashNote || -99) > 12) {
+                this.flashNote = time;
+                game.hud.toast('A Gloomfin lights up all at once - and the fish beside it freezes');
+              }
+            }
+          }
+          if (L.mode === 'lurk' && L.t <= 0) { L.mode = 'drift'; L.t = SL.randRange(8, 14); }
+          break;
+        }
+        case 'flash':
+          this.holdStill = true;
+          glow = 1;
+          if (L.t <= 0) { L.mode = 'gulp'; L.t = 0.4; }
+          break;
+        case 'gulp': {
+          this.holdStill = true;
+          glow = 0.4;
+          const prey = L.prey;
+          if (!prey || prey.dead) { L.mode = 'drift'; L.t = SL.randRange(8, 14); break; }
+          // A lunge and a gulp: up to it, mouth wide, and it is gone.
+          p.lerp(prey.position, 1 - Math.exp(-9 * dt));
+          this.object.lookAt(prey.position);
+          this.jawOpen = 1;
+          if (p.distanceTo(prey.position) < this.bodyLength * 0.45 || L.t <= 0) {
+            prey.caught = false;
+            prey.dead = true;
+            prey.health = 0;
+            if (prey.object.parent) prey.object.parent.remove(prey.object);
+            prey.deathTimer = 99;
+            L.prey = null;
+            L.mode = 'drift'; L.t = SL.randRange(8, 14);
+          }
+          break;
+        }
+      }
+      // The lights: twinkling like stars while it drifts, out while it waits,
+      // all blazing at once when it strikes.
+      for (const d of this.dots) {
+        const tw = L.mode === 'drift' ? 0.55 + 0.45 * Math.sin(time * 2.2 + d.phase) : 1;
+        d.m.material.opacity = SL.damp(d.m.material.opacity, glow * tw, L.mode === 'flash' ? 30 : 3, dt);
+        d.m.scale.setScalar(this.bodyLength * 0.012 * (L.mode === 'flash' ? 2.2 : 1) * (1 + (d.phase % 3) * 0.12));
+      }
+      if (this.flashHalo.visible) {
+        const o = L.mode === 'flash' ? 0.5 * Math.max(0, L.t / 0.45) + 0.15 : SL.damp(this.flashHalo.material.opacity, 0, 6, dt);
+        this.flashHalo.material.opacity = o;
+        if (o < 0.01 && L.mode !== 'flash') this.flashHalo.visible = false;
       }
     }
 
@@ -713,6 +820,7 @@
 
     updateDeath(dt) {
       this.deathTimer += dt;
+      if (this.ambush && this.ambush.prey) { this.ambush.prey.caught = false; this.ambush.prey = null; }
       // Killed mid-catch: the tongue goes, and whatever was on it gets away.
       if (this.tongue && this.tongue.visible) this.tongue.visible = false;
       if (this.tonguePrey) {
@@ -915,6 +1023,9 @@
       // out a long sticky tongue, and reels it back into its mouth. Only worth
       // doing where someone can see it.
       if (this.species.tongue && !this.dead) this.updateTongue(dt, p);
+
+      // --- Hunting by trickery ----------------------------------------------------
+      if (this.species.lurker && !this.dead) this.updateLurker(dt, p);
 
       // --- Flickering like a flame ----------------------------------------------
       //
