@@ -41,7 +41,13 @@
      */
     groundAt(x, z) {
       if (!this.active) return -Infinity;
-      return this.shape(x, z);
+      const h = this.shape(x, z);
+      if (this.stairs && this.stairs.group.visible && this.ship) {
+        const s = this.ship.position;
+        const up = this.stairs.heightAt(x - AT.x - s.x, z - AT.z - s.z);
+        if (up > -Infinity) return Math.max(h, GROUND + 0.4 + up);
+      }
+      return h;
     },
 
     shape(x, z) {
@@ -59,6 +65,11 @@
     /** Keeps the diver out of the buildings. */
     collide(p, radius) {
       if (!this.active) return;
+      if (this.ship && this.ship.visible && this.stage !== 'flying' && this.stage !== 'done' && p.y < GROUND + SHIP_HEIGHT) {
+        const cx = AT.x + this.ship.position.x, cz = AT.z + this.ship.position.z;
+        const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), min = 1.6 + radius;
+        if (d < min && d > 1e-4) { p.x = cx + dx / d * min; p.z = cz + dz / d * min; }
+      }
       for (const b of this.boxes) {
         if (p.y > b.top + 0.5) continue;
         const dx = p.x - b.x, dz = p.z - b.z;
@@ -85,6 +96,9 @@
       this.active = true;
       this.stage = 'arrived';
       this.timer = 0;
+      this.mission = 'vireth';
+      this.seated = null;
+      this.passenger = null;
       this.build(game);
       const p = game.player;
       if (SL.Mech && SL.Mech.piloting) SL.Mech.exit(p);
@@ -102,7 +116,7 @@
       if (!this.active || !this.game) return null;
       const p = this.game.player.position;
       return { stage: this.stage === 'flying' || this.stage === 'done' ? 'ready' : this.stage,
-        timer: this.timer, x: p.x, y: p.y, z: p.z, yaw: this.game.player.yaw };
+        mission: this.mission, timer: this.timer, x: p.x, y: p.y, z: p.z, yaw: this.game.player.yaw };
     },
 
     /** Back into the town as it was left. */
@@ -110,9 +124,11 @@
       if (!data) return;
       this.enter(game, true);
       this.stage = data.stage || 'arrived';
+      this.mission = data.mission || 'vireth';
       this.timer = data.timer || 0;
       if (this.stage === 'building' || this.stage === 'ready') {
         this.ship.visible = true;
+        this.stairs.group.visible = this.stage === 'ready';
         this.ship.scale.set(1, this.stage === 'ready' ? 1 : Math.max(0.02, 1 - this.timer / BUILD_TIME), 1);
       }
       const p = game.player;
@@ -213,6 +229,10 @@
       this.ship.position.set(px, GROUND + 0.4, pz);
       this.ship.visible = false;
       g.add(this.ship);
+      this.stairs = SL.Cabin.stairs({ rDoor: this.cabin.rDoor, doorY: 4, baseY: 0 });
+      this.stairs.group.position.copy(this.ship.position);
+      this.stairs.group.visible = false;
+      g.add(this.stairs.group);
 
       g.position.set(AT.x, 0, AT.z);
       game.addToWorld(g);
@@ -306,9 +326,10 @@
     buildShip(mat) {
       const g = new THREE.Group();
       const white = mat(0xf2f4f6), blue = mat(0x1d3f8a), dark = mat(0x2c3236);
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, SHIP_HEIGHT - 4, 22), white);
-      body.position.y = (SHIP_HEIGHT - 4) / 2 + 0.6;
-      g.add(body);
+      // Two seats: one for you, one for the fisherman if he comes along.
+      this.cabin = SL.Cabin.build({ mat: white, hatchMat: blue, rBottom: 1.7, rTop: 1.5, height: SHIP_HEIGHT - 4,
+        baseY: 0.6, doorY: 4, seats: 2, seatColor: 0x1d3f8a });
+      g.add(this.cabin.group);
       const nose = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4, 22), blue);
       nose.position.y = SHIP_HEIGHT - 4 + 0.6 + 2;
       g.add(nose);
@@ -339,6 +360,15 @@
     // --- Walking about --------------------------------------------------------------
 
     nearDoor(p) { return this.door && p.position.distanceTo(_v.set(this.door.x, p.position.y, this.door.z)) < 4; },
+    /** The step outside the hatch, in the world. */
+    shipDoor() {
+      const s = this.ship.position, d = this.cabin.doorOut;
+      return _w.set(AT.x + s.x + d.x, s.y + d.y, AT.z + s.z + d.z);
+    },
+    nearShipDoor(p) {
+      return !!(this.ship && this.ship.visible && this.stage === 'ready'
+        && p.position.distanceTo(this.shipDoor()) < 2.9 && p.position.y > this.shipDoor().y);
+    },
     nearPad(p) { return this.padAt && Math.hypot(p.position.x - this.padAt.x, p.position.z - this.padAt.z) < 6; },
 
     prompt(p) {
@@ -352,8 +382,13 @@
       if (this.stage === 'arrived') {
         return this.nearDoor(p) ? '[E] give NAZA your materials to build a new ship' : 'Walk down the street to NAZA' + this.fisherLine();
       }
-      if (this.stage === 'building') return 'NAZA is building your new ship · ' + Math.ceil(this.timer) + 's';
-      if (this.stage === 'ready') return this.nearPad(p) ? '[E] climb aboard the new ship' : 'Your new ship is on the pad behind NAZA';
+      if (this.seated) return 'In the seat · lift-off in ' + Math.ceil(this.seated.t) + ' · E to get up';
+      const where = this.mission === 'frost' ? ' for Frostmere' : '';
+      if (this.stage === 'building') return 'NAZA is building your new ship' + where + ' · ' + Math.ceil(this.timer) + 's';
+      if (this.stage === 'ready') {
+        if (this.nearShipDoor(p)) return '[E] sit down in the ship' + where;
+        return this.nearPad(p) ? 'Go up the stairs to the ship\'s door' : 'Your new ship' + where + ' is on the pad behind NAZA';
+      }
       return null;
     },
 
@@ -381,15 +416,64 @@
         this.game.audio.craft();
         return true;
       }
-      if (this.stage === 'ready' && this.nearPad(p)) {
-        this.stage = 'flying';
-        this.timer = 0;
-        this.flame.visible = true;
-        hud.toast('Test flight — lift-off');
-        this.game.audio.blow(0);
-        return true;
+      if (this.seated) { this.standUp(p); return true; }
+      if (this.stage === 'ready' && this.nearShipDoor(p)) { this.sit(p); return true; }
+      if (this.stage === 'ready' && this.nearPad(p)) { hud.toast('Go up the stairs to the ship\'s door'); return true; }
+      return false;
+    },
+
+    /**
+     * Into the seat. The fisherman takes the other one if he is coming -
+     * but not to Frostmere: he does not like the cold.
+     */
+    sit(p) {
+      const hud = this.game.hud;
+      this.seated = { t: 5, shown: 6 };
+      p.velocity.set(0, 0, 0);
+      p.yaw = Math.atan2(-this.cabin.out.x, -this.cabin.out.z);
+      p.pitch = -0.05;
+      const P = SL.People;
+      if (P && P.joined && this.mission !== 'frost') {
+        this.passenger = SL.Cabin.seated(false);
+        if (this.passenger) {
+          SL.Cabin.sit(this.cabin, this.passenger, 1);
+          if (P.fisherFigure) P.fisherFigure.visible = false;
+        }
+        hud.toast('You sit down. The fisherman takes the seat next to you');
+      } else if (P && P.joined && this.mission === 'frost') {
+        hud.toast('The fisherman stays on the pier - "Frostmere? Too cold for me. Bring me back a fish"');
+      } else {
+        hud.toast('You sit down and strap in');
       }
-      return this.stage !== 'flying' && false;
+      this.game.audio.craft();
+    },
+
+    standUp(p) {
+      this.seated = null;
+      this.dropPassenger();
+      const d = this.shipDoor();
+      p.position.set(d.x, d.y + 1.7, d.z);
+      p.velocity.set(0, 0, 0);
+      this.game.hud.toast('You get up out of the seat');
+    },
+
+    dropPassenger() {
+      if (this.passenger && this.passenger.parent) this.passenger.parent.remove(this.passenger);
+      this.passenger = null;
+      if (SL.People && SL.People.fisherFigure) SL.People.fisherFigure.visible = true;
+    },
+
+    /** After the game: NAZA builds a ship for the cold, on the same pad. */
+    orderFrostShip() {
+      this.mission = 'frost';
+      this.stage = 'building';
+      this.timer = BUILD_TIME;
+      this.ship.visible = true;
+      this.ship.position.y = GROUND + 0.4;
+      this.ship.scale.set(1, 0.02, 1);
+      this.stairs.group.visible = false;
+      this.game.audio.craft();
+      this.game.hud.toast('NAZA is building a ship for the cold on the pad behind the building');
     },
 
     /** The fisherman's job, as a second line under the main goal - if it is still open. */
@@ -407,7 +491,8 @@
     /** The game is finished, and NAZA has a new mission: the cold planet. */
     frostOffered() {
       const w = this.game && this.game.world;
-      return !!(w && w.gameFinished && w.researchDone && this.stage !== 'building' && this.stage !== 'flying');
+      return !!(w && w.gameFinished && w.researchDone && this.mission !== 'frost'
+        && this.stage !== 'building' && this.stage !== 'flying');
     },
 
     /** Back from Vireth, with research NAZA has not had yet. */
@@ -417,11 +502,17 @@
     },
 
     get flying() { return this.active && this.stage === 'flying'; },
+    get holding() { return this.active && (this.stage === 'flying' || !!this.seated); },
 
     /** While the new ship flies, you watch it go. */
     carry(p) {
       p.velocity.set(0, 0, 0);
       const s = this.ship;
+      if (this.seated) {
+        const e = this.cabin.seatEyes[0];
+        p.position.set(AT.x + s.position.x + e.x, s.position.y + e.y, AT.z + s.position.z + e.z);
+        return;
+      }
       const wx = AT.x + s.position.x, wz = AT.z + s.position.z;
       p.position.set(wx - 14, GROUND + 6, wz - 10);
       p.yaw = Math.atan2(-(wx - p.position.x), -(wz - p.position.z));
@@ -430,13 +521,38 @@
 
     update(dt) {
       if (!this.active) return;
+      // The hatch opens for whoever comes up the stairs.
+      if (this.cabin && this.ship.visible) {
+        const p = this.game.player.position;
+        const want = this.stage === 'ready' && (!this.seated || this.seated.t > 1.2) && p.distanceTo(this.shipDoor()) < 6 ? 1 : 0;
+        const c = this.cabin.openness;
+        const o = c + Math.sign(want - c) * Math.min(Math.abs(want - c), dt * 1.5);
+        if (o !== c) this.cabin.open(o);
+      }
+      if (this.seated) {
+        const s = this.seated;
+        s.t -= dt;
+        const n = Math.ceil(s.t);
+        if (n < s.shown && n <= 3 && n > 0) this.game.hud.toast(String(n));
+        s.shown = n;
+        if (s.t <= 0) {
+          this.seated = null;
+          this.stage = 'flying';
+          this.timer = 0;
+          this.flame.visible = true;
+          this.game.hud.toast(this.mission === 'frost' ? 'Lift-off - next stop, Frostmere' : 'Test flight — lift-off');
+          this.game.audio.blow(0);
+        }
+        return;
+      }
       if (this.stage === 'building') {
         this.timer = Math.max(0, this.timer - dt);
         this.ship.scale.set(1, Math.max(0.02, 1 - this.timer / BUILD_TIME), 1);
         if (this.timer <= 0) {
           this.stage = 'ready';
+          this.stairs.group.visible = true;
           this.game.audio.craft();
-          this.game.hud.toast('The new ship is ready on the pad behind NAZA');
+          this.game.hud.toast('The new ship is ready on the pad behind NAZA - go up the stairs and take a seat');
         }
       } else if (this.stage === 'flying') {
         this.timer += dt;
@@ -445,12 +561,15 @@
         if (this.timer > FLIGHT) {
           this.stage = 'done';
           this.flame.visible = false;
-          this.game.crashScreen();
+          this.dropPassenger();
+          if (this.mission === 'frost' && SL.Ending) SL.Ending.showFrostMission(this.game, 1);
+          else this.game.crashScreen();
         }
       }
     }
   };
 
   const _v = new THREE.Vector3();
+  const _w = new THREE.Vector3();
   SL.Earth = Earth;
 })(window.SL);

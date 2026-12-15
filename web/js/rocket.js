@@ -45,6 +45,10 @@
       this.remaining = 0;
       this.flightTime = 0;
       this.wentHome = false;
+      this.seated = null;
+      this.passenger = null;
+      this.cabin = null;
+      this.stairs = null;
       if (!SL.Wreck || SL.Wreck.absent) { this.group = null; this.pad = null; this.console = null; this.at = null; return; }
       this.pad = SL.Wreck.rocketPoint();
       this.buildPad(game);
@@ -94,9 +98,8 @@
       const dark = new THREE.MeshLambertMaterial({ color: 0x2c3236 });
       const glass = new THREE.MeshBasicMaterial({ color: 0x9fe8ff });
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, HEIGHT - 3.5, 20), white);
-      body.position.y = (HEIGHT - 3.5) / 2 + 0.5;
-      g.add(body);
+      this.fitCabin(g, { mat: white, hatchMat: red, rBottom: 1.2, rTop: 1.1, height: HEIGHT - 3.5, baseY: 0.5,
+        doorY: 4, seats: 1, seatColor: 0xc23a2a });
       const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3, 20), red);
       nose.position.y = HEIGHT - 3 + 1.5;
       g.add(nose);
@@ -139,9 +142,9 @@
       const ember = new THREE.MeshBasicMaterial({ color: 0xff7a20 });
       const glass = new THREE.MeshBasicMaterial({ color: 0xffe08a });
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, HEIGHT - 3, 24), black);
-      body.position.y = (HEIGHT - 3) / 2 + 0.5;
-      g.add(body);
+      // Two seats: the fisherman, if he came, flies home beside you.
+      this.fitCabin(g, { mat: black, hatchMat: gold, rBottom: 1.25, rTop: 0.95, height: HEIGHT - 3, baseY: 0.5,
+        doorY: 3.4, seats: 2, seatColor: 0xd8a830 });
       const nose = new THREE.Mesh(new THREE.ConeGeometry(0.95, 4, 24), gold);
       nose.position.y = HEIGHT - 2.5 + 2;
       g.add(nose);
@@ -191,8 +194,33 @@
       const built = this.state === 'built' || this.state === 'flying';
       const progress = this.state === 'building' ? 1 - this.remaining / BUILD_TIME : built ? 1 : 0;
       this.group.visible = progress > 0;
+      if (this.stairs) this.stairs.group.visible = built;
       this.group.scale.set(1, Math.max(0.02, progress), 1);
       this.lampMat.color.setHex(built ? 0x40e070 : this.state === 'building' ? 0xf0b030 : 0xf04030);
+    },
+
+    /** The hull with its door, the cabin and seats, and the stairs up to it on the pad. */
+    fitCabin(g, o) {
+      this.cabin = SL.Cabin.build(o);
+      g.add(this.cabin.group);
+      if (this.stairs && this.stairs.group.parent) this.stairs.group.parent.remove(this.stairs.group);
+      this.stairs = SL.Cabin.stairs({ rDoor: this.cabin.rDoor, doorY: o.doorY, baseY: 0.3 });
+      if (this.padGroup) this.padGroup.add(this.stairs.group);
+    },
+
+    /** The door's step, outside the hatch, in the world. */
+    doorPoint() {
+      return this.cabin.doorOut.clone().add(this.pad);
+    },
+
+    nearDoorWide(p) {
+      if (!this.pad || !this.cabin) return false;
+      return p.position.distanceTo(this.doorPoint()) < 6;
+    },
+
+    nearDoor(p) {
+      if (!this.pad || !this.cabin) return false;
+      return p.position.distanceTo(this.doorPoint().add(_up)) < 2.6;
     },
 
     // --- Saving ---------------------------------------------------------------------
@@ -219,12 +247,14 @@
     },
 
     prompt(p) {
-      if (p.dead || !this.near(p)) return null;
+      if (this.seated) return 'In the seat · lift-off in ' + Math.ceil(this.seated.t) + ' · E to get up';
+      if (p.dead || !(this.near(p) || (this.state === 'built' && this.nearDoor(p)))) return null;
       if (this.state === 'building') return 'Rocket pad · building the rocket · ' + clock(this.remaining) + ' to go';
       if (this.state === 'built') {
         if (!this.canLaunch()) return 'Rocket ready · finish every objective to launch it · ' + SL.Quest.summary();
-        return SL.Planet && SL.Planet.onVireth ? '[E] climb aboard the Ember Lance and fly back to Earth'
-          : '[E] climb aboard the rocket and go home';
+        if (!this.nearDoor(p)) return 'Rocket ready · go up the stairs to the door';
+        return SL.Planet && SL.Planet.onVireth ? '[E] sit down in the Ember Lance and fly back to Earth'
+          : '[E] sit down in the rocket and go home';
       }
       const what = SL.Planet && SL.Planet.onVireth ? 'the Ember Lance' : 'the rocket';
       return '[E] build ' + what + ' · ' + costLine() + ' · takes 5 minutes';
@@ -240,7 +270,9 @@
 
     /** E. Returns true if it used the key. */
     interact(p) {
-      if (!this.game || p.dead || !this.near(p) || this.state === 'flying') return false;
+      if (this.seated) { this.standUp(p); return true; }
+      if (!this.game || p.dead || this.state === 'flying') return false;
+      if (!this.near(p) && !(this.state === 'built' && this.nearDoor(p))) return false;
       const hud = this.game.hud;
       if (this.state === 'building') { hud.toast('The rocket will be ready in ' + clock(this.remaining)); return true; }
       if (this.state === 'built') {
@@ -248,7 +280,8 @@
           hud.toast('The rocket is built, but it cannot launch until every objective is done — ' + SL.Quest.summary());
           return true;
         }
-        this.launch(p);
+        if (!this.nearDoor(p)) { hud.toast('Go up the stairs to the rocket\'s door'); return true; }
+        this.sit(p);
         return true;
       }
       const inv = SL.Crafting.inventory;
@@ -379,6 +412,41 @@
       game.updateCursor();
     },
 
+    /** Into the seat. The door shuts, and a short countdown - E gets you out again. */
+    sit(p) {
+      if (SL.Mech && SL.Mech.piloting) SL.Mech.exit(p);
+      this.seated = { t: 5, shown: 6 };
+      p.velocity.set(0, 0, 0);
+      // Looking out of the door.
+      p.yaw = Math.atan2(-this.cabin.out.x, -this.cabin.out.z);
+      p.pitch = -0.05;
+      const hud = this.game.hud;
+      // The fisherman, if he came, takes the other seat.
+      const P = SL.People;
+      if (this.cabin.seatSpots.length > 1 && P && P.joined && P.buddy) {
+        this.passenger = SL.Cabin.seated(true);
+        if (this.passenger) {
+          SL.Cabin.sit(this.cabin, this.passenger, 1);
+          if (P.buddy.mesh) P.buddy.mesh.visible = false;
+          hud.toast('You sit down. The fisherman climbs in and takes the other seat');
+        }
+      } else hud.toast('You sit down and strap in');
+      this.game.audio.craft();
+    },
+
+    standUp(p) {
+      this.seated = null;
+      if (this.passenger) {
+        if (this.passenger.parent) this.passenger.parent.remove(this.passenger);
+        this.passenger = null;
+        if (SL.People && SL.People.buddy && SL.People.buddy.mesh) SL.People.buddy.mesh.visible = true;
+      }
+      const d = this.doorPoint();
+      p.position.set(d.x, d.y + 1.2, d.z);
+      p.velocity.set(0, 0, 0);
+      this.game.hud.toast('You get up out of the seat');
+    },
+
     launch(p) {
       if (SL.Mech && SL.Mech.piloting) SL.Mech.exit(p);
       this.state = 'flying';
@@ -392,6 +460,11 @@
     /** While flying, the diver rides in the nose, looking out. Called from the diver's update. */
     carry(p) {
       p.velocity.set(0, 0, 0);
+      if (this.seated) {
+        const eye = this.cabin.seatEyes[0];
+        p.position.set(this.group.position.x + eye.x, this.group.position.y + eye.y, this.group.position.z + eye.z);
+        return;
+      }
       p.position.set(this.group.position.x + 7, this.group.position.y + HEIGHT * 0.6, this.group.position.z + 7);
       // Looking at the rocket as it climbs.
       const dx = this.group.position.x - p.position.x, dz = this.group.position.z - p.position.z;
@@ -400,10 +473,32 @@
     },
 
     get flying() { return this.state === 'flying'; },
+    /** Sitting in it, or flying in it: either way the diver is not steering. */
+    get holding() { return this.state === 'flying' || !!this.seated; },
 
     update(dt) {
       const game = this.game;
       if (!game || !this.group) return;
+
+      // The hatch opens for whoever comes up the stairs, and shuts behind them.
+      if (this.cabin) {
+        const want = this.state === 'built' && (!this.seated || this.seated.t > 1.2) && this.nearDoorWide(game.player) ? 1 : 0;
+        const o = this.cabin.openness + Math.sign(want - this.cabin.openness) * Math.min(Math.abs(want - this.cabin.openness), dt * 1.5);
+        if (o !== this.cabin.openness) this.cabin.open(o);
+      }
+
+      if (this.seated) {
+        const s = this.seated;
+        s.t -= dt;
+        const n = Math.ceil(s.t);
+        if (n < s.shown && n <= 3 && n > 0) game.hud.toast(String(n));
+        s.shown = n;
+        if (s.t <= 0) {
+          this.seated = null;
+          this.launch(game.player);
+        }
+        return;
+      }
 
       if (this.state === 'building') {
         const before = this.remaining;
@@ -444,6 +539,11 @@
     /** Home. */
     arrive() {
       const game = this.game;
+      if (this.passenger) {
+        if (this.passenger.parent) this.passenger.parent.remove(this.passenger);
+        this.passenger = null;
+        if (SL.People && SL.People.buddy && SL.People.buddy.mesh) SL.People.buddy.mesh.visible = true;
+      }
       this.state = 'built';
       this.wentHome = true;
       this.flame.visible = false;
@@ -466,5 +566,6 @@
     }
   };
 
+  const _up = new THREE.Vector3(0, 1.2, 0);
   SL.Rocket = Rocket;
 })(window.SL);

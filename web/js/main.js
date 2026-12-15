@@ -722,7 +722,7 @@
         world.mode = (from && from.mode) || 'normal';
       world.infinite = !!(from && from.infinite);
         world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
-        if (SL.People && SL.People.joined) world.people = { stage: 'joined', coins: SL.People.coins, joined: true };
+        // The fisherman stays on Earth: he does not like the cold.
         world.biome = 'Frost Shallows';
         world.crafting = { inventory: {}, stacks: {}, built: Object.assign({}, SL.Crafting.built) };
         world.aquarium = SL.Aquarium && SL.Aquarium.fish.length ? { fish: SL.Aquarium.fish.slice(), net: [] } : null;

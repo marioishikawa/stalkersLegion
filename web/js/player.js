@@ -889,6 +889,9 @@
     interact() {
       if (this.dead) return;
       // The ship's computer first: it only answers from right in front of it.
+      // Sat in a rocket, E only gets you up again.
+      if (SL.Rocket && SL.Rocket.seated) { SL.Rocket.interact(this); return; }
+      if (SL.Earth && SL.Earth.seated) { SL.Earth.interact(this); return; }
       if (SL.Computer && SL.Computer.interact(this)) return;
       if (SL.People && SL.People.interact(this)) return;
       if (SL.Earth && SL.Earth.interact(this)) return;
@@ -1141,8 +1144,8 @@
       }
 
       // Riding the rocket home: no steering, just the view.
-      if (SL.Rocket && SL.Rocket.flying) { SL.Rocket.carry(this); return; }
-      if (SL.Earth && SL.Earth.flying) { SL.Earth.carry(this); return; }
+      if (SL.Rocket && SL.Rocket.holding) { SL.Rocket.carry(this); return; }
+      if (SL.Earth && SL.Earth.holding) { SL.Earth.carry(this); return; }
 
       this.camera.getWorldDirection(_forward);
       _right.set(_forward.z, 0, -_forward.x).normalize();

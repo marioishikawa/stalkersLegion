@@ -120,6 +120,7 @@
       f.position.set(end.x - at.x, end.y, end.z - at.z);
       f.rotation.y = Math.PI;               // looking back up the pier at you
       group.add(f);
+      this.fisherFigure = f;
       this.fisher = end.clone();
 
       // The boat: a white hull, a little cabin, an outboard. Hidden until he lends it.

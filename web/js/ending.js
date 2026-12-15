@@ -188,7 +188,7 @@
    * After the ending: NAZA's next mission. A signal from a frozen world, and
    * a ship built for the cold - and this time it lands where it should.
    */
-  Ending.showFrostMission = function (game) {
+  Ending.showFrostMission = function (game, startAt) {
     const el = screen('frostScreen',
       '<h1 class="screen__title">A new <em>mission</em></h1><div class="screen__rule"></div>'
       + '<p class="screen__sub" id="frostText"></p>'
@@ -202,19 +202,23 @@
           + 'through your research, their telescopes picked up a third ocean - on a planet so cold its islands '
           + 'are white with snow. They have called it Frostmere. Something big swims round one of those islands, '
           + 'and something with glowing blue eyes lives in the deep. They want you to go and look.';
-        go.textContent = 'Go';
+        go.textContent = 'Build the ship';
       } else {
         text.textContent = 'This time the ship is built for the cold: thick hull, heaters, a proper landing. '
-          + 'A long flight, a lot of stars - and then a sea of pale blue ice water, and a white island on the '
+          + 'A long flight, a lot of stars' + (SL.People && SL.People.joined ? ', and an empty seat beside you - '
+          + 'the fisherman stayed home, he does not like the cold' : '') + '. Then a sea of pale blue ice water, and a white island on the '
           + 'horizon. You land in the Frost Shallows. Mind the orca.';
         go.textContent = 'Climb out';
       }
       el.dataset.step = n;
     };
-    step(0);
+    step(startAt || 0);
+    const stay = el.querySelector('#frostStay');
+    stay.style.display = startAt ? 'none' : '';
     el.querySelector('#frostGo').addEventListener('click', () => {
-      if (el.dataset.step === '0') { game.audio.blow(0); step(1); return; }
       close(game, el);
+      // Yes to the mission: NAZA builds the ship, and you climb aboard it yourself.
+      if (el.dataset.step === '0' && SL.Earth && SL.Earth.active) { game.enter(); SL.Earth.orderFrostShip(); return; }
       game.goToFrost();
     });
     el.querySelector('#frostStay').addEventListener('click', () => { close(game, el); game.enter(); });
