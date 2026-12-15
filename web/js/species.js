@@ -2851,13 +2851,13 @@
     }),
     // --- More of Frostmere ---------------------------------------------------------
     fish('aurorajelly', 'Aurora Jelly', 'meadow', 'jelly', {
-      alsoIn: ['shallows', 'coldreef', 'abyss'], planets: [4], drifter: true, upright: true, translucent: true,
+      alsoIn: ['shallows', 'coldreef'], planets: [4], drifter: true, upright: true, translucent: true,
       stings: true, diet: 'stinger', glow: 0.6,
       note: 'A clear bell that glows green and violet in slow waves, like the northern lights. Blooms of them ' +
             'light up the Snow Meadow at the surface. Pretty - and it stings.',
       backColor: C(0.40, 1.0, 0.70), bellyColor: C(0.70, 0.50, 1.0), finColor: C(0.80, 0.50, 1.0),
       maxHealth: 8, cruiseSpeed: 0.25, sprintSpeed: 0.7, turnRate: 3,
-      senseRadius: 2, biteDamage: 6, schoolSize: 4, groups: 1.2, altitude: 4, wagRate: 1.8,
+      senseRadius: 2, biteDamage: 6, schoolSize: 4, groups: 0.45, altitude: 4, wagRate: 1.8,
       shape: { bell: 0.32, bellHeight: 0.8, tentacleLength: 0.9, tentacles: 20 }
     }),
     fish('iciclesquid', 'Icicle Squid', 'tentacles', 'squid', {
