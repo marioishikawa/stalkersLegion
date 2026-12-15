@@ -279,9 +279,19 @@
           this.object.add(m);
           this.dots.push({ m, phase: i * 2.1 });
         }
-        this.flashHalo = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({
-          color: 0xe6dcff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-        this.flashHalo.scale.setScalar(len * 0.85);
+        // A soft round burst that fades to nothing at its edge: a sprite, so it
+        // always faces you and has no hard rim, unlike a sphere.
+        if (!SL._softGlow) {
+          const c = document.createElement('canvas'); c.width = c.height = 64;
+          const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.45)');
+          gr.addColorStop(1, 'rgba(255,255,255,0)');
+          x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+          SL._softGlow = new THREE.CanvasTexture(c);
+        }
+        this.flashHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: SL._softGlow, color: 0xe6dcff,
+          transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+        this.flashHalo.scale.setScalar(len * 2.4);
         this.flashHalo.visible = false;
         this.object.add(this.flashHalo);
         this.ambush = { mode: 'drift', t: SL.randRange(4, 10), prey: null };
@@ -354,7 +364,7 @@
         d.m.scale.setScalar(this.bodyLength * 0.024 * (L.mode === 'flash' ? 1.8 : 1) * (1 + (d.phase % 3) * 0.12));
       }
       if (this.flashHalo.visible) {
-        const o = L.mode === 'flash' ? 0.22 * Math.min(1, Math.max(0, L.t / 0.45)) + 0.06 : SL.damp(this.flashHalo.material.opacity, 0, 6, dt);
+        const o = L.mode === 'flash' ? 0.55 * Math.min(1, Math.max(0, L.t / 0.45)) + 0.15 : SL.damp(this.flashHalo.material.opacity, 0, 6, dt);
         this.flashHalo.material.opacity = o;
         if (o < 0.01 && L.mode !== 'flash') this.flashHalo.visible = false;
       }
