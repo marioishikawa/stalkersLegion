@@ -2761,21 +2761,18 @@
     }),
     // Three of them, and all three have to die - but each is weaker than the
     // other planets' leviathans. One databank card covers all three.
-    ...['blueeye', 'blueeye2', 'blueeye3'].map((id, i) => fish(id, 'Blue Eye Leviathan', ['abyss', 'trench', 'kings'][i], 'eel', {
+    ...['blueeye', 'blueeye2', 'blueeye3'].map((id, i) => fish(id, 'Blue Eye Leviathan', ['abyss', 'trench', 'kings'][i], 'whale', {
       leviathan: true, markerColor: '#58c8ff', planets: [4], diet: 'carnivore', groups: 0,
       scanAs: i ? 'blueeye' : undefined, uncatalogued: i > 0,
       blueEyes: true,
-      note: 'A long pale leviathan, white as ice, with two huge glowing blue eyes you can see coming through ' +
-            'the dark long before the rest of it. There are three of them on Frostmere, each in its own deep ' +
-            'place. They circle, then charge - but they are weaker than most leviathans.',
-      backColor: C(0.78, 0.84, 0.90), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.50, 0.72, 0.92),
+      note: 'A huge white whale covered in thick shaggy fur against the cold, with two big glowing blue ' +
+            'eyes you can see coming through the dark long before the rest of it. There are three of them on ' +
+            'Frostmere, each in its own deep place. They circle, then charge - but they are weaker than most leviathans.',
+      backColor: C(0.90, 0.92, 0.94), bellyColor: C(0.97, 0.98, 0.99), finColor: C(0.80, 0.84, 0.88),
       eyeColor: C(0.30, 0.80, 1.0),
-      maxHealth: 1100, cruiseSpeed: 2.6, sprintSpeed: 8.5, turnRate: 1.2,
-      senseRadius: 50, biteDamage: 26, biteInterval: 4, schoolSize: 1, altitude: 16, wagRate: 1.2,
-      shape: { length: 16, height: 0.07, width: 0.06, noseSharpness: 0.5, dorsalFin: 0.05, ventralFin: 0.03,
-               sideFin: 0.08, tailHeight: 0.1, tailSweep: 0.12, tailFork: 0.2, eyeSize: 0.022, eyePosition: 0.08,
-               eyeHeight: 0.35, eyeRing: true, jawLength: 0.1, hiddenTeeth: true, backSpikes: 10,
-               bodySegments: 8, bodySwing: 0.26, spineSegments: 34, radialSegments: 12 }
+      maxHealth: 1100, cruiseSpeed: 2.6, sprintSpeed: 8.5, turnRate: 1.0,
+      senseRadius: 50, biteDamage: 26, biteInterval: 4, schoolSize: 1, altitude: 16, wagRate: 1.0,
+      shape: { length: 16, fur: 3200, whaleEye: 0.018 }
     })),
     fish('icecod', 'Ice Cod', 'shallows', 'torpedo', {
       alsoIn: ['kelp', 'plateau', 'islet'], planets: [4],

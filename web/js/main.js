@@ -1280,6 +1280,8 @@
       }
       const HELD = {
         KeyV: () => game.player.useRepel(),
+        // F starts "frostsus", so the flashlight waits a moment too.
+        KeyF: () => game.player.toggleFlashlight(),
         KeyM: () => { game.audio.setMuted(!game.audio.muted); game.hud.showMuted(game.audio.muted); }
       };
       if (cheat === 'start' && HELD[e.code]) {

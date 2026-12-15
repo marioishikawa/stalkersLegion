@@ -805,9 +805,11 @@
     }
 
     // --- Eyes, small and low, just behind the corner of the mouth ------------
-    const eyeR = L * 0.009;
+    const eyeR = L * (S.whaleEye || 0.009);
+    const eyes = [];
     for (const side of [1, -1]) {
       const e = at(0.275, side * 1.42, 0);
+      eyes.push(e.clone().add(V(side * (S.whaleEye || 0.009) * 0.5, 0, 0)));
       Geo.sphere(body, e.x * 0.99, e.y, e.z, eyeR * 1.6, 8, belly.clone().lerp(new THREE.Color(1, 1, 1), 0.3));
       Geo.sphere(body, e.x + side * eyeR * 0.5, e.y, e.z + eyeR * 0.2, eyeR, 8, species.eyeColor);
       Geo.sphere(body, e.x + side * eyeR * 1.1, e.y + eyeR * 0.45, e.z + eyeR * 0.6, eyeR * 0.3, 5, new THREE.Color(1, 1, 1));
@@ -819,9 +821,29 @@
       Geo.sphere(body, b.x, b.y, b.z, L * 0.008, 6, dark.clone().multiplyScalar(0.4));
     }
 
+    // --- Fur, for a whale of the cold: thousands of short shaggy tufts --------
+    // Lying back along the body the way wet fur does, in a few shades of
+    // white and pale grey so it reads as a coat rather than a smooth skin.
+    const shades = [back, back.clone().multiplyScalar(0.86), belly, back.clone().lerp(new THREE.Color(0.66, 0.70, 0.74), 0.35)];
+    const furTuft = (mesh, root, outX, outY, len, i) => {
+      const dir = new THREE.Vector3(outX * 0.45, outY * 0.45, -1).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      const k = new MeshData();
+      Geo.cone(k, 0, 0, 0, L * 0.0055, len, 3, shades[i % shades.length], shades[(i + 2) % shades.length]);
+      mesh.append(k, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+    };
+    if (S.fur) {
+      for (let i = 0; i < S.fur; i++) {
+        const z = SL.lerp(0.47, -0.2, (i * 0.618034) % 1);
+        const a = ((i * 0.7548777) % 1) * Math.PI * 2;
+        const root = at(z, a, -0.03);
+        furTuft(body, root, Math.sin(a), -Math.cos(a), L * (0.016 + ((i * 0.37) % 1) * 0.014), i);
+      }
+    }
+
     // --- Glassy knobs on the head and back: what gives it its name ------------
     const glassC = new THREE.Color(0.70, 0.92, 1.0);
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < (S.fur ? 0 : 26); i++) {
       const z = SL.lerp(0.44, -0.12, ((i * 0.618034) % 1));
       const a = Math.PI + ((i * 0.7548777 + 0.2) % 1 - 0.5) * 2.6;
       const q = at(z, a, -0.01);
@@ -859,6 +881,17 @@
         tc.push(back.clone().lerp(dark, 0.3));
       }
       Geo.loft(tailMesh, ts, tw, th, tc, 12, 2.1, belly, 0.6);
+      if (S.fur) {
+        // The tail stock is furred too, thinning out towards the flukes.
+        const n = Math.round(S.fur * 0.22);
+        for (let i = 0; i < n; i++) {
+          const t = Math.pow((i * 0.618034) % 1, 1.3) * 0.9;
+          const a = ((i * 0.7548777) % 1) * Math.PI * 2;
+          const w = SL.lerp(0.056, 0.012, Math.pow(t, 0.8)) * 0.97, h = SL.lerp(0.058, 0.026, t) * 0.97;
+          const root = V(Math.sin(a) * w, 0.012 - 0.008 * t - Math.cos(a) * h, SL.lerp(-0.18, -0.43, t));
+          furTuft(tailMesh, root, Math.sin(a), -Math.cos(a), L * (0.012 + ((i * 0.37) % 1) * 0.01) * (1 - t * 0.6), i);
+        }
+      }
       const y = 0.004;
       for (const side of [1, -1]) {
         const root = V(0, y, -0.41), notch = V(0, y, -0.455);
@@ -909,7 +942,8 @@
       tailPivot,
       jawPivot,
       length: L,
-      radius: L * 0.12
+      radius: L * 0.12,
+      eyes
     };
   }
 

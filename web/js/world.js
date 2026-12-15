@@ -1205,11 +1205,8 @@
 
   /** The eyes themselves: two glowing blue lights, and a soft glow round each. */
   function addBlueEyes(lev) {
-    const S = lev.species.shape, L = S.length;
-    const t = S.eyePosition;
-    const { w, h } = SL.profileAt(lev.species.profile, t, S.bellyPosition);
-    const nose = Math.pow(Math.min(t / 0.2, 1), 0.35 + S.noseSharpness * 0.9);
-    const hw = L * S.width * w * nose, hh = L * S.height * h * nose;
+    const built = SL.buildBody(lev.species);
+    const L = built.length;
     if (!SL._softGlow) {
       const c = document.createElement('canvas'); c.width = c.height = 64;
       const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -1223,13 +1220,13 @@
       SL._blueEyeGlow = new THREE.SpriteMaterial({ map: SL._softGlow || null, color: 0x3ab8ff,
         transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
     }
-    const head = lev.segmentMeshes[0];
-    for (const side of [1, -1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(L * S.eyeSize * 1.05, 12, 10), SL._blueEyeMat);
-      eye.position.set(side * hw * 0.78, hh * S.eyeHeight, -t * L);
-      head.add(eye);
+    const r = L * (lev.species.shape.whaleEye || 0.018);
+    for (const at of built.eyes || []) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), SL._blueEyeMat);
+      eye.position.copy(at);
+      lev.bodyMesh.add(eye);
       const glow = new THREE.Sprite(SL._blueEyeGlow);
-      glow.scale.setScalar(L * S.eyeSize * 9);
+      glow.scale.setScalar(r * 9);
       eye.add(glow);
     }
   }
