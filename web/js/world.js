@@ -794,6 +794,16 @@
     }
   }
 
+  /** Volcano Isle's Lava Lizards: a few, from the summit down to the tideline. */
+  function spawnLavaLizards(game) {
+    const islet = SL.Biomes.islet;
+    if (!islet || !SL.LavaLizard || !SL.Species.byId.lavalizard) return;
+    for (let i = 0; i < 4; i++) {
+      const spot = highestPointOn(islet, SL.lerp(0.8, 1.8, i / 3), 12);
+      if (spot) game.carniLevs.push(new SL.LavaLizard(game, spot.x, spot.z));
+    }
+  }
+
   /** Crabs, on the sand of the Safe Shallows and nowhere else. */
   function scatterCrabers(game) {
     if (!SL.Craber) return;
@@ -957,6 +967,7 @@
     }
 
     if (earth) return;
+    if (vireth) spawnLavaLizards(game);
     if (vireth) {
       scatterSimyphit(game);
       const V = SL.Species.byId;

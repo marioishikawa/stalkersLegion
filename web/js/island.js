@@ -341,8 +341,8 @@
   // the wading limit - is inherited; what changes is that it goes looking.
 
   class WalkingcarniLeviathan extends Walkingcarni {
-    constructor(game, x, z) {
-      super(game, x, z, SL.Species.carniLeviathan);
+    constructor(game, x, z, species) {
+      super(game, x, z, species || SL.Species.carniLeviathan);
 
       // It patrols the whole island rather than a corner of it, and will go
       // a little further into the surf, because a diver in the shallows is the
@@ -431,7 +431,7 @@
 
     onDeath(killer) {
       super.onDeath(killer);
-      this.game.hud.toast('The Walkingcarni Leviathan is dead');
+      this.game.hud.toast(this.deathNote || 'The Walkingcarni Leviathan is dead');
     }
 
     steer(dt) {
@@ -467,7 +467,7 @@
             this.aggro = 26;
             this.enterState('angry');
             this.game.audio.bite(this.game.distanceToPlayer(this.position));
-            this.game.hud.toast('The island has something bigger on it');
+            this.game.hud.toast(this.guardNote || 'The island has something bigger on it');
             return _tmp.set(0, 0, 0);
           }
         } else {
@@ -481,4 +481,72 @@
 
   SL.Walkingcarni = Walkingcarni;
   SL.WalkingcarniLeviathan = WalkingcarniLeviathan;
+
+  // ---------------------------------------------------------------------------
+  // The Lava Lizard
+  // ---------------------------------------------------------------------------
+  //
+  // Volcano Isle's own: a black lizard cracked with glowing orange, with a pair
+  // of leathery wings. It guards its island like the Walkingcarni Leviathan
+  // guards Staqrust's, but it is smaller, there are several of them, and it
+  // does not walk so much as flap - lifting off the ground and hovering as it
+  // comes, wings beating. It still cannot follow you into deep water.
+
+  const _wingA = new THREE.Vector3();
+
+  class LavaLizard extends WalkingcarniLeviathan {
+    constructor(game, x, z) {
+      super(game, x, z, SL.Species.byId.lavalizard);
+      this.rangeRadius = 70;
+      this.guardNote = 'A Lava Lizard takes off and comes for you';
+      this.deathNote = 'A Lava Lizard falls out of the air';
+      this.flap = Math.random() * 6;
+      this.hover = 0;
+      this.buildWings();
+    }
+
+    get wadeDepth() { return 4; }
+    get guardRadius() { return 32; }
+
+    buildWings() {
+      const L = this.bodyLength;
+      if (!SL._wingMat) {
+        SL._wingMat = new THREE.MeshLambertMaterial({ color: 0xc8401a, emissive: 0x3a0c02, side: THREE.DoubleSide,
+          transparent: true, opacity: 0.92 });
+      }
+      this.wings = [];
+      for (const side of [1, -1]) {
+        // A bat's wing: a stiff leading edge out to the tip, the membrane
+        // scalloped back to the body.
+        const geo = new THREE.BufferGeometry();
+        const v = [
+          0, 0, L * 0.18,    side * L * 0.95, L * 0.12, L * 0.02,    side * L * 0.55, 0, -L * 0.22,
+          0, 0, L * 0.18,    side * L * 0.55, 0, -L * 0.22,          0, 0, -L * 0.18
+        ];
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+        geo.computeVertexNormals();
+        const wing = new THREE.Mesh(geo, SL._wingMat);
+        wing.position.set(side * L * 0.1, L * 0.1, L * 0.08);
+        this.object.add(wing);
+        this.wings.push({ wing, side });
+      }
+    }
+
+    update(dt) {
+      super.update(dt);
+      if (this.dead) return;
+      // Up off the ground when it is going somewhere, and lower when it idles;
+      // the wings beat faster the harder it is working.
+      const busy = this.state === 'angry' || this.state === 'hunt';
+      this.hover = SL.damp(this.hover, busy ? 2.4 : 0.9, 1.5, dt);
+      this.flap += dt * (busy ? 9 : 5);
+      const ground = SL.Biomes.floorHeightAt(this.position.x, this.position.z);
+      this.position.y = Math.max(this.position.y, ground + this.legHeight + this.hover + Math.sin(this.flap) * 0.25);
+      for (const w of this.wings) {
+        w.wing.rotation.z = w.side * (0.15 + Math.sin(this.flap) * 0.65);
+      }
+    }
+  }
+
+  SL.LavaLizard = LavaLizard;
 })(window.SL);

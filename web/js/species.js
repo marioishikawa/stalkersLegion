@@ -730,6 +730,25 @@
                spots: 10, spotSize: 0.05, eyeSize: 0.07, mouthLine: 0.03, jawLength: 0.08, jawTeeth: false }
     }),
 
+    fish('lavalizard', 'Lava Lizard', 'islet', 'boxy', {
+      planets: [2], diet: 'carnivore', groups: 0,
+      note: 'A black lizard cracked all over with glowing orange, like cooling lava, with a pair of leathery red wings. ' +
+            'It lives on Volcano Isle and guards it: come near and it lifts off the ground and flaps down at you, jaws open. ' +
+            'It cannot follow you into deep water.',
+      backColor: C(0.12, 0.08, 0.07), bellyColor: C(0.40, 0.16, 0.08), finColor: C(0.90, 0.30, 0.08),
+      eyeColor: C(1.0, 0.84, 0.20), spotColor: C(1.0, 0.46, 0.08), glow: 0.25,
+      maxHealth: 220, cruiseSpeed: 1.8, sprintSpeed: 6, turnRate: 2.2,
+      senseRadius: 30, biteDamage: 15, biteInterval: 2.4,
+      schoolSize: 1, altitude: 0.6, wagRate: 2.4,
+      drops: { tooth: [2, 4], emberite: [1, 2] },
+      shape: { length: 2.2, height: 0.22, width: 0.28, bellyPosition: 0.46,
+               noseSharpness: 0.4, crossSection: 4.2, tailHeight: 0.07,
+               tailSweep: 0.62, tailFork: 0, dorsalFin: 0, ventralFin: 0,
+               sideFin: 0, eyeSize: 0.04, eyeRing: true, eyePosition: 0.11,
+               mouthLine: 0.014, jawLength: 0.22, backSpikes: 10, spots: 18, spotSize: 0.035,
+               legPairs: 2, legScale: 0.30, spineSegments: 16, radialSegments: 10 }
+    }),
+
     // Vireth's leviathans.
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
