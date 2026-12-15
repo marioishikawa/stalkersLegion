@@ -511,39 +511,68 @@
     buildWings() {
       const L = this.bodyLength;
       if (!SL._wingMat) {
-        SL._wingMat = new THREE.MeshLambertMaterial({ color: 0xc8401a, emissive: 0x3a0c02, side: THREE.DoubleSide,
-          transparent: true, opacity: 0.92 });
+        SL._wingMat = new THREE.MeshLambertMaterial({ color: 0xb8381a, emissive: 0x2a0802, side: THREE.DoubleSide,
+          transparent: true, opacity: 0.88 });
+        SL._wingBoneMat = new THREE.MeshLambertMaterial({ color: 0x2a1610, emissive: 0x140602 });
       }
+      // A bat's wing, built for the right side (+x) and mirrored for the left:
+      // an arm out to the wrist, three finger bones fanning from it, and the
+      // membrane stretched between them with a scalloped back edge.
+      const P = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+      const root = P(0, 0, 0), wrist = P(0.42, 0.05, 0.06);
+      const tip = P(0.9, -0.01, -0.12), f2 = P(0.72, -0.02, -0.33), f3 = P(0.45, -0.02, -0.37);
+      const back = P(0.03, -0.01, -0.24);
+      const s1 = P(0.75, -0.03, -0.19), s2 = P(0.56, -0.04, -0.29), s3 = P(0.26, -0.03, -0.25);
+      const rim = [tip, s1, f2, s2, f3, s3, back, root];
+      const v = [];
+      for (let i = 0; i < rim.length - 1; i++) {
+        for (const q of [wrist, rim[i], rim[i + 1]]) v.push(q.x, q.y, q.z);
+      }
+      const membrane = new THREE.BufferGeometry();
+      membrane.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+      membrane.computeVertexNormals();
+      const up = new THREE.Vector3(0, 1, 0);
+      const bone = (from, to, r) => {
+        const d = to.clone().sub(from);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.6, r, d.length(), 5), SL._wingBoneMat);
+        m.position.copy(from).addScaledVector(d, 0.5);
+        m.quaternion.setFromUnitVectors(up, d.normalize());
+        return m;
+      };
+      const r = L * 0.014;
       this.wings = [];
       for (const side of [1, -1]) {
-        // A bat's wing: a stiff leading edge out to the tip, the membrane
-        // scalloped back to the body.
-        const geo = new THREE.BufferGeometry();
-        const v = [
-          0, 0, L * 0.18,    side * L * 0.95, L * 0.12, L * 0.02,    side * L * 0.55, 0, -L * 0.22,
-          0, 0, L * 0.18,    side * L * 0.55, 0, -L * 0.22,          0, 0, -L * 0.18
-        ];
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-        geo.computeVertexNormals();
-        const wing = new THREE.Mesh(geo, SL._wingMat);
-        wing.position.set(side * L * 0.1, L * 0.1, L * 0.08);
+        const wing = new THREE.Group();
+        wing.add(new THREE.Mesh(membrane, SL._wingMat));
+        wing.add(bone(root, wrist, r * 1.3), bone(wrist, tip, r), bone(wrist, f2, r * 0.8), bone(wrist, f3, r * 0.7));
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, L * 0.06, 5), SL._wingBoneMat);
+        claw.position.copy(wrist).add(P(0, 0.02, 0.03));
+        claw.rotation.x = 0.9;
+        wing.add(claw);
+        wing.position.set(side * L * 0.06, L * 0.06, L * 0.2);
         this.object.add(wing);
         this.wings.push({ wing, side });
       }
+      this.fold = 1;
     }
 
     update(dt) {
       super.update(dt);
       if (this.dead) return;
-      // Up off the ground when it is going somewhere, and lower when it idles;
-      // the wings beat faster the harder it is working.
+      // Walking about, the wings stay folded against its sides. When it comes
+      // for you they spread, it lifts off and they beat up and down.
       const busy = this.state === 'angry' || this.state === 'hunt';
-      this.hover = SL.damp(this.hover, busy ? 2.4 : 0.9, 1.5, dt);
-      this.flap += dt * (busy ? 9 : 5);
+      this.fold = SL.damp(this.fold, busy ? 0 : 1, 3, dt);
+      this.hover = SL.damp(this.hover, busy ? 2.4 : 0, 1.5, dt);
+      this.flap += dt * 8;
+      const open = 1 - this.fold;
       const ground = SL.Biomes.floorHeightAt(this.position.x, this.position.z);
-      this.position.y = Math.max(this.position.y, ground + this.legHeight + this.hover + Math.sin(this.flap) * 0.25);
+      this.position.y = Math.max(this.position.y,
+        ground + this.legHeight + this.hover + Math.sin(this.flap) * 0.25 * open);
+      const beat = 0.1 + Math.sin(this.flap) * 0.6;
       for (const w of this.wings) {
-        w.wing.rotation.z = w.side * (0.15 + Math.sin(this.flap) * 0.65);
+        w.wing.scale.set(w.side * (0.3 + 0.7 * open), 1, 0.75 + 0.25 * open);
+        w.wing.rotation.z = w.side * (beat * open - 1.15 * this.fold);
       }
     }
   }
