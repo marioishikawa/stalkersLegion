@@ -26,6 +26,9 @@
    */
   function profileAt(profile, t, bellyPosition) {
     t = SL.clamp(t, 0, 1);
+    // Hand-built animals still get a databank silhouette from their nearest fish.
+    if (profile === 'porpoise') profile = 'torpedo';
+    else if (profile === 'turtle') profile = 'disc';
     const peak = SL.clamp(bellyPosition, 0.05, 0.95);
     let w, h;
 
@@ -1083,6 +1086,145 @@
   }
 
   /**
+   * A porpoise: a smooth spindle of a body, a rounded head with no beak to
+   * speak of, a small triangular fin in the middle of its back, two little
+   * paddle flippers, and flat flukes that beat up and down. Dark on top and
+   * pale underneath, with the line between them running soft along the flank.
+   */
+  function buildPorpoise(species) {
+    const L = Math.max(0.5, species.shape.length);
+    const body = new MeshData(), tailMesh = new MeshData(), jawMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const back = species.backColor, belly = species.bellyColor, fin = species.finColor;
+    const flank = back.clone().lerp(belly, 0.45);
+
+    // z, half width, half height, centre y - nose first.
+    const trunk = [
+      [0.500, 0.012, 0.012, -0.012], [0.488, 0.040, 0.038, -0.008], [0.462, 0.064, 0.062, -0.002],
+      [0.420, 0.084, 0.084, 0.004], [0.360, 0.100, 0.102, 0.008], [0.280, 0.112, 0.116, 0.010],
+      [0.180, 0.116, 0.122, 0.010], [0.070, 0.110, 0.118, 0.010], [-0.040, 0.092, 0.104, 0.010],
+      [-0.140, 0.066, 0.082, 0.010], [-0.210, 0.044, 0.060, 0.010]
+    ];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(back); }
+    Geo.loft(body, sp, ws, hs, cs, 18, 2.0, belly, 0.85);
+
+    const at = (z, a, lift) => {
+      let i = 0;
+      while (i < trunk.length - 2 && trunk[i + 1][0] > z) i++;
+      const k = SL.clamp((trunk[i][0] - z) / (trunk[i][0] - trunk[i + 1][0]), 0, 1);
+      const w = SL.lerp(trunk[i][1], trunk[i + 1][1], k), h = SL.lerp(trunk[i][2], trunk[i + 1][2], k);
+      const y = SL.lerp(trunk[i][3], trunk[i + 1][3], k);
+      const m = 1 + (lift || 0);
+      return V(Math.sin(a) * w * m, y - Math.cos(a) * h * m, z);
+    };
+
+    // A soft grey band along each flank, eyes, a smiling mouth line and a blowhole.
+    for (const side of [1, -1]) {
+      patch(body, at(0.12, side * 1.75, -0.03), L * 0.014, L * 0.04, L * 0.2, flank);
+      const e = at(0.43, side * 1.5, 0);
+      Geo.sphere(body, e.x, e.y, e.z, L * 0.011, 8, species.eyeColor || new THREE.Color(0.05, 0.05, 0.06));
+      Geo.sphere(body, e.x + side * L * 0.005, e.y + L * 0.004, e.z + L * 0.004, L * 0.003, 5, new THREE.Color(1, 1, 1));
+      for (let i = 0; i < 4; i++) {
+        const m = at(0.495 - i * 0.017, side * (1.25 + i * 0.05), 0.01);
+        Geo.sphere(body, m.x, m.y, m.z, L * 0.0045, 5, back.clone().multiplyScalar(0.55));
+      }
+    }
+    { const b = at(0.36, Math.PI, 0); Geo.sphere(body, b.x, b.y, b.z, L * 0.011, 6, back.clone().multiplyScalar(0.4)); }
+
+    // The small triangular fin on its back, leaning a little back.
+    {
+      const f = at(0.10, Math.PI, -0.05), b = at(-0.04, Math.PI, -0.05);
+      const tip = V(0, f.y / L + 0.095, -0.03);
+      Geo.fin(body, f, b, tip, fin);
+      Geo.fin(body, f, tip, b, fin);
+    }
+
+    // Two small paddle flippers, low on the chest, swept back.
+    for (const side of [1, -1]) {
+      const rf = at(0.31, side * 0.85, -0.05), rb = at(0.24, side * 0.85, -0.05);
+      const a = V(side * 0.16, -0.10, 0.24), b = V(side * 0.19, -0.12, 0.17), c = V(side * 0.14, -0.10, 0.15);
+      Geo.fin(body, rf, a, rb, fin); Geo.fin(body, a, b, rb, fin); Geo.fin(body, b, c, rb, fin);
+      Geo.fin(body, rf, rb, a, fin); Geo.fin(body, a, rb, b, fin);
+    }
+
+    // Tail stock, flattened side to side, and the flukes across the end of it.
+    const tailPivot = V(0, 0.01, -0.20);
+    {
+      const ts = [], tw = [], th = [], tc = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        ts.push(V(0, 0.01 - 0.004 * t, SL.lerp(-0.20, -0.44, t)));
+        tw.push(SL.lerp(0.044, 0.012, Math.pow(t, 0.8)) * L);
+        th.push(SL.lerp(0.060, 0.022, t) * L);
+        tc.push(back);
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 12, 2.0, belly, 0.3);
+      const y = 0.006;
+      for (const side of [1, -1]) {
+        const root = V(0, y, -0.42), notch = V(0, y, -0.465);
+        const tip = V(side * 0.15, y, -0.53), lead = V(side * 0.07, y, -0.43), trail = V(side * 0.07, y, -0.50);
+        for (const [a, b, c] of [[root, lead, tip], [root, tip, trail], [root, trail, notch]]) {
+          Geo.fin(tailMesh, a, b, c, fin);
+          Geo.fin(tailMesh, a, c, b, fin);
+        }
+      }
+    }
+
+    // A short lower jaw, so the mouth can open on a fish.
+    const jawPivot = V(0, -0.025, 0.42);
+    {
+      const rows = [[0.0, 0.05, 0.022, -0.012], [0.05, 0.034, 0.016, -0.014], [0.08, 0.012, 0.007, -0.012]];
+      const js = [], jw = [], jh = [], jc = [];
+      for (const [z, w, h, y] of rows) { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(belly); }
+      Geo.loft(jawMesh, js, jw, jh, jc, 10, 2.0, belly, 0.9);
+    }
+    return finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, L * 0.12);
+  }
+
+  /**
+   * A sea turtle's shell: a high domed carapace laid with plates - a row down
+   * the spine, a row either side, and small ones round the rim - over a flat
+   * pale underside, with a stub of a tail. The head and the four flippers are
+   * not here: the creature adds them as parts of their own, so they can paddle
+   * and, for the turtle that hides, be pulled in.
+   */
+  function buildTurtle(species) {
+    const L = Math.max(0.3, species.shape.length);
+    const body = new MeshData(), tailMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const shell = species.backColor, under = species.bellyColor;
+    const seam = shell.clone().multiplyScalar(0.55);
+    const plate = (i) => shell.clone().lerp(new THREE.Color(1, 1, 1), 0.06 + (i % 3) * 0.05);
+    const A = 0.34, B = 0.15, C = 0.44, CY = 0.0;
+    const domeY = (x, z) => CY + B * Math.sqrt(Math.max(0, 1 - (x * x) / (A * A) - (z * z) / (C * C)));
+
+    patch(body, V(0, CY, 0), A * L, B * L, C * L, shell);                 // carapace
+    patch(body, V(0, -0.015, 0), A * 0.93 * L, 0.055 * L, C * 0.93 * L, under);  // plastron
+    // The rim: a ring of small marginal plates.
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2;
+      const x = Math.cos(a) * A * 0.98, z = Math.sin(a) * C * 0.98;
+      patch(body, V(x, 0.0, z), L * 0.055, L * 0.014, L * 0.065, i % 2 ? seam : plate(i));
+    }
+    // The big plates on top: five down the middle, four either side. Each is
+    // a dark seam with a lighter plate set just above it, so they read as tiles.
+    const plates = [];
+    for (let i = 0; i < 5; i++) plates.push([0, SL.lerp(0.30, -0.30, i / 4), 0.095]);
+    for (const side of [1, -1]) for (let i = 0; i < 4; i++) plates.push([side * 0.18, SL.lerp(0.24, -0.24, i / 3), 0.09]);
+    plates.forEach(([x, z, r], i) => {
+      const y = domeY(x, z);
+      // Sunk into the dome so only a thin skin of each shows: tiles, not studs.
+      patch(body, V(x, y - 0.012, z), r * 1.06 * L, 0.016 * L, r * 1.06 * L, seam);
+      patch(body, V(x, y - 0.009, z), r * 0.92 * L, 0.016 * L, r * 0.92 * L, plate(i));
+    });
+
+    const tailPivot = V(0, -0.01, -0.42);
+    patch(tailMesh, V(0, -0.012, -0.47), L * 0.03, L * 0.022, L * 0.07, species.finColor);
+    return finish(body, tailMesh, tailPivot, null, null, L, L * 0.4);
+  }
+
+  /**
    * A sea lion: a long smooth body, chest held up off the ground on two big
    * front flippers, a neck, a small head with a pointed snout, little ears and
    * whiskers, and the back flippers trailing behind. Built facing +z, centred,
@@ -1189,6 +1331,8 @@
     if (species.profile === 'lizard') return buildLizard(species);
     if (species.profile === 'whale') return buildWhale(species);
     if (species.profile === 'orca') return buildOrca(species);
+    if (species.profile === 'porpoise') return buildPorpoise(species);
+    if (species.profile === 'turtle') return buildTurtle(species);
     if (species.profile === 'seal') return buildSeal(species);
     if (species.profile === 'otter') return buildOtter(species);
     if (species.profile === 'jelly') return buildJelly(species);
@@ -1230,8 +1374,16 @@
       // Stripes darken bands of rings.
       // Bold stripes are half and half, with crisp edges, like a zebra's.
       const band = Math.abs(Math.sin(t * Math.PI * S.stripes));
-      const stripe = S.stripes > 0 ? (S.boldStripes ? SL.smoothstep((band - 0.62) / 0.12) : Math.pow(band, 6)) : 0;
-      ringColors.push(species.backColor.clone().lerp(dark, stripe));
+      // stripeCut narrows bold bands: the higher it is, the thinner each one.
+      const cut = S.stripeCut || 0.62, soft = S.stripeCut ? 0.05 : 0.12;
+      const stripe = S.stripes > 0 ? (S.boldStripes ? SL.smoothstep((band - cut) / soft) : Math.pow(band, 6)) : 0;
+      const ringColor = species.backColor.clone().lerp(dark, stripe);
+      // A thin black edge round each band, the way a clownfish's are outlined.
+      if (species.stripeEdge && S.stripes > 0) {
+        const edge = SL.clamp(1 - Math.abs(band - (cut - 0.04)) / 0.05, 0, 1) * (1 - stripe);
+        ringColor.lerp(new THREE.Color(0.03, 0.03, 0.03), edge);
+      }
+      ringColors.push(ringColor);
     }
 
     // --- Pieces ---------------------------------------------------------------

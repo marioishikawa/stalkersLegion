@@ -155,10 +155,10 @@
       note: 'Orange with three white bands edged in black, darting in and out of ' +
             'the sea fans. Small, bold, and famous.',
       backColor: C(1.0, 0.46, 0.08), bellyColor: C(1.0, 0.56, 0.18), finColor: C(1.0, 0.52, 0.14),
-      eyeColor: C(0.04, 0.03, 0.02),
+      eyeColor: C(0.04, 0.03, 0.02), stripeColor: C(0.98, 0.97, 0.95), stripeEdge: true,
       schoolSize: 4, groups: 5, altitude: 2, cruiseSpeed: 1.4,
       shape: { length: 0.16, height: 0.42, width: 0.14, noseSharpness: 0.3, tailFork: 0.1,
-               stripes: 3, dorsalFin: 0.16, sideFin: 0.12, eyeSize: 0.07 }
+               stripes: 3, boldStripes: true, stripeCut: 0.86, spineSegments: 34, dorsalFin: 0.16, sideFin: 0.12, eyeSize: 0.07 }
     }),
     fish('goldfish', 'Goldfish', 'shallows', 'torpedo', {
       alsoIn: ['plateau'], planets: [3],
@@ -1311,7 +1311,7 @@
     // Air breathers. They hold a lungful, and when it runs low they break off
     // whatever they were doing and climb for the surface - which is why you
     // mostly meet them on the shelf, where the trip up is short.
-    fish('porpoise', 'Reef Porpoise', 'kelp', 'torpedo', {
+    fish('porpoise', 'Reef Porpoise', 'kelp', 'porpoise', {
       diet: 'mammal',
       note: 'Air-breathing and curious. Pods work the kelp edge, then climb together to blow.',
       backColor: C(0.24, 0.28, 0.34), bellyColor: C(0.92, 0.93, 0.90), finColor: C(0.30, 0.34, 0.40),
@@ -1333,7 +1333,7 @@
     // They differ by colour and by where they live, and nothing else. Finding
     // all three is a tour of the sunlit half of the map rather than three
     // identical encounters in the same bay.
-    fish('greenturtle', 'Green Turtle', 'shallows', 'disc', {
+    fish('greenturtle', 'Green Turtle', 'shallows', 'turtle', {
       planets: [1, 3],
       alsoIn: ['kelp'],
       diet: 'mammal',
@@ -1349,7 +1349,7 @@
       breathSeconds: 110, voice: 'blow',
       shape: TURTLE
     }),
-    fish('blueturtle', 'Blue Turtle', 'plateau', 'disc', {
+    fish('blueturtle', 'Blue Turtle', 'plateau', 'turtle', {
       alsoIn: ['shallows'],
       diet: 'mammal',
       note: 'The open-ground one: slate blue, and it works the grass flats ' +
@@ -1364,7 +1364,7 @@
       breathSeconds: 110, voice: 'blow',
       shape: TURTLE
     }),
-    fish('redturtle', 'Red Turtle', 'coral', 'disc', {
+    fish('redturtle', 'Red Turtle', 'coral', 'turtle', {
       alsoIn: ['islet'],
       diet: 'mammal',
       note: 'Rust red, and it keeps to the reef, where a red shell on red ' +
@@ -2953,7 +2953,7 @@
       shape: { length: 0.8, height: 0.16, width: 0.09, noseSharpness: 1.0, tailFork: 0.4, spots: 12, spotSize: 0.02, eyeSize: 0.03,
                tusk: 0.55 }
     }),
-    fish('whiteturtle', 'White Shell Turtle', 'shallows', 'disc', {
+    fish('whiteturtle', 'White Shell Turtle', 'shallows', 'turtle', {
       alsoIn: ['islet', 'plateau', 'meadow'], planets: [4], diet: 'mammal', hidesInShell: true, whiteCoat: true,
       note: 'A turtle with a thick, snow-white shell. It is shy: when something dangerous comes near - the orca, ' +
             'a Blue Eye, or you, too close - it pulls its head and flippers into the shell and sinks to the floor ' +

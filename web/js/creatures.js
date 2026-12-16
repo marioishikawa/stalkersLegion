@@ -825,7 +825,7 @@
         this.bodyMesh.rotation.y = Math.sin(this.swimPhase) * 0.07 * amp;
       }
 
-      if (this.species.profile === 'whale' || this.species.profile === 'orca') {
+      if (this.species.profile === 'whale' || this.species.profile === 'orca' || this.species.profile === 'porpoise') {
         // A whale's flukes beat up and down, and its body rocks with them.
         this.bodyMesh.rotation.y = 0;
         this.bodyMesh.rotation.x = Math.sin(this.swimPhase) * 0.03 * amp;
@@ -924,7 +924,8 @@
           .multiply(new THREE.Quaternion().setFromAxisAngle(_right, -Math.PI / 2))
         : null;
 
-      if (species.hidesInShell) this.buildShellParts();
+      // Every turtle paddles on its own head and flippers; only some hide in it.
+      if (species.hidesInShell || species.profile === 'turtle') this.buildShellParts();
 
       this.leader = null;
       this.slot = new THREE.Vector3();
@@ -1081,7 +1082,7 @@
 
     startle(from, duration) {
       if (this.dead) return;
-      if (this.shellParts) { this.hide(Math.max(5, duration + 3)); return; }
+      if (this.shellParts && this.species.hidesInShell) { this.hide(Math.max(5, duration + 3)); return; }
       // Drawn in by a lure, it holds its nerve until the lure goes out.
       if (this.luredUntil && this.game.time < this.luredUntil) return;
       this.fleeFrom.copy(from);
@@ -1110,7 +1111,7 @@
       const r = this.species.senseRadius;
 
       // A shelled turtle watches for the big hunters, too.
-      if (this.shellParts) {
+      if (this.shellParts && this.species.hidesInShell) {
         for (const list of [this.game.megalodons, this.game.carniLevs]) {
           for (const c of list || []) {
             if (!c.dead && c.position.distanceToSquared(p) < r * r * 2.2) { this.startle(c.position, 4); return; }
