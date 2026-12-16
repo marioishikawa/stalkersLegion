@@ -3063,6 +3063,88 @@
                dorsalFin: 0.1, sideFin: 0.08, eyeSize: 0.06, radialSegments: 7 }
     }),
 
+    // --- Frostmere, a third batch --------------------------------------------------
+    fish('icemola', 'Ice Mola', 'abyss', 'disc', {
+      alsoIn: ['kings', 'plateau'], planets: [4],
+      note: 'A huge round sunfish as white as an ice floe, three metres tall from fin tip to fin tip, drifting slowly ' +
+            'across the Polar Plain. It is mostly head and fins and has no idea it is enormous.',
+      backColor: C(0.86, 0.90, 0.94), bellyColor: C(0.98, 0.99, 1.0), finColor: C(0.74, 0.82, 0.90),
+      eyeColor: C(0.05, 0.07, 0.10), whiteCoat: true,
+      maxHealth: 200, cruiseSpeed: 0.5, sprintSpeed: 1.6, turnRate: 0.6, schoolSize: 1, groups: 1, altitude: 8, wagRate: 1,
+      shape: { length: 1.8, height: 1.0, width: 0.14, bellyPosition: 0.5, dorsalFin: 0.6, ventralFin: 0.6,
+               tailHeight: 0.32, tailFork: 0, sideFin: 0.06, eyeSize: 0.03 }
+    }),
+    fish('frosthatchet', 'Frost Hatchetfish', 'trench', 'disc', {
+      alsoIn: ['abyss'], planets: [4], glow: 0.5,
+      note: 'A thin silver hatchetfish deep in the Frozen Trench, with a row of pale blue lights along its belly so ' +
+            'that from below it vanishes against the little light coming down.',
+      backColor: C(0.70, 0.76, 0.84), bellyColor: C(0.66, 0.90, 1.0), finColor: C(0.56, 0.80, 1.0),
+      spotColor: C(0.60, 0.92, 1.0), eyeColor: C(0.10, 0.20, 0.30),
+      schoolSize: 6, groups: 0.8, altitude: 6, cruiseSpeed: 1.0, wagRate: 6,
+      shape: { length: 0.1, height: 0.7, width: 0.06, bellyPosition: 0.35, noseSharpness: 0.7, tailFork: 0.3,
+               spots: 8, spotSize: 0.05, eyeSize: 0.14 }
+    }),
+    fish('needlefish', 'Icicle Needlefish', 'shallows', 'arrow', {
+      alsoIn: ['islet', 'kelp'], planets: [4], translucent: true,
+      note: 'Long thin see-through fish with needle beaks, skimming just under the surface in loose groups like ' +
+            'icicles that broke off and swam away.',
+      backColor: C(0.70, 0.88, 0.96), bellyColor: C(0.92, 0.98, 1.0), finColor: C(0.62, 0.84, 0.96),
+      schoolSize: 5, groups: 2, altitude: 6, cruiseSpeed: 2.0, sprintSpeed: 7, wagRate: 6,
+      shape: { length: 0.5, height: 0.06, width: 0.05, noseSharpness: 1.0, bellyPosition: 0.5, tailFork: 0.4,
+               jawLength: 0.2, eyeSize: 0.03, spineSegments: 22 }
+    }),
+    fish('frostribbon', 'Frost Ribbon', 'tentacles', 'eel', {
+      alsoIn: ['meadow'], planets: [4],
+      note: 'A long white ribbon of a fish edged in pale blue that ripples slowly through the Icicle Grounds like a ' +
+            'scarf caught in the current.',
+      backColor: C(0.92, 0.95, 0.98), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.56, 0.80, 1.0),
+      eyeColor: C(0.05, 0.08, 0.12),
+      maxHealth: 30, schoolSize: 1, groups: 2, altitude: 3, cruiseSpeed: 0.9, wagRate: 2.2,
+      shape: { length: 1.4, height: 0.1, width: 0.03, bellyPosition: 0.3, noseSharpness: 0.4, crossSection: 3,
+               tailHeight: 0.1, tailFork: 0, dorsalFin: 0.09, ventralFin: 0.07, eyeSize: 0.03,
+               bodySegments: 8, bodySwing: 0.35, spineSegments: 30 }
+    }),
+    fish('aurorawrasse', 'Aurora Wrasse', 'kelp', 'torpedo', {
+      alsoIn: ['coldreef', 'farkelp'], planets: [4], glow: 0.35,
+      note: 'A wrasse coloured like the polar lights: green along its back fading to pink at the belly, glowing ' +
+            'softly as it picks through the icekelp.',
+      backColor: C(0.30, 0.90, 0.62), bellyColor: C(0.96, 0.52, 0.86), finColor: C(0.56, 0.62, 1.0),
+      eyeColor: C(0.05, 0.05, 0.10),
+      schoolSize: 3, groups: 2, altitude: 3, cruiseSpeed: 1.4, wagRate: 5,
+      shape: { length: 0.3, height: 0.26, width: 0.1, noseSharpness: 0.5, tailFork: 0.1,
+               dorsalFin: 0.12, ventralFin: 0.08, sideFin: 0.1, eyeSize: 0.05 }
+    }),
+    fish('bergbox', 'Iceberg Boxfish', 'boulders', 'boxy', {
+      alsoIn: ['coral'], planets: [4],
+      note: 'A square white boxfish dotted with blue, paddling slowly round the iceberg slopes. Hard as a little ' +
+            'ice cube; nothing much bothers trying to eat one.',
+      backColor: C(0.92, 0.95, 0.98), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.46, 0.70, 0.96),
+      spotColor: C(0.30, 0.56, 0.94), eyeColor: C(0.05, 0.06, 0.10),
+      maxHealth: 40, schoolSize: 2, groups: 2.5, altitude: 2, cruiseSpeed: 0.7, wagRate: 5, armor: 0.6,
+      shape: { length: 0.26, height: 0.32, width: 0.26, crossSection: 6, noseSharpness: 0.2, tailFork: 0,
+               tailHeight: 0.18, dorsalFin: 0.06, sideFin: 0.08, spots: 18, spotSize: 0.04, eyeSize: 0.07, radialSegments: 8 }
+    }),
+    fish('frostcuda', 'Frost Barracuda', 'plateau', 'arrow', {
+      alsoIn: ['abyss', 'boulders'], planets: [4],
+      note: 'A long silver barracuda barred with icy blue, hanging motionless in small groups over the Snow Plateau ' +
+            'and then gone in a flash.',
+      backColor: C(0.66, 0.74, 0.82), bellyColor: C(0.92, 0.94, 0.96), finColor: C(0.40, 0.58, 0.80),
+      stripeColor: C(0.36, 0.54, 0.80),
+      maxHealth: 55, cruiseSpeed: 2.0, sprintSpeed: 9, turnRate: 2.6, schoolSize: 3, groups: 1, altitude: 6, wagRate: 4,
+      shape: { length: 1.3, height: 0.1, width: 0.07, noseSharpness: 0.9, bellyPosition: 0.4, tailFork: 0.7,
+               jawLength: 0.12, stripes: 7, eyeSize: 0.02, spineSegments: 24 }
+    }),
+    fish('frostgoggle', 'Frost Goggle', 'meadow', 'bulb', {
+      alsoIn: ['shallows', 'plateau'], planets: [4],
+      note: 'A small round pale-blue fish with two huge bulging eyes, the better to see in the long polar night. ' +
+            'It stares at you and does not stop.',
+      backColor: C(0.60, 0.78, 0.94), bellyColor: C(0.88, 0.94, 1.0), finColor: C(0.50, 0.70, 0.92),
+      eyeColor: C(0.02, 0.03, 0.06),
+      schoolSize: 3, groups: 2, altitude: 2, cruiseSpeed: 0.8, wagRate: 6,
+      shape: { length: 0.16, height: 0.4, width: 0.34, noseSharpness: 0.05, tailFork: 0.2, tailHeight: 0.2,
+               dorsalFin: 0.1, sideFin: 0.1, eyeSize: 0.13 }
+    }),
+
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
