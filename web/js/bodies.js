@@ -27,7 +27,7 @@
   function profileAt(profile, t, bellyPosition) {
     t = SL.clamp(t, 0, 1);
     // Hand-built animals still get a databank silhouette from their nearest fish.
-    if (profile === 'porpoise' || profile === 'shark') profile = 'torpedo';
+    if (profile === 'porpoise' || profile === 'shark' || profile === 'rustjaw') profile = 'torpedo';
     else if (profile === 'turtle' || profile === 'ray') profile = 'disc';
     const peak = SL.clamp(bellyPosition, 0.05, 0.95);
     let w, h;
@@ -1427,6 +1427,163 @@
   }
 
   /**
+   * A rustjaw: the scrap-eater. A long muscular body behind a big armoured
+   * head; heavy brows over eyes that glow; a long rust-coloured lower jaw
+   * that juts out past the snout with fangs standing up from its tip and a
+   * mouthful more that only show when it opens; rusted plates down the back
+   * with a spike out of each; spined chest fins and a forked tail.
+   */
+  function buildRustjaw(species) {
+    const S = species.shape;
+    const L = Math.max(0.5, S.length);
+    const body = new MeshData(), tailMesh = new MeshData(), jawMesh = new MeshData(), teethMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const back = species.backColor, belly = species.bellyColor, fin = species.finColor;
+    const rust = species.whiteCoat ? fin.clone().lerp(new THREE.Color(0.86, 0.88, 0.9), 0.4)
+      : fin.clone().lerp(new THREE.Color(0.58, 0.30, 0.12), 0.55);
+    const dark = back.clone().multiplyScalar(0.35);
+    const stripes = S.stripes || 0;
+
+    // z, half width, half height, centre y - nose first.
+    const trunk = [
+      [0.500, 0.014, 0.012, 0.026], [0.480, 0.040, 0.032, 0.028], [0.440, 0.064, 0.054, 0.030],
+      [0.390, 0.080, 0.070, 0.030], [0.330, 0.084, 0.082, 0.026], [0.270, 0.076, 0.084, 0.022],
+      [0.190, 0.072, 0.088, 0.018], [0.090, 0.070, 0.086, 0.014], [-0.010, 0.062, 0.076, 0.010],
+      [-0.100, 0.050, 0.062, 0.008], [-0.180, 0.036, 0.046, 0.006], [-0.230, 0.026, 0.034, 0.006]
+    ];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) {
+      sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L);
+      // Dark bands across the back, for the ones that have them.
+      const band = stripes ? Math.pow(Math.abs(Math.sin((0.5 - z) * Math.PI * stripes * 1.3)), 8) : 0;
+      cs.push(back.clone().lerp(dark, band * 0.8));
+    }
+    Geo.loft(body, sp, ws, hs, cs, 16, 2.3, belly, 0.8);
+
+    const at = (z, a, lift) => {
+      let i = 0;
+      while (i < trunk.length - 2 && trunk[i + 1][0] > z) i++;
+      const k = SL.clamp((trunk[i][0] - z) / (trunk[i][0] - trunk[i + 1][0]), 0, 1);
+      const w = SL.lerp(trunk[i][1], trunk[i + 1][1], k), h = SL.lerp(trunk[i][2], trunk[i + 1][2], k);
+      const y = SL.lerp(trunk[i][3], trunk[i + 1][3], k);
+      const m = 1 + (lift || 0);
+      return V(Math.sin(a) * w * m, y - Math.cos(a) * h * m, z);
+    };
+
+    // The face: glowing eyes under a heavy brow, nostrils, gill slits.
+    const eyeC = species.eyeColor || new THREE.Color(0.95, 0.85, 0.15);
+    for (const side of [1, -1]) {
+      const e = at(0.40, side * 2.2, -0.02);
+      Geo.sphere(body, e.x, e.y, e.z, L * 0.016, 8, dark);
+      Geo.sphere(body, e.x + side * L * 0.004, e.y, e.z + L * 0.003, L * 0.012, 8, eyeC);
+      Geo.sphere(body, e.x + side * L * 0.009, e.y, e.z + L * 0.006, L * 0.005, 6, dark);
+      patch(body, at(0.405, side * 2.55, 0.02), L * 0.016, L * 0.008, L * 0.03, rust);
+      const n = at(0.48, side * 2.4, 0.0);
+      Geo.sphere(body, n.x, n.y, n.z, L * 0.004, 5, dark);
+      for (let i = 0; i < 4; i++) {
+        const g = at(0.31 - i * 0.02, side * 1.6, 0.01);
+        patch(body, g, L * 0.003, L * 0.03 * (1 - i * 0.08), L * 0.004, dark);
+      }
+      // A row of rust spots down the flank, where the scrap has stained it.
+      for (let i = 0; i < 7; i++) {
+        const q = at(0.22 - i * 0.055, side * (1.55 + (i % 2) * 0.12), 0.0);
+        patch(body, q, L * 0.006, L * 0.008, L * 0.012, rust);
+      }
+    }
+
+    // Armour down the back: overlapping rusted plates, a spike from each.
+    const plates = Math.max(5, S.backSpikes || 7);
+    for (let i = 0; i < plates; i++) {
+      const z = SL.lerp(0.34, -0.17, i / (plates - 1));
+      const top = at(z, Math.PI, -0.04);
+      const size = SL.lerp(1.0, 0.55, i / (plates - 1));
+      patch(body, top, L * 0.03 * size, L * 0.012 * size, L * 0.032 * size, rust);
+      const tip = top.clone().add(V(0, 0.05 * size, -0.03 * size));
+      Geo.fin(body, top.clone().add(V(0, 0, 0.022 * size)), top.clone().add(V(0, 0, -0.018 * size)), tip, rust.clone().multiplyScalar(0.85));
+      Geo.fin(body, top.clone().add(V(0.008, 0, 0)), top.clone().add(V(-0.008, 0, 0)), tip, rust.clone().multiplyScalar(0.7));
+    }
+
+    // Spined chest fins, held out and back; a small pair underneath.
+    for (const side of [1, -1]) {
+      const rf = at(0.27, side * 1.2, -0.08), rb = at(0.20, side * 1.2, -0.08);
+      const sz = (S.sideFin || 0.1) / 0.1;
+      const t1 = V(side * 0.14 * sz, rf.y / L - 0.06 * sz, 0.17), t2 = V(side * 0.12 * sz, rf.y / L - 0.075 * sz, 0.12);
+      Geo.fin(body, rf, t1, rb, fin); Geo.fin(body, t1, t2, rb, fin);
+      for (const t of [t1, t2]) Geo.fin(body, rf.clone().lerp(rb, 0.5), t, t.clone().add(V(0, 0.004, 0.01)), rust);
+      const pf = at(-0.05, side * 0.6, -0.05), pb = at(-0.10, side * 0.6, -0.05);
+      Geo.fin(body, pf, V(side * 0.04, pf.y / L - 0.05, -0.11), pb, fin);
+    }
+
+    // Fur, for the rustjaw that lives in the cold: tufts all over, swept back.
+    if (S.fur > 0) {
+      const furCols = [back, belly, back.clone().lerp(belly, 0.5)];
+      const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), q = new THREE.Quaternion();
+      for (let i = 0; i < S.fur; i++) {
+        const z = SL.lerp(0.42, -0.22, (i * 0.6180339887) % 1);
+        const a = ((i * 0.7548776662) % 1) * Math.PI * 2;
+        const root = at(z, a, -0.05);
+        dir.set(Math.sin(a) * 0.6, -Math.cos(a) * 0.6, -1).normalize();
+        q.setFromUnitVectors(up, dir);
+        const tuft = new MeshData();
+        Geo.cone(tuft, 0, 0, 0, L * (S.furThick || 0.006), L * (S.furLength || 0.028) * (0.7 + ((i * 0.37) % 1) * 0.6), 4,
+          furCols[i % 3], furCols[(i + 1) % 3]);
+        body.append(tuft, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+      }
+    }
+
+    // The tail: a long stock and a forked, spined fin.
+    const tailPivot = V(0, 0.006, -0.22);
+    {
+      const ts = [], tw = [], th = [], tc = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        ts.push(V(0, 0.006, SL.lerp(-0.22, -0.42, t)));
+        tw.push(SL.lerp(0.028, 0.008, t) * L); th.push(SL.lerp(0.036, 0.012, t) * L); tc.push(back);
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 10, 2.3, belly, 0.6);
+      const hi = S.tailHeight || 0.2;
+      const r = V(0, 0.006, -0.405), notch = V(0, 0.006, -0.45);
+      const upT = V(0, 0.006 + hi * 0.6, -0.53), loT = V(0, 0.006 - hi * 0.5, -0.52);
+      Geo.fin(tailMesh, V(0, 0.02, -0.38), upT, notch, fin);
+      Geo.fin(tailMesh, V(0, -0.01, -0.38), loT, notch, fin);
+      Geo.fin(tailMesh, r, upT, upT.clone().add(V(0, 0.01, 0.02)), rust);
+      Geo.fin(tailMesh, r, loT, loT.clone().add(V(0, -0.01, 0.02)), rust);
+      for (const z of [-0.26, -0.32]) {
+        const t = V(0, 0.04, z);
+        Geo.fin(tailMesh, t.clone().add(V(0, -0.01, 0.015)), t.clone().add(V(0, -0.01, -0.015)), t.clone().add(V(0, 0.03, -0.02)), rust);
+      }
+    }
+
+    // The jaw that gives it its name: long, rusted, jutting out past the
+    // snout, with two fangs up from the tip and the rest of the teeth hidden
+    // until it opens.
+    const jawPivot = V(0, -0.025, 0.30);
+    {
+      // Deep at the hinge, under the head, narrowing to a heavy chin that
+      // sticks out a little past the snout. Body-coloured where it meets the
+      // head, rusting towards the tip.
+      const rows = [[-0.02, 0.07, 0.04, -0.012], [0.05, 0.068, 0.042, -0.018], [0.12, 0.058, 0.036, -0.018],
+        [0.18, 0.042, 0.03, -0.012], [0.215, 0.026, 0.022, -0.004], [0.228, 0.008, 0.01, 0.002]];
+      const js = [], jw = [], jh = [], jc = [];
+      rows.forEach(([z, w, h, y], i) => { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(back.clone().lerp(rust, i / (rows.length - 1))); });
+      Geo.loft(jawMesh, js, jw, jh, jc, 12, 2.2, belly.clone().lerp(rust, 0.4), 0.7);
+      const tc = (S.toothColors || [[0.9, 0.88, 0.8]]).map((c) => new THREE.Color(c[0], c[1], c[2]));
+      for (const side of [1, -1]) {
+        Geo.cone(jawMesh, side * 0.02 * L, 0.01 * L, 0.2 * L, L * 0.009, L * 0.055, 5, tc[0], tc[0]);
+      }
+      const into = S.hiddenTeeth ? teethMesh : jawMesh;
+      for (let i = 0; i < 9; i++) {
+        const z = SL.lerp(0.03, 0.19, i / 8), w = SL.lerp(0.058, 0.026, i / 8);
+        for (const side of [1, -1]) {
+          Geo.cone(into, side * w * L, 0.008 * L, z * L, L * 0.006, L * (0.022 + (i % 2) * 0.01), 4,
+            tc[(i + (side > 0 ? 0 : 1)) % tc.length], tc[i % tc.length]);
+        }
+      }
+    }
+    return finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, L * 0.085, teethMesh);
+  }
+
+  /**
    * A sea turtle's shell: a high domed carapace laid with plates - a row down
    * the spine, a row either side, and small ones round the rim - over a flat
    * pale underside, with a stub of a tail. The head and the four flippers are
@@ -1598,6 +1755,7 @@
     if (species.profile === 'turtle') return buildTurtle(species);
     if (species.profile === 'shark') return buildShark(species);
     if (species.profile === 'ray') return buildRay(species);
+    if (species.profile === 'rustjaw') return buildRustjaw(species);
     if (species.profile === 'seal') return buildSeal(species);
     if (species.profile === 'otter') return buildOtter(species);
     if (species.profile === 'jelly') return buildJelly(species);

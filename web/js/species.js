@@ -2208,7 +2208,7 @@
                hiddenTeeth: true, toothColors: [[0.96, 0.95, 0.90], [0.90, 0.88, 0.82]],
                jawLength: 0.16, spineSegments: 22, radialSegments: 12 }
     }),
-    fish('stalker', 'Stalker', 'kelp', 'eel', {
+    fish('stalker', 'Stalker', 'kelp', 'rustjaw', {
       planets: [1, 2, 4],
       note: "Obsessed with scrap metal. Chews it, hauls it, and bites whatever interrupts.",
       diet: 'carnivore',
@@ -2229,7 +2229,7 @@
     }),
 
     // ---------------------------------------------- Down in the rustjaws' caves
-    fish('eliterustjaw', 'Elite Stalker', 'kelp', 'eel', {
+    fish('eliterustjaw', 'Elite Stalker', 'kelp', 'rustjaw', {
       planets: [1, 2], groups: 0, cave: true,
       note: "The stalkers' protector, half again the size of the others and scarred all over. " +
             "It lies in the great chamber of their caves and leaves you alone - until one of them " +
@@ -2285,7 +2285,7 @@
     }),
 
     // ------------------------------------------------------- The Stalker King
-    fish('kingstalker', 'Stalker Leviathan', 'kings', 'eel', {
+    fish('kingstalker', 'Stalker Leviathan', 'kings', 'rustjaw', {
       planets: [2],
       note: "Sits on a hoard its subjects drag out to it. Ignores divers until struck.",
       leviathan: true, markerColor: '#e08a2c',
@@ -2995,7 +2995,7 @@
       note: 'Frostmere\'s clownfish: pale ice blue with three white bands edged in navy, darting in and out of the frost anemones.',
       backColor: C(0.46, 0.72, 0.96), bellyColor: C(0.62, 0.84, 1.0), finColor: C(0.40, 0.66, 0.92),
       stripeColor: C(0.98, 0.99, 1.0), stripeEdge: true, eyeColor: C(0.03, 0.04, 0.08),
-      schoolSize: 4, groups: 4, altitude: 2, cruiseSpeed: 1.4,
+      schoolSize: 4, groups: 2, altitude: 2, cruiseSpeed: 1.4,
       shape: { length: 0.16, height: 0.42, width: 0.14, noseSharpness: 0.3, tailFork: 0.1, stripes: 3, boldStripes: true,
                stripeCut: 0.86, spineSegments: 34, dorsalFin: 0.16, sideFin: 0.12, eyeSize: 0.07 }
     }),
@@ -3015,7 +3015,7 @@
       backColor: C(0.42, 0.44, 0.46), bellyColor: C(0.78, 0.76, 0.72), finColor: C(0.96, 0.58, 0.24),
       spotColor: C(1.0, 0.60, 0.22), eyeColor: C(0.06, 0.05, 0.04),
       schoolSize: 4, groups: 4, altitude: 1, cruiseSpeed: 0.9, wagRate: 6,
-      shape: { length: 0.14, height: 0.2, width: 0.12, noseSharpness: 0.2, tailFork: 0, spots: 10, spotSize: 0.05, eyeSize: 0.1 }
+      shape: { length: 0.14, height: 0.2, width: 0.12, noseSharpness: 0.2, tailFork: 0, spots: 12, spotSize: 0.034, eyeSize: 0.065 }
     }),
     fish('berggrouper', 'Iceberg Grouper', 'boulders', 'torpedo', {
       alsoIn: ['kings', 'abyss'], planets: [4],
@@ -3049,16 +3049,16 @@
       alsoIn: ['shallows', 'plateau'], planets: [4],
       note: 'A tiny navy-blue fish speckled all over with white, so a school of them drifting past looks like falling snow.',
       backColor: C(0.10, 0.18, 0.40), bellyColor: C(0.24, 0.34, 0.58), finColor: C(0.20, 0.30, 0.56),
-      spotColor: C(1.0, 1.0, 1.0), eyeColor: C(0.9, 0.95, 1.0),
+      spotColor: C(1.0, 1.0, 1.0), eyeColor: C(0.02, 0.03, 0.06),
       schoolSize: 10, groups: 2, altitude: 2.5, cruiseSpeed: 1.3, wagRate: 7,
-      shape: { length: 0.1, height: 0.46, width: 0.08, tailFork: 0.3, spots: 14, spotSize: 0.06, eyeSize: 0.09 }
+      shape: { length: 0.1, height: 0.46, width: 0.08, tailFork: 0.3, spots: 22, spotSize: 0.032, eyeSize: 0.08 }
     }),
     fish('prismshard', 'Prism Shard', 'crystal', 'boxy', {
       alsoIn: ['coldreef'], planets: [4], glow: 0.6, translucent: true,
       note: 'A small faceted fish like a splinter of blue ice, glowing faintly. Schools of them glitter through the Ice Caverns.',
       backColor: C(0.60, 0.86, 1.0), bellyColor: C(0.86, 0.96, 1.0), finColor: C(0.50, 0.80, 1.0),
       eyeColor: C(0.10, 0.24, 0.40),
-      schoolSize: 6, groups: 3, altitude: 3, cruiseSpeed: 1.2, wagRate: 4,
+      schoolSize: 6, groups: 1.2, altitude: 3, cruiseSpeed: 1.2, wagRate: 4,
       shape: { length: 0.16, height: 0.3, width: 0.2, noseSharpness: 0.7, crossSection: 6, tailHeight: 0.2, tailFork: 0.3,
                dorsalFin: 0.1, sideFin: 0.08, eyeSize: 0.06, radialSegments: 7 }
     }),
