@@ -178,7 +178,7 @@
   // White Sea Lions and White Otters
   // ---------------------------------------------------------------------------
 
-  const MAMMAL_LABELS = { rest: 'lying on the snow', walk: 'waddling about', swim: 'swimming', float: 'floating on its back', home: 'heading for the beach' };
+  const MAMMAL_LABELS = { rest: 'lying on the snow', walk: 'waddling about', swim: 'swimming', float: 'floating on its back', home: 'heading for the beach', fish: 'out fishing' };
 
   class IsleMammal extends SL.Creature {
     constructor(game, species, spot, isle) {
@@ -205,60 +205,118 @@
     buildPenguin() {
       const S = this.species, H = S.shape.length;
       for (const m of [this.bodyMesh, this.tailMesh, this.jawMesh]) if (m) m.visible = false;
-      const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
-      const back = mat(S.backColor), white = mat(S.bellyColor), orange = mat(S.beakColor || 0xf09020);
-      const black = new THREE.MeshBasicMaterial({ color: 0x0a0a0c });
+      const backC = S.backColor.clone(), whiteC = S.bellyColor.clone();
+      const beakC = new THREE.Color(S.beakColor !== undefined ? S.beakColor : 0xf09020);
+      const footC = S.beakColor === 0x2a2a2e ? new THREE.Color(0x3a3a40) : new THREE.Color(0xf08a18);
+      // Vertex-coloured and lit a little from within, so the white front stays
+      // white in the dim polar water instead of going grey.
+      const skin = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x16191c });
       const pivot = new THREE.Group();
-      pivot.position.y = 0;
       const inner = new THREE.Group();
       inner.position.y = -H * 0.45;            // feet at the bottom of the pivot's reach
       pivot.add(inner);
-      const body = new THREE.Mesh(new THREE.SphereGeometry(H * 0.24, 16, 12), back);
-      body.scale.set(1, 1.55, 0.95);
-      body.position.y = H * 0.4;
-      inner.add(body);
-      const belly = new THREE.Mesh(new THREE.SphereGeometry(H * 0.21, 16, 12), white);
-      belly.scale.set(0.95, 1.5, 0.75);
-      belly.position.set(0, H * 0.38, H * 0.07);
-      inner.add(belly);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(H * 0.15, 14, 10), back);
-      head.position.set(0, H * 0.8, H * 0.02);
-      inner.add(head);
-      const face = new THREE.Mesh(new THREE.SphereGeometry(H * 0.11, 12, 8), white);
-      face.scale.set(1, 0.9, 0.6);
-      face.position.set(0, H * 0.77, H * 0.1);
-      if (S.whiteFace) inner.add(face);
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(H * 0.04, H * 0.14, 8), orange);
-      beak.rotation.x = Math.PI / 2;
-      beak.position.set(0, H * 0.78, H * 0.19);
-      inner.add(beak);
-      for (const side of [1, -1]) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(H * 0.022, 8, 6), black);
-        eye.position.set(side * H * 0.075, H * 0.84, H * 0.11);
-        inner.add(eye);
-        // The crest: yellow plumes over the eyes, on the ones that have them.
-        if (S.crestColor) {
-          const crest = new THREE.Mesh(new THREE.ConeGeometry(H * 0.025, H * 0.2, 5), mat(S.crestColor));
-          crest.position.set(side * H * 0.1, H * 0.88, H * 0.02);
-          crest.rotation.set(-1.1, 0, side * 0.5);
-          inner.add(crest);
+
+      // One smooth body from feet to crown: a pear, with a neck pinched in
+      // under a round head that sits a little forward.
+      // [height, half width, half depth, forward offset]
+      const rings = [
+        [0.05, 0.08, 0.07, 0.00], [0.10, 0.15, 0.13, 0.00], [0.20, 0.205, 0.175, 0.01], [0.32, 0.225, 0.19, 0.015],
+        [0.44, 0.22, 0.185, 0.02], [0.55, 0.19, 0.165, 0.02], [0.64, 0.15, 0.135, 0.025], [0.70, 0.125, 0.12, 0.03],
+        [0.76, 0.128, 0.125, 0.04], [0.83, 0.13, 0.125, 0.045], [0.90, 0.11, 0.105, 0.04], [0.95, 0.07, 0.07, 0.035],
+        [0.985, 0.02, 0.02, 0.03]
+      ];
+      const md = new SL.MeshData();
+      const sp = [], ws = [], ds = [], cs = [];
+      for (const [y, w, d, z] of rings) { sp.push(new THREE.Vector3(0, y * H, z * H)); ws.push(w * H); ds.push(d * H); cs.push(backC); }
+      SL.Geo.loft(md, sp, ws, ds, cs, 20, 2.1, backC, 0);
+      md.computeNormals();
+      const geo = md.toGeometry();
+      // Paint the front white: a clean oval from the feet up over the chest,
+      // and, on the ones with a white face, up round the cheeks too.
+      const pos = geo.attributes.position, col = geo.attributes.color;
+      const ringAt = (y) => {
+        const t = y / H;
+        let i = 0;
+        while (i < rings.length - 2 && rings[i + 1][0] < t) i++;
+        const k = SL.clamp((t - rings[i][0]) / (rings[i + 1][0] - rings[i][0]), 0, 1);
+        return [SL.lerp(rings[i][2], rings[i + 1][2], k) * H, SL.lerp(rings[i][3], rings[i + 1][3], k) * H];
+      };
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const [d, zc] = ringAt(y);
+        const front = (z - zc) / Math.max(1e-4, d);           // -1 back .. 1 front
+        const t = y / H;
+        const across = Math.abs(x) / (H * 0.22);
+        let white = t < 0.66 && front > 0.05 + across * 0.35;
+        if (S.whiteFace && t > 0.7 && t < 0.86 && front > 0.25) white = true;
+        const c = white ? whiteC : backC;
+        col.setXYZ(i, c.r, c.g, c.b);
+      }
+      col.needsUpdate = true;
+      inner.add(new THREE.Mesh(geo, skin));
+
+      const part = (build) => { const m = new SL.MeshData(); build(m); m.computeNormals(); return new THREE.Mesh(m.toGeometry(), skin); };
+      const V = (x, y, z) => new THREE.Vector3(x * H, y * H, z * H);
+
+      // A long pointed beak, a little hooked, and the eyes either side of it.
+      inner.add(part((m) => {
+        SL.Geo.loft(m, [V(0, 0.80, 0.13), V(0, 0.795, 0.19), V(0, 0.785, 0.24), V(0, 0.775, 0.27)],
+          [H * 0.035, H * 0.026, H * 0.014, H * 0.003], [H * 0.028, H * 0.02, H * 0.011, H * 0.003],
+          [beakC, beakC, beakC, beakC], 8, 2, beakC, 0);
+        for (const side of [1, -1]) {
+          // A pale ring round each eye, so a dark eye still shows on a dark head.
+          SL.Geo.sphere(m, side * 0.066 * H, 0.835 * H, 0.118 * H, H * 0.032, 10, new THREE.Color(0.96, 0.97, 0.98));
+          SL.Geo.sphere(m, side * 0.074 * H, 0.836 * H, 0.13 * H, H * 0.024, 9, new THREE.Color(0.03, 0.03, 0.04));
+          SL.Geo.sphere(m, side * 0.08 * H, 0.845 * H, 0.146 * H, H * 0.008, 5, new THREE.Color(1, 1, 1));
+          // The crest: a spray of yellow plumes swept back over each eye.
+          if (S.crestColor) {
+            const cc = new THREE.Color(S.crestColor);
+            for (let k = 0; k < 3; k++) {
+              const root = V(side * 0.08, 0.86 + k * 0.012, 0.11 - k * 0.02);
+              const tipP = V(side * (0.15 + k * 0.012), 0.9 + k * 0.025, -0.05 - k * 0.03);
+              SL.Geo.loft(m, [root, root.clone().lerp(tipP, 0.5).add(V(0, 0.015, 0)), tipP],
+                [H * 0.014, H * 0.01, H * 0.002], [H * 0.01, H * 0.008, H * 0.002], [cc, cc, cc], 6, 2, cc, 0);
+            }
+          }
         }
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(H * 0.09, H * 0.025, H * 0.13), orange);
-        foot.position.set(side * H * 0.08, H * 0.012, H * 0.05);
-        inner.add(foot);
+      }));
+
+      // Webbed feet: three toes fanned forward, on a stub of a leg.
+      for (const side of [1, -1]) {
+        inner.add(part((m) => {
+          const heel = V(side * 0.08, 0.012, 0.0);
+          SL.Geo.loft(m, [V(side * 0.08, 0.08, 0.0), heel], [H * 0.035, H * 0.03], [H * 0.035, H * 0.03], [footC, footC], 7, 2, footC, 0);
+          const toes = [V(side * 0.02, 0.006, 0.14), V(side * 0.085, 0.006, 0.16), V(side * 0.15, 0.006, 0.13)];
+          for (let k = 0; k < 2; k++) SL.Geo.fin(m, heel, toes[k], toes[k + 1], footC);
+          for (const toe of toes) SL.Geo.loft(m, [heel, toe], [H * 0.012, H * 0.006], [H * 0.008, H * 0.005], [footC, footC], 5, 2, footC, 0);
+        }));
+      }
+
+      // Flippers: flat, stiff, tapering paddles hinged at the shoulder.
+      for (const side of [1, -1]) {
         const wing = new THREE.Group();
-        wing.position.set(side * H * 0.22, H * 0.58, 0);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(H * 0.04, H * 0.38, H * 0.12), back);
-        blade.position.y = -H * 0.18;
-        wing.add(blade);
+        wing.position.set(side * H * 0.2, H * 0.6, 0);
+        wing.add(part((m) => {
+          const pts = [], w = [], h = [], c = [];
+          for (let i = 0; i <= 6; i++) {
+            const t = i / 6;
+            pts.push(V(side * 0.03 * t, -0.4 * t, -0.03 * t));
+            w.push(H * 0.012); h.push(H * SL.lerp(0.06, 0.014, Math.pow(t, 1.3)));
+            c.push(backC);
+          }
+          // Lofted down the arm, so its width is front-to-back and it is thin side to side.
+          SL.Geo.loft(m, pts, w, h, c, 8, 2.4, backC, 0);
+        }));
         wing.userData.side = side;
         inner.add(wing);
         (this.wings = this.wings || []).push(wing);
       }
-      const tail = new THREE.Mesh(new THREE.ConeGeometry(H * 0.06, H * 0.12, 6), back);
-      tail.position.set(0, H * 0.08, -H * 0.2);
-      tail.rotation.x = -2.2;
-      inner.add(tail);
+
+      // A short stiff tail.
+      inner.add(part((m) => {
+        SL.Geo.loft(m, [V(0, 0.12, -0.15), V(0, 0.05, -0.24)], [H * 0.05, H * 0.01], [H * 0.02, H * 0.006], [backC, backC], 8, 2, backC, 0);
+      }));
+
       this.object.add(pivot);
       this.penguinPivot = pivot;
       this.tip = 0;
@@ -362,7 +420,13 @@
         if (this.stateTimer < this.restFor) return _tmp.set(0, 0, 0);
         // Time to move: a swim (more often for an otter), or somewhere else on the beach.
         const swim = SL.random() < (this.otter || this.penguin ? 0.6 : 0.4) && !SL.Frost.orcaNear(this.position, 60);
-        const spot = swim ? SL.Frost.waterSpot(this.position, this.site) : SL.Frost.beachSpot(this.position, this.site);
+        const nests = this.penguin && SL.Frost.penguinNests;
+        const spot = swim ? SL.Frost.waterSpot(this.position, this.site)
+          : (nests && nests.length && SL.random() < 0.5 ? SL.Frost.nearestOf(nests, this.position, 40)
+            : SL.Frost.beachSpot(this.position, this.site));
+        // Now and then an otter or a sea lion goes further: right out past
+        // the island's own water, to catch a fish, and back.
+        this.fishingTrip = swim && !this.penguin && SL.random() < 0.35;
         if (spot) { this.target.set(spot.x, 0, spot.z); this.goingSwimming = swim; this.enterState('walk'); }
         else this.restFor += 10;
         return _tmp.set(0, 0, 0);
@@ -375,6 +439,82 @@
         return _tmp.set(0, 0, 0);
       }
       return _tmp.copy(_look).divideScalar(d).multiplyScalar(S.cruiseSpeed);
+    }
+
+    /** Off the island's water and out into the open sea, looking for a fish. */
+    startFishing() {
+      const isle = this.isle;
+      const p = this.position;
+      // Straight out from the island, the way it is already facing the sea.
+      const a = isle ? Math.atan2(p.z - isle.z, p.x - isle.x) + SL.randRange(-0.5, 0.5) : SL.random() * Math.PI * 2;
+      const from = isle ? Math.hypot(p.x - isle.x, p.z - isle.z) : 0;
+      const out = from + SL.randRange(45, 90);
+      this.fishTarget = new THREE.Vector3((isle ? isle.x : p.x) + Math.cos(a) * out, 0, (isle ? isle.z : p.z) + Math.sin(a) * out);
+      this.prey = null;
+      this.fishCaught = false;
+      this.fishFrom = p.clone();
+      this.enterState('fish');
+      if (this.game.distanceToPlayer(p) < 40 && this.game.time - (SL.Frost.fishNote || -99) > 20) {
+        SL.Frost.fishNote = this.game.time;
+        this.game.hud.toast('A ' + this.species.name + ' swims out to sea to fish');
+      }
+    }
+
+    /** Swim out, find something small, chase it down, eat it, go home. */
+    fishStep(dt) {
+      const S = this.species, p = this.position;
+      if (this.stateTimer > 110) { this.enterState('home'); return _tmp.set(0, 0, 0); }
+
+      // Look for a fish small enough to take.
+      // Not until it is properly out to sea: the island's own shallows are
+      // not where it came to fish.
+      const outAtSea = this.stateTimer > 30 || Math.hypot(p.x - this.fishFrom.x, p.z - this.fishFrom.z) > 25;
+      if (!this.prey || this.prey.dead) {
+        this.prey = null;
+        if (outAtSea && (this.lookTimer = (this.lookTimer || 0) - dt) <= 0) {
+          this.lookTimer = 0.6;
+          // It looks down as well as around: most fish are well below it.
+          let best = null, bestD = 32 * 32;
+          for (const f of this.game.fish) {
+            if (f.dead || f === this || f instanceof IsleMammal || f.species.leviathan || f.species.grounded) continue;
+            if (f.bodyLength > this.bodyLength * 0.55) continue;
+            const dy = p.y - f.position.y;
+            if (dy > 30 || dy < -4) continue;
+            const d = (f.position.x - p.x) ** 2 + (f.position.z - p.z) ** 2;
+            if (d < bestD) { bestD = d; best = f; }
+          }
+          this.prey = best;
+        }
+      }
+
+      const prey = this.prey;
+      if (prey) {
+        _look.subVectors(prey.position, p);
+        const d = _look.length();
+        if (d < this.bodyLength * 0.5 + 0.6) {
+          prey.hurt(99999, this);
+          this.prey = null;
+          this.fishCaught = true;
+          if (this.game.distanceToPlayer(p) < 35) this.game.hud.toast('A ' + S.name + ' caught a ' + prey.species.name);
+          this.enterState('home');
+          return _tmp.set(0, 0, 0);
+        }
+        _look.divideScalar(Math.max(d, 1e-3)).multiplyScalar(S.sprintSpeed * 1.2);
+        _look.y = SL.clamp(_look.y * 1.5, -3, 3);
+        return _tmp.copy(_look);
+      }
+
+      // Nothing yet: keep heading out, porpoising up and down as it goes.
+      _look.set(this.fishTarget.x - p.x, 0, this.fishTarget.z - p.z);
+      if (_look.length() < 6) {
+        // Here and nothing to eat: cast about a little further on.
+        const a = SL.random() * Math.PI * 2;
+        this.fishTarget.set(p.x + Math.cos(a) * 25, 0, p.z + Math.sin(a) * 25);
+      }
+      _look.normalize().multiplyScalar(S.cruiseSpeed * 1.8);
+      const want = SL.WATER_LEVEL - 3 + Math.sin(this.game.time * 0.8 + this.stride) * 2;
+      _look.y = SL.clamp((want - p.y) * 1.5, -1.5, 1.5);
+      return _tmp.copy(_look);
     }
 
     waterStep(dt) {
@@ -394,7 +534,11 @@
         return _tmp.normalize().multiplyScalar(S.sprintSpeed);
       }
       this.homeSpot = null;
-      if (this.state === 'walk') this.enterState(this.otter && SL.random() < 0.5 ? 'float' : 'swim');
+      if (this.state === 'walk') {
+        if (this.fishingTrip) { this.fishingTrip = false; this.startFishing(); }
+        else this.enterState(this.otter && SL.random() < 0.5 ? 'float' : 'swim');
+      }
+      if (this.state === 'fish') return this.fishStep(dt);
       if (this.stateTimer > SL.randRange(25, 70)) { this.enterState('home'); return _tmp.set(0, 0, 0); }
 
       if (this.state === 'float') {
@@ -471,10 +615,54 @@
       return !!(o && !o.dead && o.position.distanceTo(p) < within);
     },
 
+    /**
+     * Penguin nests: a ring of grey pebbles heaped on the beach with a pair
+     * of eggs in the middle. The penguins come back to sit by them, and new
+     * penguins come out of them when the colony needs topping up.
+     */
+    buildPenguinNests(game) {
+      this.penguinNests = [];
+      const site = this.penguinSite;
+      if (!site || !site.beach.length) return;
+      const mesh = new SL.MeshData();
+      const greys = [0.32, 0.4, 0.48, 0.56, 0.36].map((v) => new THREE.Color(v, v * 1.01, v * 1.04));
+      const egg = new THREE.Color(0.92, 0.94, 0.90), eggShade = new THREE.Color(0.80, 0.86, 0.84);
+      for (let tries = 0; tries < 200 && this.penguinNests.length < 12; tries++) {
+        const spot = site.beach[Math.floor(SL.random() * site.beach.length)];
+        if (this.penguinNests.some((n) => Math.hypot(n.x - spot.x, n.z - spot.z) < 4.5)) continue;
+        const y = floorAt(spot.x, spot.z);
+        if (y < SL.WATER_LEVEL + 0.3) continue;
+        this.penguinNests.push({ x: spot.x, z: spot.z, y });
+        // Two rings of pebbles, the outer one bigger, piled a little.
+        for (const [count, r, size, lift] of [[16, 0.62, 0.11, 0.05], [11, 0.42, 0.08, 0.1]]) {
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + SL.random() * 0.3;
+            const rr = r * SL.randRange(0.9, 1.1);
+            SL.Geo.sphere(mesh, spot.x + Math.cos(a) * rr, y + lift, spot.z + Math.sin(a) * rr,
+              size * SL.randRange(0.75, 1.25), 6, greys[(i + count) % greys.length]);
+          }
+        }
+        // The eggs, lying in the hollow.
+        for (let k = 0; k < 2; k++) {
+          const e = new SL.MeshData();
+          SL.Geo.sphere(e, 0, 0, 0, 1, 10, k ? eggShade : egg);
+          const a = SL.random() * Math.PI;
+          mesh.append(e, new THREE.Matrix4().makeRotationY(a).scale(new THREE.Vector3(0.09, 0.08, 0.12))
+            .setPosition(spot.x + (k ? 0.1 : -0.1), y + 0.1, spot.z + (k ? 0.05 : -0.05)));
+        }
+      }
+      mesh.computeNormals();
+      const obj = new THREE.Mesh(mesh.toGeometry(), game.materials.surface);
+      game.addToWorld(obj);
+    },
+
     spawnMammal(game, species) {
       const site = species.penguin ? this.penguinSite : this.site;
       if (!site) return null;
-      const spot = site.beach.length ? site.beach[Math.floor(SL.random() * site.beach.length)] : null;
+      // A new penguin comes out of a nest; anything else turns up on the beach.
+      const nests = species.penguin && this.penguinNests && this.penguinNests.length && this.populated ? this.penguinNests : null;
+      const spot = nests ? nests[Math.floor(SL.random() * nests.length)]
+        : site.beach.length ? site.beach[Math.floor(SL.random() * site.beach.length)] : null;
       if (!spot) return null;
       const m = new IsleMammal(game, species, { x: spot.x + SL.randRange(-1, 1), z: spot.z + SL.randRange(-1, 1) }, site.isle);
       m.site = site;
@@ -499,12 +687,15 @@
       for (let i = 0; i < 9; i++) this.spawnMammal(game, B.whitesealion);
       for (let i = 0; i < 7; i++) this.spawnMammal(game, B.whiteotter);
       this.want = { whitesealion: 9, whiteotter: 7 };
+      this.populated = false;
       if (this.penguinSite && B.bluepenguin) {
+        this.buildPenguinNests(game);
         for (let i = 0; i < 14; i++) this.spawnMammal(game, B.bluepenguin);
         for (let i = 0; i < 10; i++) this.spawnMammal(game, B.blackpenguin);
         this.want.bluepenguin = 14;
         this.want.blackpenguin = 10;
       }
+      this.populated = true;
     },
 
     /** Now and then, a new one turns up on the beach to replace one the orca took. */
@@ -516,7 +707,10 @@
       this.mammals = this.mammals.filter((m) => !m.dead && game.carniLevs.indexOf(m) >= 0);
       for (const id of Object.keys(this.want || {})) {
         const have = this.mammals.filter((m) => m.species.id === id).length;
-        if (have < this.want[id]) this.spawnMammal(game, SL.Species.byId[id]);
+        if (have < this.want[id]) {
+          const m = this.spawnMammal(game, SL.Species.byId[id]);
+          if (m && m.penguin && game.distanceToPlayer(m.position) < 30) game.hud.toast('A ' + m.species.name + ' chick hatches from its nest');
+        }
       }
     }
   };

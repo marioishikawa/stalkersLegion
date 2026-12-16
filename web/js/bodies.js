@@ -1531,42 +1531,61 @@
     const body = new MeshData(), tailMesh = new MeshData();
     const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
     const fur = species.backColor, pale = species.bellyColor, dark = species.finColor;
+    const black = new THREE.Color(0.03, 0.03, 0.04);
+    // A long supple body: a broad flat head with a blunt muzzle, a thick neck
+    // that barely narrows, a long back that arches a little, and wide hips.
+    // [z, half width, half height, centre y]
     const trunk = [
-      [0.50, 0.012, 0.012, 0.020], [0.48, 0.034, 0.030, 0.024], [0.44, 0.054, 0.050, 0.030],
-      [0.39, 0.058, 0.054, 0.030], [0.34, 0.046, 0.044, 0.022], [0.28, 0.058, 0.052, 0.016],
-      [0.16, 0.072, 0.062, 0.012], [0.02, 0.074, 0.062, 0.010], [-0.08, 0.064, 0.054, 0.008],
-      [-0.12, 0.048, 0.042, 0.006]
+      [0.50, 0.018, 0.016, 0.034], [0.485, 0.040, 0.032, 0.040], [0.455, 0.060, 0.046, 0.046],
+      [0.415, 0.068, 0.052, 0.048], [0.37, 0.062, 0.050, 0.044], [0.32, 0.064, 0.056, 0.036],
+      [0.24, 0.074, 0.066, 0.030], [0.13, 0.080, 0.072, 0.032], [0.02, 0.082, 0.074, 0.034],
+      [-0.07, 0.078, 0.068, 0.028], [-0.13, 0.060, 0.054, 0.020], [-0.16, 0.040, 0.036, 0.014]
     ];
     const sp = [], ws = [], hs = [], cs = [];
     for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(fur); }
-    Geo.loft(body, sp, ws, hs, cs, 14, 2.1, pale, 0.5);
+    Geo.loft(body, sp, ws, hs, cs, 16, 2.1, pale, 0.55);
 
+    // The face: a pale muzzle, a big dark nose, eyes set high, small round
+    // ears low on the sides of the head, and whiskers.
+    patch(body, V(0, 0.03, 0.47), L * 0.04, L * 0.026, L * 0.03, pale);
+    patch(body, V(0, 0.048, 0.503), L * 0.016, L * 0.011, L * 0.009, black);
     for (const side of [1, -1]) {
-      Geo.sphere(body, side * 0.032 * L, 0.05 * L, 0.46 * L, L * 0.011, 8, new THREE.Color(0.03, 0.03, 0.04));
-      Geo.sphere(body, side * 0.036 * L, 0.054 * L, 0.466 * L, L * 0.0035, 5, new THREE.Color(1, 1, 1));
-      Geo.sphere(body, side * 0.048 * L, 0.07 * L, 0.39 * L, L * 0.014, 7, fur);
+      Geo.sphere(body, side * 0.036 * L, 0.07 * L, 0.455 * L, L * 0.011, 8, black);
+      Geo.sphere(body, side * 0.039 * L, 0.074 * L, 0.463 * L, L * 0.0035, 5, new THREE.Color(1, 1, 1));
+      patch(body, V(side * 0.058, 0.074, 0.405), L * 0.008, L * 0.014, L * 0.012, fur);
+      patch(body, V(side * 0.061, 0.074, 0.405), L * 0.004, L * 0.009, L * 0.007, dark);
       for (let k = 0; k < 3; k++) {
-        const root = V(side * 0.016, 0.018 - k * 0.006, 0.492);
-        Geo.fin(body, root, root.clone().add(V(0, 0.002, 0)), V(side * 0.1, 0.03 - k * 0.02, 0.47), pale);
+        const root = V(side * 0.03, 0.032 - k * 0.005, 0.485);
+        Geo.fin(body, root, root.clone().add(V(0, 0.002, -0.004)), V(side * 0.11, 0.046 - k * 0.018, 0.455), pale);
       }
-      // Short legs ending in dark paws.
-      for (const [z, out] of [[0.24, 0.06], [-0.04, 0.062]]) {
-        const top = V(side * out, -0.01, z), paw = V(side * (out + 0.02), -0.085, z + 0.02);
-        Geo.loft(body, [top, paw], [L * 0.022, L * 0.016], [L * 0.022, L * 0.016], [fur, fur], 7, 2, pale, 0);
-        patch(body, paw, L * 0.02, L * 0.008, L * 0.026, dark);
+
+      // Legs: short and bent - shoulder down to an elbow, then forward to a
+      // broad webbed paw flat on the ground. The back feet are bigger.
+      for (const [z, out, big] of [[0.27, 0.062, 1], [-0.06, 0.066, 1.45]]) {
+        const top = V(side * out, 0.0, z), knee = V(side * (out + 0.012), -0.05, z - 0.03),
+          ankle = V(side * (out + 0.016), -0.082, z + 0.005);
+        Geo.loft(body, [top, knee, ankle], [L * 0.036, L * 0.028, L * 0.022], [L * 0.04, L * 0.028, L * 0.02],
+          [fur, fur, fur], 8, 2, pale, 0);
+        const heel = V(side * (out + 0.016), -0.086, z);
+        const toes = [-1, -0.33, 0.33, 1].map((k) => V(side * (out + 0.016 + k * 0.02 * big), -0.088, z + 0.045 * big));
+        for (let k = 0; k < 3; k++) Geo.fin(body, heel, toes[k], toes[k + 1], dark);
+        for (const toe of toes) Geo.sphere(body, toe.x, toe.y + 0.002 * L, toe.z, L * 0.006, 5, dark);
       }
     }
-    Geo.sphere(body, 0, 0.026 * L, 0.505 * L, L * 0.01, 6, dark);
 
-    const tailPivot = V(0, 0.006, -0.1);
+    // The tail: thick at the root and tapering all the way, a little flat -
+    // the rudder it steers with in the water.
+    const tailPivot = V(0, 0.014, -0.15);
     {
       const ts = [], tw = [], th = [], tc = [];
-      for (let i = 0; i <= 8; i++) {
-        const t = i / 8;
-        ts.push(V(0, 0.006 - 0.02 * t, SL.lerp(-0.1, -0.5, t)));
-        tw.push(SL.lerp(0.042, 0.006, t) * L); th.push(SL.lerp(0.036, 0.006, t) * L); tc.push(fur);
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        ts.push(V(0, 0.014 - 0.03 * t + 0.012 * t * t, SL.lerp(-0.15, -0.48, t)));
+        tw.push(SL.lerp(0.056, 0.012, Math.pow(t, 0.9)) * L);
+        th.push(SL.lerp(0.044, 0.01, Math.pow(t, 0.9)) * L);
+        tc.push(fur);
       }
-      Geo.loft(tailMesh, ts, tw, th, tc, 10, 2, pale, 0.3);
+      Geo.loft(tailMesh, ts, tw, th, tc, 10, 2.2, pale, 0.3);
     }
     return finish(body, tailMesh, tailPivot, null, null, L, L * 0.08);
   }

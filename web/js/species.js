@@ -2980,6 +2980,89 @@
       shape: { length: 9, height: 0.42, width: 0.40, bellyPosition: 0.5, noseSharpness: 0.02, crossSection: 2,
                tailHeight: 0.12, tailSweep: 0.1, tailFork: 0, dorsalFin: 0.04, sideFin: 0.08, eyeSize: 0.03 }
     }),
+    // --- More of Frostmere's fish ---------------------------------------------------
+    fish('rimebutterfly', 'Rime Butterflyfish', 'coral', 'disc', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: 'A flat round reef fish, white as frost with pale blue bands, picking at the ice crust on the Rime Reef in pairs.',
+      backColor: C(0.94, 0.97, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.56, 0.80, 0.98),
+      stripeColor: C(0.40, 0.66, 0.94), eyeColor: C(0.04, 0.06, 0.10),
+      schoolSize: 2, groups: 4, altitude: 2, cruiseSpeed: 1.1, wagRate: 4,
+      shape: { length: 0.22, height: 0.62, width: 0.1, noseSharpness: 0.6, tailFork: 0.1, stripes: 4, boldStripes: true,
+               stripeCut: 0.8, spineSegments: 30, dorsalFin: 0.2, ventralFin: 0.14, sideFin: 0.1, eyeSize: 0.06 }
+    }),
+    fish('snowclown', 'Snow Clownfish', 'coldreef', 'disc', {
+      alsoIn: ['coral', 'shallows'], planets: [4],
+      note: 'Frostmere\'s clownfish: pale ice blue with three white bands edged in navy, darting in and out of the frost anemones.',
+      backColor: C(0.46, 0.72, 0.96), bellyColor: C(0.62, 0.84, 1.0), finColor: C(0.40, 0.66, 0.92),
+      stripeColor: C(0.98, 0.99, 1.0), stripeEdge: true, eyeColor: C(0.03, 0.04, 0.08),
+      schoolSize: 4, groups: 4, altitude: 2, cruiseSpeed: 1.4,
+      shape: { length: 0.16, height: 0.42, width: 0.14, noseSharpness: 0.3, tailFork: 0.1, stripes: 3, boldStripes: true,
+               stripeCut: 0.86, spineSegments: 34, dorsalFin: 0.16, sideFin: 0.12, eyeSize: 0.07 }
+    }),
+    fish('frostlion', 'Frost Lionfish', 'coral', 'torpedo', {
+      alsoIn: ['tentacles'], planets: [4],
+      note: 'A lionfish in white and icy blue, its long spined fins spread like frost on a window. Slow, proud and not to be touched.',
+      backColor: C(0.96, 0.98, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.50, 0.76, 1.0),
+      stripeColor: C(0.36, 0.60, 0.92),
+      maxHealth: 30, cruiseSpeed: 0.6, schoolSize: 1, groups: 2.5, altitude: 2, wagRate: 3,
+      shape: { length: 0.4, height: 0.3, width: 0.12, stripes: 6, boldStripes: true, dorsalFin: 0.55, ventralFin: 0.35,
+               sideFin: 0.5, backSpikes: 10, spineSegments: 32, eyeSize: 0.05 }
+    }),
+    fish('steamgoby', 'Steam Goby', 'vents', 'torpedo', {
+      alsoIn: ['trench'], planets: [4], glow: 0.3,
+      note: 'A little grey goby that lives in the warm water round the Steam Vents, the only place on Frostmere that is never cold. ' +
+            'Its back is freckled warm orange.',
+      backColor: C(0.42, 0.44, 0.46), bellyColor: C(0.78, 0.76, 0.72), finColor: C(0.96, 0.58, 0.24),
+      spotColor: C(1.0, 0.60, 0.22), eyeColor: C(0.06, 0.05, 0.04),
+      schoolSize: 4, groups: 4, altitude: 1, cruiseSpeed: 0.9, wagRate: 6,
+      shape: { length: 0.14, height: 0.2, width: 0.12, noseSharpness: 0.2, tailFork: 0, spots: 10, spotSize: 0.05, eyeSize: 0.1 }
+    }),
+    fish('berggrouper', 'Iceberg Grouper', 'boulders', 'torpedo', {
+      alsoIn: ['kings', 'abyss'], planets: [4],
+      note: 'A heavy slate-blue grouper mottled with white, as big as a diver, that hangs by the iceberg slopes waiting for ' +
+            'something to swim past its huge mouth.',
+      backColor: C(0.30, 0.40, 0.50), bellyColor: C(0.76, 0.82, 0.86), finColor: C(0.26, 0.34, 0.44),
+      spotColor: C(0.88, 0.92, 0.96), eyeColor: C(0.05, 0.06, 0.08),
+      maxHealth: 120, cruiseSpeed: 0.8, sprintSpeed: 3.5, turnRate: 1.0, schoolSize: 1, groups: 2, altitude: 3, wagRate: 1.8,
+      shape: { length: 1.6, height: 0.3, width: 0.2, bellyPosition: 0.42, noseSharpness: 0.2, tailFork: 0, tailHeight: 0.18,
+               dorsalFin: 0.12, sideFin: 0.14, spots: 26, spotSize: 0.03, eyeSize: 0.03, jawLength: 0.12, mouthLine: 0.02,
+               spineSegments: 22 }
+    }),
+    fish('glaciersturgeon', 'Glacier Sturgeon', 'kings', 'arrow', {
+      alsoIn: ['abyss', 'trench'], planets: [4],
+      note: 'An ancient grey sturgeon with a row of bony plates down its back, cruising the floor of the Glacier Basin as it ' +
+            'has since before the ice.',
+      backColor: C(0.40, 0.44, 0.48), bellyColor: C(0.84, 0.84, 0.82), finColor: C(0.34, 0.38, 0.42),
+      maxHealth: 90, cruiseSpeed: 1.0, sprintSpeed: 3.6, schoolSize: 1, groups: 2, altitude: 1.5, wagRate: 2,
+      shape: { length: 2.2, height: 0.1, width: 0.09, noseSharpness: 0.95, bellyPosition: 0.45, tailFork: 0.5,
+               tailHeight: 0.16, dorsalFin: 0.05, sideFin: 0.1, backSpikes: 14, eyeSize: 0.014, spineSegments: 26 }
+    }),
+    fish('ghostpike', 'Ghost Pike', 'farkelp', 'arrow', {
+      alsoIn: ['kelp'], planets: [4], translucent: true,
+      note: 'A long see-through pike that hangs dead still among the pale kelp and strikes faster than you can follow.',
+      backColor: C(0.82, 0.90, 0.94), bellyColor: C(0.94, 0.98, 1.0), finColor: C(0.70, 0.84, 0.92),
+      maxHealth: 40, cruiseSpeed: 1.2, sprintSpeed: 9, turnRate: 2.4, schoolSize: 1, groups: 2.5, altitude: 4, wagRate: 3,
+      shape: { length: 1.1, height: 0.1, width: 0.07, noseSharpness: 0.9, bellyPosition: 0.45, tailFork: 0.4,
+               jawLength: 0.14, dorsalFin: 0.08, eyeSize: 0.025, spineSegments: 24 }
+    }),
+    fish('snowflakefish', 'Snowflake Fish', 'meadow', 'disc', {
+      alsoIn: ['shallows', 'plateau'], planets: [4],
+      note: 'A tiny navy-blue fish speckled all over with white, so a school of them drifting past looks like falling snow.',
+      backColor: C(0.10, 0.18, 0.40), bellyColor: C(0.24, 0.34, 0.58), finColor: C(0.20, 0.30, 0.56),
+      spotColor: C(1.0, 1.0, 1.0), eyeColor: C(0.9, 0.95, 1.0),
+      schoolSize: 10, groups: 2, altitude: 2.5, cruiseSpeed: 1.3, wagRate: 7,
+      shape: { length: 0.1, height: 0.46, width: 0.08, tailFork: 0.3, spots: 14, spotSize: 0.06, eyeSize: 0.09 }
+    }),
+    fish('prismshard', 'Prism Shard', 'crystal', 'boxy', {
+      alsoIn: ['coldreef'], planets: [4], glow: 0.6, translucent: true,
+      note: 'A small faceted fish like a splinter of blue ice, glowing faintly. Schools of them glitter through the Ice Caverns.',
+      backColor: C(0.60, 0.86, 1.0), bellyColor: C(0.86, 0.96, 1.0), finColor: C(0.50, 0.80, 1.0),
+      eyeColor: C(0.10, 0.24, 0.40),
+      schoolSize: 6, groups: 3, altitude: 3, cruiseSpeed: 1.2, wagRate: 4,
+      shape: { length: 0.16, height: 0.3, width: 0.2, noseSharpness: 0.7, crossSection: 6, tailHeight: 0.2, tailFork: 0.3,
+               dorsalFin: 0.1, sideFin: 0.08, eyeSize: 0.06, radialSegments: 7 }
+    }),
+
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
