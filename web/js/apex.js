@@ -223,6 +223,7 @@
   const WHALE_LABELS = {
     drift: 'drifting',
     hunt: 'hunting stalkers',
+    raid: 'heading for the kelp forest',
     swallow: 'feeding',
     clash: 'fighting the king',
     withdraw: 'withdrawing'
@@ -241,6 +242,11 @@
       this.clashTarget = null;
       this.prey = null;
       this.driftTarget = new THREE.Vector3(x, y, z);
+      // Every so often it leaves its own water for the kelp forest, where the
+      // stalkers are thickest, hunts there a while and then swims home.
+      this.raidTimer = SL.randRange(60, 140);
+      this.raidPoint = new THREE.Vector3();
+      this.raiding = 0;
     }
 
     get stateLabel() { return WHALE_LABELS[this.state] || ''; }
@@ -284,6 +290,41 @@
       }
     }
 
+    /**
+     * A height to swim at over (x, z). The kelp forest is shallow - barely
+     * deeper than the whale is long - so it hugs the middle of the water there
+     * instead of breaching or scraping the bottom.
+     */
+    swimHeight(x, z, above) {
+      const floor = SL.Biomes.floorHeightAt(x, z);
+      const top = SL.WATER_LEVEL - 4;
+      return Math.max(Math.min(floor + above, top), Math.min(floor + 4, (floor + top) / 2));
+    }
+
+    /** Off to the kelp forest, where the stalkers are. */
+    startRaid() {
+      this.raidTimer = SL.randRange(120, 240);
+      const kelp = SL.Biomes.byId.kelp;
+      if (!kelp || !SL.Biomes.randomPointIn) return false;
+
+      // Aim for a stalker already out in the forest if there is one; any
+      // point in it otherwise.
+      let target = null;
+      for (const s of this.game.stalkers) {
+        if (s.dead || s.underground) continue;
+        if (SL.Biomes.biomeAt(s.position.x, s.position.z) === kelp) { target = s.position; break; }
+      }
+      const point = target || SL.Biomes.randomPointIn(kelp);
+      if (!point) return false;
+
+      this.raidPoint.set(point.x, this.swimHeight(point.x, point.z, 8), point.z);
+      this.enterState('raid');
+      if (this.game.distanceToPlayer(this.raidPoint) < 90 || this.game.distanceToPlayer(this.position) < 90) {
+        this.game.hud.toast('The Glasswhale is heading for the kelp forest to hunt');
+      }
+      return true;
+    }
+
     onDeath() {
       SL.Pickup.burst(this.game, 'titanium', this.position, 10);
       SL.Pickup.burst(this.game, 'quartz', this.position, 6);
@@ -295,14 +336,14 @@
       let closestDistance = this.species.senseRadius;
 
       for (const stalker of this.game.stalkers) {
-        if (stalker.dead) continue;
+        if (stalker.dead || stalker.underground) continue;
         const distance = stalker.position.distanceTo(this.position);
         if (distance < closestDistance) { closestDistance = distance; closest = stalker; }
       }
 
       for (const king of this.game.kings) tryClash(this, king, this.game);
 
-      if (closest && this.state === 'drift') {
+      if (closest && (this.state === 'drift' || this.state === 'raid')) {
         this.prey = closest;
         this.enterState('hunt');
       }
@@ -317,7 +358,14 @@
       this.senseTimer -= dt;
       if (this.senseTimer <= 0) {
         this.senseTimer = 0.8;
-        if (this.state === 'drift' || this.state === 'hunt') this.sense();
+        if (this.state === 'drift' || this.state === 'hunt' || this.state === 'raid') this.sense();
+      }
+
+      // Time spent hunting the forest runs down; when it is gone it goes home.
+      if (this.raiding > 0) this.raiding = Math.max(0, this.raiding - dt);
+      if (this.state === 'drift' && this.raiding <= 0) {
+        this.raidTimer -= dt;
+        if (this.raidTimer <= 0) this.startRaid();
       }
 
       switch (this.state) {
@@ -356,7 +404,24 @@
 
           // Lead the target - it is slow, so it aims well ahead.
           _look.copy(prey.velocity).multiplyScalar(Math.min(distance / S.sprintSpeed, 3)).add(prey.position);
+          // Never up into the surface after one - it stays a few metres under.
+          _look.y = Math.min(_look.y, SL.WATER_LEVEL - 3.5);
           return _tmp.subVectors(_look, this.position).normalize().multiplyScalar(S.sprintSpeed);
+        }
+
+        case 'raid': {
+          this.jawOpen = SL.damp(this.jawOpen, 0.1, 1, dt);
+          const p = this.raidPoint;
+          const here = SL.Biomes.biomeAt(this.position.x, this.position.z);
+          if (p.distanceToSquared(this.position) < 400 || here === SL.Biomes.byId.kelp || this.stateTimer > 400) {
+            // Arrived. Stay and hunt the forest for a while, around where it came in.
+            this.raiding = SL.randRange(60, 100);
+            p.set(this.position.x, this.swimHeight(this.position.x, this.position.z, 8), this.position.z);
+            this.driftTarget.copy(p);
+            this.enterState('drift');
+            return _tmp.set(0, 0, 0);
+          }
+          return _tmp.subVectors(p, this.position).normalize().multiplyScalar(S.sprintSpeed * 0.85);
         }
 
         case 'swallow': {
@@ -372,10 +437,12 @@
           if (this.driftTarget.distanceToSquared(this.position) < 100 || this.stateTimer > 30) {
             this.stateTimer = 0;
             const angle = Math.random() * Math.PI * 2;
-            const radius = SL.randRange(20, this.territoryRadius);
-            const x = this.territory.x + Math.cos(angle) * radius;
-            const z = this.territory.z + Math.sin(angle) * radius;
-            this.driftTarget.set(x, SL.Biomes.floorHeightAt(x, z) + SL.randRange(12, 30), z);
+            // In the forest it circles the raid point; otherwise its own water.
+            const home = this.raiding > 0 ? this.raidPoint : this.territory;
+            const radius = SL.randRange(20, this.raiding > 0 ? 45 : this.territoryRadius);
+            const x = home.x + Math.cos(angle) * radius;
+            const z = home.z + Math.sin(angle) * radius;
+            this.driftTarget.set(x, this.swimHeight(x, z, SL.randRange(12, 30)), z);
           }
 
           return _tmp.subVectors(this.driftTarget, this.position).normalize().multiplyScalar(S.cruiseSpeed);

@@ -714,6 +714,9 @@
       } else if (best instanceof SL.Vine) {
         const cut = best.bite(this.knifeDamage);
         this.game.hud.showHitMarker(cut ? 'Vine cut' : 'Vine', cut);
+      } else if (best.stalkerNest) {
+        const broken = best.bite(this.knifeDamage);
+        this.game.hud.showHitMarker(broken ? 'Nest broken' : 'Rustjaw nest', broken);
       } else if (best instanceof SL.Nest) {
         const wrecked = best.eggsLeft <= 1;
         best.bite();

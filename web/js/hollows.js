@@ -509,6 +509,19 @@
         this.elite = add(S.eliterustjaw, N.chambers[0]);
         this.elite.elite = true;
       }
+      // Their nests: the reason rustjaws never die out, however many are killed.
+      this.nests = [];
+      if (SL.StalkerNest && S.stalker && !(SL.Planet && SL.Planet.absent(S.stalker))) {
+        game.stalkerTarget = game.stalkers.filter((st) => st.species === S.stalker).length;
+        for (const i of [0, 1, 2]) {
+          const c = N.chambers[i];
+          if (!c) continue;
+          const at = this.spot(c, new THREE.Vector3());
+          const nest = new SL.StalkerNest(game, S.stalker, at.x, N.y0, at.z, c);
+          game.nests.push(nest);
+          this.nests.push(nest);
+        }
+      }
       if (S.spiderfish && SL.SpiderFish) {
         for (let i = 0; i < 7; i++) {
           const c = N.chambers[i % N.chambers.length];
@@ -556,6 +569,178 @@
   };
 
   SL.Hollows = Hollows;
+
+  // ---------------------------------------------------------------------------
+  // Rustjaw nests
+  // ---------------------------------------------------------------------------
+
+  /**
+   * A heap of scrap with a clutch of rusty eggs in it, on a cave floor.
+   *
+   * It is what keeps the rustjaws from ever dying out. While there are plenty
+   * of them it sits quiet; the fewer are left, the faster it hatches, and a
+   * new one goes back out to the kelp to make up the numbers.
+   *
+   * It is built out of the same scrap they chew, and it is very hard to break:
+   * a lot of knife work, it slowly mends itself, and every blow wakes the
+   * cave - the rustjaws nearby come for you and the Elite is called.
+   */
+  const NEST_HEALTH = 700;      // about 25 knife strikes, if nothing stops you
+  const NEST_MEND = 4;          // health back per second, once left alone
+  const NEST_FAST = 18;         // seconds between hatchings, nearly none left
+  const NEST_SLOW = 150;        // seconds, merely thinned out
+  const NEST_HEALTHY = 0.9;
+
+  class StalkerNest {
+    constructor(game, species, x, y, z, chamber) {
+      this.game = game;
+      this.species = species;
+      this.stalkerNest = true;
+      this.chamber = chamber;
+      this.dead = false;
+      this.health = NEST_HEALTH;
+      this.maxHealth = NEST_HEALTH;
+      this.hitAt = -99;
+      this.hatchTimer = SL.randRange(15, 60);
+      this.eggsLeft = 99;
+
+      this.object = new THREE.Group();
+      this.object.position.set(x, y, z);
+      this.object.rotation.y = Math.random() * Math.PI * 2;
+
+      const mesh = new SL.MeshData();
+      const rust = [new THREE.Color(0.42, 0.26, 0.15), new THREE.Color(0.50, 0.33, 0.19),
+        new THREE.Color(0.30, 0.30, 0.30), new THREE.Color(0.56, 0.34, 0.14)];
+      const R = 1.9;
+      // A ring of scrap plates, stood on edge and leaning in.
+      for (let i = 0; i < 22; i++) {
+        const a = (i / 22) * Math.PI * 2;
+        const piece = new SL.MeshData();
+        SL.Geo.box(piece, 0, 0, 0, 0.75 + (i % 3) * 0.2, 0.6 + (i % 4) * 0.14, 0.08, rust[i % 4]);
+        const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.35 - (i % 3) * 0.1, -a + Math.PI / 2, (i % 2 - 0.5) * 0.3))
+          .setPosition(Math.cos(a) * R, 0.3, Math.sin(a) * R);
+        mesh.append(piece, m);
+      }
+      // A floor of flattened scrap.
+      for (let i = 0; i < 14; i++) {
+        const piece = new SL.MeshData();
+        SL.Geo.box(piece, 0, 0, 0, 0.6 + (i % 3) * 0.2, 0.05, 0.4 + (i % 2) * 0.2, rust[(i + 1) % 4]);
+        const a = i * 2.39, r = (i % 5) * 0.32;
+        const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, a, (i % 2 - 0.5) * 0.2))
+          .setPosition(Math.cos(a) * r, 0.04, Math.sin(a) * r);
+        mesh.append(piece, m);
+      }
+      // The clutch: big leathery eggs in the stalker's own colours.
+      const shell = species.backColor.clone().lerp(species.bellyColor, 0.4);
+      const spot = species.finColor.clone().multiplyScalar(0.7);
+      for (let i = 0; i < 7; i++) {
+        const a = i * 0.9 + 0.3, r = i === 0 ? 0 : 0.75;
+        SL.Geo.sphere(mesh, Math.cos(a) * r, 0.38, Math.sin(a) * r, 0.34, 8, i % 3 ? shell : spot);
+      }
+      mesh.computeNormals();
+      this.mesh = new THREE.Mesh(mesh.toGeometry(), game.materials.surface);
+      this.object.add(this.mesh);
+      game.addToWorld(this.object);
+    }
+
+    get position() { return this.object.position; }
+
+    get count() {
+      let n = 0;
+      for (const s of this.game.stalkers) if (!s.dead && s.species === this.species) n++;
+      return n;
+    }
+
+    /** Knifed. It takes a great deal of it, and the cave answers. */
+    bite(damage) {
+      if (this.dead) return false;
+      const game = this.game;
+      this.health -= damage || 28;
+      this.hitAt = game.time;
+      game.audio.metalBite(game.distanceToPlayer(this.position));
+
+      // Every rustjaw nearby turns on whoever is at its eggs, and the Elite is called.
+      for (const s of game.stalkers) {
+        if (s.dead || s.underground) continue;
+        if (s.position.distanceToSquared(this.position) < 50 * 50 && typeof s.provoke === 'function') s.provoke(game.player);
+      }
+      if (SL.Hollows.elite && !SL.Hollows.elite.dead) {
+        if (!SL.Hollows.alarm) game.hud.toast('The stalkers are calling their Elite!');
+        SL.Hollows.alarm = true;
+      }
+
+      if (this.health <= 0) {
+        this.dead = true;
+        if (this.object.parent) this.object.parent.remove(this.object);
+        const i = game.nests.indexOf(this);
+        if (i >= 0) game.nests.splice(i, 1);
+        SL.Pickup.burst(game, 'titanium', this.position, 4);
+        game.hud.toast('You broke a ' + this.species.name + ' nest');
+        return true;
+      }
+      if (game.time - (this.toldAt || -99) > 4) {
+        this.toldAt = game.time;
+        game.hud.toast('The nest is packed with scrap - it will take a lot of cutting');
+      }
+      this.mesh.scale.setScalar(0.85 + 0.15 * (this.health / this.maxHealth));
+      return false;
+    }
+
+    /** A young rustjaw, out of the eggs. Into the cave if it is short, out to the kelp if not. */
+    hatch() {
+      const game = this.game, S = this.species, p = this.position;
+      const H = SL.Hollows;
+      const caveShort = H.dwellers.filter((d) => !d.dead && d.species === S).length < 6;
+      let s;
+      if (caveShort) {
+        s = new SL.Stalker(game, S, p.x, p.y + 2, p.z);
+        s.territory.set(N.cx, N.y0 + 2, N.cz);
+        s.caveDweller = true;
+        s.newPatrolTarget = function () { Hollows.roamPoint(this.patrolTarget); };
+        s.newPatrolTarget();
+        H.dwellers.push(s);
+      } else {
+        // Out through the mouth, and off to make a home in the kelp.
+        const m = N.mouth;
+        const out = 9;
+        const x = m.x + Math.cos(m.angle) * out, z = m.z + Math.sin(m.angle) * out;
+        const y = Math.min(SL.Biomes.floorHeightAt(x, z) + 4, SL.WATER_LEVEL - 2);
+        s = new SL.Stalker(game, S, x, y, z);
+        const home = SL.Biomes.byId[S.biome] && SL.Biomes.randomPointIn(SL.Biomes.byId[S.biome]);
+        if (home) s.territory.set(home.x, SL.Biomes.floorHeightAt(home.x, home.z) + 5, home.z);
+        else s.territory.set(x, y, z);
+        if (SL.Burrows) {
+          const w = SL.Burrows.warrenFor(game, s.territory);
+          if (w) { s.burrow = w; s.outFor = SL.randRange(60, 120); }
+        }
+      }
+      game.stalkers.push(s);
+      if (game.distanceToPlayer(p) < 30) game.hud.toast('A ' + S.name + ' hatches from the nest');
+      return s;
+    }
+
+    update(dt) {
+      if (this.dead) return;
+      const game = this.game;
+      // Left alone, the scrap gets packed back in.
+      if (this.health < this.maxHealth && game.time - this.hitAt > 8) {
+        this.health = Math.min(this.maxHealth, this.health + NEST_MEND * dt);
+        this.mesh.scale.setScalar(0.85 + 0.15 * (this.health / this.maxHealth));
+      }
+
+      this.hatchTimer -= dt;
+      if (this.hatchTimer > 0) return;
+      const target = Math.max(game.stalkerTarget || 0, 8);
+      const share = this.count / target;
+      if (share >= NEST_HEALTHY) { this.hatchTimer = 25; return; }
+      // The scarcer they are, the sooner the next one; with three nests in
+      // the caves, a sea hunted bare fills back up in a few minutes.
+      this.hatchTimer = SL.lerp(NEST_FAST, NEST_SLOW, SL.clamp(share / NEST_HEALTHY, 0, 1));
+      this.hatch();
+    }
+  }
+
+  SL.StalkerNest = StalkerNest;
 
   // ---------------------------------------------------------------------------
   // The Spiderfish
