@@ -170,15 +170,15 @@
       shape: { length: 0.2, height: 0.36, width: 0.15, bellyPosition: 0.4, noseSharpness: 0.3,
                tailHeight: 0.6, tailSweep: 0.4, tailFork: 0.5, dorsalFin: 0.16, sideFin: 0.12, eyeSize: 0.07 }
     }),
-    fish('wobbegong', 'Wobbegong', 'kelp', 'ribbon', {
+    fish('wobbegong', 'Wobbegong', 'kelp', 'shark', {
       alsoIn: ['shallows', 'coral'], planets: [3],
       note: 'A carpet shark: flat, blotched like the sea floor, with a fringe of weed ' +
             'round its mouth. It lies on the bottom and waits, and you swim right over it.',
       backColor: C(0.56, 0.46, 0.28), bellyColor: C(0.78, 0.70, 0.52), finColor: C(0.46, 0.38, 0.22),
       eyeColor: C(0.10, 0.08, 0.04),
       maxHealth: 60, schoolSize: 1, groups: 3, altitude: 0.3, cruiseSpeed: 0.5, sprintSpeed: 3, wagRate: 1.5,
-      shape: { length: 1.6, height: 0.07, width: 0.16, noseSharpness: 0.1, crossSection: 3,
-               tailHeight: 0.12, tailFork: 0.1, dorsalFin: 0.05, sideFin: 0.2,
+      shape: { length: 1.6, height: 0.07, width: 0.16, noseSharpness: 0.1, crossSection: 3, carpet: true,
+               tailHeight: 0.12, tailFork: 0.1, dorsalFin: 0.06, sideFin: 0.2,
                spots: 18, spotSize: 0.03, eyeSize: 0.02, spineSegments: 18 }
     }),
     fish('whaleshark', 'Whale Shark', 'plateau', 'shark', {
@@ -771,7 +771,7 @@
                hiddenTeeth: true, toothColors: [[1.0, 0.70, 0.30], [1.0, 0.50, 0.14]],
                legPairs: 2, legScale: 0.3, spineSegments: 22, radialSegments: 12 }
     }),
-    fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'torpedo', {
+    fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'shark', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
       diet: 'carnivore', groups: 0,
       note: 'Twenty metres of shark-shaped animal plated in black slag, glowing orange where the plates crack. It patrols the smoulder plain, circles what it finds, then charges.',
@@ -780,7 +780,7 @@
       maxHealth: 2600, cruiseSpeed: 3.0, sprintSpeed: 10, turnRate: 1.0,
       senseRadius: 60, biteDamage: 48, biteInterval: 4, schoolSize: 1, altitude: 20, wagRate: 1.5,
       shape: { length: 20, height: 0.17, width: 0.12, noseSharpness: 0.6, tailFork: 0.6, dorsalFin: 0.16,
-               sideFin: 0.18, backSpikes: 9, stripes: 6, eyeSize: 0.012, jawLength: 0.16, hiddenTeeth: true,
+               sideFin: 0.18, backSpikes: 9, slagPlates: true, eyeSize: 0.012, jawLength: 0.16, hiddenTeeth: true,
                toothColors: [[1.0, 0.86, 0.40], [1.0, 0.60, 0.20]], spineSegments: 22, radialSegments: 12 }
     }),
     fish('lashwyrm', 'Lashwyrm', 'tentacles', 'squid', {
@@ -2360,7 +2360,7 @@
             "relative's indifference: the island is its island, and it comes " +
             'down the slope at anything that walks up it. It cannot follow ' +
             'you into deep water. That is the whole of your defence.',
-      backColor: C(0.52, 0.34, 0.15), bellyColor: C(0.88, 0.78, 0.54), finColor: C(0.34, 0.22, 0.10),
+      backColor: C(0.28, 0.32, 0.15), bellyColor: C(0.88, 0.82, 0.56), finColor: C(0.18, 0.22, 0.10),
       eyeColor: C(1.0, 0.66, 0.10), glow: 0.25,
       maxHealth: 900, cruiseSpeed: 2.0, sprintSpeed: 7.4, turnRate: 1.8,
       senseRadius: 95, biteDamage: 34, biteInterval: 3.0,
@@ -2369,7 +2369,7 @@
 
       // The same animal as the Walkingcarni, three and a half times the length,
       // and a third pair of legs under the middle to carry it.
-      shape: { length: 6.5, height: 0.22, width: 0.28, bellyPosition: 0.46,
+      shape: { croc: true, length: 6.5, height: 0.22, width: 0.28, bellyPosition: 0.46,
                noseSharpness: 0.32, crossSection: 4.8, tailHeight: 0.07,
                tailSweep: 0.60, tailFork: 0, dorsalFin: 0, ventralFin: 0,
                sideFin: 0, eyeSize: 0.030, eyeRing: true, eyePosition: 0.10,
@@ -2390,11 +2390,12 @@
       maxHealth: 18, cruiseSpeed: 1.1, sprintSpeed: 5.6, turnRate: 3.6,
       senseRadius: 12, schoolSize: 1, altitude: 0.3, wagRate: 2,
       drops: { titanium: [1, 1] },
-      shape: { length: 0.34, height: 0.26, width: 0.46, bellyPosition: 0.50,
-               noseSharpness: 0.18, crossSection: 4.2, tailHeight: 0.06,
+      shape: { length: 0.34, height: 0.17, width: 0.52, bellyPosition: 0.50,
+               noseSharpness: 0.3, crossSection: 4.2, tailHeight: 0.03,
                tailSweep: 0.10, tailFork: 0, dorsalFin: 0, ventralFin: 0,
-               sideFin: 0, eyeSize: 0.085, eyeRing: true, eyePosition: 0.16,
-               backSpikes: 4, antennae: 0.5, legPairs: 4, legScale: 0.42,
+               sideFin: 0, eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               backSpikes: 0, shellSpikes: 6, antennae: 0.3, claws: 0.55, legPairs: 4, legScale: 0.72,
+               legStyle: 'jointed', legStance: 0.22,
                spineSegments: 12, radialSegments: 10 }
     }),
     fish('crober', 'Crober', 'shallows', 'boxy', {
@@ -2410,11 +2411,12 @@
       maxHealth: 18, cruiseSpeed: 1.1, sprintSpeed: 5.6, turnRate: 3.6,
       senseRadius: 12, schoolSize: 1, altitude: 0.3, wagRate: 2,
       drops: { titanium: [1, 1] },
-      shape: { length: 0.34, height: 0.26, width: 0.46, bellyPosition: 0.50,
-               noseSharpness: 0.18, crossSection: 4.2, tailHeight: 0.06,
+      shape: { length: 0.34, height: 0.17, width: 0.52, bellyPosition: 0.50,
+               noseSharpness: 0.3, crossSection: 4.2, tailHeight: 0.03,
                tailSweep: 0.10, tailFork: 0, dorsalFin: 0, ventralFin: 0,
-               sideFin: 0, eyeSize: 0.085, eyeRing: true, eyePosition: 0.16,
-               backSpikes: 4, antennae: 0.5, legPairs: 4, legScale: 0.42,
+               sideFin: 0, eyeSize: 0.075, eyeRing: true, eyePosition: 0.16,
+               backSpikes: 0, shellSpikes: 6, antennae: 0.3, claws: 0.55, legPairs: 4, legScale: 0.72,
+               legStyle: 'jointed', legStance: 0.22,
                spineSegments: 12, radialSegments: 10 }
     }),
     fish('starfish', 'Starfishten', 'shallows', 'star', {
@@ -2605,7 +2607,7 @@
             'little appetite - it takes a fish or two a day out of the reef ' +
             'flat and spends the rest of its time doing nothing in particular. ' +
             'It has no interest in divers whatsoever, until one cuts it.',
-      backColor: C(0.46, 0.34, 0.20), bellyColor: C(0.84, 0.76, 0.56), finColor: C(0.32, 0.24, 0.14),
+      backColor: C(0.30, 0.36, 0.17), bellyColor: C(0.86, 0.82, 0.58), finColor: C(0.20, 0.24, 0.12),
       eyeColor: C(0.95, 0.72, 0.12), glow: 0.2,
       maxHealth: 120, cruiseSpeed: 1.6, sprintSpeed: 5.2, turnRate: 2.0,
       senseRadius: 26, biteDamage: 18, biteInterval: 2.6,
@@ -2616,7 +2618,7 @@
                tailSweep: 0.62, tailFork: 0, dorsalFin: 0, ventralFin: 0,
                sideFin: 0, eyeSize: 0.040, eyeRing: true, eyePosition: 0.11,
                mouthLine: 0.014, jawLength: 0.22, backSpikes: 8,
-               legPairs: 2, legScale: 0.30,
+               legPairs: 2, legScale: 0.30, croc: true,
                spineSegments: 16, radialSegments: 10 }
     }),
     fish('kelper', 'Kelper', 'farkelp', 'arrow', {
@@ -3143,6 +3145,78 @@
       schoolSize: 3, groups: 2, altitude: 2, cruiseSpeed: 0.8, wagRate: 6,
       shape: { length: 0.16, height: 0.4, width: 0.34, noseSharpness: 0.05, tailFork: 0.2, tailHeight: 0.2,
                dorsalFin: 0.1, sideFin: 0.1, eyeSize: 0.13 }
+    }),
+
+    // --- Frostmere, batch three ------------------------------------------------
+    fish('woolgrouper', 'Wool Grouper', 'boulders', 'torpedo', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: 'A big, slow grouper wrapped in a thick coat of grey-white wool. The coat soaks up a knife blow, ' +
+            'and it hangs about the iceberg slopes looking like a sheep that fell in.',
+      backColor: C(0.80, 0.80, 0.78), bellyColor: C(0.96, 0.95, 0.92), finColor: C(0.56, 0.58, 0.62),
+      eyeColor: C(0.06, 0.05, 0.05),
+      maxHealth: 70, armor: 0.3, armorNote: 'The wool soaks up most of the blow',
+      schoolSize: 1, groups: 1.5, altitude: 2.5, cruiseSpeed: 0.6, wagRate: 3,
+      shape: { length: 0.9, height: 0.3, width: 0.2, noseSharpness: 0.25, tailFork: 0.05,
+               dorsalFin: 0.08, sideFin: 0.12, eyeSize: 0.03, jawLength: 0.12,
+               fur: 520, furLength: 0.07, furThick: 0.014 }
+    }),
+    fish('icelantern', 'Ice Lantern', 'abyss', 'bulb', {
+      alsoIn: ['trench'], planets: [4], glow: 0.15,
+      note: 'An anglerfish of the cold deep, black as the water, dangling a lure that glows the pale blue of ' +
+            'glacier ice. Small things swim up to look at the light and do not swim away.',
+      backColor: C(0.06, 0.08, 0.14), bellyColor: C(0.16, 0.20, 0.30), finColor: C(0.10, 0.14, 0.24),
+      eyeColor: C(0.60, 0.86, 1.0),
+      diet: 'ambusher', schoolSize: 1, groups: 2, cruiseSpeed: 0.5, lureColor: C(0.56, 0.90, 1.0),
+      shape: { length: 0.6, height: 0.5, width: 0.4, lure: true, jawLength: 0.32, eyeSize: 0.025, noseSharpness: 0.04 }
+    }),
+    fish('frosthorse', 'Frost Seahorse', 'meadow', 'seahorse', {
+      alsoIn: ['kelp'], planets: [4], upright: true,
+      note: 'A white seahorse frosted with pale blue spots, holding on to the icekelp with its tail so the ' +
+            'cold currents do not carry it off.',
+      backColor: C(0.92, 0.95, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.56, 0.78, 1.0),
+      spotColor: C(0.46, 0.70, 0.98),
+      schoolSize: 3, groups: 0.7, cruiseSpeed: 0.4, altitude: 1.5,
+      shape: { length: 0.24, belly: 1.1, snout: 0.16, spots: 10, eyeSize: 0.04 }
+    }),
+    fish('icesprat', 'Ice Sprat', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'meadow'], planets: [4],
+      note: 'Little silver fish in tight, flashing schools. Half the hunters on Frostmere live on them, the ' +
+            'otters and sea lions most of all.',
+      backColor: C(0.52, 0.62, 0.74), bellyColor: C(0.94, 0.96, 1.0), finColor: C(0.70, 0.78, 0.88),
+      eyeColor: C(0.04, 0.04, 0.06),
+      maxHealth: 4, schoolSize: 9, groups: 1.2, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 4.6, wagRate: 9,
+      shape: { length: 0.14, height: 0.18, width: 0.07, noseSharpness: 0.6, tailFork: 0.4,
+               dorsalFin: 0.06, sideFin: 0.06, eyeSize: 0.06 }
+    }),
+    fish('mintang', 'Mint Tang', 'coldreef', 'triangle', {
+      alsoIn: ['coral'], planets: [4],
+      note: 'A flat mint-green fish shaped like a triangle, with a white edge to it, flicking about the cold ' +
+            'reef in little groups.',
+      backColor: C(0.52, 0.94, 0.74), bellyColor: C(0.88, 1.0, 0.94), finColor: C(0.96, 1.0, 1.0),
+      schoolSize: 4, groups: 2, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.3, height: 0.42, width: 0.07, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82,
+               tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
+    }),
+    fish('glaciereel', 'Glacier Eel', 'boulders', 'eel', {
+      alsoIn: ['meadow', 'coldreef'], planets: [4],
+      note: 'A long eel the clear blue of old glacier ice, ringed with white. It winds between the crystals ' +
+            'and bites if you put your hand where it lives.',
+      backColor: C(0.40, 0.70, 0.96), bellyColor: C(0.86, 0.94, 1.0), finColor: C(0.70, 0.86, 1.0),
+      eyeColor: C(0.04, 0.06, 0.12), glow: 0.15,
+      diet: 'carnivore', maxHealth: 40, biteDamage: 6, biteInterval: 2.4,
+      schoolSize: 1, groups: 1.5, altitude: 1.5, cruiseSpeed: 1.0, wagRate: 3,
+      shape: { length: 1.4, height: 0.08, width: 0.06, dorsalFin: 0.06, stripes: 10, boldStripes: true,
+               bodySegments: 6, bodySwing: 0.3, spineSegments: 30, eyeSize: 0.02 }
+    }),
+    fish('snowowl', 'Snow Owlfish', 'trench', 'bulb', {
+      alsoIn: ['abyss', 'boulders'], planets: [4],
+      note: 'A round white fish with a flat face and two great forward-looking eyes, like an owl. It hangs ' +
+            'still in the dark and turns its whole body to watch you go past.',
+      backColor: C(0.90, 0.90, 0.88), bellyColor: C(1.0, 1.0, 0.98), finColor: C(0.70, 0.70, 0.72),
+      eyeColor: C(0.95, 0.72, 0.10),
+      schoolSize: 1, groups: 2, altitude: 3, cruiseSpeed: 0.6, wagRate: 4,
+      shape: { length: 0.36, height: 0.5, width: 0.42, noseSharpness: 0.02, tailFork: 0.1, tailHeight: 0.2,
+               dorsalFin: 0.08, sideFin: 0.14, eyeSize: 0.09, eyeRing: true, fur: 160, furLength: 0.04, furThick: 0.01 }
     }),
 
     // --- Penguin Isle ------------------------------------------------------------

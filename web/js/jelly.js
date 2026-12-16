@@ -100,9 +100,63 @@
       return { from: L.top, to: L.bottom, wide: L.bell, narrow: L.bell * 0.85 };
     }
 
+    /**
+     * A leviathan's tentacles are long enough that swinging them as one stiff
+     * curtain looks wrong, so it gets its own copy of the tentacle mesh and
+     * each tentacle ripples on its own: a wave running down from the bell,
+     * growing towards the tip, every tentacle a little out of step.
+     */
+    setupRipple() {
+      this.rippleBase = null;
+      const mesh = this.tailMesh;
+      if (!mesh || !mesh.geometry || !mesh.geometry.attributes.position) return;
+      mesh.geometry = mesh.geometry.clone();
+      const pos = mesh.geometry.attributes.position;
+      this.rippleBase = Float32Array.from(pos.array);
+      const n = pos.count;
+      this.ripplePhase = new Float32Array(n);
+      let low = 0;
+      for (let i = 0; i < n; i++) low = Math.min(low, this.rippleBase[i * 3 + 1]);
+      this.rippleLength = Math.max(1, -low);
+      for (let i = 0; i < n; i++) {
+        // Phase from where round the bell the tentacle hangs, so neighbours
+        // move together and the far side moves the other way.
+        const x = this.rippleBase[i * 3], z = this.rippleBase[i * 3 + 2];
+        this.ripplePhase[i] = Math.atan2(z, x) * 3;
+      }
+      this.rippleTimer = 0;
+    }
+
+    ripple(dt) {
+      this.rippleTimer += dt;
+      // Every other frame is plenty for something this slow.
+      if (this.rippleTimer < 1 / 30) return;
+      this.rippleTimer = 0;
+      if (this.position.distanceToSquared(this.game.player.position) > 260 * 260) return;
+      const base = this.rippleBase, phase = this.ripplePhase;
+      const pos = this.tailMesh.geometry.attributes.position;
+      const a = pos.array, len = this.rippleLength;
+      const time = this.sway, amp = this.layout.bell * (0.55 + this.squeeze * 0.4);
+      for (let i = 0, n = pos.count; i < n; i++) {
+        const j = i * 3, y = base[j + 1];
+        const t = SL.clamp(-y / len, 0, 1);
+        const reach = t * t * amp;
+        const p = phase[i] + t * 5 - time * 1.4;
+        a[j] = base[j] + Math.sin(p) * reach;
+        a[j + 2] = base[j + 2] + Math.cos(p * 0.8 + 1.3) * reach;
+        // Lift the tips a little on each squeeze, as the pulse pulls them in.
+        a[j + 1] = y + this.squeeze * t * len * 0.04;
+      }
+      pos.needsUpdate = true;
+    }
+
     /** The bell pulses; the tentacles trail and sway after it. */
     animate(dt) {
       this.sway += dt;
+      if (this.species.leviathan) {
+        if (this.rippleBase === undefined) this.setupRipple();
+        if (this.rippleBase) this.ripple(dt);
+      }
       const s = this.squeeze;
       this.bodyMesh.scale.set(1 - s * 0.14, 1 + s * 0.1, 1 - s * 0.14);
       this.tailMesh.scale.set(1 - s * 0.1, 1 - s * 0.06, 1 - s * 0.1);

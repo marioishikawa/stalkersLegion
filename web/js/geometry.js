@@ -10,6 +10,9 @@
 
   const _v = new THREE.Vector3();
   const _n = new THREE.Vector3();
+  const _furSide = new THREE.Vector3(), _furA = new THREE.Vector3(), _furB = new THREE.Vector3();
+  const _furC = new THREE.Vector3(), _furD = new THREE.Vector3(), _furE = new THREE.Vector3();
+  const _furU = new THREE.Vector3(), _furWhite = new THREE.Color(1, 1, 1);
 
   class MeshData {
     constructor() {
@@ -156,6 +159,67 @@
         const b = mesh.vertex(x1, cy, z1, Math.cos(t1), 0.35, Math.sin(t1), baseColor);
         const c = mesh.vertex(cx, cy + height, cz, 0, 1, 0, tipColor);
         mesh.tri(a, b, c);
+      }
+    },
+
+    /**
+     * A tuft of fur: a few soft strands from one root, each bending over as
+     * it grows so it lies back along the body instead of standing out like a
+     * quill. Dark at the root and light at the tip, the way a coat shades
+     * when the undercoat is in its own shadow. Every vertex takes the skin's
+     * outward normal, so the coat is lit as one surface rather than glittering
+     * strand by strand.
+     *
+     * out  - unit vector straight out of the skin at the root
+     * back - unit vector the fur lies along (towards the tail)
+     */
+    furTuft(mesh, root, out, back, len, thick, rootColor, tipColor, seed, strands) {
+      const n = strands || 3;
+      const side = _furSide.crossVectors(out, back);
+      if (side.lengthSq() < 1e-8) side.set(1, 0, 0);
+      side.normalize();
+      const shade = rootColor.clone().multiplyScalar(0.84);
+      const mid = rootColor.clone().lerp(tipColor, 0.55);
+      const tip = tipColor.clone().lerp(_furWhite, 0.12);
+      for (let k = 0; k < n; k++) {
+        const h = Math.sin((seed + 1) * 12.9898 + k * 78.233) * 43758.5453;
+        const r1 = h - Math.floor(h), r2 = (h * 7.13) - Math.floor(h * 7.13);
+        const fan = (k - (n - 1) / 2) * 0.55 + (r1 - 0.5) * 0.3;
+        const l = len * (0.75 + r2 * 0.5);
+        // Root, a little apart from its neighbours.
+        _furA.copy(root).addScaledVector(side, fan * thick * 1.6);
+        // First half: up and out of the skin, already leaning back.
+        _furD.copy(out).multiplyScalar(0.8).addScaledVector(back, 0.6).addScaledVector(side, fan * 0.35).normalize();
+        _furB.copy(_furA).addScaledVector(_furD, l * 0.5);
+        // Second half: over and down, lying along the body.
+        _furD.copy(out).multiplyScalar(0.22).addScaledVector(back, 1).addScaledVector(side, fan * 0.5).normalize();
+        _furC.copy(_furB).addScaledVector(_furD, l * 0.55);
+        this._strand(mesh, _furA, _furB, _furC, thick, out, shade, mid, tip);
+      }
+    },
+
+    /** One three-sided strand, root to bend to tip, tapering to a point. */
+    _strand(mesh, a, b, c, thick, normal, ca, cb, cc) {
+      _furD.subVectors(b, a).normalize();
+      _furU.set(0, 1, 0);
+      if (Math.abs(_furD.y) > 0.9) _furU.set(1, 0, 0);
+      _furE.crossVectors(_furD, _furU).normalize();
+      _furU.crossVectors(_furE, _furD).normalize();
+      const base = mesh.count;
+      for (let ring = 0; ring < 2; ring++) {
+        const p = ring === 0 ? a : b, r = ring === 0 ? thick : thick * 0.55, col = ring === 0 ? ca : cb;
+        for (let i = 0; i < 3; i++) {
+          const t = (i / 3) * Math.PI * 2;
+          const cx = Math.cos(t) * r, cy = Math.sin(t) * r;
+          mesh.vertex(p.x + _furE.x * cx + _furU.x * cy, p.y + _furE.y * cx + _furU.y * cy,
+            p.z + _furE.z * cx + _furU.z * cy, normal.x, normal.y, normal.z, col);
+        }
+      }
+      const apex = mesh.vertex(c.x, c.y, c.z, normal.x, normal.y, normal.z, cc);
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3;
+        mesh.quad(base + i, base + 3 + i, base + 3 + j, base + j);
+        mesh.tri(base + 3 + j, base + 3 + i, apex);
       }
     },
 

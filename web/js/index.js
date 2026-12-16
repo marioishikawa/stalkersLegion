@@ -877,6 +877,8 @@
                 ? Math.round(species.shape.length * 100) + ' cm'
                 : species.shape.length.toFixed(1) + ' m'),
               DIET_LABEL[species.diet] || 'Grazer',
+              Math.round(species.maxHealth || 0) + ' health'
+                + (species.armor ? ' (' + Math.round(species.armor * 100) + '% armour)' : ''),
               biome ? biome.name : '',
               species.biteDamage > 0
                 ? species.biteDamage + (species.stings ? ' dmg sting' : species.pinches ? ' dmg pinch' : ' dmg bite')

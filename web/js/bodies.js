@@ -11,6 +11,7 @@
   'use strict';
 
   const { MeshData, Geo } = SL;
+  const _furOut = new THREE.Vector3(), _furBack = new THREE.Vector3();
 
   /** Smooth bump peaking at `peak`, falling to zero at both ends. */
   function bump(t, peak, sharpness) {
@@ -638,11 +639,21 @@
       [0.28, 0.070, 0.050, 0.008], [0.20, 0.096, 0.064, 0.006], [0.12, 0.104, 0.068, 0.004],
       [0.04, 0.092, 0.060, 0.002], [-0.02, 0.070, 0.050, 0.000]
     ];
+    // A crocodile's head instead: a long flat snout, the skull rising behind
+    // it to the bumps the eyes sit in, and the whole animal lower and flatter.
+    const croc = !!S.croc;
+    if (croc) {
+      trunk.splice(0, 6,
+        [0.53, 0.014, 0.010, 0.002], [0.515, 0.026, 0.014, 0.004], [0.48, 0.026, 0.015, 0.005],
+        [0.44, 0.030, 0.018, 0.007], [0.40, 0.040, 0.026, 0.012], [0.36, 0.054, 0.036, 0.016],
+        [0.32, 0.058, 0.040, 0.012]);
+    }
+    const flat = croc ? 0.78 : 1;
     const spine = [], ws = [], hs = [], cs = [];
     // Chunkier than a salamander: a lizard is heavy through the middle.
     for (const [z, w, h, y] of trunk) {
       const mid = z < 0.3 ? 1.22 : 1.08;
-      spine.push(V(0, y, z)); ws.push(w * L * mid); hs.push(h * L * mid * 0.95); cs.push(back);
+      spine.push(V(0, y, z)); ws.push(w * L * mid); hs.push(h * L * mid * 0.95 * (z < 0.33 ? flat : 1)); cs.push(back);
     }
     Geo.loft(body, spine, ws, hs, cs, radial, 2.1, belly, 0.55);
 
@@ -654,7 +665,9 @@
       const t = i / tailSteps;
       tSpine.push(V(0, -0.004 * t - 0.03 * t * t, -t * 0.48));
       const r = SL.lerp(0.07, 0.006, Math.pow(t, 0.8));
-      tw.push(r * L); th.push(r * 0.8 * L); tc.push(i % 3 === 0 ? dark : back);
+      // A crocodile's tail is flattened side to side, a paddle, and banded.
+      tw.push(r * L * (croc ? 0.7 : 1)); th.push(r * (croc ? 1.15 : 0.8) * L);
+      tc.push(croc ? (i % 2 === 1 ? dark.clone().multiplyScalar(0.7) : back) : (i % 3 === 0 ? dark : back));
     }
     Geo.loft(tailMesh, tSpine, tw, th, tc, 10, 2.1, belly, 0.5);
 
@@ -689,16 +702,61 @@
     // --- Eyes, high on the head, with a glint -------------------------------
     const eyeR = L * 0.013;
     for (const side of [1, -1]) {
-      const ex = side * 0.042 * L, ey = 0.036 * L, ez = 0.43 * L;
+      const ex = side * (croc ? 0.03 : 0.042) * L, ey = (croc ? 0.04 : 0.036) * L, ez = (croc ? 0.365 : 0.43) * L;
+      // On a crocodile the eye sits up in a raised bony socket.
+      if (croc) Geo.sphere(body, ex, ey - eyeR * 0.6, ez, eyeR * 1.8, 8, back);
       Geo.sphere(body, ex, ey, ez, eyeR * 1.35, 8, belly.clone().lerp(new THREE.Color(1, 1, 1), 0.3));
       Geo.sphere(body, ex + side * eyeR * 0.4, ey, ez + eyeR * 0.2, eyeR, 8, species.eyeColor);
       Geo.sphere(body, ex + side * eyeR * 0.9, ey + eyeR * 0.45, ez + eyeR * 0.5, eyeR * 0.3, 5, new THREE.Color(1, 1, 1));
     }
     // Nostrils.
-    for (const side of [1, -1]) Geo.sphere(body, side * 0.012 * L, 0.02 * L, 0.494 * L, L * 0.004, 5, dark.clone().multiplyScalar(0.5));
+    if (croc) {
+      // A raised knob at the snout's tip carries the nostrils.
+      Geo.sphere(body, 0, 0.014 * L, 0.515 * L, L * 0.012, 7, back);
+      for (const side of [1, -1]) Geo.sphere(body, side * 0.006 * L, 0.024 * L, 0.52 * L, L * 0.0035, 5, dark.clone().multiplyScalar(0.4));
+      // Interlocking teeth showing all along the closed mouth.
+      const ivory = new THREE.Color(0.94, 0.90, 0.76);
+      for (const side of [1, -1]) {
+        for (let i = 0; i < 11; i++) {
+          const z = SL.lerp(0.51, 0.35, i / 10);
+          const w = z > 0.44 ? 0.027 : SL.lerp(0.03, 0.052, (0.44 - z) / 0.09);
+          const t = new MeshData();
+          Geo.cone(t, 0, 0, 0, L * 0.0035, L * (i % 3 === 0 ? 0.016 : 0.01), 4, ivory, ivory);
+          // Upper teeth point down, every other one a lower tooth pointing up.
+          const up = i % 2 === 1;
+          const m = new THREE.Matrix4().makeRotationX(up ? 0 : Math.PI)
+            .setPosition(side * w * L, (up ? -0.014 : -0.002) * L, z * L);
+          body.append(t, m);
+        }
+      }
+    } else {
+      for (const side of [1, -1]) Geo.sphere(body, side * 0.012 * L, 0.02 * L, 0.494 * L, L * 0.004, 5, dark.clone().multiplyScalar(0.5));
+    }
+
+    // --- Armour: rows of bony scutes, for the crocodile ------------------------
+    if (croc) {
+      const scute = back.clone().multiplyScalar(0.8);
+      for (let i = 0; i < 16; i++) {
+        const z = SL.lerp(0.30, -0.01, i / 15);
+        for (const x of [-0.034, -0.012, 0.012, 0.034]) {
+          const ridge = Math.abs(x) > 0.02 ? 1.4 : 1;
+          Geo.cone(body, x * L * (z < 0.25 ? 1.3 : 1), 0.058 * L * (z < 0.25 ? 1 : 0.9) * flat + 0.008 * L, z * L,
+            L * 0.008, L * 0.012 * ridge, 4, scute, back);
+        }
+      }
+      // A double crest of scutes down the tail, merging to one.
+      for (let i = 0; i < 14; i++) {
+        const t = i / 13, tz = -t * 0.48;
+        const r = SL.lerp(0.07, 0.006, Math.pow(t, 0.8)) * 1.15;
+        const y = -0.004 * t - 0.03 * t * t + r;
+        for (const x of t < 0.55 ? [-0.012, 0.012] : [0]) {
+          Geo.cone(tailMesh, x * L, y * L, tz * L, L * 0.008, L * 0.022 * (1 - t * 0.5), 4, scute, back);
+        }
+      }
+    }
 
     // --- Spines down the back, and markings ---------------------------------
-    const spikes = S.backSpikes || 0;
+    const spikes = croc ? 0 : (S.backSpikes || 0);
     for (let i = 0; i < spikes; i++) {
       const z = SL.lerp(0.33, -0.3, i / Math.max(1, spikes - 1));
       const onTail = z < -0.02;
@@ -718,9 +776,15 @@
     }
 
     // --- The lower jaw, hinged under the eyes --------------------------------
-    const jawPivot = V(0, -0.006, 0.37);
-    Geo.loft(jawMesh, [V(0, -0.012, 0.0), V(0, -0.016, 0.07), V(0, -0.01, 0.125)],
-      [0.04 * L, 0.034 * L, 0.012 * L], [0.014 * L, 0.012 * L, 0.006 * L], [belly, belly, belly], 8, 2, belly, 0);
+    const jawPivot = V(0, -0.006, croc ? 0.33 : 0.37);
+    if (croc) {
+      Geo.loft(jawMesh, [V(0, -0.010, 0.0), V(0, -0.012, 0.09), V(0, -0.010, 0.17), V(0, -0.008, 0.195)],
+        [0.05 * L, 0.03 * L, 0.024 * L, 0.012 * L], [0.012 * L, 0.009 * L, 0.008 * L, 0.006 * L],
+        [belly, belly, belly, belly], 8, 2, belly, 0);
+    } else {
+      Geo.loft(jawMesh, [V(0, -0.012, 0.0), V(0, -0.016, 0.07), V(0, -0.01, 0.125)],
+        [0.04 * L, 0.034 * L, 0.012 * L], [0.014 * L, 0.012 * L, 0.006 * L], [belly, belly, belly], 8, 2, belly, 0);
+    }
 
     body.computeNormals();
     tailMesh.computeNormals();
@@ -833,11 +897,9 @@
       ? [back, back.clone().multiplyScalar(0.95), belly, back.clone().lerp(new THREE.Color(1, 1, 1), 0.5)]
       : [back, back.clone().multiplyScalar(0.86), belly, back.clone().lerp(new THREE.Color(0.66, 0.70, 0.74), 0.35)];
     const furTuft = (mesh, root, outX, outY, len, i) => {
-      const dir = new THREE.Vector3(outX * 0.45, outY * 0.45, -1).normalize();
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      const k = new MeshData();
-      Geo.cone(k, 0, 0, 0, L * 0.0055, len, 3, shades[i % shades.length], shades[(i + 2) % shades.length]);
-      mesh.append(k, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+      _furOut.set(outX, outY, 0).normalize();
+      Geo.furTuft(mesh, root, _furOut, _furBack.set(0, 0, -1), len, L * 0.0028,
+        shades[i % shades.length], shades[(i + 2) % shades.length], i, 2);
     };
     if (S.fur) {
       for (let i = 0; i < S.fur; i++) {
@@ -1216,6 +1278,9 @@
       [0.130, 0.084, 0.102, 0.008], [0.020, 0.074, 0.094, 0.008], [-0.090, 0.056, 0.074, 0.008],
       [-0.200, 0.034, 0.046, 0.008]
     ];
+    // A carpet shark is the same animal pressed flat: half as deep, half as
+    // wide again, lying on the sand.
+    if (S.carpet) for (const row of trunk) { row[1] *= 1.6; row[2] *= 0.48; row[3] *= 0.4; }
     const sp = [], ws = [], hs = [], cs = [];
     for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(back); }
     Geo.loft(body, sp, ws, hs, cs, 18, 2.2, belly, 0.9);
@@ -1231,13 +1296,13 @@
     };
 
     for (const side of [1, -1]) {
-      // A small dark eye, set forward and high.
-      const e = at(broad ? 0.455 : 0.41, side * (broad ? 1.55 : 1.85), 0);
+      // A small dark eye, set forward and high - on top, on a carpet shark.
+      const e = at(broad ? 0.455 : 0.41, side * (broad ? 1.55 : S.carpet ? 2.3 : 1.85), 0);
       Geo.sphere(body, e.x, e.y, e.z, L * (broad ? 0.007 : 0.009), 8, species.eyeColor || dark);
       // Five gill slits, raked back.
       for (let i = 0; i < 5; i++) {
         const g = at(0.335 - i * 0.022, side * 1.62, 0.015);
-        patch(body, g, L * 0.004, L * (broad ? 0.04 : 0.032) * (1 - i * 0.06), L * 0.004, dark);
+        patch(body, g, L * 0.004, L * (broad ? 0.04 : S.carpet ? 0.012 : 0.032) * (1 - i * 0.06), L * 0.004, dark);
       }
     }
 
@@ -1257,6 +1322,61 @@
           const q = at(SL.lerp(0.36, -0.16, i / 11), a, 0.01);
           patch(body, q, L * 0.006, L * 0.006, L * 0.03, back.clone().lerp(belly, 0.35));
         }
+      }
+    }
+
+    // The carpet: blotched like the floor it lies on, pale rings scattered
+    // over the dark saddles, and a beard of weedy tassels round the mouth.
+    if (S.carpet) {
+      const darkB = back.clone().multiplyScalar(0.55), paleB = back.clone().lerp(belly, 0.7);
+      for (let i = 0; i < 9; i++) {
+        const z = SL.lerp(0.40, -0.17, i / 8);
+        patch(body, at(z, Math.PI, 0.01), L * 0.075 * (1 - i * 0.06), L * 0.008, L * 0.026, darkB);
+      }
+      for (let i = 0; i < 26; i++) {
+        const h = Math.sin(i * 12.9898) * 43758.5453, r = h - Math.floor(h);
+        const z = SL.lerp(0.42, -0.16, (i * 0.618034) % 1);
+        const q = at(z, Math.PI + (r - 0.5) * 2.4, 0.03);
+        patch(body, q, L * 0.011, L * 0.004, L * 0.011, paleB);
+      }
+      const weed = finC.clone().lerp(belly, 0.25);
+      const down = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+      for (let i = 0; i < 14; i++) {
+        const t = i / 13;
+        const a = (t < 0.5 ? 1 : -1) * SL.lerp(0.5, 1.7, Math.abs(t - 0.5) * 2);
+        const z = SL.lerp(0.48, 0.40, Math.abs(t - 0.5) * 2);
+        const root = at(z, a, -0.05);
+        down.set(Math.sin(a) * 0.6, -0.8, 0.35).normalize();
+        q.setFromUnitVectors(up, down);
+        const tassel = new MeshData();
+        Geo.cone(tassel, 0, 0, 0, L * 0.005, L * (0.03 + (i % 3) * 0.01), 4, weed, belly);
+        // Branched: a short side frond off each one.
+        Geo.cone(tassel, 0, L * 0.015, 0, L * 0.003, L * 0.016, 4, weed, belly);
+        body.append(tassel, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+      }
+    }
+
+    // Slag armour, for the Scorchmaw: black plates over the back and flanks,
+    // and the orange glow of the hot body showing in the seams between them.
+    if (S.slagPlates) {
+      const seam = finC.clone().lerp(new THREE.Color(1, 0.85, 0.3), 0.25);
+      const slag = back.clone().lerp(new THREE.Color(0.02, 0.02, 0.02), 0.4);
+      for (let row = -2; row <= 2; row++) {
+        const a = Math.PI + row * 0.55;
+        for (let i = 0; i < 7; i++) {
+          const z = SL.lerp(0.38, -0.14, (i + (row & 1) * 0.5) / 7);
+          const h = Math.sin((row + 5) * 12.9898 + i * 78.233) * 43758.5453;
+          const r = h - Math.floor(h);
+          const sx = L * (0.032 + r * 0.012), sz = L * (0.036 + r * 0.014);
+          // The glowing seam sits under the plate and shows round its edge.
+          patch(body, at(z, a, 0.0), sx * 1.1, L * 0.008, sz * 1.1, seam);
+          patch(body, at(z, a + (r - 0.5) * 0.08, 0.04), sx, L * 0.012, sz, slag);
+        }
+      }
+      // A row of jagged slag spikes down the spine.
+      for (let i = 0; i < (S.backSpikes || 0); i++) {
+        const q = at(SL.lerp(0.30, -0.15, i / Math.max(1, S.backSpikes - 1)), Math.PI, -0.02);
+        Geo.cone(body, q.x, q.y, q.z, L * 0.010, L * (0.022 + (i % 3) * 0.006), 5, slag, seam);
       }
     }
 
@@ -1517,17 +1637,14 @@
     // Fur, for the rustjaw that lives in the cold: tufts all over, swept back.
     if (S.fur > 0) {
       const furCols = [back, belly, back.clone().lerp(belly, 0.5)];
-      const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), q = new THREE.Quaternion();
       for (let i = 0; i < S.fur; i++) {
         const z = SL.lerp(0.42, -0.22, (i * 0.6180339887) % 1);
         const a = ((i * 0.7548776662) % 1) * Math.PI * 2;
         const root = at(z, a, -0.05);
-        dir.set(Math.sin(a) * 0.6, -Math.cos(a) * 0.6, -1).normalize();
-        q.setFromUnitVectors(up, dir);
-        const tuft = new MeshData();
-        Geo.cone(tuft, 0, 0, 0, L * (S.furThick || 0.006), L * (S.furLength || 0.028) * (0.7 + ((i * 0.37) % 1) * 0.6), 4,
-          furCols[i % 3], furCols[(i + 1) % 3]);
-        body.append(tuft, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+        _furOut.set(Math.sin(a), -Math.cos(a), 0);
+        Geo.furTuft(body, root, _furOut, _furBack.set(0, 0, -1),
+          L * (S.furLength || 0.028) * (0.7 + ((i * 0.37) % 1) * 0.6), L * (S.furThick || 0.006) * 0.4,
+          furCols[i % 3], furCols[(i + 1) % 3], i, 2);
       }
     }
 
@@ -2141,7 +2258,7 @@
     // tail the way fur lies in moving water, in the body's own colours.
     if (S.fur > 0) {
       const furCols = [species.backColor, species.bellyColor, species.backColor.clone().lerp(species.bellyColor, 0.5)];
-      const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), q = new THREE.Quaternion();
+      const dir = new THREE.Vector3();
       for (let i = 0; i < S.fur; i++) {
         const along = SL.lerp(0.1, 0.94, (i * 0.6180339887) % 1);
         const r = SL.clamp(ringAt(along), 1, rings - 1);
@@ -2149,12 +2266,10 @@
         const ox = Math.sin(a), oy = Math.cos(a);
         const root = V(ox * halfWidths[r] * 0.93, oy * halfHeights[r] * 0.93, spine[r].z);
         // Out from the skin and back along the body (+z is towards the tail here).
-        dir.set(ox * 0.6, oy * 0.6, 1).normalize();
-        q.setFromUnitVectors(up, dir);
+        dir.set(ox, oy, 0).normalize();
         const len = length * (S.furLength || 0.06) * (0.7 + ((i * 0.37) % 1) * 0.6);
-        const tuft = new MeshData();
-        Geo.cone(tuft, 0, 0, 0, length * (S.furThick || 0.012), len, 4, furCols[i % 3], furCols[(i + 1) % 3]);
-        pieceFor(root.z).mesh.append(tuft, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(root.x, root.y, root.z));
+        Geo.furTuft(pieceFor(root.z).mesh, root, dir, _furBack.set(0, 0, 1), len, length * (S.furThick || 0.012) * 0.4,
+          furCols[i % 3], furCols[(i + 1) % 3], i, S.fur > 600 ? 2 : 3);
       }
     }
 

@@ -647,6 +647,14 @@
        * pass close enough, the blade connects - head, flank or tail.
        */
       const considerCreature = (creature) => {
+        // A chain - the Wormstalker, the ribbon eels - does not lie on one
+        // straight line: its links follow the path the head took. Measured
+        // as a line, only the stretch near the middle ever crossed it, so it
+        // is measured link by link along the chain instead.
+        if (creature.segmented && creature.segmentMeshes.length > 1) {
+          take(creature, chainDistance(creature), 0.35);
+          return;
+        }
         creature.bodyAxis(_axis);
         const half = creature.bodyLength * 0.5;
 
@@ -654,6 +662,30 @@
         _bodyB.copy(creature.position).addScaledVector(_axis, half);
 
         take(creature, segmentDistance(swingStart, swingEnd, _bodyA, _bodyB), 0.35);
+      };
+
+      /** Nearest the swing comes to the line through a chain's links, nose to tail tip. */
+      const chainDistance = (creature) => {
+        const segs = creature.segmentMeshes;
+        const link = creature.bodyLength / segs.length;
+        creature.bodyAxis(_axis);
+        segs[0].getWorldPosition(_bodyB);
+        // The nose, a link ahead of the first joint.
+        _bodyA.copy(_bodyB).addScaledVector(_axis, link * 0.6);
+        let nearest = segmentDistance(swingStart, swingEnd, _bodyA, _bodyB);
+        for (let i = 1; i < segs.length; i++) {
+          _bodyA.copy(_bodyB);
+          segs[i].getWorldPosition(_bodyB);
+          nearest = Math.min(nearest, segmentDistance(swingStart, swingEnd, _bodyA, _bodyB));
+        }
+        // And the tail, one link on past the last joint.
+        _up.subVectors(_bodyB, _bodyA);
+        if (_up.lengthSq() > 1e-8) {
+          _up.normalize();
+          _bodyA.copy(_bodyB).addScaledVector(_up, link);
+          nearest = Math.min(nearest, segmentDistance(swingStart, swingEnd, _bodyB, _bodyA));
+        }
+        return nearest;
       };
 
       /** Scrap and crystals are small enough to stay points. */
