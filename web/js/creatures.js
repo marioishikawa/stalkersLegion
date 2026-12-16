@@ -78,6 +78,17 @@
       this.bodyMesh = this.segmentMeshes[0];
       this.segmented = this.segmentMeshes.length > 1;
 
+      // A ray's wings are pieces of their own, hinged at the body, so they flap.
+      if (built.wings) {
+        this.wingMeshes = built.wings.map((w) => {
+          const mesh = new THREE.Mesh(w.geometry, material);
+          mesh.position.copy(w.pivot);
+          mesh.userData.side = w.side;
+          this.object.add(mesh);
+          return mesh;
+        });
+      }
+
       // On a rigid animal the tail and jaw hang off the creature itself, as
       // they always have. On a chain they ride the link they grow out of.
       this.tailMesh = new THREE.Mesh(built.tail, species.glassFins && game.materials.glass ? game.materials.glass : material);
@@ -823,6 +834,15 @@
         }
       } else {
         this.bodyMesh.rotation.y = Math.sin(this.swimPhase) * 0.07 * amp;
+      }
+
+      if (this.wingMeshes) {
+        // A ray flies: the wings beat in long slow waves and the body rides
+        // them, rising a touch on each downstroke.
+        const flap = Math.sin(this.swimPhase) * 0.24 * Math.min(amp, 1.4);
+        for (const w of this.wingMeshes) w.rotation.z = w.userData.side * flap;
+        this.bodyMesh.rotation.y = 0;
+        this.bodyMesh.position.y = -Math.cos(this.swimPhase) * this.bodyLength * 0.012 * amp;
       }
 
       if (this.species.profile === 'whale' || this.species.profile === 'orca' || this.species.profile === 'porpoise') {

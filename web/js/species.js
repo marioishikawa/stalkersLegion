@@ -181,7 +181,7 @@
                tailHeight: 0.12, tailFork: 0.1, dorsalFin: 0.05, sideFin: 0.2,
                spots: 18, spotSize: 0.03, eyeSize: 0.02, spineSegments: 18 }
     }),
-    fish('whaleshark', 'Whale Shark', 'plateau', 'torpedo', {
+    fish('whaleshark', 'Whale Shark', 'plateau', 'shark', {
       alsoIn: ['boulders'], planets: [3], markerColor: '#8fd0ff',
       note: 'The biggest fish in the sea: twelve metres long, dark blue and covered in ' +
             'white spots, cruising with its huge mouth open for plankton. Gentle as anything. ' +
@@ -191,7 +191,7 @@
       eyeColor: C(0.03, 0.03, 0.04),
       maxHealth: 900, schoolSize: 1, groups: 0.4, altitude: 8, cruiseSpeed: 1.6, sprintSpeed: 2.6,
       senseRadius: 4, turnRate: 0.6, wagRate: 1.2,
-      shape: { length: 12, height: 0.16, width: 0.14, bellyPosition: 0.35, noseSharpness: 0.05,
+      shape: { length: 12, height: 0.16, width: 0.14, bellyPosition: 0.35, noseSharpness: 0.05, broadHead: true,
                crossSection: 2.4, tailHeight: 0.28, tailSweep: 0.2, tailFork: 0.5,
                dorsalFin: 0.12, sideFin: 0.18, spots: 60, spotSize: 0.012, eyeSize: 0.01,
                spineSegments: 22, radialSegments: 12 }
@@ -249,14 +249,14 @@
       diet: 'ambusher', schoolSize: 1, groups: 3, cruiseSpeed: 0.6, lureColor: C(1.0, 0.30, 0.10),
       shape: { length: 0.5, height: 0.5, width: 0.4, lure: true, jawLength: 0.3, eyeSize: 0.03, noseSharpness: 0.04 }
     }),
-    fish('smoulderray', 'Smoulder Ray', 'abyss', 'disc', {
+    fish('smoulderray', 'Smoulder Ray', 'abyss', 'ray', {
       alsoIn: ['plateau'], planets: [2],
       note: 'A wide dark ray that glows faintly orange along the edges of its wings, gliding just over the smoulder plain.',
       backColor: C(0.18, 0.10, 0.08), bellyColor: C(0.70, 0.50, 0.36), finColor: C(0.96, 0.48, 0.14), glow: 0.25,
       maxHealth: 40, schoolSize: 1, groups: 4, altitude: 1.5, cruiseSpeed: 1.2,
       shape: { length: 1.4, height: 0.1, width: 0.6, crossSection: 3, tailHeight: 0.05, tailFork: 0, sideFin: 0.5, dorsalFin: 0 }
     }),
-    fish('ashray', 'Ash Ray', 'plateau', 'disc', {
+    fish('ashray', 'Ash Ray', 'plateau', 'ray', {
       alsoIn: ['boulders'], planets: [2],
       note: 'A wide flat ray the colour of ash, pale grey with darker speckles like soot, gliding low over the Ash ' +
             'Plateau with a long thin whip of a tail. When it settles it all but disappears into the ash. Harmless.',
@@ -459,12 +459,12 @@
       shape: { length: 0.5, height: 0.42, width: 0.36, bellyPosition: 0.45, noseSharpness: 0.05,
                tailHeight: 0.22, tailFork: 0.2, jawLength: 0.12, eyeSize: 0.08 }
     }),
-    fish('gloomskate', 'Gloom Skate', 'trench', 'disc', {
+    fish('gloomskate', 'Gloom Skate', 'trench', 'ray', {
       alsoIn: ['abyss'], planets: [2],
       note: 'A black skate with a faint red glow along the edges of its wings, gliding over the bottom of the Burning Trench.',
       backColor: C(0.08, 0.05, 0.05), bellyColor: C(0.40, 0.20, 0.16), finColor: C(0.90, 0.20, 0.08), glow: 0.25,
       maxHealth: 50, cruiseSpeed: 1.2, schoolSize: 1, groups: 1, altitude: 1.4, wagRate: 1.6,
-      shape: { length: 1.2, height: 0.05, width: 0.62, bellyPosition: 0.36, noseSharpness: 0.55, crossSection: 1.6,
+      shape: { skateTail: true, roundWings: true, length: 1.2, height: 0.05, width: 0.62, bellyPosition: 0.36, noseSharpness: 0.55, crossSection: 1.6,
                tailHeight: 0.04, tailSweep: 0.62, tailFork: 0, dorsalFin: 0, ventralFin: 0, sideFin: 0, eyeSize: 0.024, spineSegments: 18 }
     }),
     fish('ochrebutterfly', 'Ochre Butterflyfish', 'coldreef', 'disc', {
@@ -620,7 +620,7 @@
       shape: { length: 1.0, height: 0.34, width: 0.28, noseSharpness: 0.1, tailFork: 0.1, dorsalFin: 0.14,
                spots: 16, spotSize: 0.05, jawLength: 0.1, mouthLine: 0.02, eyeSize: 0.03 }
     }),
-    fish('smokeray', 'Smoke Ray', 'kings', 'disc', {
+    fish('smokeray', 'Smoke Ray', 'kings', 'ray', {
       alsoIn: ['abyss'], planets: [2], translucent: true,
       note: 'A pale grey see-through ray, like a drift of smoke, gliding low over the Cinder Basin.',
       backColor: C(0.62, 0.60, 0.58), bellyColor: C(0.84, 0.82, 0.80), finColor: C(0.50, 0.48, 0.46),
@@ -1293,7 +1293,7 @@
                crossSection: 2.6, tailFork: 0.45, dorsalFin: 0.20, sideFin: 0.14, eyeSize: 0.06 }
     }),
 
-    fish('stingray', 'Stingray', 'plateau', 'disc', {
+    fish('stingray', 'Stingray', 'plateau', 'ray', {
       planets: [1, 3],
       alsoIn: ['islet'],
       note: "All wing and whip tail, hugging the plateau grass. Harmless.",
@@ -1842,13 +1842,13 @@
                tailSweep: 0.16, tailFork: 0.1, dorsalFin: 0.10, ventralFin: 0.06,
                sideFin: 0.16, eyeSize: 0.055, backSpikes: 5, spineSegments: 12 }
     }),
-    fish('skate', 'Rift Skate', 'boulders', 'disc', {
+    fish('skate', 'Rift Skate', 'boulders', 'ray', {
       note: "Wide and flat, gliding low over the rubble.",
       // Wide and flat rather than tall - a ray gliding over the rubble.
       backColor: C(0.26, 0.24, 0.28), bellyColor: C(0.78, 0.76, 0.70), finColor: C(0.34, 0.32, 0.34),
       maxHealth: 34, cruiseSpeed: 1.3, sprintSpeed: 3.2, turnRate: 1.5,
       schoolSize: 2, groups: 7, altitude: 1.2, wagRate: 2.4,
-      shape: { length: 0.66, height: 0.055, width: 0.44, bellyPosition: 0.38, noseSharpness: 0.5,
+      shape: { skateTail: true, roundWings: true, length: 0.66, height: 0.055, width: 0.44, bellyPosition: 0.38, noseSharpness: 0.5,
                crossSection: 1.7, tailHeight: 0.07, tailSweep: 0.34, tailFork: 0,
                dorsalFin: 0, ventralFin: 0, sideFin: 0, eyeSize: 0.028, spineSegments: 16 }
     }),
@@ -1980,14 +1980,14 @@
                tailSweep: 0.24, tailFork: 0.5, dorsalFin: 0.16, ventralFin: 0.08,
                sideFin: 0.12, eyeSize: 0.045, eyeRing: true, stripes: 5 }
     }),
-    fish('ashskate', 'Ash Skate', 'vents', 'disc', {
+    fish('ashskate', 'Ash Skate', 'vents', 'ray', {
       note: 'Grey as the floor it lies on, and usually half buried in it. ' +
             'The first you know of one is the cloud it leaves behind.',
       backColor: C(0.28, 0.26, 0.25), bellyColor: C(0.72, 0.68, 0.62), finColor: C(0.36, 0.30, 0.28),
       eyeColor: C(0.90, 0.58, 0.16),
       maxHealth: 40, cruiseSpeed: 1.2, sprintSpeed: 3.4, turnRate: 1.5,
       schoolSize: 2, groups: 5, altitude: 1.4, wagRate: 2.2,
-      shape: { length: 0.72, height: 0.06, width: 0.48, bellyPosition: 0.40,
+      shape: { skateTail: true, roundWings: true, length: 0.72, height: 0.06, width: 0.48, bellyPosition: 0.40,
                noseSharpness: 0.45, crossSection: 1.6, tailHeight: 0.07,
                tailSweep: 0.36, tailFork: 0, dorsalFin: 0, ventralFin: 0,
                sideFin: 0, eyeSize: 0.03, eyePosition: 0.18, eyeHeight: 0.9,
@@ -2166,7 +2166,7 @@
     }),
 
     // ------------------------------------------------------------- The predator
-    fish('shark', 'Shark', 'shallows', 'torpedo', {
+    fish('shark', 'Shark', 'shallows', 'shark', {
       planets: [1, 3],
       alsoIn: ['kelp'],
       diet: 'carnivore',
@@ -2187,7 +2187,7 @@
                eyeSize: 0.016, eyePosition: 0.12, mouthLine: 0.014,
                jawLength: 0.15, spineSegments: 20, radialSegments: 11 }
     }),
-    fish('megalodon', 'Megalodon Leviathan', 'abyss', 'torpedo', {
+    fish('megalodon', 'Megalodon Leviathan', 'abyss', 'shark', {
       leviathan: true, markerColor: '#9fb4c8',
       diet: 'carnivore', groups: 0,
       note: 'A shark eighteen metres long, patrolling the open water over the ' +
@@ -2894,7 +2894,7 @@
       diet: 'ambusher', schoolSize: 1, groups: 3, cruiseSpeed: 0.6, lureColor: C(0.40, 0.90, 1.0),
       shape: { length: 0.55, height: 0.5, width: 0.42, lure: true, jawLength: 0.32, eyeSize: 0.03, noseSharpness: 0.04 }
     }),
-    fish('crystalray', 'Crystal Ray', 'crystal', 'disc', {
+    fish('crystalray', 'Crystal Ray', 'crystal', 'ray', {
       alsoIn: ['plateau', 'coldreef', 'shallows'], planets: [4], translucent: true, glow: 0.35,
       note: 'A ray you can see straight through, with a faint blue light along the edges of its wings. It glides ' +
             'over the Ice Caverns like a sheet of ice that came loose.',

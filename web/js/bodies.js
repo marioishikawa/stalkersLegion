@@ -27,8 +27,8 @@
   function profileAt(profile, t, bellyPosition) {
     t = SL.clamp(t, 0, 1);
     // Hand-built animals still get a databank silhouette from their nearest fish.
-    if (profile === 'porpoise') profile = 'torpedo';
-    else if (profile === 'turtle') profile = 'disc';
+    if (profile === 'porpoise' || profile === 'shark') profile = 'torpedo';
+    else if (profile === 'turtle' || profile === 'ray') profile = 'disc';
     const peak = SL.clamp(bellyPosition, 0.05, 0.95);
     let w, h;
 
@@ -962,7 +962,7 @@
   }
 
   /** The pieces every hand-built animal hands back. */
-  function finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, radius) {
+  function finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, radius, teethMesh, wings) {
     body.computeNormals();
     tailMesh.computeNormals();
     const geometry = body.toGeometry();
@@ -978,7 +978,8 @@
       jawSegment: 0,
       tail: tailCentred.toGeometry(),
       jaw,
-      teeth: null,
+      teeth: jaw && teethMesh && !teethMesh.isEmpty ? (teethMesh.computeNormals(), teethMesh.toGeometry()) : null,
+      wings: wings || null,
       tailPivot,
       jawPivot: jaw ? jawPivot : null,
       length: L,
@@ -1182,6 +1183,249 @@
     return finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, L * 0.12);
   }
 
+  /** A fin both ways round, so it shows from either side. */
+  function fin2(mesh, a, b, c, colour) {
+    Geo.fin(mesh, a, b, c, colour);   // Geo.fin is already two-sided
+  }
+
+  /**
+   * A shark: a long spindle with a pointed snout overhanging the mouth, five
+   * gill slits a side, a tall swept-back first dorsal and a little second one,
+   * broad chest fins held out and down, and the tail that says shark - the top
+   * lobe long, the bottom short. The whale shark is the same animal with a
+   * broad flat head, its mouth right across the front, and white spots.
+   */
+  function buildShark(species) {
+    const S = species.shape;
+    const L = Math.max(0.5, S.length);
+    const body = new MeshData(), tailMesh = new MeshData(), jawMesh = new MeshData(), teethMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const back = species.backColor, belly = species.bellyColor, finC = species.finColor;
+    const broad = !!S.broadHead;
+    const dark = back.clone().multiplyScalar(0.4);
+
+    // z, half width, half height, centre y - nose first.
+    const trunk = broad ? [
+      [0.500, 0.050, 0.018, 0.000], [0.490, 0.090, 0.040, 0.004], [0.460, 0.108, 0.060, 0.008],
+      [0.400, 0.112, 0.080, 0.012], [0.320, 0.112, 0.098, 0.016], [0.220, 0.108, 0.108, 0.018],
+      [0.100, 0.098, 0.108, 0.018], [-0.020, 0.082, 0.096, 0.016], [-0.120, 0.060, 0.074, 0.014],
+      [-0.200, 0.036, 0.048, 0.012]
+    ] : [
+      [0.500, 0.006, 0.006, 0.006], [0.480, 0.026, 0.024, 0.004], [0.450, 0.044, 0.042, 0.002],
+      [0.400, 0.062, 0.064, 0.002], [0.330, 0.076, 0.084, 0.004], [0.240, 0.084, 0.098, 0.006],
+      [0.130, 0.084, 0.102, 0.008], [0.020, 0.074, 0.094, 0.008], [-0.090, 0.056, 0.074, 0.008],
+      [-0.200, 0.034, 0.046, 0.008]
+    ];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h, y] of trunk) { sp.push(V(0, y, z)); ws.push(w * L); hs.push(h * L); cs.push(back); }
+    Geo.loft(body, sp, ws, hs, cs, 18, 2.2, belly, 0.9);
+
+    const at = (z, a, lift) => {
+      let i = 0;
+      while (i < trunk.length - 2 && trunk[i + 1][0] > z) i++;
+      const k = SL.clamp((trunk[i][0] - z) / (trunk[i][0] - trunk[i + 1][0]), 0, 1);
+      const w = SL.lerp(trunk[i][1], trunk[i + 1][1], k), h = SL.lerp(trunk[i][2], trunk[i + 1][2], k);
+      const y = SL.lerp(trunk[i][3], trunk[i + 1][3], k);
+      const m = 1 + (lift || 0);
+      return V(Math.sin(a) * w * m, y - Math.cos(a) * h * m, z);
+    };
+
+    for (const side of [1, -1]) {
+      // A small dark eye, set forward and high.
+      const e = at(broad ? 0.455 : 0.41, side * (broad ? 1.55 : 1.85), 0);
+      Geo.sphere(body, e.x, e.y, e.z, L * (broad ? 0.007 : 0.009), 8, species.eyeColor || dark);
+      // Five gill slits, raked back.
+      for (let i = 0; i < 5; i++) {
+        const g = at(0.335 - i * 0.022, side * 1.62, 0.015);
+        patch(body, g, L * 0.004, L * (broad ? 0.04 : 0.032) * (1 - i * 0.06), L * 0.004, dark);
+      }
+    }
+
+    // White spots in rows, and pale ridges down the back, for the whale shark.
+    if (species.spotColor && broad) {
+      let n = 0;
+      for (let row = 0; row < 7; row++) {
+        for (let i = 0; i < 14; i++) {
+          const z = SL.lerp(0.42, -0.18, i / 13) + (row % 2) * 0.02;
+          const a = SL.lerp(1.15, Math.PI, row / 6) * ((n++ % 2) ? 1 : -1);
+          const q = at(z, a, 0.02);
+          Geo.sphere(body, q.x, q.y, q.z, L * 0.0075, 5, species.spotColor);
+        }
+      }
+      for (const a of [Math.PI, Math.PI - 0.6, Math.PI + 0.6]) {
+        for (let i = 0; i < 12; i++) {
+          const q = at(SL.lerp(0.36, -0.16, i / 11), a, 0.01);
+          patch(body, q, L * 0.006, L * 0.006, L * 0.03, back.clone().lerp(belly, 0.35));
+        }
+      }
+    }
+
+    // The first dorsal: tall, triangular, its trailing edge curved back.
+    {
+      const f = at(0.15, Math.PI, -0.08), b = at(0.02, Math.PI, -0.08);
+      const h = (S.dorsalFin || 0.15) * 0.95;
+      const tip = V(0, f.y / L + h, 0.0), mid = V(0, f.y / L + h * 0.45, 0.025);
+      fin2(body, f, b, mid, finC); fin2(body, f, mid, tip, finC); fin2(body, mid, b, tip, finC);
+    }
+    // Chest fins, broad, out and down; pelvic fins small, further back.
+    for (const side of [1, -1]) {
+      const rf = at(0.30, side * 1.0, -0.06), rb = at(0.22, side * 1.0, -0.06);
+      const sz = (S.sideFin || 0.17) / 0.17;
+      const tip = V(side * 0.19 * sz, rf.y / L - 0.09 * sz, 0.17), back2 = V(side * 0.10 * sz, rf.y / L - 0.05 * sz, 0.17);
+      fin2(body, rf, tip, rb, finC); fin2(body, tip, back2, rb, finC);
+      const pf = at(-0.08, side * 0.75, -0.05), pb = at(-0.13, side * 0.75, -0.05);
+      fin2(body, pf, V(side * 0.06, pf.y / L - 0.04, -0.14), pb, finC);
+    }
+
+    // A slit of a mouth under the snout, or straight across the front.
+    for (const side of [1, -1]) {
+      const m0 = broad ? at(0.495, side * 1.4, 0) : at(0.40, side * 0.5, 0);
+      const m1 = broad ? at(0.49, side * 0.9, 0.01) : at(0.37, side * 0.95, 0);
+      patch(body, m0.clone().lerp(m1, 0.5), L * 0.02, L * 0.004, L * (broad ? 0.008 : 0.016), dark);
+    }
+
+    // Tail stock, then the tail itself: long top lobe, short bottom one, a
+    // small second dorsal and an anal fin riding the stock.
+    const tailPivot = V(0, 0.008, -0.19);
+    {
+      const ts = [], tw = [], th = [], tc = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        ts.push(V(0, 0.008 + 0.012 * t, SL.lerp(-0.19, -0.40, t)));
+        tw.push(SL.lerp(0.036, 0.010, Math.pow(t, 0.8)) * L);
+        th.push(SL.lerp(0.048, 0.014, t) * L);
+        tc.push(back);
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 12, 2.2, belly, 0.6);
+      const r = V(0, 0.02, -0.39), rb = V(0, 0.015, -0.41);
+      const hi = (S.tailHeight || 0.22);
+      const top = V(0, 0.02 + hi * 0.85, -0.53), topBack = V(0, 0.02 + hi * 0.55, -0.535);
+      const low = V(0, 0.02 - hi * 0.5, -0.47);
+      fin2(tailMesh, V(0, 0.03, -0.35), top, r, finC);
+      fin2(tailMesh, r, top, topBack, finC);
+      fin2(tailMesh, r, topBack, rb, finC);
+      fin2(tailMesh, V(0, 0.0, -0.36), r, low, finC);
+      fin2(tailMesh, r, rb, low, finC);
+      // Second dorsal and anal fin.
+      const d0 = V(0, 0.024 + 0.04, -0.22), d1 = V(0, 0.022 + 0.034, -0.26);
+      fin2(tailMesh, d0, d1, V(0, 0.11, -0.265), finC);
+      const a0 = V(0, -0.03, -0.23), a1 = V(0, -0.024, -0.27);
+      fin2(tailMesh, a0, V(0, -0.075, -0.27), a1, finC);
+    }
+
+    // A lower jaw under the snout, opening down. Teeth along it - kept apart
+    // and shown only with the mouth open, for the ones that hide them.
+    const jawPivot = broad ? V(0, -0.012, 0.47) : V(0, -0.045, 0.34);
+    {
+      const rows = broad
+        ? [[0.0, 0.10, 0.02, -0.01], [0.025, 0.09, 0.016, -0.012], [0.035, 0.05, 0.008, -0.01]]
+        : [[0.0, 0.062, 0.022, -0.01], [0.05, 0.05, 0.018, -0.012], [0.09, 0.028, 0.012, -0.01], [0.105, 0.008, 0.005, -0.008]];
+      const js = [], jw = [], jh = [], jc = [];
+      for (const [z, w, h, y] of rows) { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(belly); }
+      Geo.loft(jawMesh, js, jw, jh, jc, 10, 2.2, belly, 0.9);
+      if (!broad) {
+        const toothC = S.toothColors ? new THREE.Color(...S.toothColors[0]) : new THREE.Color(0.96, 0.95, 0.9);
+        const into = S.hiddenTeeth ? teethMesh : jawMesh;
+        for (let i = 0; i < 8; i++) {
+          const z = SL.lerp(0.012, 0.095, i / 7), w = SL.lerp(0.054, 0.012, i / 7);
+          for (const side of [1, -1]) Geo.cone(into, side * w * L, 0.004 * L, z * L, L * 0.0055, L * 0.02, 4, toothC, toothC);
+        }
+      }
+    }
+    return finish(body, tailMesh, tailPivot, jawMesh, jawPivot, L, L * (broad ? 0.11 : 0.09), teethMesh);
+  }
+
+  /**
+   * A ray or a skate: a flat body with a raised middle, eyes on top and the
+   * breathing holes behind them, pale underneath, and two wings that are
+   * pieces of their own so they can flap. A stingray trails a long whip with
+   * a barb at its root; a skate a short thick tail with two little fins on it.
+   */
+  function buildRay(species) {
+    const S = species.shape;
+    const L = Math.max(0.2, S.length);
+    const body = new MeshData(), tailMesh = new MeshData();
+    const V = (x, y, z) => new THREE.Vector3(x * L, y * L, z * L);
+    const top = species.backColor, under = species.bellyColor;
+    const edge = species.glow > 0 || species.translucent ? species.finColor : top.clone().multiplyScalar(0.85);
+    const skate = !!S.skateTail;
+    const span = SL.clamp(S.width || 0.6, 0.35, 1.4) * 0.9;   // half span, in lengths
+
+    // The middle: a long low dome from the snout to the root of the tail.
+    const core = [[0.46, 0.01, 0.008], [0.40, 0.08, 0.03], [0.30, 0.13, 0.05], [0.15, 0.15, 0.06],
+      [0.0, 0.15, 0.06], [-0.15, 0.13, 0.05], [-0.28, 0.09, 0.035], [-0.36, 0.04, 0.02]];
+    const sp = [], ws = [], hs = [], cs = [];
+    for (const [z, w, h] of core) { sp.push(V(0, 0, z)); ws.push(w * L); hs.push(h * L); cs.push(top); }
+    Geo.loft(body, sp, ws, hs, cs, 16, 2.4, under, 1.0);
+
+    // Eyes on top, raised, with the spiracles just behind them.
+    for (const side of [1, -1]) {
+      const e = V(side * 0.06, 0.045, 0.24);
+      Geo.sphere(body, e.x, e.y, e.z, L * 0.018, 8, top.clone().multiplyScalar(0.9));
+      Geo.sphere(body, e.x, e.y + L * 0.01, e.z + L * 0.004, L * 0.011, 7, species.eyeColor || new THREE.Color(0.06, 0.05, 0.04));
+      patch(body, V(side * 0.06, 0.05, 0.19), L * 0.012, L * 0.005, L * 0.018, top.clone().multiplyScalar(0.35));
+    }
+
+    // The wings: lofted out sideways from the body's edge. Leading edge runs
+    // from the snout out to the tip; trailing edge from the tail root back
+    // out to it. Built from the pivot outward, +x, and mirrored for the left.
+    const rootX = 0.10;
+    // Edges of the wing, from root (t = 0) to tip (t = 1). A ray is a
+    // diamond: straight edges meeting in a point. A skate bows them out, so
+    // its disc is rounder and the tip comes further back.
+    const tipZ = S.roundWings ? -0.04 : 0.03;
+    const wingFront = (t) => S.roundWings ? SL.lerp(0.40, tipZ + 0.03, Math.pow(t, 1.8)) : SL.lerp(0.40, tipZ + 0.02, t);
+    const wingBack = (t) => S.roundWings ? SL.lerp(-0.30, tipZ - 0.03, Math.pow(t, 1.8)) : SL.lerp(-0.30, tipZ - 0.02, t);
+    const wingGeo = (side) => {
+      const w = new MeshData();
+      const rings = 12, ws2 = [], hs2 = [], cs2 = [], sp2 = [];
+      for (let i = 0; i <= rings; i++) {
+        const t = i / rings;
+        const front = wingFront(t), backE = wingBack(t);
+        const half = Math.max(0.006, (front - backE) / 2 * (i === rings ? 0.25 : 1));
+        sp2.push(new THREE.Vector3(side * t * (span - rootX) * L, -0.004 * L * t, (front + backE) / 2 * L));
+        ws2.push(half * L);
+        hs2.push(SL.lerp(0.035, 0.004, t) * L);
+        cs2.push(top.clone().lerp(edge, SL.smoothstep((t - 0.65) / 0.35)));
+      }
+      Geo.loft(w, sp2, ws2, hs2, cs2, 12, 2.6, under, 1.0);
+      // Speckles on top, for the ones with spots.
+      if (species.spotColor) {
+        for (let i = 0; i < 26; i++) {
+          const t = ((i * 0.618) % 1) * 0.85 + 0.05;
+          const front = wingFront(t), backE = wingBack(t);
+          const z = SL.lerp(backE, front, ((i * 0.7548 + 0.31) % 1) * 0.7 + 0.15);
+          patch(w, new THREE.Vector3(side * t * (span - rootX) * L, SL.lerp(0.03, 0.004, t) * L, z * L),
+            L * 0.012, L * 0.003, L * 0.012, species.spotColor);
+        }
+      }
+      w.computeNormals();
+      return w.toGeometry();
+    };
+    const wings = [1, -1].map((side) => ({ geometry: wingGeo(side), pivot: V(side * rootX, 0, 0), side }));
+
+    // The tail, from the back of the body.
+    const tailPivot = V(0, 0, -0.34);
+    {
+      const len = skate ? 0.5 : 1.05;
+      const ts = [], tw = [], th = [], tc = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        ts.push(V(0, 0.004 * t, -0.34 - len * t));
+        const r = skate ? SL.lerp(0.04, 0.012, t) : SL.lerp(0.03, 0.003, Math.pow(t, 0.6));
+        tw.push(r * L); th.push(r * 0.8 * L); tc.push(top);
+      }
+      Geo.loft(tailMesh, ts, tw, th, tc, 8, 2.0, under, 0.6);
+      if (skate) {
+        for (const z of [-0.66, -0.74]) fin2(tailMesh, V(0, 0.02, z + 0.03), V(0, 0.02, z - 0.03), V(0, 0.07, z - 0.04), edge);
+      } else {
+        // The barb.
+        Geo.cone(tailMesh, 0, 0.03 * L, -0.48 * L, L * 0.008, L * 0.05, 4, new THREE.Color(0.85, 0.82, 0.74), new THREE.Color(0.85, 0.82, 0.74));
+      }
+    }
+    return finish(body, tailMesh, tailPivot, null, null, L, L * span * 0.8, null, wings);
+  }
+
   /**
    * A sea turtle's shell: a high domed carapace laid with plates - a row down
    * the spine, a row either side, and small ones round the rim - over a flat
@@ -1333,6 +1577,8 @@
     if (species.profile === 'orca') return buildOrca(species);
     if (species.profile === 'porpoise') return buildPorpoise(species);
     if (species.profile === 'turtle') return buildTurtle(species);
+    if (species.profile === 'shark') return buildShark(species);
+    if (species.profile === 'ray') return buildRay(species);
     if (species.profile === 'seal') return buildSeal(species);
     if (species.profile === 'otter') return buildOtter(species);
     if (species.profile === 'jelly') return buildJelly(species);
@@ -1976,7 +2222,7 @@
       const built = build(species);
       // Shared across every individual of the species and across worlds, so
       // world teardown must not dispose these.
-      for (const geometry of [built.tail, built.jaw, built.teeth, built.lure, built.glass].concat(built.segments.map((s) => s.geometry))) {
+      for (const geometry of [built.tail, built.jaw, built.teeth, built.lure, built.glass].concat(built.segments.map((s) => s.geometry), (built.wings || []).map((w) => w.geometry))) {
         if (geometry) geometry.userData.shared = true;
       }
       cache[key] = built;
