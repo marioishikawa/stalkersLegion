@@ -30,8 +30,8 @@
     'diamondlev', 'seahorselev', 'megalodon', 'sunjelly', 'kraken'];
   /** Vireth has its own - the Wormstalker among them, in Vireth's tunnels. */
   const VIRETH = ['scorchmaw', 'lashwyrm', 'flarebell', 'sunsteed', 'wormstalker', 'kingstalker', 'komodolev'];
-  /** Frostmere's: the orca, all three Blue Eye Leviathans, and the Blue Slime. */
-  const FROST = ['bluefinorca', 'blueeye', 'blueeye2', 'blueeye3', 'blueslime'];
+  /** Frostmere's: the orca, all three Blue Eye Leviathans, the Blue Slime, the Rime Kraken and the Icefang. */
+  const FROST = ['bluefinorca', 'blueeye', 'blueeye2', 'blueeye3', 'blueslime', 'rimekraken', 'icefang'];
   const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : SL.Planet && SL.Planet.onFrost ? FROST : LEGION);
 
   const Quest = {

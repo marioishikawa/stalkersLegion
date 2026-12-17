@@ -2876,7 +2876,7 @@
             'currents do not carry it away.',
       backColor: C(0.94, 0.96, 0.98), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.50, 0.76, 0.96),
       spotColor: C(0.46, 0.72, 0.96),
-      schoolSize: 3, groups: 4, cruiseSpeed: 0.4, altitude: 1.5,
+      schoolSize: 3, groups: 1.6, cruiseSpeed: 0.4, altitude: 1.5,
       shape: { length: 0.24, belly: 1.1, snout: 0.17, spots: 8, eyeSize: 0.04 }
     }),
     fish('penguinfish', 'Penguin Fish', 'islet', 'torpedo', {
@@ -3169,15 +3169,6 @@
       diet: 'ambusher', schoolSize: 1, groups: 2, cruiseSpeed: 0.5, lureColor: C(0.56, 0.90, 1.0),
       shape: { length: 0.6, height: 0.5, width: 0.4, lure: true, jawLength: 0.32, eyeSize: 0.025, noseSharpness: 0.04 }
     }),
-    fish('frosthorse', 'Frost Seahorse', 'meadow', 'seahorse', {
-      alsoIn: ['kelp'], planets: [4], upright: true,
-      note: 'A white seahorse frosted with pale blue spots, holding on to the icekelp with its tail so the ' +
-            'cold currents do not carry it off.',
-      backColor: C(0.92, 0.95, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.56, 0.78, 1.0),
-      spotColor: C(0.46, 0.70, 0.98),
-      schoolSize: 3, groups: 0.7, cruiseSpeed: 0.4, altitude: 1.5,
-      shape: { length: 0.24, belly: 1.1, snout: 0.16, spots: 10, eyeSize: 0.04 }
-    }),
     fish('icesprat', 'Ice Sprat', 'shallows', 'torpedo', {
       alsoIn: ['kelp', 'meadow'], planets: [4],
       note: 'Little silver fish in tight, flashing schools. Half the hunters on Frostmere live on them, the ' +
@@ -3203,7 +3194,7 @@
             'and bites if you put your hand where it lives.',
       backColor: C(0.40, 0.70, 0.96), bellyColor: C(0.86, 0.94, 1.0), finColor: C(0.70, 0.86, 1.0),
       eyeColor: C(0.04, 0.06, 0.12), glow: 0.15,
-      diet: 'carnivore', maxHealth: 40, biteDamage: 6, biteInterval: 2.4,
+      diet: 'ambusher', maxHealth: 40, biteDamage: 6, biteInterval: 2.4,
       schoolSize: 1, groups: 1.5, altitude: 1.5, cruiseSpeed: 1.0, wagRate: 3,
       shape: { length: 1.4, height: 0.08, width: 0.06, dorsalFin: 0.06, stripes: 10, boldStripes: true,
                bodySegments: 6, bodySwing: 0.3, spineSegments: 30, eyeSize: 0.02 }
@@ -3217,6 +3208,112 @@
       schoolSize: 1, groups: 2, altitude: 3, cruiseSpeed: 0.6, wagRate: 4,
       shape: { length: 0.36, height: 0.5, width: 0.42, noseSharpness: 0.02, tailFork: 0.1, tailHeight: 0.2,
                dorsalFin: 0.08, sideFin: 0.14, eyeSize: 0.09, eyeRing: true, fur: 160, furLength: 0.04, furThick: 0.01 }
+    }),
+
+    // --- Frostmere leviathans, the second wave -----------------------------------
+    fish('rimekraken', 'Rime Kraken', 'tentacles', 'squid', {
+      leviathan: true, markerColor: '#9fe4ff', planets: [4],
+      diet: 'carnivore', groups: 0,
+      note: 'A squid twenty-eight metres long, pale as frost and spotted white like snow on ice, hanging over the ' +
+            'Icicle Grounds. It watches, rushes, and wraps you up in its freezing arms. Cut it free, fast.',
+      backColor: C(0.70, 0.86, 0.98), bellyColor: C(0.94, 0.98, 1.0), finColor: C(0.44, 0.70, 0.96),
+      eyeColor: C(0.10, 0.30, 0.60), glow: 0.2,
+      maxHealth: 2400, cruiseSpeed: 2.6, sprintSpeed: 8.8, turnRate: 1.1,
+      senseRadius: 70, biteDamage: 11, biteInterval: 1, schoolSize: 1, altitude: 14, wagRate: 0.8,
+      shape: { length: 28, width: 0.062, mantle: 0.42, fins: 0.15, eyeSize: 0.4, spots: 18, spotSize: 0.1, radialSegments: 14 }
+    }),
+    fish('icefang', 'Icefang Leviathan', 'abyss', 'shark', {
+      leviathan: true, markerColor: '#5fd8ff', planets: [4],
+      diet: 'carnivore', groups: 0,
+      note: 'Twenty-two metres of white shark armoured in plates of old blue ice, with cold light glowing in the ' +
+            'cracks between them and icicles down its back. It circles the deep places of Frostmere, then charges.',
+      backColor: C(0.84, 0.90, 0.96), bellyColor: C(0.98, 0.99, 1.0), finColor: C(0.56, 0.78, 0.96),
+      eyeColor: C(0.20, 0.80, 1.0), glow: 0.2,
+      maxHealth: 2700, cruiseSpeed: 3.0, sprintSpeed: 10, turnRate: 1.0,
+      senseRadius: 60, biteDamage: 46, biteInterval: 4, schoolSize: 1, altitude: 20, wagRate: 1.5,
+      shape: { length: 22, height: 0.17, width: 0.12, noseSharpness: 0.6, tailFork: 0.6, dorsalFin: 0.16,
+               sideFin: 0.18, backSpikes: 11, slagPlates: true, plateColor: [0.66, 0.82, 0.96], seamColor: [0.40, 0.92, 1.0],
+               eyeSize: 0.012, jawLength: 0.16, hiddenTeeth: true,
+               toothColors: [[0.92, 0.97, 1.0], [0.70, 0.88, 1.0]], spineSegments: 22, radialSegments: 12 }
+    }),
+
+    // --- Frostmere, batch four -----------------------------------------------------
+    fish('frostparrot', 'Frost Parrotfish', 'coldreef', 'torpedo', {
+      alsoIn: ['coral'], planets: [4],
+      note: 'A chunky parrotfish in ice-blue and lilac with a hard white beak. It scrapes the frost off the cold ' +
+            'reef and you can hear it crunching from a long way off.',
+      backColor: C(0.46, 0.72, 0.96), bellyColor: C(0.86, 0.76, 0.98), finColor: C(0.70, 0.56, 0.96),
+      eyeColor: C(0.05, 0.05, 0.10),
+      maxHealth: 20, schoolSize: 2, groups: 1.5, altitude: 2, cruiseSpeed: 1.0, wagRate: 4,
+      shape: { length: 0.55, height: 0.3, width: 0.14, noseSharpness: 0.2, tailFork: 0.05,
+               dorsalFin: 0.1, ventralFin: 0.06, sideFin: 0.12, eyeSize: 0.04, stripes: 5 }
+    }),
+    fish('auroraribbon', 'Aurora Ribbon', 'farkelp', 'ribbon', {
+      alsoIn: ['kelp'], planets: [4], glow: 0.45,
+      note: 'A long thin ribbon of a fish glowing green and violet like the lights in the polar sky, rippling ' +
+            'slowly through the icekelp.',
+      backColor: C(0.34, 0.96, 0.66), bellyColor: C(0.78, 0.56, 1.0), finColor: C(0.60, 0.50, 1.0),
+      schoolSize: 1, groups: 1.2, altitude: 4, cruiseSpeed: 0.6, wagRate: 2,
+      shape: { length: 1.3, height: 0.1, width: 0.04, dorsalFin: 0.06, tailHeight: 0.1, bodySegments: 6, bodySwing: 0.3,
+               spineSegments: 28, eyeSize: 0.014 }
+    }),
+    fish('snowdart', 'Snow Dart', 'shallows', 'arrow', {
+      alsoIn: ['meadow'], planets: [4],
+      note: 'Tiny white arrow-shaped fish that shoot about in a cloud, every one turning at the same instant.',
+      backColor: C(0.90, 0.94, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.60, 0.80, 1.0),
+      maxHealth: 4, schoolSize: 8, groups: 1, altitude: 3, cruiseSpeed: 2.0, sprintSpeed: 5, wagRate: 9,
+      shape: { length: 0.16, height: 0.2, width: 0.06, dorsalFin: 0.2, ventralFin: 0.16, sideFin: 0.18, tailFork: 0.5 }
+    }),
+    fish('rimediamond', 'Rime Diamondfish', 'plateau', 'diamond', {
+      alsoIn: ['crystal', 'boulders'], planets: [4], translucent: true,
+      note: 'A flat diamond-shaped fish as clear as ice, its bones showing through faintly. In the light it ' +
+            'sparkles like a frozen puddle.',
+      backColor: C(0.76, 0.92, 1.0), bellyColor: C(0.94, 0.98, 1.0), finColor: C(0.60, 0.86, 1.0),
+      schoolSize: 3, groups: 1.2, altitude: 2.5, cruiseSpeed: 0.9, wagRate: 5,
+      shape: { length: 0.3, height: 0.36, width: 0.07, dorsalFin: 0.28, ventralFin: 0.22, sideFin: 0.2, tailFork: 0.4 }
+    }),
+    fish('frostmoray', 'Frost Moray', 'boulders', 'eel', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: 'A thick grey-white moray speckled like granite. It lives in the cracks of the iceberg slopes with ' +
+            'only its head showing, mouth opening and shutting, and it bites anything that comes too close.',
+      backColor: C(0.70, 0.72, 0.74), bellyColor: C(0.90, 0.90, 0.88), finColor: C(0.56, 0.58, 0.62),
+      eyeColor: C(0.80, 0.84, 0.30), spotColor: C(0.94, 0.94, 0.92),
+      diet: 'ambusher', maxHealth: 55, biteDamage: 8, biteInterval: 2.2,
+      schoolSize: 1, groups: 1.2, altitude: 1.2, cruiseSpeed: 0.8, wagRate: 3,
+      shape: { length: 1.5, height: 0.1, width: 0.08, dorsalFin: 0.05, spots: 26, spotSize: 0.009, jawLength: 0.14,
+               bodySegments: 6, bodySwing: 0.28, spineSegments: 30, eyeSize: 0.016 }
+    }),
+    fish('snowskate', 'Snow Skate', 'shallows', 'ray', {
+      alsoIn: ['meadow'], planets: [4],
+      note: 'A round white skate with a long thin tail and a scatter of blue freckles, half buried in the snowy ' +
+            'sand until something comes close.',
+      backColor: C(0.88, 0.92, 0.96), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.70, 0.80, 0.92),
+      spotColor: C(0.40, 0.62, 0.92),
+      schoolSize: 1, groups: 1.2, altitude: 0.6, cruiseSpeed: 0.6, wagRate: 1.6,
+      shape: { skateTail: true, roundWings: true, length: 1.0, height: 0.05, width: 0.62, bellyPosition: 0.36,
+               noseSharpness: 0.55, crossSection: 1.6, tailHeight: 0.04, tailSweep: 0.62, tailFork: 0, dorsalFin: 0,
+               ventralFin: 0, sideFin: 0, spots: 14, spotSize: 0.03, eyeSize: 0.024, spineSegments: 18 }
+    }),
+    fish('icequill', 'Ice Quillfish', 'plateau', 'bulb', {
+      alsoIn: ['crystal'], planets: [4],
+      note: 'A round fish bristling with clear spines like icicles. Touch it and you will wish you had not; ' +
+            'the knife does not like it much either.',
+      backColor: C(0.62, 0.80, 0.94), bellyColor: C(0.92, 0.96, 1.0), finColor: C(0.80, 0.92, 1.0),
+      eyeColor: C(0.04, 0.05, 0.10),
+      maxHealth: 30, armor: 0.4, armorNote: 'The icicle spines turn the blade',
+      schoolSize: 1, groups: 1.5, altitude: 2, cruiseSpeed: 0.6, wagRate: 5,
+      shape: { length: 0.3, height: 0.45, width: 0.4, noseSharpness: 0.05, tailFork: 0.2, tailHeight: 0.2,
+               dorsalFin: 0.08, sideFin: 0.1, eyeSize: 0.06, shellSpikes: 22 }
+    }),
+    fish('polarcod', 'Polar Cod', 'meadow', 'torpedo', {
+      alsoIn: ['shallows', 'kelp'], planets: [4],
+      note: 'A plain brown-grey cod. Not much to look at, but it is the ' +
+            'fish the whole cold sea eats - penguins, seals, otters and leviathans alike.',
+      backColor: C(0.52, 0.50, 0.44), bellyColor: C(0.90, 0.88, 0.82), finColor: C(0.46, 0.44, 0.40),
+      eyeColor: C(0.05, 0.05, 0.05),
+      maxHealth: 8, schoolSize: 5, groups: 1.2, altitude: 2.5, cruiseSpeed: 1.4, wagRate: 6,
+      shape: { length: 0.35, height: 0.2, width: 0.1, noseSharpness: 0.35, tailFork: 0.1,
+               dorsalFin: 0.1, ventralFin: 0.08, sideFin: 0.1, eyeSize: 0.05 }
     }),
 
     // --- Penguin Isle ------------------------------------------------------------

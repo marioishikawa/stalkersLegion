@@ -1359,8 +1359,11 @@
     // Slag armour, for the Scorchmaw: black plates over the back and flanks,
     // and the orange glow of the hot body showing in the seams between them.
     if (S.slagPlates) {
-      const seam = finC.clone().lerp(new THREE.Color(1, 0.85, 0.3), 0.25);
-      const slag = back.clone().lerp(new THREE.Color(0.02, 0.02, 0.02), 0.4);
+      // Colours may be given: the Icefang wears the same armour in ice.
+      const seam = S.seamColor ? new THREE.Color().fromArray(S.seamColor)
+        : finC.clone().lerp(new THREE.Color(1, 0.85, 0.3), 0.25);
+      const slag = S.plateColor ? new THREE.Color().fromArray(S.plateColor)
+        : back.clone().lerp(new THREE.Color(0.02, 0.02, 0.02), 0.4);
       for (let row = -2; row <= 2; row++) {
         const a = Math.PI + row * 0.55;
         for (let i = 0; i < 7; i++) {

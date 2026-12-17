@@ -100,7 +100,7 @@
         // Thrown clear, away from the arms.
         _tmp.subVectors(player.position, this.position).normalize();
         player.velocity.addScaledVector(_tmp, 6);
-        this.game.hud.toast(cut ? 'You cut yourself free of the Kraken' : 'The Kraken lets you go');
+        this.game.hud.toast(cut ? 'You cut yourself free of the ' + this.species.name : 'The ' + this.species.name + ' lets you go');
       }
     }
 
@@ -110,7 +110,7 @@
       SL.Pickup.burst(this.game, 'simyphit', this.position, 6);
       SL.Pickup.burst(this.game, 'diamond', this.position, 2);
       SL.Pickup.burst(this.game, 'titanium', this.position, 8);
-      this.game.hud.toast('The Kraken sinks, arms and all');
+      this.game.hud.toast('The ' + this.species.name + ' sinks, arms and all');
     }
 
     update(dt) {
@@ -157,7 +157,7 @@
             this.enterState('grab');
             this.squeezeTimer = 0.4;
             this.cuts = 0;
-            this.game.hud.toast('The Kraken has you - cut it to break free!');
+            this.game.hud.toast('The ' + this.species.name + ' has you - cut it to break free!');
             break;
           }
           if (this.stateTimer > 7) { this.enterState('retreat'); break; }

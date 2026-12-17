@@ -989,6 +989,8 @@
       if (SL.Frost) SL.Frost.populate(game, keepUnlessKilled);
       spawnBlueEyes(game);
       spawnBlueSlime(game);
+      spawnKraken(game, SL.Species.byId.rimekraken);
+      spawnDeepHunter(game, SL.Species.byId.icefang);
       scatterJellies(game);
       return;
     }
@@ -1180,6 +1182,27 @@
     const y = Math.min(floor + species.altitude, SL.WATER_LEVEL - 14);
     const lev = new SL.MegalodonLeviathan(game, species, best.x, y, best.z);
     lev.territory.set(best.x, y, best.z);
+    keepUnlessKilled(game, game.megalodons, lev);
+  }
+
+  /**
+   * A shark-like leviathan somewhere deep in its own biome: a random point
+   * in it with at least forty metres of water, cruising well above the floor.
+   */
+  function spawnDeepHunter(game, species) {
+    const biome = species && SL.Biomes.byId[species.biome];
+    if (!biome || !SL.MegalodonLeviathan) return;
+    let point = null;
+    for (let i = 0; i < 30 && !point; i++) {
+      const p = SL.Biomes.randomPointIn(biome);
+      if (p && SL.Biomes.floorHeightAt(p.x, p.z) < SL.WATER_LEVEL - 40) point = p;
+    }
+    if (!point) return;
+    const floor = SL.Biomes.floorHeightAt(point.x, point.z);
+    const y = Math.min(floor + species.altitude, SL.WATER_LEVEL - 14);
+    const lev = new SL.MegalodonLeviathan(game, species, point.x, y, point.z);
+    lev.territory.set(point.x, y, point.z);
+    lev.territoryRadius = 220;
     keepUnlessKilled(game, game.megalodons, lev);
   }
 
