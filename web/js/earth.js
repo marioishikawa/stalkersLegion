@@ -376,14 +376,14 @@
       if (this.researchWaiting()) {
         return this.nearDoor(p) ? '[E] hand NAZA your research from Vireth' : 'Take your research to NAZA, at the end of the street' + this.fisherLine();
       }
-      if (this.frostOffered()) {
+      if (this.frostOffered() || this.lastOffered()) {
         return this.nearDoor(p) ? '[E] ask NAZA about the next mission' : 'NAZA wants to see you again - walk down the street to NAZA' + this.fisherLine();
       }
       if (this.stage === 'arrived') {
         return this.nearDoor(p) ? '[E] give NAZA your materials to build a new ship' : 'Walk down the street to NAZA' + this.fisherLine();
       }
       if (this.seated) return 'In the seat · lift-off in ' + Math.ceil(this.seated.t) + ' · E to get up';
-      const where = this.mission === 'frost' ? ' for Frostmere' : '';
+      const where = this.mission === 'frost' ? ' for Frostmere' : this.mission === 'last' ? ' for The Last World' : '';
       if (this.stage === 'building') return 'NAZA is building your new ship' + where + ' · ' + Math.ceil(this.timer) + 's';
       if (this.stage === 'ready') {
         if (this.nearShipDoor(p)) return '[E] sit down in the ship' + where;
@@ -401,6 +401,10 @@
       }
       if (this.frostOffered() && this.nearDoor(p)) {
         if (SL.Ending) SL.Ending.showFrostMission(this.game);
+        return true;
+      }
+      if (this.lastOffered() && this.nearDoor(p)) {
+        if (SL.Ending) SL.Ending.showLastMission(this.game);
         return true;
       }
       if (this.stage === 'arrived' && this.nearDoor(p)) {
@@ -433,7 +437,7 @@
       p.yaw = Math.atan2(-this.cabin.out.x, -this.cabin.out.z);
       p.pitch = -0.05;
       const P = SL.People;
-      if (P && P.joined && this.mission !== 'frost') {
+      if (P && P.joined && this.mission !== 'frost' && this.mission !== 'last') {
         this.passenger = SL.Cabin.seated(false);
         if (this.passenger) {
           SL.Cabin.sit(this.cabin, this.passenger, 1);
@@ -442,6 +446,8 @@
         hud.toast('You sit down. The fisherman takes the seat next to you');
       } else if (P && P.joined && this.mission === 'frost') {
         hud.toast('The fisherman stays on the pier - "Frostmere? Too cold for me. Bring me back a fish"');
+      } else if (P && P.joined && this.mission === 'last') {
+        hud.toast('The fisherman waves from the pier - "Half of it is on fire? You go. Bring me back a fish"');
       } else {
         hud.toast('You sit down and strap in');
       }
@@ -488,11 +494,25 @@
       return '';
     },
 
+    /** After the game: NAZA builds a ship for The Last World, on the same pad. */
+    orderLastShip() {
+      this.orderFrostShip();
+      this.mission = 'last';
+      this.game.hud.toast('NAZA is building a ship for The Last World on the pad behind the building');
+    },
+
     /** The game is finished, and NAZA has a new mission: the cold planet. */
     frostOffered() {
       const w = this.game && this.game.world;
-      return !!(w && w.gameFinished && w.researchDone && this.mission !== 'frost'
+      return !!(w && w.gameFinished && w.researchDone && !w.frostDone && this.mission !== 'frost'
         && this.stage !== 'building' && this.stage !== 'flying');
+    },
+
+    /** Back from Frostmere: NAZA's last mission, the planet that is three in one. */
+    lastOffered() {
+      const w = this.game && this.game.world;
+      return !!(w && w.frostDone && this.mission !== 'last'
+        && this.stage !== 'building' && this.stage !== 'flying' && this.stage !== 'ready');
     },
 
     /** Back from Vireth, with research NAZA has not had yet. */
@@ -540,7 +560,8 @@
           this.stage = 'flying';
           this.timer = 0;
           this.flame.visible = true;
-          this.game.hud.toast(this.mission === 'frost' ? 'Lift-off - next stop, Frostmere' : 'Test flight — lift-off');
+          this.game.hud.toast(this.mission === 'frost' ? 'Lift-off - next stop, Frostmere'
+            : this.mission === 'last' ? 'Lift-off - next stop, The Last World' : 'Test flight — lift-off');
           this.game.audio.blow(0);
         }
         return;
@@ -563,6 +584,7 @@
           this.flame.visible = false;
           this.dropPassenger();
           if (this.mission === 'frost' && SL.Ending) SL.Ending.showFrostMission(this.game, 1);
+          else if (this.mission === 'last' && SL.Ending) SL.Ending.showLastMission(this.game, 1);
           else this.game.crashScreen();
         }
       }

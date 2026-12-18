@@ -226,5 +226,46 @@
     game.audio.craft();
   };
 
+  /**
+   * Back from Frostmere: NAZA's last mission. A planet that is three in one -
+   * a hot side, a cold side and a normal one - and something huge and purple.
+   */
+  Ending.showLastMission = function (game, startAt) {
+    const el = screen('lastScreen',
+      '<h1 class="screen__title">The last <em>mission</em></h1><div class="screen__rule"></div>'
+      + '<p class="screen__sub" id="lastText"></p>'
+      + '<div class="menu__actions"><button class="screen__cta" type="button" id="lastGo">Fly to The Last World</button>'
+      + '<button class="screen__cta screen__cta--quiet" type="button" id="lastStay">Not yet</button></div>');
+    const step = (n) => {
+      const text = el.querySelector('#lastText');
+      const go = el.querySelector('#lastGo');
+      if (n === 0) {
+        text.textContent = 'NAZA has read everything you brought back from Frostmere, and their telescopes have found '
+          + 'one more ocean - the strangest yet. One side of the planet burns like Vireth, one side is frozen like '
+          + 'Frostmere, and the side in between looks like Staqrust. The fish of all three swim there, mixed together, '
+          + 'with others nobody has ever seen. And something enormous and purple drifts between the sides. They are '
+          + 'calling it The Last World. They want you to go.';
+        go.textContent = 'Build the ship';
+      } else {
+        text.textContent = 'The ship is built for heat and cold at once. The longest flight yet' + (SL.People && SL.People.joined
+          ? ', with the fisherman waving from the pier - he says half a planet on fire is not for him' : '')
+          + '. Then the sea comes up beneath you: orange on one side, white on the other, blue in between. '
+          + 'You land right where the three meet. If you see the Gigantaur, leave it alone.';
+        go.textContent = 'Climb out';
+      }
+      el.dataset.step = n;
+    };
+    step(startAt || 0);
+    el.querySelector('#lastStay').style.display = startAt ? 'none' : '';
+    el.querySelector('#lastGo').addEventListener('click', () => {
+      close(game, el);
+      if (el.dataset.step === '0' && SL.Earth && SL.Earth.active) { game.enter(); SL.Earth.orderLastShip(); return; }
+      game.goToLast();
+    });
+    el.querySelector('#lastStay').addEventListener('click', () => { close(game, el); game.enter(); });
+    open(game, el);
+    game.audio.craft();
+  };
+
   SL.Ending = Ending;
 })(window.SL);

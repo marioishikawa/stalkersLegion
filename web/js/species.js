@@ -3948,6 +3948,430 @@
       shape: { length: 0.22, height: 0.18, width: 0.07, noseSharpness: 0.5, tailFork: 0.1, stripes: 2, sideFin: 0.1 }
     }),
 
+    // --- More fish for the emptier seas: Earth, Vireth, Frostmere and The Last World ---
+    fish('atlcod', 'Atlantic Cod', 'plateau', 'torpedo', {
+      alsoIn: ['boulders',  'kelp'], planets: [3],
+      note: "A big brown-spotted cod with a little whisker on its chin. People have eaten so many that the fisherman is surprised to see one.",
+      backColor: C(0.46, 0.44, 0.30), bellyColor: C(0.90, 0.88, 0.80), finColor: C(0.40, 0.38, 0.26),
+      maxHealth: 18, schoolSize: 5, groups: 2.5, altitude: 2, cruiseSpeed: 1.1,
+      shape: { length: 0.6, height: 0.2, width: 0.12, noseSharpness: 0.3, tailFork: 0.05, dorsalFin: 0.14, sideFin: 0.1, spots: 30, spotSize: 0.015 }
+    }),
+    fish('mackerel', 'Mackerel', 'shallows', 'arrow', {
+      alsoIn: ['plateau',  'kelp'], planets: [3],
+      note: "Fast, silver-bellied, with wavy dark stripes on a green-blue back. Big shoals of them flash past the pier.",
+      backColor: C(0.20, 0.46, 0.42), bellyColor: C(0.92, 0.94, 0.94), finColor: C(0.30, 0.40, 0.40),
+      schoolSize: 12, groups: 3, altitude: 4, cruiseSpeed: 2.2, sprintSpeed: 6,
+      shape: { length: 0.36, height: 0.15, width: 0.08, noseSharpness: 0.8, tailFork: 0.8, stripes: 10, boldStripes: true, dorsalFin: 0.1, sideFin: 0.1 }
+    }),
+    fish('sardine', 'Sardine', 'shallows', 'torpedo', {
+      alsoIn: ['plateau',  'coral'], planets: [3],
+      note: "A tiny silver fish that lives in enormous shoals. When something hunts them they ball up into one big shining swirl.",
+      backColor: C(0.30, 0.48, 0.62), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.70, 0.80, 0.86),
+      schoolSize: 16, groups: 3, altitude: 4, cruiseSpeed: 1.8,
+      shape: { length: 0.14, height: 0.2, width: 0.06, noseSharpness: 0.6, tailFork: 0.6, sideFin: 0.08 }
+    }),
+    fish('sergeantmajor', 'Sergeant Major', 'coral', 'torpedo', {
+      alsoIn: ['shallows'], planets: [3],
+      note: "A little yellow-and-white fish with five black stripes, like a soldier's sleeve. It guards its patch of reef very bravely.",
+      backColor: C(0.90, 0.86, 0.30), bellyColor: C(0.96, 0.96, 0.90), finColor: C(0.10, 0.10, 0.10),
+      schoolSize: 2, groups: 3, altitude: 1, cruiseSpeed: 0.8,
+      shape: { length: 0.14, height: 0.3, width: 0.08, noseSharpness: 0.2, tailFork: 0.3, stripes: 5, boldStripes: true, sideFin: 0.12 }
+    }),
+    fish('bluetang', 'Blue Tang', 'coral', 'disc', {
+      alsoIn: ['shallows'], planets: [3],
+      note: "Royal blue with a black squiggle along its side and a yellow tail. Very friendly and very forgetful.",
+      backColor: C(0.12, 0.30, 0.86), bellyColor: C(0.30, 0.50, 1.00), finColor: C(1.00, 0.86, 0.10),
+      schoolSize: 4, groups: 2.5, altitude: 2, cruiseSpeed: 1.1,
+      shape: { length: 0.24, height: 0.46, width: 0.07, bellyPosition: 0.5, noseSharpness: 0.4, tailFork: 0.2, eyeSize: 0.06 }
+    }),
+    fish('parrotfish', 'Parrotfish', 'coral', 'torpedo', {
+      alsoIn: ['boulders'], planets: [3],
+      note: "Green-blue and pink, with a beak made of fused teeth. It bites bits off the coral and turns them into white sand.",
+      backColor: C(0.20, 0.76, 0.66), bellyColor: C(0.60, 0.92, 0.80), finColor: C(0.90, 0.40, 0.70),
+      maxHealth: 20, schoolSize: 3, groups: 2, altitude: 1.5, cruiseSpeed: 1,
+      shape: { length: 0.5, height: 0.28, width: 0.14, noseSharpness: 0.15, tailFork: 0.3, dorsalFin: 0.12, sideFin: 0.1, eyeSize: 0.05 }
+    }),
+    fish('barracuda', 'Barracuda', 'plateau', 'arrow', {
+      alsoIn: ['coral',  'shallows'], planets: [3],
+      note: "Long, silver and full of teeth, with a mean underbite. It looks dangerous and it hangs about staring at you, but it leaves divers alone.",
+      backColor: C(0.36, 0.42, 0.46), bellyColor: C(0.88, 0.90, 0.90), finColor: C(0.30, 0.34, 0.36),
+      diet: 'grazer', maxHealth: 26, schoolSize: 3, groups: 1.6, altitude: 4, cruiseSpeed: 1.6, sprintSpeed: 8,
+      shape: { length: 1.1, height: 0.12, width: 0.08, noseSharpness: 0.95, tailFork: 0.6, dorsalFin: 0.08, sideFin: 0.06, spots: 12, spotSize: 0.02 }
+    }),
+    fish('flounder', 'Flounder', 'shallows', 'ray', {
+      alsoIn: ['plateau'], planets: [3],
+      note: "A flat fish that lies on the sand and changes colour to match it. Both its eyes are on the same side of its head.",
+      backColor: C(0.56, 0.48, 0.36), bellyColor: C(0.96, 0.94, 0.90), finColor: C(0.50, 0.42, 0.30),
+      maxHealth: 16, schoolSize: 1, groups: 2, altitude: 0.3, cruiseSpeed: 0.6,
+      shape: { length: 0.4, height: 0.05, width: 0.34, spots: 20, spotSize: 0.04, eyeSize: 0.03 }
+    }),
+    fish('lionfish', 'Lionfish', 'coral', 'torpedo', {
+      alsoIn: ['boulders'], planets: [3],
+      note: "Red and white stripes and a mane of long spiny fins like a lion. Pretty to look at - the spines sting.",
+      backColor: C(0.80, 0.30, 0.20), bellyColor: C(0.98, 0.90, 0.84), finColor: C(0.90, 0.40, 0.30),
+      maxHealth: 14, schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.6,
+      shape: { length: 0.32, height: 0.3, width: 0.1, noseSharpness: 0.3, tailFork: 0, stripes: 9, boldStripes: true, dorsalFin: 0.3, sideFin: 0.3, backSpikes: 9 }
+    }),
+    fish('moray', 'Green Moray', 'boulders', 'eel', {
+      alsoIn: ['coral'], planets: [3],
+      note: "A thick green eel that lives in a hole in the rocks with its mouth open. It is not angry - it breathes that way.",
+      backColor: C(0.24, 0.42, 0.18), bellyColor: C(0.40, 0.56, 0.26), finColor: C(0.22, 0.38, 0.16),
+      maxHealth: 30, schoolSize: 1, groups: 1.6, altitude: 0.8, cruiseSpeed: 0.6, wagRate: 3,
+      shape: { length: 1.4, height: 0.09, width: 0.08, dorsalFin: 0.05, spineSegments: 18 }
+    }),
+    fish('seabream', 'Sea Bream', 'kelp', 'disc', {
+      alsoIn: ['plateau'], planets: [3],
+      note: "A deep, silver, thin-striped bream that picks round the kelp in little groups. The fisherman's favourite.",
+      backColor: C(0.70, 0.72, 0.76), bellyColor: C(0.94, 0.94, 0.96), finColor: C(0.60, 0.62, 0.66),
+      schoolSize: 5, groups: 2.5, altitude: 3, cruiseSpeed: 1,
+      shape: { length: 0.3, height: 0.4, width: 0.08, bellyPosition: 0.5, noseSharpness: 0.35, tailFork: 0.4, stripes: 6, eyeSize: 0.06 }
+    }),
+    fish('yellowtang', 'Yellow Tang', 'coral', 'disc', {
+      alsoIn: ['shallows'], planets: [3],
+      note: "Bright lemon yellow all over. Shoals of them glow against the reef.",
+      backColor: C(1.00, 0.86, 0.10), bellyColor: C(1.00, 0.94, 0.40), finColor: C(1.00, 0.80, 0.10),
+      schoolSize: 5, groups: 2.5, altitude: 2, cruiseSpeed: 1,
+      shape: { length: 0.2, height: 0.48, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.5, tailFork: 0.1, eyeSize: 0.06 }
+    }),
+    fish('earthseahorse', 'Spotted Seahorse', 'kelp', 'seahorse', {
+      alsoIn: ['coral'], planets: [3],
+      note: "A little golden seahorse with brown spots that holds on to the kelp with its tail. The father carries the eggs.",
+      backColor: C(0.90, 0.70, 0.30), bellyColor: C(0.96, 0.86, 0.60), finColor: C(0.90, 0.70, 0.40),
+      schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 10, eyeSize: 0.035 }
+    }),
+    fish('mantaray', 'Manta Ray', 'plateau', 'ray', {
+      alsoIn: ['boulders',  'abyss'], planets: [3],
+      note: "A huge black-and-white ray, wider than a car, that flies slowly through the water eating plankton. Completely harmless.",
+      backColor: C(0.12, 0.14, 0.18), bellyColor: C(0.94, 0.94, 0.94), finColor: C(0.10, 0.12, 0.16),
+      maxHealth: 120, schoolSize: 1, groups: 0.8, altitude: 6, cruiseSpeed: 1.2, sprintSpeed: 3, wagRate: 1,
+      shape: { length: 2.2, height: 0.06, width: 2.4, eyeSize: 0.02 }
+    }),
+    fish('ashsardine', 'Ash Sardine', 'shallows', 'torpedo', {
+      alsoIn: ['plateau',  'coral'], planets: [2],
+      note: "A little grey fish dusted with ash, in huge shoals that drift over the Ember Flats like smoke.",
+      backColor: C(0.36, 0.34, 0.32), bellyColor: C(0.80, 0.70, 0.60), finColor: C(0.90, 0.40, 0.16),
+      schoolSize: 14, groups: 3, altitude: 4, cruiseSpeed: 1.8,
+      shape: { length: 0.14, height: 0.2, width: 0.06, noseSharpness: 0.6, tailFork: 0.6, sideFin: 0.08 }
+    }),
+    fish('magmatang', 'Magma Tang', 'coral', 'disc', {
+      alsoIn: ['shallows',  'vents'], planets: [2],
+      note: "Deep red with a glowing orange edge, like a coal you have just blown on.",
+      backColor: C(0.86, 0.20, 0.06), bellyColor: C(1.00, 0.60, 0.20), finColor: C(1.00, 0.84, 0.20),
+      glow: 0.35, schoolSize: 4, groups: 2.5, altitude: 2,
+      shape: { length: 0.22, height: 0.46, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.4, tailFork: 0.2, eyeSize: 0.06 }
+    }),
+    fish('sulphurgoby', 'Sulphur Goby', 'crystal', 'torpedo', {
+      alsoIn: ['meadow',  'coldreef'], planets: [2],
+      note: "A bright yellow goby that sits on the sulphur rocks and blends in perfectly - until it hops.",
+      backColor: C(0.90, 0.80, 0.16), bellyColor: C(1.00, 0.96, 0.60), finColor: C(0.80, 0.60, 0.10),
+      schoolSize: 2, groups: 2.5, altitude: 0.6, cruiseSpeed: 0.7,
+      shape: { length: 0.12, height: 0.18, width: 0.08, noseSharpness: 0.2, tailFork: 0, sideFin: 0.12, eyeSize: 0.07 }
+    }),
+    fish('scorchray', 'Scorch Ray', 'plateau', 'ray', {
+      alsoIn: ['boulders',  'kings'], planets: [2],
+      note: "A black ray with glowing orange spots that flaps low over the Ash Plateau, stirring up ash as it goes.",
+      backColor: C(0.20, 0.10, 0.08), bellyColor: C(0.80, 0.50, 0.30), finColor: C(0.30, 0.12, 0.08),
+      spotColor: C(1.0, 0.50, 0.10), glow: 0.3, maxHealth: 40, schoolSize: 1, groups: 1.8, altitude: 1.2, cruiseSpeed: 1, wagRate: 1.6,
+      shape: { length: 0.9, height: 0.06, width: 0.8, spots: 16, spotSize: 0.05, eyeSize: 0.03 }
+    }),
+    fish('cinderseahorse', 'Cinder Seahorse', 'kelp', 'seahorse', {
+      alsoIn: ['farkelp'], planets: [2],
+      note: "A black seahorse with glowing orange rings, curled round a scorchweed stalk.",
+      backColor: C(0.30, 0.12, 0.08), bellyColor: C(1.00, 0.50, 0.16), finColor: C(1.00, 0.40, 0.10),
+      glow: 0.4, schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 8, eyeSize: 0.035 }
+    }),
+    fish('flarebarracuda', 'Flare Barracuda', 'farkelp', 'arrow', {
+      alsoIn: ['plateau'], planets: [2],
+      note: "A long orange barracuda with a jaw full of teeth. Fast, nosy and - luckily - only interested in smaller fish.",
+      backColor: C(0.60, 0.24, 0.10), bellyColor: C(1.00, 0.80, 0.60), finColor: C(1.00, 0.40, 0.10),
+      maxHealth: 24, schoolSize: 3, groups: 1.6, altitude: 4, cruiseSpeed: 1.6, sprintSpeed: 8,
+      shape: { length: 1.0, height: 0.12, width: 0.08, noseSharpness: 0.95, tailFork: 0.6, dorsalFin: 0.08, sideFin: 0.06, stripes: 8 }
+    }),
+    fish('emberbox', 'Ember Boxfish', 'coral', 'boxy', {
+      alsoIn: ['vents'], planets: [2],
+      note: "A black box of a fish with glowing spots, armoured like cooled lava.",
+      backColor: C(0.30, 0.14, 0.10), bellyColor: C(0.70, 0.40, 0.24), finColor: C(1.00, 0.50, 0.10),
+      spotColor: C(1.0, 0.56, 0.12), glow: 0.4, armor: 0.5, schoolSize: 2, groups: 2,
+      shape: { length: 0.34, height: 0.3, width: 0.26, backSpikes: 3, tailFork: 0.1, sideFin: 0.12, spots: 12, spotSize: 0.04 }
+    }),
+    fish('lavamoray', 'Lava Moray', 'boulders', 'eel', {
+      alsoIn: ['vents',  'trench'], planets: [2],
+      note: "A fat black eel speckled with glowing orange, living in cracks on the Slag Slope.",
+      backColor: C(0.14, 0.08, 0.06), bellyColor: C(0.40, 0.16, 0.08), finColor: C(1.00, 0.40, 0.10),
+      spotColor: C(1.0, 0.50, 0.10), glow: 0.3, maxHealth: 30, schoolSize: 1, groups: 1.6, altitude: 0.8, cruiseSpeed: 0.6, wagRate: 3,
+      shape: { length: 1.4, height: 0.09, width: 0.08, dorsalFin: 0.05, spots: 20, spotSize: 0.02, spineSegments: 18 }
+    }),
+    fish('smokesquid', 'Smoke Squid', 'trench', 'squid', {
+      alsoIn: ['abyss'], planets: [2],
+      note: "A grey squid that squirts black ink like a puff of smoke when it is scared.",
+      backColor: C(0.30, 0.26, 0.24), bellyColor: C(0.60, 0.50, 0.46), finColor: C(0.90, 0.40, 0.20),
+      spotColor: C(1.0, 0.50, 0.20), glow: 0.5, maxHealth: 6, schoolSize: 5, groups: 1.8, altitude: 5, cruiseSpeed: 0.9, wagRate: 4,
+      shape: { length: 0.16, width: 0.07, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 14 }
+    }),
+    fish('sunwrasse', 'Sun Wrasse', 'meadow', 'torpedo', {
+      alsoIn: ['shallows',  'coral'], planets: [2],
+      note: "A golden wrasse that picks parasites off the bigger fish of the Saffron Meadow.",
+      backColor: C(1.00, 0.70, 0.10), bellyColor: C(1.00, 0.90, 0.50), finColor: C(1.00, 0.40, 0.10),
+      schoolSize: 3, groups: 2.2, altitude: 2,
+      shape: { length: 0.2, height: 0.18, width: 0.07, noseSharpness: 0.5, tailFork: 0.1, stripes: 2, sideFin: 0.1 }
+    }),
+    fish('arcticchar', 'Arctic Char', 'plateau', 'torpedo', {
+      alsoIn: ['boulders',  'kings'], planets: [4],
+      note: "A pale blue-grey cod whose blood has its own antifreeze. Shoals of them cruise over the snow.",
+      backColor: C(0.60, 0.68, 0.76), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.50, 0.60, 0.70),
+      maxHealth: 18, schoolSize: 5, groups: 2.5, altitude: 2, cruiseSpeed: 1,
+      shape: { length: 0.55, height: 0.2, width: 0.12, noseSharpness: 0.3, tailFork: 0.05, dorsalFin: 0.14, sideFin: 0.1, spots: 26, spotSize: 0.015 }
+    }),
+    fish('frostsardine', 'Frost Sardine', 'shallows', 'torpedo', {
+      alsoIn: ['plateau',  'meadow'], planets: [4],
+      note: "Tiny, icy blue and silver, in huge shoals that turn all at once like a flock of birds.",
+      backColor: C(0.50, 0.70, 0.90), bellyColor: C(0.96, 0.98, 1.00), finColor: C(0.80, 0.90, 1.00),
+      schoolSize: 16, groups: 3, altitude: 4, cruiseSpeed: 1.8,
+      shape: { length: 0.14, height: 0.2, width: 0.06, noseSharpness: 0.6, tailFork: 0.6, sideFin: 0.08 }
+    }),
+    fish('snowray', 'Snowflake Ray', 'plateau', 'ray', {
+      alsoIn: ['meadow',  'shallows'], planets: [4],
+      note: "A white ray patterned with pale blue snowflakes. On the Snow Plateau you only see it when it moves.",
+      backColor: C(0.86, 0.90, 0.96), bellyColor: C(1.00, 1.00, 1.00), finColor: C(0.70, 0.80, 0.90),
+      spotColor: C(0.60, 0.80, 1.0), maxHealth: 40, schoolSize: 1, groups: 1.8, altitude: 1, cruiseSpeed: 1, wagRate: 1.6,
+      shape: { length: 0.8, height: 0.06, width: 0.72, spots: 20, spotSize: 0.04, eyeSize: 0.03 }
+    }),
+    fish('glaciertang', 'Glacier Tang', 'coral', 'disc', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: "A sky-blue tang with a white tail, bright against the Rime Reef.",
+      backColor: C(0.40, 0.70, 0.96), bellyColor: C(0.86, 0.96, 1.00), finColor: C(0.90, 0.96, 1.00),
+      schoolSize: 4, groups: 2.5, altitude: 2,
+      shape: { length: 0.22, height: 0.46, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.4, tailFork: 0.2, eyeSize: 0.06 }
+    }),
+    fish('icemoray', 'Ice Moray', 'boulders', 'eel', {
+      alsoIn: ['crystal',  'trench'], planets: [4],
+      note: "A pale moray that lives in holes in the icebergs, with only its head poking out.",
+      backColor: C(0.70, 0.80, 0.88), bellyColor: C(0.90, 0.94, 0.98), finColor: C(0.50, 0.70, 0.90),
+      maxHealth: 30, schoolSize: 1, groups: 1.6, altitude: 0.8, cruiseSpeed: 0.6, wagRate: 3,
+      shape: { length: 1.3, height: 0.09, width: 0.08, dorsalFin: 0.05, spineSegments: 18 }
+    }),
+    fish('frostseahorse', 'Rime Seahorse', 'coral', 'seahorse', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: "A white seahorse covered in little ice-crystal spikes, like a twig after a frost.",
+      backColor: C(0.86, 0.92, 1.00), bellyColor: C(0.70, 0.86, 1.00), finColor: C(0.60, 0.80, 1.00),
+      schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 6, eyeSize: 0.035 }
+    }),
+    fish('lightswrasse', 'Northern Lights Wrasse', 'meadow', 'torpedo', {
+      alsoIn: ['kelp',  'coldreef'], planets: [4],
+      note: "Green fading to violet like the northern lights. It cleans the bigger fish of the Snow Meadow.",
+      backColor: C(0.30, 0.90, 0.70), bellyColor: C(0.70, 0.60, 1.00), finColor: C(0.80, 0.50, 1.00),
+      glow: 0.4, schoolSize: 3, groups: 2.2, altitude: 2,
+      shape: { length: 0.2, height: 0.18, width: 0.07, noseSharpness: 0.5, tailFork: 0.1, stripes: 3, sideFin: 0.1 }
+    }),
+    fish('polarlantern', 'Polar Lanternfish', 'abyss', 'torpedo', {
+      alsoIn: ['trench',  'kings'], planets: [4],
+      note: "A small dark fish with rows of blue lights along its sides, glittering through the deep Polar Plain.",
+      backColor: C(0.10, 0.14, 0.20), bellyColor: C(0.30, 0.36, 0.44), finColor: C(0.20, 0.26, 0.32),
+      spotColor: C(0.50, 0.80, 1.0), glow: 0.8, schoolSize: 8, groups: 2.2, altitude: 6, cruiseSpeed: 1.2,
+      shape: { length: 0.16, height: 0.18, width: 0.07, noseSharpness: 0.4, tailFork: 0.4, spots: 12, spotSize: 0.025, eyeSize: 0.08 }
+    }),
+    fish('lastcod', 'Banded Cod', 'plateau', 'torpedo', {
+      alsoIn: ['boulders'], planets: [5],
+      note: "A chunky cod with three bands - green, orange and blue. It swims from side to side of the planet without caring which.",
+      backColor: C(0.40, 0.50, 0.30), bellyColor: C(0.90, 0.90, 0.80), finColor: C(0.30, 0.50, 0.80),
+      maxHealth: 18, schoolSize: 5, groups: 2.5, altitude: 2,
+      shape: { length: 0.55, height: 0.2, width: 0.12, noseSharpness: 0.3, tailFork: 0.05, dorsalFin: 0.14, sideFin: 0.1, stripes: 3, boldStripes: true }
+    }),
+    fish('lastsardine', 'Rainbow Sardine', 'shallows', 'torpedo', {
+      alsoIn: ['plateau',  'coral'], planets: [5],
+      note: "Tiny and silver, but the light turns every shoal into a rainbow as it wheels.",
+      backColor: C(0.50, 0.60, 0.80), bellyColor: C(0.96, 0.96, 0.98), finColor: C(1.00, 0.50, 0.70),
+      schoolSize: 16, groups: 3, altitude: 4, cruiseSpeed: 1.8,
+      shape: { length: 0.14, height: 0.2, width: 0.06, noseSharpness: 0.6, tailFork: 0.6, sideFin: 0.08, stripes: 4 }
+    }),
+    fish('violetray', 'Violet Ray', 'plateau', 'ray', {
+      alsoIn: ['abyss',  'boulders'], planets: [5],
+      note: "A deep violet ray with pale spots, the same colour as the Gigantaur. Some people think they are related.",
+      backColor: C(0.40, 0.20, 0.60), bellyColor: C(0.90, 0.86, 0.96), finColor: C(0.50, 0.30, 0.70),
+      spotColor: C(0.90, 0.70, 1.0), glow: 0.3, maxHealth: 40, schoolSize: 1, groups: 1.8, altitude: 2, cruiseSpeed: 1, wagRate: 1.6,
+      shape: { length: 1.0, height: 0.06, width: 0.9, spots: 16, spotSize: 0.05, eyeSize: 0.03 }
+    }),
+    fish('emberfrosttang', 'Emberfrost Tang', 'coral', 'disc', {
+      alsoIn: ['coldreef',  'vents'], planets: [5],
+      note: "Half orange, half ice blue, split right down the middle. A cross of a hot-side tang and a cold-side one.",
+      backColor: C(1.00, 0.50, 0.20), bellyColor: C(0.80, 0.90, 1.00), finColor: C(0.50, 0.80, 1.00),
+      glow: 0.3, schoolSize: 4, groups: 2.5, altitude: 2,
+      shape: { length: 0.22, height: 0.46, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.4, tailFork: 0.2, eyeSize: 0.06 }
+    }),
+    fish('borderwrasse', 'Border Wrasse', 'meadow', 'torpedo', {
+      alsoIn: ['kelp',  'coral'], planets: [5],
+      note: "A little wrasse that only lives where two sides of the planet meet, cleaning fish from both.",
+      backColor: C(0.60, 0.80, 0.30), bellyColor: C(1.00, 0.90, 0.60), finColor: C(0.40, 0.60, 1.00),
+      schoolSize: 3, groups: 2.2, altitude: 2,
+      shape: { length: 0.2, height: 0.18, width: 0.07, noseSharpness: 0.5, tailFork: 0.1, stripes: 2, sideFin: 0.1 }
+    }),
+    fish('stormmoray', 'Stormcloud Moray', 'boulders', 'eel', {
+      alsoIn: ['trench'], planets: [5],
+      note: "A storm-grey moray with violet fins and white specks, hiding in the rocks on all three sides.",
+      backColor: C(0.30, 0.30, 0.40), bellyColor: C(0.60, 0.60, 0.70), finColor: C(0.60, 0.40, 0.90),
+      spotColor: C(0.80, 0.80, 1.0), maxHealth: 30, schoolSize: 1, groups: 1.6, altitude: 0.8, cruiseSpeed: 0.6, wagRate: 3,
+      shape: { length: 1.4, height: 0.09, width: 0.08, dorsalFin: 0.05, spots: 18, spotSize: 0.02, spineSegments: 18 }
+    }),
+    fish('mixseahorse', 'Patchwork Seahorse', 'kelp', 'seahorse', {
+      alsoIn: ['coral',  'meadow'], planets: [5],
+      note: "A seahorse in patches of green, orange and blue, as if it could not decide which side it came from.",
+      backColor: C(0.40, 0.80, 0.40), bellyColor: C(1.00, 0.60, 0.30), finColor: C(0.50, 0.70, 1.00),
+      schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 12, eyeSize: 0.035 }
+    }),
+    fish('prismsquid', 'Prism Squid', 'trench', 'squid', {
+      alsoIn: ['abyss',  'crystal'], planets: [5],
+      note: "A see-through squid that splits light into rainbows as it pulses through the deep.",
+      backColor: C(0.70, 0.70, 0.90), bellyColor: C(0.90, 0.90, 1.00), finColor: C(0.90, 0.60, 1.00),
+      spotColor: C(1.0, 0.80, 1.0), glow: 0.6, maxHealth: 6, schoolSize: 5, groups: 1.8, altitude: 5, cruiseSpeed: 0.9, wagRate: 4,
+      shape: { length: 0.18, width: 0.08, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 16 }
+    }),
+    fish('glowbox', 'Glowbox', 'coral', 'boxy', {
+      alsoIn: ['shallows',  'crystal'], planets: [5],
+      note: "A little green box of a fish that glows like a nightlight.",
+      backColor: C(0.30, 0.90, 0.60), bellyColor: C(0.80, 1.00, 0.90), finColor: C(0.40, 1.00, 0.70),
+      glow: 0.6, armor: 0.5, schoolSize: 2, groups: 2,
+      shape: { length: 0.3, height: 0.28, width: 0.24, backSpikes: 3, tailFork: 0.1, sideFin: 0.12, spots: 8, spotSize: 0.04 }
+    }),
+    fish('lastbarracuda', 'Twinfang Barracuda', 'farkelp', 'arrow', {
+      alsoIn: ['plateau',  'abyss'], planets: [5],
+      note: "A purple barracuda with two long fangs sticking out. All teeth, no manners - but it only eats sprats.",
+      backColor: C(0.40, 0.30, 0.60), bellyColor: C(0.90, 0.90, 0.96), finColor: C(0.60, 0.40, 0.90),
+      maxHealth: 24, schoolSize: 3, groups: 1.6, altitude: 4, cruiseSpeed: 1.6, sprintSpeed: 8,
+      shape: { length: 1.0, height: 0.12, width: 0.08, noseSharpness: 0.95, tailFork: 0.6, dorsalFin: 0.08, sideFin: 0.06, stripes: 6 }
+    }),
+    fish('starflounder', 'Star Flounder', 'shallows', 'ray', {
+      alsoIn: ['plateau',  'meadow'], planets: [5],
+      note: "A flat fish with golden star-shaped spots that lies on the sand and copies its colour.",
+      backColor: C(0.50, 0.46, 0.60), bellyColor: C(0.96, 0.94, 0.98), finColor: C(0.50, 0.40, 0.70),
+      spotColor: C(1.0, 0.90, 0.40), maxHealth: 16, schoolSize: 1, groups: 2, altitude: 0.3, cruiseSpeed: 0.6,
+      shape: { length: 0.4, height: 0.05, width: 0.34, spots: 14, spotSize: 0.04, eyeSize: 0.03 }
+    }),
+    fish('lastmanta', 'Dusk Manta', 'abyss', 'ray', {
+      alsoIn: ['plateau',  'trench'], planets: [5],
+      note: "A huge dark-violet manta that glides between the sides of the planet, as gentle as the Gigantaur.",
+      backColor: C(0.20, 0.10, 0.30), bellyColor: C(0.90, 0.80, 0.96), finColor: C(0.20, 0.10, 0.30),
+      glow: 0.2, maxHealth: 120, schoolSize: 1, groups: 0.8, altitude: 6, cruiseSpeed: 1.2, sprintSpeed: 3, wagRate: 1,
+      shape: { length: 2.2, height: 0.06, width: 2.4, eyeSize: 0.02 }
+    }),
+
+    // --- And a few more leviathans for the emptier seas -------------------------------
+    fish('bluewhale', 'Blue Whale', 'abyss', 'whale', {
+      planets: [3], leviathan: true, markerColor: '#7fb2ff', onlyIfHit: true, ignoresScrap: true,
+      note: 'The biggest animal that has ever lived on Earth: twenty-four metres of blue-grey whale, mottled with ' +
+            'pale spots, singing to other whales hundreds of kilometres away. It eats nothing bigger than a shrimp ' +
+            'and ignores divers completely. Hit it, though, and it will turn on you.',
+      diet: 'whale',
+      backColor: C(0.30, 0.40, 0.52), bellyColor: C(0.80, 0.84, 0.88), finColor: C(0.26, 0.34, 0.46),
+      spotColor: C(0.70, 0.76, 0.84), eyeColor: C(0.04, 0.04, 0.05),
+      maxHealth: 4200, cruiseSpeed: 1.6, sprintSpeed: 5, turnRate: 2.2,
+      senseRadius: 70, biteDamage: 40, biteInterval: 3.8,
+      schoolSize: 1, groups: 0, altitude: 18, wagRate: 0.6,
+      drops: { titanium: [8, 12], gold: [4, 6] },
+      shape: { length: 24, height: 0.15, width: 0.15, bellyPosition: 0.30, noseSharpness: 0.12,
+               crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.22, tailFork: 0.5,
+               dorsalFin: 0.03, ventralFin: 0.03, sideFin: 0.14, spots: 50, spotSize: 0.01,
+               eyeSize: 0.012, eyePosition: 0.2, eyeHeight: 0.05, mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
+               spineSegments: 28, radialSegments: 12 }
+    }),
+    fish('spermwhale', 'Sperm Whale', 'trench', 'whale', {
+      planets: [3], leviathan: true, markerColor: '#9a8f86', onlyIfHit: true, ignoresScrap: true,
+      note: 'A dark grey whale with a huge square head, sixteen metres long, that dives into the deep trench to hunt ' +
+            'giant squid. It has teeth, and it knows how to use them - but it leaves divers alone unless one hits it.',
+      diet: 'whale',
+      backColor: C(0.26, 0.26, 0.28), bellyColor: C(0.50, 0.50, 0.52), finColor: C(0.22, 0.22, 0.24),
+      eyeColor: C(0.04, 0.04, 0.05),
+      maxHealth: 3000, cruiseSpeed: 1.6, sprintSpeed: 5.4, turnRate: 2.2,
+      senseRadius: 70, biteDamage: 42, biteInterval: 3.4,
+      schoolSize: 1, groups: 0, altitude: 14, wagRate: 0.7,
+      drops: { titanium: [6, 10], tooth: [6, 10] },
+      shape: { length: 16, height: 0.2, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.02, broadHead: true,
+               crossSection: 2.6, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.5,
+               dorsalFin: 0.03, ventralFin: 0.03, sideFin: 0.1,
+               eyeSize: 0.012, eyePosition: 0.25, eyeHeight: 0.05, mouthLine: 0.012, jawLength: 0.2,
+               spineSegments: 26, radialSegments: 12 }
+    }),
+    fish('cinderjaw', 'Cinderjaw Leviathan', 'abyss', 'whale', {
+      planets: [2], leviathan: true, markerColor: '#ff3d1a', ignoresScrap: true,
+      armor: 0.15, armorNote: 'The knife scrapes on the Cinderjaw\'s burnt crust',
+      note: 'A fifteen-metre hunter of the Smoulder Plain: a black whale-shaped body crusted like burnt rock, with ' +
+            'glowing red cracks and a jaw full of ember-coloured teeth. Unlike the Lavaback it does not wait to be ' +
+            'hit. If it sees you, it comes.',
+      diet: 'carnivore',
+      backColor: C(0.12, 0.08, 0.07), bellyColor: C(0.40, 0.16, 0.08), finColor: C(0.70, 0.18, 0.06),
+      spotColor: C(1.0, 0.30, 0.06), eyeColor: C(1.0, 0.50, 0.10), glow: 0.3,
+      maxHealth: 2600, cruiseSpeed: 2, sprintSpeed: 6.6, turnRate: 2.2,
+      senseRadius: 60, biteReach: 12, biteDamage: 32, biteInterval: 3.4,
+      schoolSize: 1, groups: 0, altitude: 14, wagRate: 0.9,
+      drops: { emberite: [6, 10], tooth: [6, 10], titanium: [4, 6] },
+      shape: { length: 15, height: 0.18, width: 0.16, bellyPosition: 0.30, noseSharpness: 0.3,
+               crossSection: 2.4, tailHeight: 0.26, tailSweep: 0.26, tailFork: 0.5,
+               dorsalFin: 0.08, ventralFin: 0.04, sideFin: 0.14, spots: 40, spotSize: 0.012,
+               eyeSize: 0.016, eyePosition: 0.18, eyeHeight: 0.05, eyeRing: true, mouthLine: 0.014, jawLength: 0.2,
+               backSpikes: 12, spineSegments: 26, radialSegments: 12 }
+    }),
+    fish('glacierjaw', 'Glacierjaw Leviathan', 'trench', 'whale', {
+      planets: [4], leviathan: true, markerColor: '#6fd8ff', ignoresScrap: true,
+      armor: 0.15, armorNote: 'The knife chips the Glacierjaw\'s ice',
+      note: 'A pale, fourteen-metre hunter of the Frozen Trench, with a jaw like a broken glacier and a row of ice ' +
+            'spikes down its back. It comes up out of the dark for anything that swims over the trench - you included.',
+      diet: 'carnivore',
+      backColor: C(0.60, 0.74, 0.86), bellyColor: C(0.92, 0.96, 1.0), finColor: C(0.46, 0.62, 0.78),
+      eyeColor: C(0.20, 0.60, 1.0), glow: 0.3,
+      maxHealth: 2500, cruiseSpeed: 2, sprintSpeed: 6.6, turnRate: 2.2,
+      senseRadius: 60, biteReach: 12, biteDamage: 32, biteInterval: 3.4,
+      schoolSize: 1, groups: 0, altitude: 12, wagRate: 0.9,
+      drops: { titanium: [6, 10], tooth: [6, 10], quartz: [4, 6] },
+      shape: { length: 14, height: 0.18, width: 0.16, bellyPosition: 0.30, noseSharpness: 0.35,
+               crossSection: 2.4, tailHeight: 0.26, tailSweep: 0.26, tailFork: 0.5,
+               dorsalFin: 0.08, ventralFin: 0.04, sideFin: 0.14,
+               eyeSize: 0.016, eyePosition: 0.18, eyeHeight: 0.05, eyeRing: true, mouthLine: 0.014, jawLength: 0.22,
+               backSpikes: 14, knobs: 40, knobSize: 1.2, knobColor: [0.86, 0.96, 1.0],
+               spineSegments: 26, radialSegments: 12 }
+    }),
+    fish('emberfrostlev', 'Emberfrost Leviathan', 'abyss', 'whale', {
+      planets: [5], leviathan: true, markerColor: '#ff8a5c', ignoresScrap: true,
+      armor: 0.2, armorNote: 'The knife bounces off the Emberfrost\'s crust',
+      note: 'A hunter born on the border of fire and ice: sixteen metres long, its front half black and glowing ' +
+            'orange, its back half white with ice. It patrols the deep where the hot and cold sides meet and attacks ' +
+            'anything it sees. Nothing like the Gigantaur.',
+      diet: 'carnivore',
+      backColor: C(0.30, 0.20, 0.24), bellyColor: C(0.86, 0.90, 0.96), finColor: C(0.60, 0.80, 1.0),
+      spotColor: C(1.0, 0.46, 0.10), eyeColor: C(1.0, 0.60, 0.20), glow: 0.3,
+      maxHealth: 3000, cruiseSpeed: 2, sprintSpeed: 6.8, turnRate: 2.2,
+      senseRadius: 60, biteReach: 12, biteDamage: 35, biteInterval: 3.4,
+      schoolSize: 1, groups: 0, altitude: 14, wagRate: 0.9,
+      drops: { emberite: [4, 6], quartz: [4, 6], tooth: [6, 10] },
+      shape: { length: 16, height: 0.18, width: 0.16, bellyPosition: 0.30, noseSharpness: 0.3,
+               crossSection: 2.4, tailHeight: 0.26, tailSweep: 0.26, tailFork: 0.5,
+               dorsalFin: 0.08, ventralFin: 0.04, sideFin: 0.14, spots: 30, spotSize: 0.014,
+               eyeSize: 0.016, eyePosition: 0.18, eyeHeight: 0.05, eyeRing: true, mouthLine: 0.014, jawLength: 0.2,
+               backSpikes: 12, knobs: 40, knobSize: 1.2, knobColor: [0.86, 0.96, 1.0],
+               spineSegments: 26, radialSegments: 12 }
+    }),
+    fish('prismback', 'Prismback Leviathan', 'plateau', 'whale', {
+      planets: [5], leviathan: true, markerColor: '#d9b8ff', onlyIfHit: true, ignoresScrap: true,
+      note: 'A twelve-metre whale with a back of clear crystal plates that split the light into rainbows. It floats ' +
+            'over the plateau with schools of little fish in its shadow and minds its own business - unless you hit it.',
+      diet: 'whale',
+      backColor: C(0.70, 0.66, 0.86), bellyColor: C(0.96, 0.94, 1.0), finColor: C(0.80, 0.70, 1.0),
+      eyeColor: C(0.30, 0.20, 0.50), glow: 0.3,
+      maxHealth: 2200, cruiseSpeed: 1.5, sprintSpeed: 5, turnRate: 2.2,
+      senseRadius: 60, biteDamage: 24, biteInterval: 3.6,
+      schoolSize: 1, groups: 0, altitude: 14, wagRate: 0.7,
+      drops: { quartz: [6, 10], gold: [3, 5] },
+      shape: { length: 12, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.12,
+               crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.5,
+               dorsalFin: 0.06, ventralFin: 0.04, sideFin: 0.15,
+               eyeSize: 0.018, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true, mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
+               knobs: 60, knobSize: 1.4, knobColor: [0.90, 0.80, 1.0],
+               spineSegments: 24, radialSegments: 12 }
+    }),
+
+
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,

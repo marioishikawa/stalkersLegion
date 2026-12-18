@@ -1569,6 +1569,7 @@
     get stateLabel() { return STATE_LABELS[this.state] || ''; }
     get biteReach() {
       // A thirteen-metre animal does not bite from ten metres away.
+      if (this.species.biteReach) return this.species.biteReach;
       return this.species.leviathan ? this.bodyLength * 0.5 + 2 : this.bodyLength * 0.75 + 0.9;
     }
 

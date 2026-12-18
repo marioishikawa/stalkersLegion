@@ -510,11 +510,18 @@
         this.spawnEels(SL.Species.byId.whiteeye, { plateau: 9, shallows: 6, coldreef: 6, meadow: 5, coral: 4, crystal: 3 });
         this.spawnWhiteEyeLeviathan();
         this.spawnTempiathan(SL.Species.byId.frostback, 'abyss');
+        // The Glacierjaw hunts over the Frozen Trench.
+        this.spawnTempiathan(SL.Species.byId.glacierjaw, 'trench', 30);
         return;
       }
       // The Last World's Gigantaur, drifting over the deep between all three sides.
       if (SL.Planet && SL.Planet.onLast) {
         this.spawnTempiathan(SL.Species.byId.gigantaur, 'abyss', 30);
+        this.spawnTempiathan(SL.Species.byId.prismback, 'plateau', 22);
+        // The Emberfrost hunts the deep where the hot and cold sides meet.
+        this.spawnTempiathan(SL.Species.byId.emberfrostlev, 'abyss', 30, (x, z) => {
+          const w = SL.Planet.sideWeights(x, z); return w[1] > 0.2 && w[2] > 0.2;
+        });
         return;
       }
       // Staqrust's gentle Greenback, out over the plateau.
@@ -524,8 +531,15 @@
         this.spawnEels(SL.Species.byId.yellowelite, { shallows: 4, plateau: 3, coral: 2 });
         return;
       }
+      // Earth's whales: the biggest animals there are, and gentle unless hit.
+      if (SL.Planet && SL.Planet.onEarth) {
+        this.spawnTempiathan(SL.Species.byId.bluewhale, 'abyss', 30);
+        this.spawnTempiathan(SL.Species.byId.spermwhale, 'trench', 30);
+        return;
+      }
       if (!SL.Planet || !SL.Planet.onVireth) return;
       this.spawnTempiathan(SL.Species.byId.lavaback, 'abyss');
+      this.spawnTempiathan(SL.Species.byId.cinderjaw, 'abyss', 30);
       this.spawnEels(SL.Species.byId.lavajaw, { vents: 8, abyss: 4, coral: 4 });
       this.spawnEels(SL.Species.byId.ashmouth, { plateau: 8, boulders: 5, kings: 3 });
     }
@@ -553,12 +567,14 @@
      * slow whale that ignores you unless you hit it. Only scanning it is
      * needed, so it is not on the list of things to kill.
      */
-    spawnTempiathan(S, biomeId, minDepth) {
+    spawnTempiathan(S, biomeId, minDepth, where) {
       const biome = SL.Biomes.byId[biomeId];
       if (!S || !biome) return;
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 80; i++) {
         const pt = SL.Biomes.randomPointIn(biome);
         if (!pt) continue;
+        // An extra test on the spot, tried first: past halfway, anywhere will do.
+        if (where && i < 60 && !where(pt.x, pt.z)) continue;
         const floor = SL.Biomes.floorHeightAt(pt.x, pt.z);
         if (floor > SL.WATER_LEVEL - (minDepth || 35)) continue;
         const swim = (x, z) => Math.min(SL.Biomes.floorHeightAt(x, z) + SL.randRange(10, 22), SL.WATER_LEVEL - 9);
@@ -696,13 +712,17 @@
       }
       // Coming back from Vireth: everything you found there, for NAZA.
       if (research) { world.research = research; world.researchDone = false; }
+      // Back from Frostmere: NAZA has one more planet for you.
+      if (from && from.planet === 4) world.frostDone = true;
       // Arriving: in the town, at the start of the street.
       world.player = null;
       world.earth = null;
       if (from && from.planet !== 3) await this.saveWorld();
       await SL.Saves.put(world);
       this.enterWorld(world);
-      this.hud.toast('Home on Earth. NAZA is at the end of the street - and someone is fishing off the pier');
+      this.hud.toast(world.frostDone && !(world.earth && world.earth.mission === 'last')
+        ? 'Home on Earth. NAZA wants to see you - they have found one last planet'
+        : 'Home on Earth. NAZA is at the end of the street - and someone is fishing off the pier');
     }
 
     /** The test flight is over, one way or another. */
