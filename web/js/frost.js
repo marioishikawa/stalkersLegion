@@ -195,6 +195,17 @@
       this.roll = 0;
       this.penguin = !!species.penguin;
       if (this.penguin) this.buildPenguin();
+      // Penguins carry their own wings; the body builder's flippers are the sea lion's.
+      if (this.penguin) for (const w of this.wingMeshes || []) w.visible = false;
+      /** A sea lion swims its own way: see sealSwim(). */
+      this.sealion = !this.penguin && !this.otter && !!(this.wingMeshes && this.wingMeshes.length);
+      this.stroke = SL.random();
+      this.leapT = -1;
+      this.leapTimer = SL.randRange(4, 10);
+      this.spin = 0;
+      this.spinT = -1;
+      this.spinTimer = SL.randRange(8, 18);
+      this.turnRate = 0;
     }
 
     /**
@@ -349,6 +360,12 @@
       this.stateTimer += dt;
       this.fleeFor = Math.max(0, (this.fleeFor || 0) - dt);
       const step = this.mode === 'land' ? this.landStep(dt) : this.waterStep(dt);
+      // A sea lion's stroke: a surge on every beat of its front flippers,
+      // then a glide - not the steady push of a fish's tail.
+      if (this.sealion && this.mode !== 'land' && this.state !== 'float') {
+        const surge = this.sealSurge(dt);
+        step.x *= surge; step.z *= surge;
+      }
       const p = this.position;
       p.x += step.x * dt;
       p.z += step.z * dt;
@@ -370,7 +387,14 @@
       }
 
       const speed = Math.hypot(step.x, step.z);
-      if (speed > 0.05) this.heading = SL.dampAngle(this.heading, Math.atan2(step.x, step.z), 5, dt);
+      const oldHeading = this.heading;
+      if (speed > 0.05) this.heading = SL.dampAngle(this.heading, Math.atan2(step.x, step.z), this.sealion ? 3.2 : 5, dt);
+      let dh = this.heading - oldHeading;
+      while (dh > Math.PI) dh -= Math.PI * 2;
+      while (dh < -Math.PI) dh += Math.PI * 2;
+      this.turnRate = SL.damp(this.turnRate, dt > 0 ? dh / dt : 0, 4, dt);
+      // Out of the water and back in, in an arc, when it is going fast near the top.
+      const leaping = this.sealion && this.mode === 'swim' && this.sealLeap(dt, speed);
       this.stride += dt * (2 + speed * 4);
       // Floating otters lie on their backs; everything else is the right way up.
       this.roll = SL.damp(this.roll, this.state === 'float' ? Math.PI : 0, 3, dt);
@@ -383,12 +407,21 @@
       } else if (step.y) {
         pitch = SL.clamp(Math.atan2(step.y, Math.max(0.2, speed)), -0.6, 0.6);
       }
+      let bank = 0;
+      if (this.sealion && this.mode === 'swim') {
+        if (leaping) pitch = this.leapPitch;
+        // It banks into its turns like something flying, and the body flexes
+        // a little with each stroke.
+        bank = SL.clamp(-this.turnRate * 0.35, -0.9, 0.9) + this.sealSpin(dt);
+        pitch += Math.sin(this.stroke * Math.PI * 2) * 0.05;
+      }
       this.object.rotation.set(0, 0, 0);
       this.object.rotateY(this.heading);
       this.object.rotateX(-pitch);
-      this.object.rotateZ(this.roll + (this.mode === 'land' ? Math.sin(this.stride) * 0.08 * Math.min(1, speed) : 0));
+      this.object.rotateZ(this.roll + bank + (this.mode === 'land' ? Math.sin(this.stride) * 0.08 * Math.min(1, speed) : 0));
       if (this.mode === 'land' && speed > 0.05) this.object.position.y += Math.abs(Math.sin(this.stride * 2)) * 0.04 * this.bodyLength;
-      if (this.tailMesh) this.tailMesh.rotation.y = Math.sin(this.stride * (this.mode === 'swim' ? 1.6 : 1)) * (speed > 0.05 ? 0.35 : 0.06);
+      if (this.sealion) this.sealFlippers(dt, speed);
+      else if (this.tailMesh) this.tailMesh.rotation.y = Math.sin(this.stride * (this.mode === 'swim' ? 1.6 : 1)) * (speed > 0.05 ? 0.35 : 0.06);
       if (this.penguin) {
         // Standing on land, flat out and flying with its wings in the water.
         this.tip = SL.damp(this.tip, this.mode === 'swim' ? 1 : 0, 4, dt);
@@ -397,6 +430,115 @@
         for (const w of this.wings) w.rotation.z = w.userData.side * flap;
         // A waddle: a bigger rock side to side than any other animal here.
         if (this.mode === 'land' && speed > 0.05) this.object.rotateZ(Math.sin(this.stride) * 0.18);
+      }
+    }
+
+    // --- The sea lion's swimming -----------------------------------------------
+    //
+    // Sea lions fly underwater: the front flippers do all the work, sweeping
+    // down and back in a hard stroke, then folding back along the body for a
+    // glide. The back flippers are held together behind and only steer. They
+    // bank into their turns, roll over for the fun of it, and when going fast
+    // near the top they leap clean out and dive back in.
+
+    /** Where in its stroke it is, and how much faster than its average that makes it. */
+    sealSurge(dt) {
+      // A stroke a second or so; quicker when it is in a hurry.
+      const hurry = this.state === 'fish' || this.state === 'home' || this.fleeFor > 0 ? 1.5 : 1;
+      this.stroke = (this.stroke + dt * 0.85 * hurry) % 1;
+      const t = this.stroke;
+      // The power stroke takes the first third; the rest is a coasting glide.
+      return t < 0.33 ? 1 + 0.75 * Math.sin(Math.PI * t / 0.33) : 1.05 - 0.45 * ((t - 0.33) / 0.67);
+    }
+
+    /** A porpoising leap: true while it is in the air (or arcing through the top of the water). */
+    sealLeap(dt, speed) {
+      const p = this.position;
+      if (this.leapT < 0) {
+        this.leapTimer -= dt;
+        const fast = speed > this.species.cruiseSpeed * 1.2;
+        if (this.leapTimer <= 0 && fast && p.y > SL.WATER_LEVEL - 2.2) {
+          this.leapT = 0;
+          this.leapFrom = p.y;
+          this.leapTimer = SL.randRange(5, 14);
+          if (this.game.distanceToPlayer(p) < 40 && this.game.audio.splash) this.game.audio.splash();
+        }
+        return false;
+      }
+      const T = 1.15;
+      this.leapT += dt;
+      const u = Math.min(1, this.leapT / T);
+      const high = 0.45 + this.bodyLength * 0.35;
+      // Up from where it was, over the top, and back down under the surface.
+      const base = SL.lerp(this.leapFrom, SL.WATER_LEVEL - 1.4, u);
+      p.y = base + Math.sin(Math.PI * u) * (SL.WATER_LEVEL + high - SL.lerp(this.leapFrom, SL.WATER_LEVEL - 1.4, 0.5));
+      // Nose up going out, nose down coming in.
+      this.leapPitch = Math.cos(Math.PI * u) * 0.8;
+      if (u >= 1) this.leapT = -1;
+      return true;
+    }
+
+    /** Now and then, a full barrel roll mid-swim. Returns the extra roll angle. */
+    sealSpin(dt) {
+      if (this.spinT < 0) {
+        this.spinTimer -= dt;
+        if (this.spinTimer <= 0 && this.leapT < 0 && this.position.y < SL.WATER_LEVEL - 1) {
+          this.spinT = 0;
+          this.spinDir = SL.random() < 0.5 ? 1 : -1;
+          this.spinTimer = SL.randRange(10, 24);
+        }
+        return 0;
+      }
+      this.spinT += dt;
+      const u = Math.min(1, this.spinT / 1.3);
+      if (u >= 1) this.spinT = -1;
+      return this.spinDir * Math.PI * 2 * SL.smoothstep(u);
+    }
+
+    /** The flippers: strokes and glides in the water, propped and walking on land. */
+    sealFlippers(dt, speed) {
+      const fl = this.wingMeshes;
+      let down, sweep;
+      if (this.mode === 'land') {
+        // Propped on them, splayed out and down to the ground; stepping
+        // forward one after the other when it shuffles along.
+        const walk = speed > 0.05 ? Math.sin(this.stride * 2) : 0;
+        for (const f of fl) {
+          const s = f.userData.side;
+          down = 0.38;
+          sweep = -0.25 + walk * 0.35 * s;
+          f.rotation.set(0, s * sweep, -s * down);
+        }
+      } else {
+        const t = this.stroke;
+        if (t < 0.33) {
+          // The power stroke: from raised and forward, down and back hard.
+          const u = SL.smoothstep(t / 0.33);
+          down = SL.lerp(-0.55, 0.85, u);
+          sweep = SL.lerp(-0.35, 0.85, u);
+        } else {
+          // The recovery: folded back flat along the flanks for the glide,
+          // then brought forward again ready for the next.
+          const u = (t - 0.33) / 0.67;
+          const fold = u < 0.7 ? 1 : 1 - SL.smoothstep((u - 0.7) / 0.3);
+          down = SL.lerp(-0.55, 0.3, fold);
+          sweep = SL.lerp(-0.35, 1.25, fold);
+        }
+        if (this.leapT >= 0) { down = 0.25; sweep = 1.3; }       // tucked in, in the air
+        for (const f of fl) {
+          const s = f.userData.side;
+          f.rotation.set(0, s * sweep, -s * down);
+        }
+      }
+      // The back flippers: together behind it as a rudder, turned into the
+      // turn, with a little lift on each stroke. Not wagged like a tail.
+      if (this.tailMesh) {
+        if (this.mode === 'land') {
+          this.tailMesh.rotation.set(0, Math.sin(this.stride) * (speed > 0.05 ? 0.2 : 0.03), 0);
+        } else {
+          this.tailMesh.rotation.y = SL.damp(this.tailMesh.rotation.y, SL.clamp(this.turnRate * 0.4, -0.5, 0.5), 6, dt);
+          this.tailMesh.rotation.x = Math.sin(this.stroke * Math.PI * 2 + 1) * 0.18;
+        }
       }
     }
 

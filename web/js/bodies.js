@@ -1780,12 +1780,28 @@
     }
     Geo.sphere(body, 0, 0.156 * L, 0.502 * L, L * 0.009, 6, dark);
 
-    // Front flippers: big flat paddles splayed out on the ground.
-    for (const side of [1, -1]) {
-      const r1 = V(side * 0.09, 0.0, 0.2), r2 = V(side * 0.1, -0.01, 0.1);
-      const tip = V(side * 0.26, -0.068, 0.2), back = V(side * 0.22, -0.068, 0.09);
-      Geo.fin(body, r1, tip, r2, flip); Geo.fin(body, r2, tip, back, flip);
-    }
+    // Front flippers: long, broad paddles, each its own piece hinged at the
+    // shoulder. A sea lion swims with these - it flies through the water on
+    // them - and props itself up on them on land, so they have to move.
+    // Built from the shoulder outward along +x, level; the animal turns them.
+    const flipperGeo = (side) => {
+      const m = new MeshData();
+      const spine = [], w = [], h = [], c = [];
+      const steps = 7;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        // Out, curving a little back towards the tip.
+        spine.push(V(side * t * 0.19, -0.006 * t, -0.03 * t * t));
+        // Chord (along z): broad in the middle, rounded at the tip.
+        w.push(Math.max(0.004, 0.036 * Math.sin(Math.PI * SL.lerp(0.25, 1, t)) + 0.012 * (1 - t)) * L);
+        h.push(SL.lerp(0.014, 0.004, t) * L);
+        c.push(fur.clone().lerp(flip, SL.smoothstep(t / 0.4)));
+      }
+      Geo.loft(m, spine, w, h, c, 8, 2.4, flip, 0.3);
+      m.computeNormals();
+      return m.toGeometry();
+    };
+    const flippers = [1, -1].map((side) => ({ geometry: flipperGeo(side), pivot: V(side * 0.085, -0.01, 0.17), side }));
 
     // Back flippers, trailing behind as a pair: the piece that swings.
     const tailPivot = V(0, -0.02, -0.34);
@@ -1794,7 +1810,7 @@
       Geo.fin(tailMesh, r, V(side * 0.1, -0.068, -0.52), V(side * 0.03, -0.06, -0.5), flip);
       Geo.fin(tailMesh, r, V(side * 0.07, -0.068, -0.55), V(side * 0.1, -0.068, -0.52), flip);
     }
-    return finish(body, tailMesh, tailPivot, null, null, L, L * 0.1);
+    return finish(body, tailMesh, tailPivot, null, null, L, L * 0.1, null, flippers);
   }
 
   /**
