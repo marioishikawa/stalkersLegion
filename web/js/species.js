@@ -2248,6 +2248,46 @@
                toothColors: [[0.80, 0.76, 0.66], [0.56, 0.40, 0.26], [0.70, 0.62, 0.50]],
                jawLength: 0.19, backSpikes: 11, stripes: 6, spineSegments: 22, radialSegments: 10 }
     }),
+    // ---------------------------------------------- Frostmere's Black Eyes
+    fish('blackeye', 'Black Eye', 'boulders', 'rustjaw', {
+      planets: [4], ignoresScrap: true, groups: 0,
+      note: 'A rustjaw cousin of Frostmere, slate-grey with a pale belly and big round eyes black ' +
+            'as holes. It is bigger and tougher than the White Fur Rustjaw and bites harder - and it ' +
+            'does not care about scrap metal at all. It hunts, and that is all it does.',
+      diet: 'carnivore',
+      backColor: C(0.34, 0.37, 0.41), bellyColor: C(0.78, 0.80, 0.82), finColor: C(0.18, 0.19, 0.22),
+      eyeColor: C(0.01, 0.01, 0.01), glow: 0.12,
+      maxHealth: 220, cruiseSpeed: 2.4, sprintSpeed: 6.8, turnRate: 2.0,
+      senseRadius: 34, biteDamage: 18, biteInterval: 3.0,
+      schoolSize: 1, altitude: 4, wagRate: 2.6,
+      drops: { tooth: [2, 4], titanium: [1, 2] },
+      shape: { length: 3.0, height: 0.12, width: 0.09, bellyPosition: 0.2, noseSharpness: 0.25,
+               crossSection: 2.3, tailHeight: 0.21, tailSweep: 0.22, tailFork: 0.25,
+               dorsalFin: 0.10, ventralFin: 0.05, sideFin: 0.11, eyeSize: 0.032, eyePosition: 0.11,
+               hiddenTeeth: true,
+               toothColors: [[0.96, 0.96, 0.94], [0.86, 0.86, 0.84]],
+               jawLength: 0.18, backSpikes: 8, spineSegments: 20, radialSegments: 10 }
+    }),
+    fish('eliteblackeye', 'Elite Black Eye', 'kings', 'rustjaw', {
+      planets: [4], ignoresScrap: true, groups: 0,
+      armor: 0.25, armorNote: 'The knife skids off the Elite Black Eye\'s hide',
+      note: 'The biggest Black Eye there is: four and a half metres, jet black, scarred pale all over, ' +
+            'with teeth like icicles. Not a leviathan - but strong enough that you will wish it was ' +
+            'slower. It patrols the deep basins alone and goes for anything that swims into them.',
+      diet: 'carnivore',
+      backColor: C(0.05, 0.05, 0.06), bellyColor: C(0.40, 0.42, 0.46), finColor: C(0.03, 0.03, 0.04),
+      stripeColor: C(0.70, 0.74, 0.78), eyeColor: C(0.02, 0.02, 0.02), glow: 0.2,
+      maxHealth: 750, cruiseSpeed: 2.6, sprintSpeed: 7.6, turnRate: 2.1,
+      senseRadius: 40, biteDamage: 30, biteInterval: 2.6,
+      schoolSize: 1, altitude: 4, wagRate: 2.4,
+      drops: { tooth: [5, 8], titanium: [3, 5], gold: [1, 2] },
+      shape: { length: 4.5, height: 0.125, width: 0.095, bellyPosition: 0.2, noseSharpness: 0.25,
+               crossSection: 2.3, tailHeight: 0.23, tailSweep: 0.22, tailFork: 0.28,
+               dorsalFin: 0.12, ventralFin: 0.05, sideFin: 0.12, eyeSize: 0.03, eyePosition: 0.11,
+               hiddenTeeth: true,
+               toothColors: [[0.88, 0.96, 1.0], [0.96, 0.98, 1.0], [0.76, 0.90, 1.0]],
+               jawLength: 0.2, backSpikes: 13, stripes: 7, spineSegments: 22, radialSegments: 10 }
+    }),
     fish('spiderfish', 'Spiderfish', 'kelp', 'bulb', {
       planets: [1, 2], grounded: true, groups: 0, cave: true,
       note: "A fish on eight long legs that lives on the floors of the stalkers' caves. Most of the " +

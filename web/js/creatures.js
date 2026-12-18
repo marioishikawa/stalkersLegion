@@ -1698,6 +1698,14 @@
 
     onDeath() {
       if (this.carriedScrap) this.releaseScrap(new THREE.Vector3());
+      // A species with its own spoils (the Black Eyes) drops those instead.
+      const drops = this.species.drops;
+      if (drops) {
+        for (const type of Object.keys(drops)) {
+          SL.Pickup.burst(this.game, type, this.position, SL.randInt(drops[type][0], drops[type][1]));
+        }
+        return;
+      }
       SL.Pickup.burst(this.game, 'tooth', this.position, SL.randInt(3, 5));
       SL.Pickup.burst(this.game, 'titanium', this.position, 1);
     }

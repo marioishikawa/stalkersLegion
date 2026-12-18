@@ -499,6 +499,13 @@
 
     /** Vireth's Lava Jaw Eels: hunters of the hot places, placed after everything else. */
     spawnLavaJaws() {
+      // Frostmere's Black Eyes: hunters, not scrap-hoarders, so they get no
+      // burrows - they are placed after the rustjaws have been given theirs.
+      if (SL.Planet && SL.Planet.onFrost) {
+        this.spawnEels(SL.Species.byId.blackeye, { boulders: 10, kings: 6, abyss: 6, trench: 5, kelp: 4, farkelp: 3 });
+        this.spawnEels(SL.Species.byId.eliteblackeye, { kings: 2, trench: 1, boulders: 1 });
+        return;
+      }
       if (!SL.Planet || !SL.Planet.onVireth) return;
       this.spawnEels(SL.Species.byId.lavajaw, { vents: 8, abyss: 4, coral: 4 });
       this.spawnEels(SL.Species.byId.ashmouth, { plateau: 8, boulders: 5, kings: 3 });
