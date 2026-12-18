@@ -3222,16 +3222,16 @@
       senseRadius: 70, biteDamage: 11, biteInterval: 1, schoolSize: 1, altitude: 14, wagRate: 0.8,
       shape: { length: 28, width: 0.062, mantle: 0.42, fins: 0.15, eyeSize: 0.4, spots: 18, spotSize: 0.1, radialSegments: 14 }
     }),
-    fish('icefang', 'Icefang Leviathan', 'abyss', 'shark', {
+    fish('icefanglev', 'Icefang Leviathan', 'abyss', 'shark', {
       leviathan: true, markerColor: '#5fd8ff', planets: [4],
       diet: 'carnivore', groups: 0,
-      note: 'Twenty-two metres of white shark armoured in plates of old blue ice, with cold light glowing in the ' +
+      note: 'Thirty metres of white shark armoured in plates of old blue ice, with cold light glowing in the ' +
             'cracks between them and icicles down its back. It circles the deep places of Frostmere, then charges.',
       backColor: C(0.84, 0.90, 0.96), bellyColor: C(0.98, 0.99, 1.0), finColor: C(0.56, 0.78, 0.96),
       eyeColor: C(0.20, 0.80, 1.0), glow: 0.2,
-      maxHealth: 2700, cruiseSpeed: 3.0, sprintSpeed: 10, turnRate: 1.0,
+      maxHealth: 3200, cruiseSpeed: 3.0, sprintSpeed: 10, turnRate: 1.0,
       senseRadius: 60, biteDamage: 46, biteInterval: 4, schoolSize: 1, altitude: 20, wagRate: 1.5,
-      shape: { length: 22, height: 0.17, width: 0.12, noseSharpness: 0.6, tailFork: 0.6, dorsalFin: 0.16,
+      shape: { length: 30, height: 0.17, width: 0.12, noseSharpness: 0.6, tailFork: 0.6, dorsalFin: 0.16,
                sideFin: 0.18, backSpikes: 11, slagPlates: true, plateColor: [0.66, 0.82, 0.96], seamColor: [0.40, 0.92, 1.0],
                eyeSize: 0.012, jawLength: 0.16, hiddenTeeth: true,
                toothColors: [[0.92, 0.97, 1.0], [0.70, 0.88, 1.0]], spineSegments: 22, radialSegments: 12 }
@@ -3363,7 +3363,13 @@
   ];
 
   const byId = {};
-  SPECIES.forEach((s) => { byId[s.id] = s; });
+  SPECIES.forEach((s) => {
+    // Two species with one id share a databank entry, a tracker target and a
+    // place on the leviathan list - a small fish once stood in for a leviathan
+    // that way. Say so loudly rather than let it happen quietly.
+    if (byId[s.id]) console.error('Two species share the id "' + s.id + '": ' + byId[s.id].name + ' and ' + s.name);
+    byId[s.id] = s;
+  });
 
   // The leviathans, made tougher: a world takes long enough to get round that
   // each of these should be a fight, not an errand. Every one is still

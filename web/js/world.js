@@ -990,7 +990,7 @@
       spawnBlueEyes(game);
       spawnBlueSlime(game);
       spawnKraken(game, SL.Species.byId.rimekraken);
-      spawnDeepHunter(game, SL.Species.byId.icefang);
+      spawnDeepHunter(game, SL.Species.byId.icefanglev);
       scatterJellies(game);
       return;
     }
