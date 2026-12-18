@@ -43,6 +43,9 @@
     if (species.profile === 'seahorse') { drawSeahorse(ctx, species, known); return; }
     if (species.profile === 'jelly') { drawJelly(ctx, species, known); return; }
     if (species.profile === 'squid' || species.profile === 'octopus') { drawCephalopod(ctx, species, known); return; }
+    if (species.penguin) { drawPenguin(ctx, species, known); return; }
+    if (species.profile === 'seal') { drawSeaLion(ctx, species, known); return; }
+    if (species.profile === 'otter') { drawOtter(ctx, species, known); return; }
     const S = species.shape;
     const steps = 44;
 
@@ -536,6 +539,194 @@
     ctx.beginPath();
     ctx.arc(X(L.head.z + 0.035), Y(L.head.y + 0.01), 0.02 * scale, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // --- The air breathers --------------------------------------------------------
+  //
+  // A sea lion, an otter and a penguin are not fish, and the fish outline -
+  // a spindle with a tail fin - made them look like one. Each is drawn here
+  // side on, from a few hand-placed curves in a unit box (drawn facing right,
+  // then mirrored to face left like the fish).
+
+  /** The shared set-up: colours, and a mapping from a 1 x 0.6 box onto the card. */
+  function mammalFrame(ctx, species, known, w, h) {
+    const flat = 'rgba(125, 148, 154, 0.22)';
+    const scale = Math.min((CARD_W - 20) / w, (CARD_H - 14) / h);
+    const ox = (CARD_W - w * scale) / 2, oy = (CARD_H + h * scale) / 2;
+    // Mirrored, so they face left like every fish card.
+    const P = (x, y) => [ox + (w - x) * scale, oy - y * scale];
+    const hex = (v) => '#' + ('000000' + v.toString(16)).slice(-6);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    return {
+      P, scale,
+      back: known ? css(species.backColor) : flat,
+      belly: known ? css(species.bellyColor) : flat,
+      fin: known ? css(species.finColor) : flat,
+      line: known ? shade(species.backColor, 0.45) : 'rgba(125, 148, 154, 0.35)',
+      dark: known ? '#141416' : 'rgba(125, 148, 154, 0.35)',
+      beak: known && species.beakColor !== undefined ? hex(species.beakColor) : (known ? '#2a2a2e' : flat),
+      crest: known && species.crestColor !== undefined ? hex(species.crestColor) : null,
+      eye: known ? css(species.eyeColor) : null,
+      gradient(y0, y1, top, bottom) {
+        if (!known) return flat;
+        const g = ctx.createLinearGradient(0, P(0, y0)[1], 0, P(0, y1)[1]);
+        g.addColorStop(0, top); g.addColorStop(1, bottom);
+        return g;
+      }
+    };
+  }
+
+  /** Runs a path of [cmd, ...points] steps in box units: M, L, Q (1 control), C (2 controls). */
+  function trace(ctx, P, steps) {
+    ctx.beginPath();
+    for (const [cmd, ...pts] of steps) {
+      const xy = pts.map((p) => P(p[0], p[1]));
+      if (cmd === 'M') ctx.moveTo(xy[0][0], xy[0][1]);
+      else if (cmd === 'L') ctx.lineTo(xy[0][0], xy[0][1]);
+      else if (cmd === 'Q') ctx.quadraticCurveTo(xy[0][0], xy[0][1], xy[1][0], xy[1][1]);
+      else if (cmd === 'C') ctx.bezierCurveTo(xy[0][0], xy[0][1], xy[1][0], xy[1][1], xy[2][0], xy[2][1]);
+    }
+    ctx.closePath();
+  }
+
+  function paint(ctx, fill, stroke, width) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.2; ctx.stroke(); }
+  }
+
+  function eyeAt(ctx, F, x, y, r) {
+    if (!F.eye) return;
+    const [ex, ey] = F.P(x, y);
+    ctx.fillStyle = F.eye;
+    ctx.beginPath(); ctx.arc(ex, ey, r * F.scale, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.arc(ex - r * F.scale * 0.35, ey - r * F.scale * 0.35, r * F.scale * 0.35, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function whiskers(ctx, F, x, y, n) {
+    ctx.strokeStyle = F.line;
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = F.P(x, y), [bx, by] = F.P(x + 0.07, y + 0.02 - i * 0.018);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    }
+  }
+
+  /** A sea lion: propped up on its front flippers, neck raised, hind flippers behind. */
+  function drawSeaLion(ctx, species, known) {
+    const F = mammalFrame(ctx, species, known, 1.08, 0.56);
+    const P = (x, y) => F.P(x + 0.06, y + 0.04);
+    // The hind flippers, splayed behind.
+    trace(ctx, P, [['M', [0.10, 0.12]], ['L', [-0.05, 0.20]], ['Q', [-0.03, 0.12], [-0.06, 0.04]], ['L', [0.12, 0.07]]]);
+    paint(ctx, F.fin, F.line);
+    // The far front flipper, behind the body.
+    trace(ctx, P, [['M', [0.62, 0.14]], ['L', [0.70, -0.02]], ['L', [0.80, -0.02]], ['L', [0.70, 0.14]]]);
+    paint(ctx, F.fin, F.line);
+    // Body, neck and head, in one outline.
+    trace(ctx, P, [
+      ['M', [0.08, 0.10]],
+      ['C', [0.18, 0.22], [0.42, 0.30], [0.60, 0.32]],     // the back up to the shoulders
+      ['C', [0.68, 0.34], [0.72, 0.42], [0.78, 0.47]],     // the neck, rising
+      ['C', [0.84, 0.52], [0.90, 0.50], [0.94, 0.45]],     // the crown
+      ['Q', [0.99, 0.43], [1.00, 0.41]],                  // the muzzle
+      ['Q', [0.96, 0.38], [0.90, 0.38]],                  // the chin
+      ['C', [0.84, 0.36], [0.80, 0.26], [0.74, 0.16]],     // the throat down to the chest
+      ['C', [0.60, 0.06], [0.30, 0.04], [0.08, 0.10]]      // the belly back to the tail
+    ]);
+    paint(ctx, F.gradient(0.5, 0.04, F.back, F.belly), F.line);
+    // The near front flipper, over the chest.
+    trace(ctx, P, [['M', [0.64, 0.17]], ['C', [0.60, 0.08], [0.58, 0.0], [0.62, -0.03]], ['L', [0.76, -0.03]], ['Q', [0.70, 0.06], [0.72, 0.16]]]);
+    paint(ctx, F.fin, F.line);
+    // A small ear, the nose and the whiskers.
+    ctx.fillStyle = F.fin;
+    ctx.beginPath(); const [ex, ey] = P(0.85, 0.48); ctx.ellipse(ex, ey, 0.012 * F.scale, 0.02 * F.scale, 0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = F.dark;
+    ctx.beginPath(); const [nx, ny] = P(0.985, 0.42); ctx.arc(nx, ny, 0.011 * F.scale, 0, Math.PI * 2); ctx.fill();
+    whiskers(ctx, { ...F, P }, 0.95, 0.395, 3);
+    eyeAt(ctx, { ...F, P }, 0.90, 0.455, 0.018);
+  }
+
+  /** An otter: long and low on four short legs, a round head, a thick tapering tail. */
+  function drawOtter(ctx, species, known) {
+    const F = mammalFrame(ctx, species, known, 1.08, 0.42);
+    const P = (x, y) => F.P(x + 0.03, y);
+    const leg = (x, front) => {
+      trace(ctx, P, [['M', [x - 0.04, 0.16]], ['L', [x - 0.035 + (front ? 0.01 : -0.01), 0.03]],
+        ['Q', [x + 0.02, 0.0], [x + 0.05, 0.02]], ['L', [x + 0.04, 0.16]]]);
+      paint(ctx, F.fin, F.line);
+    };
+    // The far legs, behind the body.
+    leg(0.30, false); leg(0.70, true);
+    trace(ctx, P, [
+      ['M', [0.0, 0.18]],                                  // the tail tip
+      ['C', [0.10, 0.24], [0.18, 0.26], [0.26, 0.26]],     // the top of the tail
+      ['C', [0.40, 0.31], [0.58, 0.32], [0.74, 0.28]],     // the long back
+      ['C', [0.78, 0.34], [0.86, 0.37], [0.92, 0.34]],     // the head
+      ['Q', [0.98, 0.31], [1.0, 0.27]],                    // the muzzle
+      ['Q', [0.96, 0.23], [0.88, 0.23]],                   // the chin
+      ['C', [0.80, 0.20], [0.76, 0.14], [0.66, 0.13]],     // the chest
+      ['C', [0.50, 0.11], [0.36, 0.12], [0.26, 0.15]],     // the belly
+      ['C', [0.18, 0.17], [0.08, 0.17], [0.0, 0.18]]       // under the tail
+    ]);
+    paint(ctx, F.gradient(0.36, 0.11, F.back, F.belly), F.line);
+    // The near legs.
+    leg(0.34, false); leg(0.74, true);
+    // Ear, nose, whiskers, eye.
+    ctx.fillStyle = F.fin;
+    ctx.beginPath(); const [ex, ey] = P(0.84, 0.355); ctx.arc(ex, ey, 0.018 * F.scale, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = F.dark;
+    ctx.beginPath(); const [nx, ny] = P(0.99, 0.275); ctx.arc(nx, ny, 0.013 * F.scale, 0, Math.PI * 2); ctx.fill();
+    whiskers(ctx, { ...F, P }, 0.95, 0.255, 3);
+    eyeAt(ctx, { ...F, P }, 0.915, 0.305, 0.016);
+  }
+
+  /** A penguin, standing: dark back, white front, a flipper, a beak and two feet. */
+  function drawPenguin(ctx, species, known) {
+    const F = mammalFrame(ctx, species, known, 0.9, 1.0);
+    const P = (x, y) => F.P(x + 0.05, y);
+    // Feet.
+    ctx.fillStyle = known ? '#e8902a' : F.fin;
+    for (const x of [0.36, 0.48]) {
+      trace(ctx, P, [['M', [x - 0.04, 0.06]], ['L', [x + 0.12, 0.0]], ['L', [x - 0.06, 0.0]]]);
+      ctx.fill();
+    }
+    // The body: a tall egg, leaning a little forward.
+    const body = [
+      ['M', [0.42, 0.04]],
+      ['C', [0.18, 0.06], [0.14, 0.40], [0.24, 0.62]],     // the back
+      ['C', [0.28, 0.74], [0.30, 0.86], [0.42, 0.92]],     // up to the crown
+      ['C', [0.54, 0.96], [0.62, 0.90], [0.62, 0.80]],     // the forehead
+      ['C', [0.62, 0.70], [0.58, 0.66], [0.62, 0.52]],     // the throat
+      ['C', [0.70, 0.32], [0.66, 0.06], [0.42, 0.04]]      // the chest and belly
+    ];
+    trace(ctx, P, body);
+    paint(ctx, F.back, F.line);
+    // The white front, from under the beak down to the feet.
+    trace(ctx, P, [
+      ['M', [0.44, 0.06]],
+      ['C', [0.62, 0.08], [0.66, 0.30], [0.60, 0.52]],
+      ['C', [0.57, 0.62], [0.58, 0.70], [species.whiteFace ? 0.6 : 0.56, species.whiteFace ? 0.78 : 0.70]],
+      ['C', [0.46, 0.66], [0.42, 0.40], [0.44, 0.06]]
+    ]);
+    paint(ctx, F.belly, null);
+    // The flipper, held a little out from the side.
+    trace(ctx, P, [['M', [0.34, 0.62]], ['C', [0.22, 0.50], [0.20, 0.34], [0.24, 0.22]], ['C', [0.30, 0.34], [0.38, 0.48], [0.40, 0.60]]]);
+    paint(ctx, F.fin, F.line);
+    // The beak.
+    trace(ctx, P, [['M', [0.60, 0.80]], ['L', [0.80, 0.765]], ['L', [0.60, 0.74]]]);
+    paint(ctx, F.beak, null);
+    // A crest of yellow feathers over the eye, for the ones that have one.
+    if (F.crest) {
+      ctx.strokeStyle = F.crest;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const [ax, ay] = P(0.50, 0.85), [bx, by] = P(0.36 - i * 0.03, 0.90 + i * 0.02);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      }
+    }
+    eyeAt(ctx, { ...F, P }, 0.52, 0.82, 0.022);
   }
 
   /**
