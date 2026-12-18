@@ -66,7 +66,8 @@
       N.tubes = [];
       N.seed = (seed >>> 0) || 1;
       this.alarm = false;
-      if (!SL.Planet || (SL.Planet.current !== 1 && SL.Planet.current !== 2)) return false;
+      // Wherever the stalkers live - Staqrust, Vireth and Frostmere - they have their caves.
+      if (!SL.Planet || !SL.Species.byId.stalker || SL.Planet.absent(SL.Species.byId.stalker)) return false;
       const B = SL.Biomes;
       let found = null;
       for (let r = 160; r <= 520 && !found; r += 20) {

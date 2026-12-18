@@ -2230,7 +2230,7 @@
 
     // ---------------------------------------------- Down in the rustjaws' caves
     fish('eliterustjaw', 'Elite Stalker', 'kelp', 'rustjaw', {
-      planets: [1, 2], groups: 0, cave: true,
+      planets: [1, 2, 4], groups: 0, cave: true,
       note: "The stalkers' protector, half again the size of the others and scarred all over. " +
             "It lies in the great chamber of their caves and leaves you alone - until one of them " +
             "is hurt. Then the others call it, and it comes for whoever did it, and it does not " +
