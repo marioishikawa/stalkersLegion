@@ -426,7 +426,7 @@
         // Standing on land, flat out and flying with its wings in the water.
         this.tip = SL.damp(this.tip, this.mode === 'swim' ? 1 : 0, 4, dt);
         this.penguinPivot.rotation.x = this.tip * Math.PI / 2;
-        const flap = this.mode === 'swim' ? Math.sin(this.stride * 2.4) * 0.9 : (speed > 0.05 ? 0.35 + Math.sin(this.stride * 2) * 0.2 : 0.15);
+        const flap = this.mode === 'swim' ? Math.sin(this.stride * 2.4 * (SL.FIN_SPEED || 1)) * 0.9 : (speed > 0.05 ? 0.35 + Math.sin(this.stride * 2) * 0.2 : 0.15);
         for (const w of this.wings) w.rotation.z = w.userData.side * flap;
         // A waddle: a bigger rock side to side than any other animal here.
         if (this.mode === 'land' && speed > 0.05) this.object.rotateZ(Math.sin(this.stride) * 0.18);
@@ -445,7 +445,7 @@
     sealSurge(dt) {
       // A stroke a second or so; quicker when it is in a hurry.
       const hurry = this.state === 'fish' || this.state === 'home' || this.fleeFor > 0 ? 1.5 : 1;
-      this.stroke = (this.stroke + dt * 0.85 * hurry) % 1;
+      this.stroke = (this.stroke + dt * 0.85 * (SL.FIN_SPEED || 1) * hurry) % 1;
       const t = this.stroke;
       // The power stroke takes the first third; the rest is a coasting glide.
       return t < 0.33 ? 1 + 0.75 * Math.sin(Math.PI * t / 0.33) : 1.05 - 0.45 * ((t - 0.33) / 0.67);

@@ -18,6 +18,15 @@
   const _shore = new THREE.Vector3();
   const _axis = new THREE.Vector3();
   const _point = new THREE.Vector3();
+
+  /**
+   * How fast every fin and tail beats, on top of each species' own rate.
+   * Raised so the whole sea looks livelier: tails, fins, a ray's wings, a
+   * whale's flukes, an eel's wave and the penguins' and sea lions' flippers
+   * all run off this one number.
+   */
+  const FIN_SPEED = 1.5;
+  SL.FIN_SPEED = FIN_SPEED;
   const _push = new THREE.Vector3();
   const _sum = new THREE.Vector3();
 
@@ -814,7 +823,7 @@
      * travelling from head to tail, which is a snake swimming.
      */
     animate(dt) {
-      this.swimPhase += dt * this.species.wagRate * SL.clamp(this.exertion, 0.3, 2.2);
+      this.swimPhase += dt * this.species.wagRate * FIN_SPEED * SL.clamp(this.exertion, 0.3, 2.2);
       const amp = SL.clamp(this.exertion, 0.3, 1.8);
 
       if (this.segmented) {
