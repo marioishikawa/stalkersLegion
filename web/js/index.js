@@ -920,7 +920,88 @@
      */
     hinted: {},
 
-    reset() { this.scanned = {}; this.hinted = {}; },
+    /**
+     * What was scanned in the other worlds of the same journey - the Staqrust
+     * you started on, Earth, Vireth and Frostmere are each a save of their
+     * own. Gathered from the saves when the databank opens; read only.
+     */
+    past: {},
+
+    /** The planet whose cards are showing. Starts on this world's own. */
+    view: 0,
+
+    /** The planets that have tabs. */
+    PLANETS: [1, 2, 3, 4],
+
+    reset() { this.scanned = {}; this.hinted = {}; this.past = {}; this.view = 0; },
+
+    get viewing() { return this.view || (SL.Planet ? SL.Planet.current : 1); },
+
+    /** Whether a card is filled: scanned in this world, or in another on the journey. */
+    knows(id) { return !!(this.scanned[id] || this.past[id]); },
+
+    /** The cards for planet n. */
+    catalogueFor(n) {
+      if (!SL.Planet || n === SL.Planet.current) return SL.Species.catalogue;
+      return SL.Species.list.filter((s) => !s.uncatalogued && SL.Planet.livesOn(s, n));
+    },
+
+    /** Reads every save from this journey and collects what was scanned in them. */
+    async gatherPast() {
+      const here = this.game && this.game.world;
+      if (!here || !SL.Saves) return;
+      const base = (w) => ((w && w.name) || '').replace(/ · (Vireth|Earth|Frostmere)$/, '');
+      const mine = base(here);
+      let worlds = [];
+      try { worlds = await SL.Saves.list(); } catch (e) { return; }
+      const past = {};
+      for (const w of worlds) {
+        if (!w || w.id === here.id || base(w) !== mine || !w.scanned) continue;
+        Object.assign(past, w.scanned);
+      }
+      this.past = past;
+      if (this.el && this.el.classList.contains('is-visible')) this.refresh();
+    },
+
+    /** Shows another planet's cards. */
+    showPlanet(n) {
+      this.view = n;
+      this.cards = null;
+      this.list.scrollTop = 0;
+      if (this.game) this.game.audio.click();
+      this.refresh();
+    },
+
+    buildTabs() {
+      if (this.tabs || !this.el) return;
+      this.tabs = document.createElement('div');
+      this.tabs.className = 'index-tabs';
+      this.tabs.setAttribute('role', 'tablist');
+      for (const n of this.PLANETS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'index-tab';
+        b.dataset.planet = n;
+        b.setAttribute('role', 'tab');
+        b.addEventListener('click', (e) => { e.stopPropagation(); this.showPlanet(n); });
+        this.tabs.appendChild(b);
+      }
+      this.list.parentNode.insertBefore(this.tabs, this.list);
+    },
+
+    updateTabs() {
+      if (!this.tabs) return;
+      const current = SL.Planet ? SL.Planet.current : 1;
+      for (const b of this.tabs.children) {
+        const n = +b.dataset.planet;
+        const all = this.catalogueFor(n);
+        const got = all.filter((s) => this.knows(s.id)).length;
+        b.textContent = (SL.Planet ? SL.Planet.nameOf(n) : n) + (n === current ? ' (here)' : '') + '  ' + got + '/' + all.length;
+        const on = n === this.viewing;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    },
 
     /**
      * Where a species is found, written out.
@@ -934,8 +1015,9 @@
       // names that already carry their article keep it, a possessive does not
       // want one, and everything else gets a "the".
       const name = (id) => {
-        const biome = SL.Biomes.byId[id];
-        if (!biome) return null;
+        const named = SL.Planet ? SL.Planet.biomeName(id, this.viewing) : (SL.Biomes.byId[id] || {}).name;
+        if (!named) return null;
+        const biome = { name: named };
         // A name that carries its own article keeps it, lowercased because it
         // is landing mid-sentence; a possessive does not want one at all.
         if (/^The\b/.test(biome.name)) return 't' + biome.name.slice(1);
@@ -954,7 +1036,7 @@
 
     /** Turns an unscanned card over, or back. */
     toggleHint(id) {
-      if (this.scanned[id]) return;
+      if (this.knows(id)) return;
       if (this.hinted[id]) delete this.hinted[id];
       else this.hinted[id] = true;
       if (this.game) this.game.audio.click();
@@ -1002,7 +1084,7 @@
 
     build() {
       this.list.innerHTML = '';
-      this.cards = SL.Species.catalogue.map((species) => {
+      this.cards = this.catalogueFor(this.viewing).map((species) => {
         const card = document.createElement('article');
         card.className = 'entry';
 
@@ -1041,10 +1123,12 @@
     },
 
     refresh() {
+      this.buildTabs();
       if (!this.cards) this.build();
+      this.updateTabs();
 
       for (const { species, card, canvas, body } of this.cards) {
-        const known = this.has(species.id);
+        const known = this.knows(species.id);
         const hinted = !known && !!this.hinted[species.id];
         card.classList.toggle('is-known', known);
         card.classList.toggle('is-hinted', hinted);
@@ -1070,7 +1154,7 @@
               DIET_LABEL[species.diet] || 'Grazer',
               Math.round(species.maxHealth || 0) + ' health'
                 + (species.armor ? ' (' + Math.round(species.armor * 100) + '% armour)' : ''),
-              biome ? biome.name : '',
+              (SL.Planet ? SL.Planet.biomeName(species.biome, this.viewing) : biome && biome.name) || '',
               species.biteDamage > 0
                 ? species.biteDamage + (species.stings ? ' dmg sting' : species.pinches ? ' dmg pinch' : ' dmg bite')
                 : 'Harmless'
@@ -1081,14 +1165,27 @@
         body.querySelector('.entry__note').textContent = known ? (species.note || '') : '';
       }
 
-      this.progress.textContent = SL.Quest
-        ? SL.Quest.summary()
-        : this.count + ' of ' + this.total + ' catalogued';
+      const here = !SL.Planet || this.viewing === SL.Planet.current;
+      if (here) {
+        this.progress.textContent = SL.Quest
+          ? SL.Quest.summary()
+          : this.count + ' of ' + this.total + ' catalogued';
+      } else {
+        const all = this.catalogueFor(this.viewing);
+        const got = all.filter((s) => this.knows(s.id)).length;
+        this.progress.textContent = SL.Planet.nameOf(this.viewing) + ': ' + got + ' of ' + all.length
+          + ' catalogued on this journey' + (got ? '' : ' - go there to scan them');
+      }
     },
 
     setOpen(open) {
       this.el.classList.toggle('is-visible', open);
-      if (open) this.refresh();
+      if (open) {
+        // Always open on this world's own planet.
+        if (this.view) { this.view = 0; this.cards = null; }
+        this.refresh();
+        this.gatherPast();
+      }
     }
   };
 

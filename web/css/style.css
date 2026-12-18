@@ -897,6 +897,28 @@ body.is-drag-look:not(.is-cursor-free) #scene { cursor: crosshair; }
   color: var(--muted);
 }
 
+/* One tab per planet: the databank keeps every world you have swum in. */
+.index-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.index-tab {
+  font: var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--hull-line);
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: pre;
+}
+.index-tab:hover { color: var(--bone); border-color: var(--muted); }
+.index-tab.is-active { color: var(--abyss); background: var(--phosphor); border-color: var(--phosphor); }
+.index-tab:focus-visible { outline: 2px solid var(--phosphor); outline-offset: 2px; }
+
 .index-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));

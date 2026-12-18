@@ -90,6 +90,21 @@
     get onVireth() { return this.current === 2; },
     EARTH,
 
+    /** Whether a species lives on planet n. */
+    livesOn(species, n) {
+      return ((species && species.planets) || [1]).indexOf(n) >= 0;
+    },
+
+    /** What a biome is called on planet n - not only the one this world is on. */
+    biomeName(id, n) {
+      if (n === 2 && VIRETH[id] && VIRETH[id].name) return VIRETH[id].name;
+      if (n === FROSTMERE && FROST[id] && FROST[id].name) return FROST[id].name;
+      const i = SL.Biomes ? SL.Biomes.list.findIndex((b) => b.id === id) : -1;
+      if (i < 0) return null;
+      // Before the first switch the biomes still carry their own names.
+      return originals && originals[i] ? originals[i].name : SL.Biomes.list[i].name;
+    },
+
     /** Whether a species is missing from the planet this world is on. */
     absent(species) {
       // A species lives on the planets it lists - by default only Legion.
