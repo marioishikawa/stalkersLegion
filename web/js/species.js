@@ -3316,6 +3316,101 @@
                dorsalFin: 0.1, ventralFin: 0.08, sideFin: 0.1, eyeSize: 0.05 }
     }),
 
+    // --- More Frostmere fish, for the quiet places ---------------------------------
+    fish('steamshrimp', 'Steam Shrimp', 'vents', 'shrimp', {
+      alsoIn: ['trench'], planets: [4], glow: 0.35,
+      note: 'A bright orange shrimp that crowds round the Steam Vents in clouds, warming itself. ' +
+            'Out in the cold it goes slow and pale.',
+      backColor: C(1.0, 0.52, 0.20), bellyColor: C(1.0, 0.82, 0.60), finColor: C(1.0, 0.44, 0.16),
+      cruiseSpeed: 0.8, sprintSpeed: 2.2, schoolSize: 10, groups: 3, altitude: 2,
+      shape: { length: 0.09, height: 0.12, width: 0.1, antennae: 0.6, legPairs: 4, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('cinderfish', 'Cinderfish', 'vents', 'torpedo', {
+      alsoIn: ['trench', 'kings'], planets: [4], glow: 0.5,
+      note: 'A dark grey fish with glowing red-orange spots like coals. It sits in the hot water ' +
+            'over the vents and sulks when it has to leave.',
+      backColor: C(0.20, 0.20, 0.22), bellyColor: C(0.46, 0.40, 0.38), finColor: C(0.80, 0.30, 0.14),
+      spotColor: C(1.0, 0.46, 0.12), eyeColor: C(1.0, 0.70, 0.30),
+      maxHealth: 14, schoolSize: 3, groups: 2.5, altitude: 1.5, cruiseSpeed: 1.0, wagRate: 5,
+      shape: { length: 0.4, height: 0.22, width: 0.12, noseSharpness: 0.3, tailFork: 0.1,
+               dorsalFin: 0.12, ventralFin: 0.06, sideFin: 0.1, spots: 16, spotSize: 0.03, eyeSize: 0.05 }
+    }),
+    fish('steamdisc', 'Steam Pomfret', 'vents', 'disc', {
+      alsoIn: ['boulders'], planets: [4],
+      note: 'A round silver fish that rides the warm bubbles going up from the vents, ' +
+            'flashing like a coin every time it turns.',
+      backColor: C(0.70, 0.72, 0.76), bellyColor: C(0.94, 0.94, 0.96), finColor: C(0.90, 0.60, 0.40),
+      eyeColor: C(0.06, 0.06, 0.08),
+      schoolSize: 5, groups: 1.5, altitude: 4, cruiseSpeed: 1.1, wagRate: 6,
+      shape: { length: 0.22, height: 0.5, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.4, tailFork: 0.4, eyeSize: 0.07 }
+    }),
+    fish('icicletang', 'Icicle Tang', 'tentacles', 'triangle', {
+      alsoIn: ['crystal', 'coral'], planets: [4], translucent: true,
+      note: 'A clear, flat little fish shaped like a broken shard of ice. Among the icicles ' +
+            'it is almost invisible until it moves.',
+      backColor: C(0.80, 0.94, 1.0), bellyColor: C(0.96, 1.0, 1.0), finColor: C(0.70, 0.90, 1.0),
+      schoolSize: 4, groups: 2.5, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.28, height: 0.4, width: 0.06, noseSharpness: 0.9, crossSection: 3.2, bellyPosition: 0.82,
+               tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
+    }),
+    fish('frostling', 'Frostling', 'tentacles', 'torpedo', {
+      alsoIn: ['kelp', 'crystal'], planets: [4],
+      note: 'A tiny white fish with a blue stripe that darts between the icicles in big nervy crowds. ' +
+            'Everything on Frostmere eats it, so there are a lot of them.',
+      backColor: C(0.92, 0.96, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.40, 0.70, 1.0),
+      eyeColor: C(0.04, 0.05, 0.10),
+      maxHealth: 3, schoolSize: 9, groups: 1.6, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 4.6, wagRate: 9,
+      shape: { length: 0.12, height: 0.2, width: 0.08, noseSharpness: 0.4, tailFork: 0.4,
+               dorsalFin: 0.1, sideFin: 0.1, stripes: 1, eyeSize: 0.07 }
+    }),
+    fish('basinpuffer', 'Basin Puffer', 'kings', 'bulb', {
+      alsoIn: ['abyss', 'tentacles'], planets: [4], glow: 0.3,
+      armor: 0.3,
+      note: 'A slow grey-blue puffer covered in pale freckles. It drifts about the Glacier Basin ' +
+            'like a lost balloon and blows up into a prickly ball if you get too close.',
+      backColor: C(0.42, 0.54, 0.66), bellyColor: C(0.86, 0.90, 0.94), finColor: C(0.56, 0.70, 0.84),
+      spotColor: C(0.90, 0.96, 1.0), eyeColor: C(0.06, 0.08, 0.10),
+      maxHealth: 24, cruiseSpeed: 0.6, sprintSpeed: 1.6, schoolSize: 2, groups: 2.5, altitude: 3, wagRate: 4,
+      shape: { length: 0.4, height: 0.38, width: 0.34, bellyPosition: 0.45, noseSharpness: 0.05, crossSection: 2.1,
+               tailHeight: 0.14, tailFork: 0.1, sideFin: 0.1, spots: 22, spotSize: 0.03, eyeSize: 0.07 }
+    }),
+    fish('glacierbream', 'Glacier Bream', 'kings', 'diamond', {
+      alsoIn: ['abyss', 'farkelp'], planets: [4],
+      note: 'A tall deep-blue bream with white edges on its fins. Big shoals of them turn all ' +
+            'together in the Glacier Basin, like one huge blue fish.',
+      backColor: C(0.18, 0.32, 0.60), bellyColor: C(0.70, 0.80, 0.94), finColor: C(0.94, 0.97, 1.0),
+      schoolSize: 6, groups: 1.5, altitude: 3, cruiseSpeed: 1.1, wagRate: 5,
+      shape: { length: 0.34, height: 0.4, width: 0.08, dorsalFin: 0.24, ventralFin: 0.2, sideFin: 0.18, tailFork: 0.4 }
+    }),
+    fish('crystalgoby', 'Crystal Goby', 'crystal', 'torpedo', {
+      alsoIn: ['tentacles', 'coldreef'], planets: [4], glow: 0.55, translucent: true,
+      note: 'A see-through goby that lives in the Ice Caverns. Its backbone glows soft blue, ' +
+            'so a crowd of them lights up a cave like a string of lamps.',
+      backColor: C(0.60, 0.86, 1.0), bellyColor: C(0.86, 0.96, 1.0), finColor: C(0.50, 0.80, 1.0),
+      eyeColor: C(0.30, 0.70, 1.0),
+      schoolSize: 5, groups: 2, altitude: 1.5, cruiseSpeed: 0.9, wagRate: 6,
+      shape: { length: 0.15, height: 0.18, width: 0.1, noseSharpness: 0.2, tailFork: 0, eyeSize: 0.07 }
+    }),
+    fish('palepike', 'Pale Pike', 'farkelp', 'arrow', {
+      alsoIn: ['kelp', 'tentacles'], planets: [4],
+      note: 'A long white pike with faint grey bars, that hangs dead still in the Pale Forest and ' +
+            'then is suddenly somewhere else.',
+      backColor: C(0.84, 0.86, 0.88), bellyColor: C(0.98, 0.98, 0.98), finColor: C(0.70, 0.74, 0.78),
+      eyeColor: C(0.08, 0.06, 0.04),
+      maxHealth: 18, schoolSize: 2, groups: 2.5, altitude: 3, cruiseSpeed: 1.2, sprintSpeed: 6, wagRate: 5,
+      shape: { length: 0.75, height: 0.16, width: 0.08, dorsalFin: 0.12, ventralFin: 0.1, sideFin: 0.1, tailFork: 0.3, stripes: 6 }
+    }),
+    fish('snowbutterfly', 'Snow Butterflyfish', 'coral', 'disc', {
+      alsoIn: ['farkelp', 'coldreef'], planets: [4],
+      note: 'A round white butterflyfish with a black stripe through its eye and a bright yellow tail, ' +
+            'one of the few warm colours on Frostmere.',
+      backColor: C(0.98, 0.98, 1.0), bellyColor: C(1.0, 1.0, 1.0), finColor: C(1.0, 0.86, 0.20),
+      eyeColor: C(0.03, 0.03, 0.04),
+      schoolSize: 3, groups: 3, altitude: 2, cruiseSpeed: 0.9, wagRate: 6,
+      shape: { length: 0.2, height: 0.5, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.6, tailFork: 0.1,
+               stripes: 1, eyeSize: 0.07 }
+    }),
+
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,

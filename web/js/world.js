@@ -907,7 +907,9 @@
     if (!vireth && !frost) scatterSharks(game);
 
     for (const biome of SL.Biomes.list) {
-      const density = POPULATION * areaFactorOf(biome);
+      // Frostmere's sea is a big cold place: more schools, so a diver does
+      // not swim for ages between fish.
+      const density = POPULATION * areaFactorOf(biome) * (frost ? 1.5 : 1);
 
       // --- Fish -------------------------------------------------------------
       for (const species of SL.Species.ofBiome(biome.id)) {
