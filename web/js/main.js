@@ -509,9 +509,18 @@
         // Their enemies, the White Eyes, out on the open snow - and their leviathan.
         this.spawnEels(SL.Species.byId.whiteeye, { plateau: 9, shallows: 6, coldreef: 6, meadow: 5, coral: 4, crystal: 3 });
         this.spawnWhiteEyeLeviathan();
+        this.spawnTempiathan(SL.Species.byId.frostback, 'abyss');
+        return;
+      }
+      // Staqrust's gentle Greenback, out over the plateau.
+      if (SL.Planet && SL.Planet.current === 1) {
+        this.spawnTempiathan(SL.Species.byId.greenback, 'plateau', 22);
+        // And the Yellow Fish Elites: big, and they bite back.
+        this.spawnEels(SL.Species.byId.yellowelite, { shallows: 4, plateau: 3, coral: 2 });
         return;
       }
       if (!SL.Planet || !SL.Planet.onVireth) return;
+      this.spawnTempiathan(SL.Species.byId.lavaback, 'abyss');
       this.spawnEels(SL.Species.byId.lavajaw, { vents: 8, abyss: 4, coral: 4 });
       this.spawnEels(SL.Species.byId.ashmouth, { plateau: 8, boulders: 5, kings: 3 });
     }
@@ -529,6 +538,35 @@
         const lev = new SL.Stalker(this, S, pt.x, y, pt.z);
         lev.territory.set(pt.x, y, pt.z);
         lev.territoryRadius = 120;
+        this.stalkers.push(lev);
+        return;
+      }
+    }
+
+    /**
+     * A Tempiathan (the Lavaback on Vireth, the Frostback on Frostmere): a huge
+     * slow whale that ignores you unless you hit it. Only scanning it is
+     * needed, so it is not on the list of things to kill.
+     */
+    spawnTempiathan(S, biomeId, minDepth) {
+      const biome = SL.Biomes.byId[biomeId];
+      if (!S || !biome) return;
+      for (let i = 0; i < 40; i++) {
+        const pt = SL.Biomes.randomPointIn(biome);
+        if (!pt) continue;
+        const floor = SL.Biomes.floorHeightAt(pt.x, pt.z);
+        if (floor > SL.WATER_LEVEL - (minDepth || 35)) continue;
+        const swim = (x, z) => Math.min(SL.Biomes.floorHeightAt(x, z) + SL.randRange(10, 22), SL.WATER_LEVEL - 9);
+        const lev = new SL.Stalker(this, S, pt.x, swim(pt.x, pt.z), pt.z);
+        lev.territory.set(pt.x, lev.position.y, pt.z);
+        lev.territoryRadius = 160;
+        // It cruises high in the water, not along the floor like a rustjaw.
+        lev.newPatrolTarget = function () {
+          const a = Math.random() * Math.PI * 2, d = SL.randRange(40, this.territoryRadius);
+          const x = this.territory.x + Math.cos(a) * d, z = this.territory.z + Math.sin(a) * d;
+          this.patrolTarget.set(x, swim(x, z), z);
+        };
+        lev.newPatrolTarget();
         this.stalkers.push(lev);
         return;
       }

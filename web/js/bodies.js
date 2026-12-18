@@ -911,12 +911,14 @@
     }
 
     // --- Glassy knobs on the head and back: what gives it its name ------------
-    const glassC = new THREE.Color(0.70, 0.92, 1.0);
-    for (let i = 0; i < (S.fur ? 0 : 26); i++) {
+    // (A Tempiathan has its own: glowing lava on the Lavaback, ice on the Frostback.)
+    const glassC = S.knobColor ? new THREE.Color().fromArray(S.knobColor) : new THREE.Color(0.70, 0.92, 1.0);
+    const knobSize = S.knobSize || 1;
+    for (let i = 0; i < (S.fur ? 0 : (S.knobs || 26)); i++) {
       const z = SL.lerp(0.44, -0.12, ((i * 0.618034) % 1));
       const a = Math.PI + ((i * 0.7548777 + 0.2) % 1 - 0.5) * 2.6;
       const q = at(z, a, -0.01);
-      Geo.sphere(body, q.x, q.y, q.z, L * (0.006 + (i % 3) * 0.002), 6, glassC);
+      Geo.sphere(body, q.x, q.y, q.z, L * (0.006 + (i % 3) * 0.002) * knobSize, 6, glassC);
     }
 
     // --- Flippers: long and narrow, swept back and down ----------------------

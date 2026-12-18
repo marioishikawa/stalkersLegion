@@ -1206,6 +1206,24 @@
       shape: { length: 26, width: 0.065, mantle: 0.42, fins: 0.14, eyeSize: 0.42, spots: 12, spotSize: 0.1,
                radialSegments: 14 }
     }),
+    fish('yellowelite', 'Yellow Fish Elite', 'shallows', 'torpedo', {
+      onlyIfHit: true, ignoresScrap: true, groups: 0,
+      note: 'An ordinary-looking golden-yellow fish - except that it is a metre and a half long. It swims about ' +
+            'minding its own business, but it is not scared of anything: hit it, or let anything else bite it, ' +
+            'and it turns round and bites back, hard.',
+      diet: 'grazer',
+      backColor: C(1.0, 0.78, 0.10), bellyColor: C(1.0, 0.96, 0.62), finColor: C(1.0, 0.62, 0.08),
+      eyeColor: C(0.03, 0.03, 0.04),
+      maxHealth: 160, cruiseSpeed: 1.6, sprintSpeed: 5.6, turnRate: 2.4,
+      senseRadius: 24, biteDamage: 11, biteInterval: 2.8,
+      schoolSize: 1, altitude: 3, wagRate: 4,
+      drops: { titanium: [1, 2], quartz: [1, 2] },
+      shape: { length: 1.6, height: 0.24, width: 0.11, bellyPosition: 0.38,
+               noseSharpness: 0.5, crossSection: 2.1,
+               tailHeight: 0.30, tailSweep: 0.24, tailFork: 0.4,
+               dorsalFin: 0.12, ventralFin: 0.05, sideFin: 0.12,
+               eyeSize: 0.05, eyeRing: true, spineSegments: 14, radialSegments: 10 }
+    }),
     fish('bluefish', 'Blue Fish', 'shallows', 'torpedo', {
       alsoIn: ['plateau'],
       note: 'A plain blue fish. Bright blue on top, pale blue underneath, an ' +
@@ -2365,6 +2383,69 @@
     }),
 
     // ------------------------------------------------------- The Stalker King
+    fish('lavaback', 'Lavaback Tempiathan', 'abyss', 'whale', {
+      planets: [2], leviathan: true, tempiathan: true, markerColor: '#ff7a1a', onlyIfHit: true, ignoresScrap: true,
+      armor: 0.3, armorNote: 'The knife skids off the Lavaback\'s stone crust',
+      note: 'A Tempiathan: a giant that only fights if you start it. This one is a slow whale of Vireth, eighteen metres long, its back a crust of black rock with ' +
+            'lava glowing through the cracks. It is so strong that it knows nothing here can hurt it, so it ' +
+            'ignores divers completely - until one hits it. Then it turns round. You do not have to kill it: ' +
+            'scanning it is enough, and much wiser.',
+      diet: 'whale',
+      backColor: C(0.10, 0.08, 0.07), bellyColor: C(0.46, 0.22, 0.12), finColor: C(0.16, 0.10, 0.08),
+      spotColor: C(1.0, 0.46, 0.08), stripeColor: C(1.0, 0.40, 0.06), eyeColor: C(1.0, 0.70, 0.20), glow: 0.4,
+      maxHealth: 3600, cruiseSpeed: 1.6, sprintSpeed: 5.6, turnRate: 2.2,
+      senseRadius: 70, biteDamage: 45, biteInterval: 3.6,
+      schoolSize: 1, groups: 0, altitude: 18, wagRate: 0.7,
+      drops: { titanium: [10, 14], gold: [5, 8], tooth: [6, 10] },
+      shape: { length: 18, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.12,
+               crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.5,
+               dorsalFin: 0.06, ventralFin: 0.04, sideFin: 0.15,
+               eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
+               mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
+               knobs: 70, knobSize: 1.6, knobColor: [1.0, 0.42, 0.06],
+               spineSegments: 26, radialSegments: 12 }
+    }),
+    fish('greenback', 'Greenback Leviathan', 'plateau', 'whale', {
+      leviathan: true, markerColor: '#6fd36a', onlyIfHit: true, ignoresScrap: true,
+      note: 'A big gentle green whale of Staqrust, fourteen metres long, with a back so overgrown with ' +
+            'weed and moss that small fish live on it. Peaceful, like the Glasswhale: it ignores divers, ' +
+            'and even if you hit it, it only gives you a grumpy nip and swims off. Scan it - you do not need to kill it.',
+      diet: 'whale',
+      backColor: C(0.22, 0.42, 0.20), bellyColor: C(0.80, 0.88, 0.66), finColor: C(0.18, 0.34, 0.16),
+      eyeColor: C(0.06, 0.08, 0.04), glow: 0.15,
+      maxHealth: 1800, cruiseSpeed: 1.5, sprintSpeed: 4.2, turnRate: 2.2,
+      senseRadius: 50, biteDamage: 12, biteInterval: 4,
+      schoolSize: 1, groups: 0, altitude: 12, wagRate: 0.8,
+      drops: { titanium: [6, 9], gold: [2, 4] },
+      shape: { length: 14, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.12,
+               crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.5,
+               dorsalFin: 0.06, ventralFin: 0.04, sideFin: 0.15,
+               eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
+               mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
+               knobs: 90, knobSize: 1.8, knobColor: [0.36, 0.66, 0.22],
+               spineSegments: 26, radialSegments: 12 }
+    }),
+    fish('frostback', 'Frostback Tempiathan', 'abyss', 'whale', {
+      planets: [4], leviathan: true, tempiathan: true, markerColor: '#bfe8ff', onlyIfHit: true, ignoresScrap: true,
+      armor: 0.3, armorNote: 'The knife bounces off the Frostback\'s ice',
+      note: 'A Tempiathan of Frostmere: a giant pale-blue whale, eighteen metres long, with a back covered in ' +
+            'a thick shell of ice that never melts. It is strong enough to fear nothing, so it ignores divers ' +
+            'completely - unless one hits it. Then it turns round. Scan it, do not fight it: you do not need to kill it.',
+      diet: 'whale',
+      backColor: C(0.56, 0.70, 0.82), bellyColor: C(0.92, 0.96, 1.0), finColor: C(0.46, 0.60, 0.74),
+      eyeColor: C(0.10, 0.20, 0.30), glow: 0.25,
+      maxHealth: 3600, cruiseSpeed: 1.6, sprintSpeed: 5.6, turnRate: 2.2,
+      senseRadius: 70, biteDamage: 45, biteInterval: 3.6,
+      schoolSize: 1, groups: 0, altitude: 18, wagRate: 0.7,
+      drops: { titanium: [10, 14], gold: [5, 8], tooth: [6, 10] },
+      shape: { length: 18, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.12,
+               crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.5,
+               dorsalFin: 0.06, ventralFin: 0.04, sideFin: 0.15,
+               eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
+               mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
+               knobs: 80, knobSize: 2, knobColor: [0.86, 0.96, 1.0],
+               spineSegments: 26, radialSegments: 12 }
+    }),
     fish('kingstalker', 'Stalker Leviathan', 'kings', 'rustjaw', {
       planets: [2],
       note: "Sits on a hoard its subjects drag out to it. Ignores divers until struck.",
@@ -3568,6 +3649,83 @@
       schoolSize: 6, groups: 2.5, altitude: 4, cruiseSpeed: 1.1, wagRate: 6,
       shape: { length: 0.14, height: 0.2, width: 0.08, noseSharpness: 0.3, tailFork: 0.3,
                dorsalFin: 0.1, sideFin: 0.1, spots: 10, spotSize: 0.03, eyeSize: 0.08 }
+    }),
+
+    // --- Frostmere, third batch -----------------------------------------------------
+    fish('icewing', 'Icewing Flyingfish', 'shallows', 'arrow', {
+      alsoIn: ['meadow', 'islet'], planets: [4],
+      note: 'A silver-blue fish with huge clear side fins like wings of ice. Frightened, it shoots up and ' +
+            'glides over the surface for metres before splashing back down.',
+      backColor: C(0.46, 0.66, 0.92), bellyColor: C(0.94, 0.97, 1.0), finColor: C(0.80, 0.92, 1.0),
+      maxHealth: 6, schoolSize: 5, groups: 2, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 5.5, wagRate: 8,
+      shape: { length: 0.24, height: 0.18, width: 0.07, dorsalFin: 0.1, ventralFin: 0.08, sideFin: 0.42, tailFork: 0.5 }
+    }),
+    fish('snowmullet', 'Snow Mullet', 'meadow', 'torpedo', {
+      alsoIn: ['shallows', 'kelp'], planets: [4],
+      note: 'A chubby grey-white mullet that grubs about in the snowy mud with its soft lips, leaving ' +
+            'little puffs of white behind it.',
+      backColor: C(0.70, 0.74, 0.78), bellyColor: C(0.96, 0.96, 0.96), finColor: C(0.60, 0.64, 0.70),
+      eyeColor: C(0.80, 0.60, 0.20),
+      maxHealth: 12, schoolSize: 4, groups: 1.8, altitude: 1.2, cruiseSpeed: 0.9, wagRate: 5,
+      shape: { length: 0.38, height: 0.22, width: 0.14, noseSharpness: 0.15, tailFork: 0.25,
+               dorsalFin: 0.1, ventralFin: 0.06, sideFin: 0.1, eyeSize: 0.05 }
+    }),
+    fish('frostboxer', 'Frost Boxfish', 'coral', 'boxy', {
+      alsoIn: ['coldreef', 'crystal'], planets: [4], armor: 0.5,
+      note: 'A little cube of a fish, pale lilac with white hexagons all over like frost on a window. ' +
+            'It paddles about with its tiny fins and is far too hard-shelled for anything to bother eating.',
+      backColor: C(0.80, 0.72, 0.96), bellyColor: C(0.96, 0.94, 1.0), finColor: C(0.70, 0.60, 0.96),
+      spotColor: C(1.0, 1.0, 1.0), eyeColor: C(0.10, 0.06, 0.16),
+      maxHealth: 30, schoolSize: 2, groups: 1.8, altitude: 2, cruiseSpeed: 0.6, wagRate: 5,
+      shape: { length: 0.2, height: 0.26, width: 0.2, crossSection: 6, noseSharpness: 0.2, tailFork: 0,
+               tailHeight: 0.16, dorsalFin: 0.05, sideFin: 0.08, spots: 22, spotSize: 0.035, eyeSize: 0.08, radialSegments: 8 }
+    }),
+    fish('glacierskate', 'Glacier Skate', 'boulders', 'ray', {
+      alsoIn: ['kings', 'plateau'], planets: [4],
+      note: 'A blue-grey skate with a pattern of pale rings on its back, like ice on a frozen pond, that ' +
+            'flaps slowly over the Iceberg Slope.',
+      backColor: C(0.36, 0.50, 0.62), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.30, 0.44, 0.56),
+      spotColor: C(0.80, 0.90, 1.0), eyeColor: C(0.05, 0.06, 0.08),
+      maxHealth: 40, cruiseSpeed: 1.0, sprintSpeed: 3, schoolSize: 1, groups: 1.8, altitude: 1.5, wagRate: 1.6,
+      shape: { length: 0.9, height: 0.06, width: 0.75, spots: 14, spotSize: 0.05, eyeSize: 0.03 }
+    }),
+    fish('auroraseahorse', 'Aurora Seahorse', 'kelp', 'seahorse', {
+      alsoIn: ['farkelp', 'coldreef'], planets: [4], glow: 0.5,
+      note: 'A tiny seahorse that glows in slow waves of green and violet, like the aurora. It hangs on to ' +
+            'the icekelp with its tail and hardly ever lets go.',
+      backColor: C(0.40, 0.96, 0.70), bellyColor: C(0.80, 0.60, 1.0), finColor: C(0.66, 0.56, 1.0),
+      eyeColor: C(0.10, 0.10, 0.20),
+      schoolSize: 1, groups: 1.8, altitude: 2, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 8, eyeSize: 0.035 }
+    }),
+    fish('frostkillifish', 'Frost Killifish', 'tentacles', 'torpedo', {
+      alsoIn: ['crystal', 'vents'], planets: [4],
+      note: 'A small turquoise fish with red speckles that can live in the coldest water there is - it ' +
+            'even makes its own antifreeze, so its blood never ices up.',
+      backColor: C(0.24, 0.74, 0.76), bellyColor: C(0.80, 0.96, 0.94), finColor: C(0.90, 0.36, 0.30),
+      spotColor: C(0.96, 0.30, 0.26), eyeColor: C(0.06, 0.06, 0.06),
+      maxHealth: 4, schoolSize: 5, groups: 2, altitude: 2, cruiseSpeed: 1.3, wagRate: 7,
+      shape: { length: 0.12, height: 0.22, width: 0.08, noseSharpness: 0.3, tailFork: 0, spots: 14, spotSize: 0.02,
+               dorsalFin: 0.12, sideFin: 0.1, eyeSize: 0.07 }
+    }),
+    fish('polarsquid', 'Polar Firefly Squid', 'trench', 'squid', {
+      alsoIn: ['abyss', 'kings'], planets: [4], glow: 0.7,
+      note: 'A finger-sized squid speckled all over with tiny blue lights. In the dark of the Frozen ' +
+            'Trench a swarm of them looks like a sky full of stars.',
+      backColor: C(0.30, 0.42, 0.70), bellyColor: C(0.60, 0.80, 1.0), finColor: C(0.40, 0.60, 1.0),
+      spotColor: C(0.50, 0.80, 1.0), eyeColor: C(0.20, 0.40, 0.80),
+      maxHealth: 5, schoolSize: 6, groups: 1.8, altitude: 5, cruiseSpeed: 0.9, wagRate: 4,
+      shape: { length: 0.12, width: 0.06, mantle: 0.45, fins: 0.18, eyeSize: 0.3, spots: 16 }
+    }),
+    fish('snowmoth', 'Snow Moth Fish', 'plateau', 'disc', {
+      alsoIn: ['meadow', 'penguins'], planets: [4],
+      note: 'A flat, fluttery white fish with soft grey-brown markings, like a moth. It drifts over the ' +
+            'snow plateau in loose clouds, flapping its big side fins.',
+      backColor: C(0.92, 0.90, 0.86), bellyColor: C(1.0, 1.0, 0.98), finColor: C(0.70, 0.64, 0.56),
+      spotColor: C(0.56, 0.50, 0.44), eyeColor: C(0.05, 0.05, 0.05),
+      schoolSize: 4, groups: 1.8, altitude: 2.5, cruiseSpeed: 0.8, wagRate: 4,
+      shape: { length: 0.2, height: 0.4, width: 0.05, bellyPosition: 0.5, noseSharpness: 0.5, tailFork: 0.2,
+               sideFin: 0.24, spots: 10, spotSize: 0.04, eyeSize: 0.06 }
     }),
 
     // --- Penguin Isle ------------------------------------------------------------

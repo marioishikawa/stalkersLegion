@@ -336,7 +336,8 @@
       let closestDistance = this.species.senseRadius;
 
       for (const stalker of this.game.stalkers) {
-        if (stalker.dead || stalker.underground) continue;
+        // Not the giants that share the list with the rustjaws (the Greenback).
+        if (stalker.dead || stalker.underground || stalker.species.leviathan || stalker.species.onlyIfHit) continue;
         const distance = stalker.position.distanceTo(this.position);
         if (distance < closestDistance) { closestDistance = distance; closest = stalker; }
       }

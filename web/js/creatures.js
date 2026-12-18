@@ -1569,7 +1569,7 @@
     get stateLabel() { return STATE_LABELS[this.state] || ''; }
     get biteReach() {
       // A thirteen-metre animal does not bite from ten metres away.
-      return this.species.leviathan ? this.bodyLength * 0.42 + 1.5 : this.bodyLength * 0.75 + 0.9;
+      return this.species.leviathan ? this.bodyLength * 0.5 + 2 : this.bodyLength * 0.75 + 0.9;
     }
 
     // --- Living underground ------------------------------------------------
@@ -1683,6 +1683,9 @@
 
     onHurt(damage, source) {
       if (SL.Hollows && !this.elite && this.species.id === 'stalker') SL.Hollows.wounded(this, source);
+      if (this.species.onlyIfHit && source === this.game.player && !(this.threat === source && this.aggro > 0)) {
+        this.game.hud.toast('You hit the ' + this.species.name + ' - and now it is coming for you');
+      }
       // An Ash Mouth Eel, hurt, blows a cloud of ash out of its mouth and slips away inside it.
       if (this.species.ashCloud && SL.Poison && this.game.time - (this.lastAsh || -99) > 8) {
         this.lastAsh = this.game.time;
@@ -1756,6 +1759,9 @@
       if (this.state === 'chewScrap' || this.state === 'carryScrap'
         || this.state === 'feed' || this.state === 'retreat'
         || this.state === 'veerOff') return;
+
+      // A leviathan that only fights back (the Lavaback) starts nothing at all.
+      if (this.species.onlyIfHit) { this.enterState('patrol'); return; }
 
       // 3. The player, if close. In the caves, only once they are in too - and
       //    the Elite only when the others have called it.

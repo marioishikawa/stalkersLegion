@@ -1111,6 +1111,7 @@
      */
     grouped(list) {
       const KINDS = [
+        ['Tempiathans', (s) => s.tempiathan],
         ['Leviathans', (s) => s.leviathan],
         ['Mammals and birds', (s) => s.penguin || ['seal', 'otter', 'orca', 'porpoise', 'whale'].indexOf(s.profile) >= 0],
         ['Predators', (s) => s.diet === 'carnivore' || s.diet === 'ambusher' || s.profile === 'rustjaw' || s.profile === 'shark'],
@@ -1185,6 +1186,25 @@
       }
     },
 
+    /**
+     * How dangerous it is to a diver, 0 (harmless) to 5 (deadly): from how hard
+     * and how often it bites, how much it takes to kill, and whether it is a
+     * leviathan. Peaceful giants, like the Glasswhale, are harmless.
+     */
+    danger(s) {
+      const LABELS = ['Harmless', 'Low danger', 'Some danger', 'Dangerous', 'Very dangerous', 'Deadly'];
+      let level = 0;
+      const bite = s.biteDamage || 0;
+      if ((s.diet === 'whale' && !s.onlyIfHit) || s.peaceful) level = 0;
+      else if (s.leviathan) level = bite >= 40 || (s.maxHealth || 0) >= 3000 ? 5 : 4;
+      else if (bite > 0) {
+        const perSecond = bite / (s.biteInterval || 3);
+        level = perSecond >= 8 ? 3 : perSecond >= 4 ? 2 : 1;
+        if (bite >= 20 && (s.maxHealth || 0) >= 400) level = 4;
+      } else if (s.stings || s.pinches || s.poison || s.confronts) level = 1;
+      return { level, label: LABELS[level] + (s.onlyIfHit ? ' if provoked' : '') };
+    },
+
     makeCard(species) {
       const card = document.createElement('article');
       card.className = 'entry';
@@ -1201,6 +1221,7 @@
       body.className = 'entry__body';
       body.innerHTML =
         '<h3 class="entry__name"></h3>' +
+        '<p class="entry__danger"></p>' +
         '<p class="entry__stats"></p>' +
         '<p class="entry__note"></p>';
 
@@ -1241,6 +1262,10 @@
         drawFish(ctx, species, known);
 
         body.querySelector('.entry__name').textContent = known ? species.name : 'Unscanned';
+        const danger = this.danger(species);
+        const dangerEl = body.querySelector('.entry__danger');
+        dangerEl.textContent = '\u25CF'.repeat(danger.level) + '\u25CB'.repeat(5 - danger.level) + '  ' + danger.label;
+        dangerEl.dataset.level = danger.level;
 
         const biome = SL.Biomes.byId[species.biome];
         const stats = body.querySelector('.entry__stats');
