@@ -931,7 +931,21 @@
     view: 0,
 
     /** The planets that have tabs. */
-    PLANETS: [1, 2, 3, 4],
+    PLANETS: [-1, 1, 2, 3, 4],
+
+    /** The tab that shows every planet's cards at once. */
+    ALL: -1,
+
+    /**
+     * The planet a card's places are named for: the one being viewed, or on
+     * the All tab, this world's planet if the animal lives here, else its own.
+     */
+    placeOf(species) {
+      if (this.viewing !== this.ALL) return this.viewing;
+      const here = SL.Planet ? SL.Planet.current : 1;
+      if (!SL.Planet || SL.Planet.livesOn(species, here)) return here;
+      return ((species.planets || [1])[0]) || 1;
+    },
 
     reset() { this.scanned = {}; this.hinted = {}; this.past = {}; this.view = 0; },
 
@@ -942,6 +956,9 @@
 
     /** The cards for planet n. */
     catalogueFor(n) {
+      if (n === this.ALL) {
+        return SL.Species.list.filter((s) => !s.uncatalogued && this.PLANETS.some((k) => k > 0 && SL.Planet.livesOn(s, k)));
+      }
       if (!SL.Planet || n === SL.Planet.current) return SL.Species.catalogue;
       return SL.Species.list.filter((s) => !s.uncatalogued && SL.Planet.livesOn(s, n));
     },
@@ -996,7 +1013,8 @@
         const n = +b.dataset.planet;
         const all = this.catalogueFor(n);
         const got = all.filter((s) => this.knows(s.id)).length;
-        b.textContent = (SL.Planet ? SL.Planet.nameOf(n) : n) + (n === current ? ' (here)' : '') + '  ' + got + '/' + all.length;
+        const label = n === this.ALL ? 'All' : (SL.Planet ? SL.Planet.nameOf(n) : n) + (n === current ? ' (here)' : '');
+        b.textContent = label + '  ' + got + '/' + all.length;
         const on = n === this.viewing;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1014,8 +1032,9 @@
       // "Somewhere in Safe Shallows" is not a sentence anybody writes. Biome
       // names that already carry their article keep it, a possessive does not
       // want one, and everything else gets a "the".
+      const where = this.placeOf(species);
       const name = (id) => {
-        const named = SL.Planet ? SL.Planet.biomeName(id, this.viewing) : (SL.Biomes.byId[id] || {}).name;
+        const named = SL.Planet ? SL.Planet.biomeName(id, where) : (SL.Biomes.byId[id] || {}).name;
         if (!named) return null;
         const biome = { name: named };
         // A name that carries its own article keeps it, lowercased because it
@@ -1029,9 +1048,11 @@
         .concat((species.alsoIn || []).map(name))
         .filter(Boolean);
 
-      if (!homes.length) return 'Somewhere out there';
-      if (homes.length === 1) return 'Somewhere in ' + homes[0];
-      return 'Somewhere in ' + homes.slice(0, -1).join(', ') + ' or ' + homes[homes.length - 1];
+      // On the All tab, say which planet first.
+      const on = this.viewing === this.ALL && SL.Planet ? 'On ' + SL.Planet.nameOf(where) + ': ' : '';
+      if (!homes.length) return on + 'Somewhere out there';
+      if (homes.length === 1) return on + 'Somewhere in ' + homes[0];
+      return on + 'Somewhere in ' + homes.slice(0, -1).join(', ') + ' or ' + homes[homes.length - 1];
     },
 
     /** Turns an unscanned card over, or back. */
@@ -1154,7 +1175,8 @@
               DIET_LABEL[species.diet] || 'Grazer',
               Math.round(species.maxHealth || 0) + ' health'
                 + (species.armor ? ' (' + Math.round(species.armor * 100) + '% armour)' : ''),
-              (SL.Planet ? SL.Planet.biomeName(species.biome, this.viewing) : biome && biome.name) || '',
+              (SL.Planet ? (this.viewing === this.ALL ? SL.Planet.nameOf(this.placeOf(species)) + ', ' : '')
+                + SL.Planet.biomeName(species.biome, this.placeOf(species)) : biome && biome.name) || '',
               species.biteDamage > 0
                 ? species.biteDamage + (species.stings ? ' dmg sting' : species.pinches ? ' dmg pinch' : ' dmg bite')
                 : 'Harmless'
@@ -1173,8 +1195,9 @@
       } else {
         const all = this.catalogueFor(this.viewing);
         const got = all.filter((s) => this.knows(s.id)).length;
-        this.progress.textContent = SL.Planet.nameOf(this.viewing) + ': ' + got + ' of ' + all.length
-          + ' catalogued on this journey' + (got ? '' : ' - go there to scan them');
+        this.progress.textContent = (this.viewing === this.ALL ? 'Every planet' : SL.Planet.nameOf(this.viewing))
+          + ': ' + got + ' of ' + all.length + ' catalogued on this journey'
+          + (got || this.viewing === this.ALL ? '' : ' - go there to scan them');
       }
     },
 
