@@ -931,7 +931,7 @@
     view: 0,
 
     /** The planets that have tabs. */
-    PLANETS: [-1, 1, 2, 3, 4],
+    PLANETS: [-1, 1, 2, 3, 4, 5],
 
     /** The tab that shows every planet's cards at once. */
     ALL: -1,
@@ -967,7 +967,7 @@
     async gatherPast() {
       const here = this.game && this.game.world;
       if (!here || !SL.Saves) return;
-      const base = (w) => ((w && w.name) || '').replace(/ · (Vireth|Earth|Frostmere)$/, '');
+      const base = (w) => ((w && w.name) || '').replace(/ · (Vireth|Earth|Frostmere|The Last World)$/, '');
       const mine = base(here);
       let worlds = [];
       try { worlds = await SL.Saves.list(); } catch (e) { return; }

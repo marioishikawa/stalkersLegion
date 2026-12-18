@@ -168,10 +168,12 @@
       const biome = p.biome;
       // By name as well as by place: a place keeps its object from world to
       // world, but on Vireth it has a different name.
-      if (biome !== this.lastBiome || biome.name !== this.lastBiomeName) {
+      // On The Last World the same place has a hot or a cold name on those sides.
+      const place = SL.Planet && SL.Planet.onLast ? SL.Planet.placeName(biome, p.position.x, p.position.z) : biome.name;
+      if (biome !== this.lastBiome || place !== this.lastBiomeName) {
         this.lastBiome = biome;
-        this.lastBiomeName = biome.name;
-        this.el.biomeName.textContent = biome.name;
+        this.lastBiomeName = place;
+        this.el.biomeName.textContent = place;
         this.el.biomeName.classList.remove('is-entering');
         void this.el.biomeName.offsetWidth;   // restart the animation
         this.el.biomeName.classList.add('is-entering');

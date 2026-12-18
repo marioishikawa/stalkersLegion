@@ -512,6 +512,11 @@
         this.spawnTempiathan(SL.Species.byId.frostback, 'abyss');
         return;
       }
+      // The Last World's Gigantaur, drifting over the deep between all three sides.
+      if (SL.Planet && SL.Planet.onLast) {
+        this.spawnTempiathan(SL.Species.byId.gigantaur, 'abyss', 30);
+        return;
+      }
       // Staqrust's gentle Greenback, out over the plateau.
       if (SL.Planet && SL.Planet.current === 1) {
         this.spawnTempiathan(SL.Species.byId.greenback, 'plateau', 22);
@@ -648,7 +653,7 @@
 
     /** A world's name without the planet on the end. */
     baseName(world) {
-      return ((world && world.name) || 'Untitled Reef').replace(/ · (Vireth|Earth|Frostmere)$/, '');
+      return ((world && world.name) || 'Untitled Reef').replace(/ · (Vireth|Earth|Frostmere|The Last World)$/, '');
     }
 
     /**
@@ -801,6 +806,30 @@
       } catch (e) {
         console.error(e);
         this.hud.toast('Could not reach Frostmere: ' + (e && e.message ? e.message : e));
+      }
+    }
+
+    /** Off to The Last World: three planets in one. A new world there, with your gear and aquarium. */
+    async goToLast() {
+      try {
+        if (SL.Earth) SL.Earth.leave();
+        if (SL.Wreck) { const sp = SL.Wreck.spawnPoint(); this.player.position.copy(sp.position); this.player.yaw = sp.yaw; }
+        const from = this.world;
+        const world = SL.Saves.create(this.baseName(from) + ' · The Last World');
+        world.planet = 5;
+        world.mode = (from && from.mode) || 'normal';
+        world.infinite = !!(from && from.infinite);
+        world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
+        world.biome = 'Safe Shallows';
+        world.crafting = { inventory: {}, stacks: {}, built: Object.assign({}, SL.Crafting.built) };
+        world.aquarium = SL.Aquarium && SL.Aquarium.fish.length ? { fish: SL.Aquarium.fish.slice(), net: [] } : null;
+        await this.saveWorld();
+        await SL.Saves.put(world);
+        this.enterWorld(world);
+        this.hud.toast('You landed on The Last World. One side burns, one side freezes');
+      } catch (e) {
+        console.error(e);
+        this.hud.toast('Could not reach The Last World: ' + (e && e.message ? e.message : e));
       }
     }
 
@@ -1041,7 +1070,7 @@
       // catalogue-able after you have killed the thing the objective told you
       // to kill.
       // Kelpers belong to Legion's far forest.
-      if (SL.Kelpers && !(SL.Planet && (SL.Planet.onEarth || SL.Planet.onVireth || SL.Planet.onFrost))) SL.Kelpers.tick(this, dt);
+      if (SL.Kelpers && !(SL.Planet && (SL.Planet.onEarth || SL.Planet.onVireth || SL.Planet.onFrost || SL.Planet.onLast))) SL.Kelpers.tick(this, dt);
       if (SL.Frost) SL.Frost.tick(this, dt);
       if (SL.Crafting.infinite) SL.Crafting.topUp();
 
@@ -1236,6 +1265,15 @@
       game.completionOpen = false;
       game.hud.toast('CHEAT — flying to Frostmere');
       game.goToFrost();
+    },
+    // Off to The Last World.
+    lastsus(game) {
+      if (SL.Rocket && SL.Rocket.flying) return;
+      if (SL.Planet && SL.Planet.onLast) { game.hud.toast('CHEAT — you are already on The Last World'); return; }
+      ['homeScreen', 'completionScreen', 'nasaScreen'].forEach((id) => document.getElementById(id).classList.remove('is-visible'));
+      game.completionOpen = false;
+      game.hud.toast('CHEAT — flying to The Last World');
+      game.goToLast();
     },
     // Straight to the end: back to Earth from Vireth with your research.
     endingsus(game) {

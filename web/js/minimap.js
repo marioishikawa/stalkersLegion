@@ -12,6 +12,7 @@
  * information.
  */
 (function (SL) {
+  const _mc = new THREE.Color();
   'use strict';
 
   const SIZE = 168;
@@ -51,7 +52,12 @@
 
         // Lift the floor colour so the chart reads at a glance rather than
         // being as dark as the water it describes.
-        const c = biome.floorColor;
+        let c = biome.floorColor;
+        if (SL.Planet && SL.Planet.onLast) {
+          const step = (SL.WORLD_RADIUS * 2) / n;
+          c = SL.Planet.tint(_mc.copy(c), biome.id, 'floor',
+            -SL.WORLD_RADIUS + ((i % n) + 0.5) * step, -SL.WORLD_RADIUS + (Math.floor(i / n) + 0.5) * step);
+        }
         data[offset] = Math.min(255, c.r * 300);
         data[offset + 1] = Math.min(255, c.g * 300);
         data[offset + 2] = Math.min(255, c.b * 300);

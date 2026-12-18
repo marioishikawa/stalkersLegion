@@ -32,7 +32,10 @@
   const VIRETH = ['scorchmaw', 'lashwyrm', 'flarebell', 'sunsteed', 'wormstalker', 'kingstalker', 'komodolev'];
   /** Frostmere's: the orca, all three Blue Eye Leviathans, the Blue Slime, the Rime Kraken and the Icefang. */
   const FROST = ['bluefinorca', 'blueeye', 'blueeye2', 'blueeye3', 'blueslime', 'rimekraken', 'icefanglev', 'whiteeyelev'];
-  const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : SL.Planet && SL.Planet.onFrost ? FROST : LEGION);
+  /** The Last World's only leviathan, the Gigantaur, is peaceful unless attacked: scan it, no need to kill it. */
+  const LAST = [];
+  const levs = () => (SL.Planet && SL.Planet.onVireth ? VIRETH : SL.Planet && SL.Planet.onFrost ? FROST
+    : SL.Planet && SL.Planet.onLast ? LAST : LEGION);
 
   const Quest = {
     /** Leviathan species ids killed in this world. */

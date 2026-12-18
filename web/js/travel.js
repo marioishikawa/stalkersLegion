@@ -119,6 +119,7 @@
       const here = SL.Planet ? SL.Planet.current : 1;
       if (here !== 2) add('Vireth', 'planet - the hot one', () => ({ planet: 'vireth' }), ['vireth']);
       if (here !== 4) add('Frostmere', 'planet - the cold one', () => ({ planet: 'frostmere' }), ['frostmere', 'frost', 'cold']);
+      if (here !== 5) add('The Last World', 'planet - hot, cold and normal at once', () => ({ planet: 'last' }), ['thelastworld', 'lastworld', 'last']);
       if (here !== 3) add('Earth', 'planet - home', () => ({ planet: 'earth' }), ['earth', 'home planet']);
     }
 
@@ -381,7 +382,7 @@
     go(game, text) {
       // Other planets are a trip, not a place in this sea.
       const k = key(text).replace(/sus$/, '');
-      if (this.computer && (k === 'vireth' || k === 'earth' || k === 'frostmere' || k === 'frost')) {
+      if (this.computer && (k === 'vireth' || k === 'earth' || k === 'frostmere' || k === 'frost' || k === 'thelastworld' || k === 'lastworld' || k === 'last')) {
         const planet = this.places.find((p) => p.keys.indexOf(k) >= 0);
         if (planet) { this.jump(game, planet); return; }
       }
@@ -412,6 +413,7 @@
         game.hud.toast('Flying to ' + place.name);
         if (at.planet === 'vireth') game.crashOnNewPlanet();
         else if (at.planet === 'frostmere') game.goToFrost();
+        else if (at.planet === 'last') game.goToLast();
         else game.goToEarth();
         return;
       }

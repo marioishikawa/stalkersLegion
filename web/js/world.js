@@ -882,6 +882,27 @@
     return best || SL.Biomes.randomPointIn(biome);
   }
 
+  /** On The Last World, a school point on the fish's own side of the planet. */
+  function sidePoint(species, biome) {
+    const sides = SL.Planet.sidesOf(species);
+    for (let i = 0; i < 14; i++) {
+      const p = schoolPoint(species, biome);
+      if (!p) return null;
+      if (sides.indexOf(SL.Planet.sideOf(p.x, p.z)) >= 0) return p;
+    }
+    return null;
+  }
+
+  /** The Last World's island: Magmawalkers, half Walkingcarni and half Lava Lizard. */
+  function spawnLastIslanders(game) {
+    const islet = SL.Biomes.islet, S = SL.Species.byId.magmawalker;
+    if (!islet || !SL.Walkingcarni || !S) return;
+    for (let i = 0; i < 5; i++) {
+      const spot = highestPointOn(islet, SL.lerp(0.7, 2.2, i / 4), 12);
+      if (spot) game.carnis.push(new SL.Walkingcarni(game, spot.x, spot.z, S));
+    }
+  }
+
   function spawnCreatures(game) {
     // What a healthy sea looks like, species by species: whatever this world
     // started with. The nests measure themselves against it when deciding how
@@ -897,19 +918,24 @@
     // Frostmere: nothing from the other planets at all - its own fish, and
     // round Frost Isle the orca, the sea lions and the otters.
     const frost = SL.Planet && SL.Planet.onFrost;
-    if (!earth && !vireth && !frost) {
+    // The Last World: the ordinary fish of all three planets, each on its own
+    // side, and its own natives. None of the other planets' leviathans.
+    const last = SL.Planet && SL.Planet.onLast;
+    if (!earth && !vireth && !frost && !last) {
       spawnLeviathans(game);
       scatterNests(game);
       spawnIslander(game);
       scatterCrabers(game);
     }
     if (vireth) scatterNests(game);
-    if (!vireth && !frost) scatterSharks(game);
+    if (!vireth && !frost && !last) scatterSharks(game);
 
     for (const biome of SL.Biomes.list) {
       // Frostmere's sea is a big cold place: more schools, so a diver does
       // not swim for ages between fish.
-      const density = POPULATION * areaFactorOf(biome) * (frost ? 1.5 : 1);
+      // Three planets' fish in one sea: fewer schools of each, or it would be
+      // three times as crowded as anywhere else.
+      const density = POPULATION * areaFactorOf(biome) * (frost ? 1.5 : last ? 0.45 : 1);
 
       // --- Fish -------------------------------------------------------------
       for (const species of SL.Species.ofBiome(biome.id)) {
@@ -936,7 +962,7 @@
 
           const point = nest
             ? { x: nest.position.x + SL.randRange(-4, 4), z: nest.position.z + SL.randRange(-4, 4) }
-            : schoolPoint(species, biome);
+            : last ? sidePoint(species, biome) : schoolPoint(species, biome);
           if (!point) continue;
 
           const floor = SL.Biomes.floorHeightAt(point.x, point.z);
@@ -987,6 +1013,7 @@
     }
 
     if (earth) return;
+    if (last) { spawnLastIslanders(game); return; }
     if (frost) {
       if (SL.Frost) SL.Frost.populate(game, keepUnlessKilled);
       spawnBlueEyes(game);
@@ -1517,7 +1544,9 @@
     const candle = game.player.candleGlow || 0;
     clarity *= 1 - candle * 0.55;
 
-    _fogTarget.copy(biome.waterColor).multiplyScalar(depthFade);
+    _fogTarget.copy(biome.waterColor);
+    if (SL.Planet && SL.Planet.onLast) SL.Planet.tint(_fogTarget, biome.id, 'water', game.player.position.x, game.player.position.z);
+    _fogTarget.multiplyScalar(depthFade);
 
     // Warm the water it lights, so the trench reads as candlelit rather than
     // as the same black with less of it.

@@ -905,6 +905,8 @@
   function floorColorAt(x, z) {
     const biome = biomeAt(x, z);
     _c.copy(biome.floorColor);
+    // The Last World: hot or cold colours on those sides of the planet.
+    if (SL.Planet && SL.Planet.onLast) SL.Planet.tint(_c, biome.id, 'floor', x, z);
     const mottle = SL.fbm(x, z, 2, 0.4, 2, 0.5, SEED + 313) * 0.12;
     return _c.multiplyScalar(1 + mottle);
   }

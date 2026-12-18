@@ -8,6 +8,10 @@
  * 3 - Earth, home: a real sea, a little town, and a fisherman.
  * 4 - Frostmere, the cold one: pale icy water, snow on the islands, and a
  *     Blue Fin Orca patrolling round Frost Isle.
+ * 5 - The Last World: three planets in one. A normal side like Staqrust, a
+ *     hot side like Vireth and a cold side like Frostmere, each with its own
+ *     planet's fish, blending into each other at the borders - plus fish found
+ *     nowhere else, and the Gigantaur.
  *
  * A world's planet is set before its ocean is generated. Everything that asks
  * which species exist, which ones count for the databank, what a place is
@@ -16,9 +20,17 @@
 (function (SL) {
   'use strict';
 
-  const NAMES = { 1: 'Staqrust', 2: 'Vireth', 3: 'Earth', 4: 'Frostmere' };
+  const NAMES = { 1: 'Staqrust', 2: 'Vireth', 3: 'Earth', 4: 'Frostmere', 5: 'The Last World' };
   const EARTH = 3;
   const FROSTMERE = 4;
+  const LAST = 5;
+
+  /** The Last World's sides, by number: which home planet each one is like. */
+  const SIDE_NAMES = ['normal', 'hot', 'cold'];
+  const SIDE_OF_PLANET = { 1: 0, 2: 1, 4: 2 };
+  const TAU = Math.PI * 2;
+  const _hot = new THREE.Color(), _cold = new THREE.Color();
+  const _w3 = [0, 0, 0];
 
   const C = (r, g, b) => new THREE.Color(r, g, b);
 
@@ -89,10 +101,81 @@
     /** Whether this world is Vireth. */
     get onVireth() { return this.current === 2; },
     EARTH,
+    /** Whether this world is The Last World. */
+    get onLast() { return this.current === LAST; },
+    LAST,
 
     /** Whether a species lives on planet n. */
     livesOn(species, n) {
-      return ((species && species.planets) || [1]).indexOf(n) >= 0;
+      const on = (species && species.planets) || [1];
+      if (on.indexOf(n) >= 0) return true;
+      // The Last World has every planet's ordinary schooling fish as well as
+      // its own: not the leviathans, hunters or island animals.
+      if (n === LAST) return this.schools(species) && (on.indexOf(1) >= 0 || on.indexOf(2) >= 0 || on.indexOf(4) >= 0);
+      return false;
+    },
+
+    /** An ordinary schooling fish, the kind the school spawner places. */
+    schools(s) {
+      return !!s && (s.groups || 0) > 0 && !s.leviathan && !s.grounded && !s.drifter && !s.uncatalogued
+        && s.diet !== 'carnivore' && s.diet !== 'whale';
+    },
+
+    // --- The Last World's three sides ------------------------------------------
+    //
+    // Three wedges round the middle of the map, a third of the circle each,
+    // blending over a band at each border. Which way they face is set from
+    // where the diver lands, so you always start on the normal side.
+
+    sideAngle: Math.PI / 2,
+
+    /** How much of each side (normal, hot, cold) a spot is: three weights summing to 1. */
+    sideWeights(x, z, out) {
+      out = out || [0, 0, 0];
+      const a = Math.atan2(z, x) - this.sideAngle;
+      let sum = 0;
+      for (let k = 0; k < 3; k++) {
+        let d = a - k * TAU / 3;
+        d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+        out[k] = SL.clamp((Math.PI / 3 + 0.22 - d) / 0.44, 0, 1);
+        sum += out[k];
+      }
+      for (let k = 0; k < 3; k++) out[k] = sum > 0 ? out[k] / sum : (k === 0 ? 1 : 0);
+      return out;
+    },
+
+    /** Which side a spot is on: 0 normal, 1 hot, 2 cold. */
+    sideOf(x, z) {
+      const w = this.sideWeights(x, z, _w3);
+      return w[1] > w[0] && w[1] >= w[2] ? 1 : w[2] > w[0] ? 2 : 0;
+    },
+    sideName(k) { return SIDE_NAMES[k]; },
+
+    /** The sides a species belongs on: its home planets', or anywhere for a Last World native. */
+    sidesOf(species) {
+      if (species.lastSide !== undefined) return [species.lastSide];
+      const on = species.planets || [1];
+      const sides = on.map((p) => SIDE_OF_PLANET[p]).filter((k) => k !== undefined);
+      return sides.length && on.indexOf(LAST) < 0 ? sides : [0, 1, 2];
+    },
+
+    /** Colours a biome's floor or water colour for where it is on The Last World. */
+    tint(color, biomeId, kind, x, z) {
+      if (this.current !== LAST) return color;
+      const w = this.sideWeights(x, z, _w3);
+      if (w[0] > 0.999) return color;
+      _hot.copy((VIRETH[biomeId] || HOT)[kind]);
+      _cold.copy((FROST[biomeId] || COLD)[kind]);
+      return color.multiplyScalar(w[0]).add(_hot.multiplyScalar(w[1])).add(_cold.multiplyScalar(w[2]));
+    },
+
+    /** What a place is called on The Last World: its hot or cold name on those sides. */
+    placeName(biome, x, z) {
+      if (this.current !== LAST || !biome) return biome ? biome.name : '';
+      const side = this.sideOf(x, z);
+      if (side === 1) return (VIRETH[biome.id] && VIRETH[biome.id].name) || 'Hot ' + biome.name;
+      if (side === 2) return (FROST[biome.id] && FROST[biome.id].name) || 'Frozen ' + biome.name;
+      return biome.name;
     },
 
     /** What a biome is called on planet n - not only the one this world is on. */
@@ -108,8 +191,7 @@
     /** Whether a species is missing from the planet this world is on. */
     absent(species) {
       // A species lives on the planets it lists - by default only Legion.
-      const on = (species && species.planets) || [1];
-      return on.indexOf(this.current) < 0;
+      return !this.livesOn(species, this.current);
     },
 
     /** Switches to a planet: call before the ocean is built. */
