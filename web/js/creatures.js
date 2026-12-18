@@ -1529,6 +1529,7 @@
   const STATE_LABELS = {
     patrol: 'patrolling',
     seekScrap: 'drawn to scrap',
+    march: 'marching to war',
     chewScrap: 'chewing metal',
     carryScrap: 'carrying scrap',
     huntFish: 'hunting',
@@ -1566,7 +1567,10 @@
     }
 
     get stateLabel() { return STATE_LABELS[this.state] || ''; }
-    get biteReach() { return this.bodyLength * 0.75 + 0.9; }
+    get biteReach() {
+      // A thirteen-metre animal does not bite from ten metres away.
+      return this.species.leviathan ? this.bodyLength * 0.42 + 1.5 : this.bodyLength * 0.75 + 0.9;
+    }
 
     // --- Living underground ------------------------------------------------
     //
@@ -1730,6 +1734,13 @@
       const p = this.position;
       const sense = this.species.senseRadius;
 
+      // 0. Marching to war (see war.js): it goes where the army goes, and only
+      //    stops to fight whatever it is already fighting.
+      if (this.march && !(this.aggro > 0 && this.threat && !this.threat.dead)) {
+        if (this.state !== 'retreat' && this.state !== 'veerOff') this.enterState('march');
+        return;
+      }
+
       // 1. An active threat outranks everything.
       if (this.aggro > 0 && this.threat && !this.threat.dead) {
         if (this.threat.position.distanceTo(p) < sense * 1.5) {
@@ -1825,6 +1836,12 @@
             this.newPatrolTarget();
           }
           return this.steerTo(this.patrolTarget, S.cruiseSpeed);
+        }
+
+        case 'march': {
+          if (!this.march) { this.enterState('patrol'); return this.steerTo(this.patrolTarget, S.cruiseSpeed); }
+          this.jawOpen = SL.damp(this.jawOpen, 0.2, 3, dt);
+          return this.steerTo(this.march, Math.min(S.sprintSpeed, S.cruiseSpeed * 1.7));
         }
 
         case 'seekScrap': {

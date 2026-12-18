@@ -265,6 +265,7 @@
     leviathans() {
       return this.kings.concat(this.whales, this.puffers, this.kelperLevs,
         this.glowLevs, this.carniLevs.filter((c) => c.species.leviathan), this.diamondLevs, this.seahorseLevs, this.megalodons,
+        this.stalkers.filter((s) => s.species.leviathan),
         this.jellies.filter((j) => j.species.leviathan));
     }
 
@@ -343,6 +344,7 @@
       // The caves the rustjaws live in, and what lives in them with them.
       if (SL.Hollows) SL.Hollows.populate(this);
       this.spawnLavaJaws();
+      if (SL.War) SL.War.reset(this);
       // Last of all, so it draws nothing the rest of the world was seeded with.
       if (SL.OctoCoral) SL.OctoCoral.place(this);
 
@@ -504,11 +506,32 @@
       if (SL.Planet && SL.Planet.onFrost) {
         this.spawnEels(SL.Species.byId.blackeye, { boulders: 10, kings: 6, abyss: 6, trench: 5, kelp: 4, farkelp: 3 });
         this.spawnEels(SL.Species.byId.eliteblackeye, { kings: 2, trench: 1, boulders: 1 });
+        // Their enemies, the White Eyes, out on the open snow - and their leviathan.
+        this.spawnEels(SL.Species.byId.whiteeye, { plateau: 9, shallows: 6, coldreef: 6, meadow: 5, coral: 4, crystal: 3 });
+        this.spawnWhiteEyeLeviathan();
         return;
       }
       if (!SL.Planet || !SL.Planet.onVireth) return;
       this.spawnEels(SL.Species.byId.lavajaw, { vents: 8, abyss: 4, coral: 4 });
       this.spawnEels(SL.Species.byId.ashmouth, { plateau: 8, boulders: 5, kings: 3 });
+    }
+
+    /** The White Eye Leviathan, on the Snow Plateau - unless it was killed in this world. */
+    spawnWhiteEyeLeviathan() {
+      const S = SL.Species.byId.whiteeyelev, biome = SL.Biomes.byId.plateau;
+      if (!S || !biome || (this.world && this.world.killed && this.world.killed[S.id])) return;
+      for (let i = 0; i < 40; i++) {
+        const pt = SL.Biomes.randomPointIn(biome);
+        if (!pt) continue;
+        const floor = SL.Biomes.floorHeightAt(pt.x, pt.z);
+        if (floor > SL.WATER_LEVEL - 22) continue;
+        const y = Math.min(floor + S.altitude, SL.WATER_LEVEL - 8);
+        const lev = new SL.Stalker(this, S, pt.x, y, pt.z);
+        lev.territory.set(pt.x, y, pt.z);
+        lev.territoryRadius = 120;
+        this.stalkers.push(lev);
+        return;
+      }
     }
 
     /** Hunting eels, so many to each place. */
@@ -912,7 +935,7 @@
       // Stalkers always think - one hunting you from out in the murk is the point.
       for (const stalker of this.stalkers) {
         stalker.object.visible = !stalker.underground
-          && stalker.position.distanceToSquared(playerPos) < 1.8 * CULL_DISTANCE * CULL_DISTANCE;
+          && stalker.position.distanceToSquared(playerPos) < (stalker.species.leviathan ? 9 : 1.8) * CULL_DISTANCE * CULL_DISTANCE;
         stalker.update(dt);
       }
 
@@ -960,6 +983,7 @@
 
       if (SL.Wreck) SL.Wreck.update(dt);
       if (SL.Hollows) SL.Hollows.update(dt);
+      if (SL.War) SL.War.update(dt);
       if (SL.OctoCoral) SL.OctoCoral.update(dt);
       if (SL.Volcano) SL.Volcano.update(dt);
 

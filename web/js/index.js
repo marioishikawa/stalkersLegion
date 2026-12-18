@@ -1103,44 +1103,123 @@
       this.cards = null;
     },
 
+    /**
+     * The catalogue, in groups: leviathans with leviathans, predators with
+     * predators, and so on - and inside the fish, families kept together
+     * (every Glimmer next to every other Glimmer). Returns rows: either a
+     * heading { heading, sub } or a species.
+     */
+    grouped(list) {
+      const KINDS = [
+        ['Leviathans', (s) => s.leviathan],
+        ['Mammals and birds', (s) => s.penguin || ['seal', 'otter', 'orca', 'porpoise', 'whale'].indexOf(s.profile) >= 0],
+        ['Predators', (s) => s.diet === 'carnivore' || s.diet === 'ambusher' || s.profile === 'rustjaw' || s.profile === 'shark'],
+        ['Turtles and lizards', (s) => s.profile === 'turtle' || s.profile === 'lizard'],
+        ['Jellies', (s) => s.profile === 'jelly'],
+        ['Squid and octopuses', (s) => s.profile === 'squid' || s.profile === 'octopus'],
+        ['Shrimp, crabs and stars', (s) => s.profile === 'shrimp' || s.profile === 'star' || (s.grounded && s.profile === 'boxy')],
+        ['Rays', (s) => s.profile === 'ray'],
+        ['Eels and ribbons', (s) => s.profile === 'eel' || s.profile === 'ribbon'],
+        ['Seahorses', (s) => s.profile === 'seahorse'],
+        ['Fish', () => true]
+      ];
+      const buckets = KINDS.map(() => []);
+      for (const s of list) buckets[KINDS.findIndex((k) => k[1](s))].push(s);
+
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      const rows = [];
+      buckets.forEach((group, i) => {
+        if (!group.length) return;
+        rows.push({ heading: KINDS[i][0], count: group.length });
+        if (KINDS[i][0] !== 'Fish') { rows.push(...group.sort(byName)); return; }
+
+        // Families: named by the last word ("Red Glimmer", "Sulphur Puffer"),
+        // and a name that has a family's word inside it joins it too
+        // ("Glimmerfin", "Glimmer Fur").
+        const word = (s) => s.name.toLowerCase().split(/\s+/).pop().replace(/s$/, '');
+        const tally = {};
+        for (const s of group) tally[word(s)] = (tally[word(s)] || 0) + 1;
+        // Longest first, so a Glimmerfin is a Glimmer rather than a Fin.
+        const stems = Object.keys(tally).filter((w) => tally[w] >= 2 && w.length >= 3 && w !== 'fish')
+          .sort((a, b) => b.length - a.length);
+        const familyOf = (s) => {
+          const w = word(s);
+          if (stems.indexOf(w) >= 0) return w;
+          const name = s.name.toLowerCase();
+          return stems.find((st) => name.indexOf(st) >= 0) || null;
+        };
+        const families = {};
+        const rest = [];
+        for (const s of group) {
+          const f = familyOf(s);
+          if (f) (families[f] = families[f] || []).push(s); else rest.push(s);
+        }
+        for (const f of Object.keys(families).sort()) {
+          if (families[f].length < 3) { rest.push(...families[f]); continue; }
+          const label = f.charAt(0).toUpperCase() + f.slice(1);
+          const plural = /(sh|ch|x)$/.test(label) ? label + 'es'
+            : /[^aeiou]y$/.test(label) ? label.slice(0, -1) + 'ies' : label + 's';
+          rows.push({ heading: plural, count: families[f].length, sub: true });
+          rows.push(...families[f].sort(byName));
+        }
+        if (rest.length) {
+          rows.push({ heading: 'Other fish', count: rest.length, sub: true });
+          rows.push(...rest.sort(byName));
+        }
+      });
+      return rows;
+    },
+
     build() {
       this.list.innerHTML = '';
-      this.cards = this.catalogueFor(this.viewing).map((species) => {
-        const card = document.createElement('article');
-        card.className = 'entry';
+      this.cards = [];
+      for (const row of this.grouped(this.catalogueFor(this.viewing))) {
+        if (row.heading) {
+          const h = document.createElement('h3');
+          h.className = 'index-group' + (row.sub ? ' index-group--sub' : '');
+          h.textContent = row.heading + '  ' + row.count;
+          this.list.appendChild(h);
+          continue;
+        }
+        this.cards.push(this.makeCard(row));
+      }
+    },
 
-        const canvas = document.createElement('canvas');
-        // Backing store at twice the displayed size; the CSS pins the box.
-        canvas.width = CARD_W;
-        canvas.height = CARD_H;
-        canvas.style.width = (CARD_W / DPR) + 'px';
-        canvas.style.height = (CARD_H / DPR) + 'px';
-        canvas.className = 'entry__art';
+    makeCard(species) {
+      const card = document.createElement('article');
+      card.className = 'entry';
 
-        const body = document.createElement('div');
-        body.className = 'entry__body';
-        body.innerHTML =
-          '<h3 class="entry__name"></h3>' +
-          '<p class="entry__stats"></p>' +
-          '<p class="entry__note"></p>';
+      const canvas = document.createElement('canvas');
+      // Backing store at twice the displayed size; the CSS pins the box.
+      canvas.width = CARD_W;
+      canvas.height = CARD_H;
+      canvas.style.width = (CARD_W / DPR) + 'px';
+      canvas.style.height = (CARD_H / DPR) + 'px';
+      canvas.className = 'entry__art';
 
-        card.appendChild(canvas);
-        card.appendChild(body);
+      const body = document.createElement('div');
+      body.className = 'entry__body';
+      body.innerHTML =
+        '<h3 class="entry__name"></h3>' +
+        '<p class="entry__stats"></p>' +
+        '<p class="entry__note"></p>';
 
-        // An unscanned card is a question you can ask: click it and it gives
-        // up where the animal lives, and nothing else.
-        card.tabIndex = 0;
-        card.addEventListener('click', () => this.toggleHint(species.id));
-        card.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          e.preventDefault();
-          e.stopPropagation();
-          this.toggleHint(species.id);
-        });
+      card.appendChild(canvas);
+      card.appendChild(body);
 
-        this.list.appendChild(card);
-        return { species, card, canvas, body };
+      // An unscanned card is a question you can ask: click it and it gives
+      // up where the animal lives, and nothing else.
+      card.tabIndex = 0;
+      card.addEventListener('click', () => this.toggleHint(species.id));
+      card.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.toggleHint(species.id);
       });
+
+      this.list.appendChild(card);
+      return { species, card, canvas, body };
     },
 
     refresh() {

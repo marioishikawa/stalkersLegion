@@ -2288,6 +2288,46 @@
                toothColors: [[0.88, 0.96, 1.0], [0.96, 0.98, 1.0], [0.76, 0.90, 1.0]],
                jawLength: 0.2, backSpikes: 13, stripes: 7, spineSegments: 22, radialSegments: 10 }
     }),
+    // ---------------------------------------------- Frostmere's White Eyes
+    fish('whiteeye', 'White Eye', 'plateau', 'rustjaw', {
+      planets: [4], ignoresScrap: true, groups: 0,
+      note: 'The Black Eyes\' old enemy: a pale blue-white rustjaw cousin with huge glowing white eyes. ' +
+            'On its own it hunts like any other. But every so often the White Eyes gather into an army ' +
+            'and go to war on the Black Eyes - and sometimes their leviathan leads them.',
+      diet: 'carnivore',
+      backColor: C(0.78, 0.86, 0.94), bellyColor: C(0.96, 0.98, 1.0), finColor: C(0.60, 0.72, 0.86),
+      eyeColor: C(1.0, 1.0, 1.0), glow: 0.35,
+      maxHealth: 210, cruiseSpeed: 2.4, sprintSpeed: 6.9, turnRate: 2.0,
+      senseRadius: 34, biteDamage: 17, biteInterval: 3.0,
+      schoolSize: 1, altitude: 4, wagRate: 2.6,
+      drops: { tooth: [2, 4], titanium: [1, 2] },
+      shape: { length: 2.9, height: 0.12, width: 0.09, bellyPosition: 0.2, noseSharpness: 0.25,
+               crossSection: 2.3, tailHeight: 0.21, tailSweep: 0.22, tailFork: 0.3,
+               dorsalFin: 0.10, ventralFin: 0.05, sideFin: 0.11, eyeSize: 0.034, eyePosition: 0.11,
+               hiddenTeeth: true,
+               toothColors: [[0.70, 0.86, 1.0], [0.90, 0.96, 1.0]],
+               jawLength: 0.18, backSpikes: 8, spineSegments: 20, radialSegments: 10 }
+    }),
+    fish('whiteeyelev', 'White Eye Leviathan', 'plateau', 'rustjaw', {
+      planets: [4], ignoresScrap: true, groups: 0, leviathan: true, markerColor: '#eaf4ff',
+      armor: 0.2, armorNote: 'The knife scrapes off the White Eye Leviathan\'s hide',
+      note: 'The White Eyes have no elites. They have this instead: a White Eye grown to thirteen metres, ' +
+            'eyes like two moons. Most of the time it cruises the Snow Plateau alone. When the White Eyes ' +
+            'go to war, it often leads them - and a Black Eye camp does not last long after it arrives.',
+      diet: 'carnivore',
+      backColor: C(0.84, 0.90, 0.96), bellyColor: C(0.98, 0.99, 1.0), finColor: C(0.62, 0.76, 0.92),
+      stripeColor: C(0.56, 0.70, 0.88), eyeColor: C(1.0, 1.0, 1.0), glow: 0.45,
+      maxHealth: 2600, cruiseSpeed: 2.8, sprintSpeed: 7.2, turnRate: 1.3,
+      senseRadius: 52, biteDamage: 42, biteInterval: 3.2,
+      schoolSize: 1, altitude: 7, wagRate: 1.6,
+      drops: { tooth: [14, 18], titanium: [8, 10], gold: [4, 6] },
+      shape: { length: 13, height: 0.12, width: 0.09, bellyPosition: 0.2, noseSharpness: 0.25,
+               crossSection: 2.3, tailHeight: 0.22, tailSweep: 0.22, tailFork: 0.3,
+               dorsalFin: 0.11, ventralFin: 0.05, sideFin: 0.12, eyeSize: 0.03, eyePosition: 0.11,
+               hiddenTeeth: true,
+               toothColors: [[0.80, 0.92, 1.0], [0.96, 0.98, 1.0]],
+               jawLength: 0.2, backSpikes: 16, stripes: 8, spineSegments: 26, radialSegments: 12 }
+    }),
     fish('spiderfish', 'Spiderfish', 'kelp', 'bulb', {
       planets: [1, 2], grounded: true, groups: 0, cave: true,
       note: "A fish on eight long legs that lives on the floors of the stalkers' caves. Most of the " +
@@ -3449,6 +3489,85 @@
       schoolSize: 3, groups: 3, altitude: 2, cruiseSpeed: 0.9, wagRate: 6,
       shape: { length: 0.2, height: 0.5, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.6, tailFork: 0.1,
                stripes: 1, eyeSize: 0.07 }
+    }),
+
+    // --- And more for Frostmere ----------------------------------------------------
+    fish('frostglimmer', 'Frost Glimmer', 'crystal', 'torpedo', {
+      alsoIn: ['coldreef', 'tentacles'], planets: [4], glow: 0.6,
+      note: 'Frostmere\'s own Glimmer: a small sky-blue fish that sparkles with tiny points of white light, ' +
+            'like frost catching the sun. In the Ice Caverns a shoal of them is the brightest thing there is.',
+      backColor: C(0.56, 0.80, 1.0), bellyColor: C(0.90, 0.96, 1.0), finColor: C(0.80, 0.92, 1.0),
+      spotColor: C(1.0, 1.0, 1.0), eyeColor: C(0.10, 0.20, 0.40),
+      schoolSize: 6, groups: 1.4, altitude: 3, cruiseSpeed: 1.3, wagRate: 7,
+      shape: { length: 0.16, height: 0.22, width: 0.08, noseSharpness: 0.35, tailFork: 0.4,
+               dorsalFin: 0.12, sideFin: 0.12, spots: 18, spotSize: 0.02, eyeSize: 0.07 }
+    }),
+    fish('ventcrab', 'Kettle Crab', 'vents', 'shrimp', {
+      alsoIn: ['trench'], planets: [4], glow: 0.2,
+      note: 'A fat little red-brown crab that sits right on the lip of a steam vent with its claws up, ' +
+            'warming them like hands over a kettle.',
+      backColor: C(0.70, 0.30, 0.18), bellyColor: C(0.96, 0.74, 0.56), finColor: C(0.80, 0.36, 0.20),
+      cruiseSpeed: 0.5, sprintSpeed: 1.6, schoolSize: 3, groups: 2.5, altitude: 0.8,
+      shape: { length: 0.14, height: 0.12, width: 0.16, antennae: 0.3, legPairs: 5, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('soottetra', 'Soot Tetra', 'vents', 'torpedo', {
+      alsoIn: ['kings'], planets: [4],
+      note: 'A tiny charcoal-black fish with one bright orange stripe, which lives in the smoky water ' +
+            'round the vents and disappears into it whenever anything bigger turns up.',
+      backColor: C(0.12, 0.12, 0.14), bellyColor: C(0.34, 0.32, 0.32), finColor: C(1.0, 0.56, 0.18),
+      eyeColor: C(1.0, 0.70, 0.30),
+      maxHealth: 3, schoolSize: 8, groups: 2, altitude: 2.5, cruiseSpeed: 1.5, sprintSpeed: 4, wagRate: 9,
+      shape: { length: 0.1, height: 0.22, width: 0.06, noseSharpness: 0.4, tailFork: 0.4, stripes: 1,
+               dorsalFin: 0.12, sideFin: 0.1, eyeSize: 0.08 }
+    }),
+    fish('basinhalibut', 'Basin Halibut', 'kings', 'ray', {
+      alsoIn: ['abyss'], planets: [4],
+      note: 'A huge flat grey fish, as wide as a door, that lies on the floor of the Glacier Basin with ' +
+            'both eyes on top looking up. You only see it when it lifts off in a cloud of silt.',
+      backColor: C(0.40, 0.44, 0.48), bellyColor: C(0.92, 0.92, 0.90), finColor: C(0.34, 0.38, 0.42),
+      spotColor: C(0.62, 0.66, 0.70), eyeColor: C(0.10, 0.08, 0.06),
+      maxHealth: 60, cruiseSpeed: 0.8, sprintSpeed: 3, schoolSize: 1, groups: 2, altitude: 0.8, wagRate: 1.4,
+      shape: { length: 1.3, height: 0.06, width: 0.9, spots: 20, spotSize: 0.05, eyeSize: 0.03 }
+    }),
+    fish('frostsnapper', 'Frost Snapper', 'coral', 'torpedo', {
+      alsoIn: ['coldreef', 'islet'], planets: [4],
+      note: 'A deep-bodied pink and silver snapper, the kind every penguin and seal on Frostmere is ' +
+            'after. It swims in tidy little groups along the Rime Reef.',
+      backColor: C(0.96, 0.60, 0.66), bellyColor: C(0.98, 0.92, 0.94), finColor: C(0.98, 0.50, 0.56),
+      eyeColor: C(0.80, 0.20, 0.20),
+      maxHealth: 14, schoolSize: 4, groups: 2.5, altitude: 2, cruiseSpeed: 1.1, wagRate: 5,
+      shape: { length: 0.42, height: 0.32, width: 0.12, noseSharpness: 0.3, tailFork: 0.25,
+               dorsalFin: 0.14, ventralFin: 0.08, sideFin: 0.12, eyeSize: 0.05 }
+    }),
+    fish('islepipefish', 'Isle Pipefish', 'islet', 'eel', {
+      alsoIn: ['shallows', 'penguins'], planets: [4],
+      note: 'A thin brown-and-cream pipefish no thicker than a pencil, hiding in the weed round the ' +
+            'islands. It is related to the seahorses and swims just as slowly.',
+      backColor: C(0.56, 0.44, 0.30), bellyColor: C(0.92, 0.86, 0.72), finColor: C(0.70, 0.60, 0.44),
+      stripeColor: C(0.92, 0.86, 0.72),
+      maxHealth: 4, schoolSize: 2, groups: 2.5, altitude: 1.5, cruiseSpeed: 0.4, wagRate: 3,
+      shape: { length: 0.3, height: 0.04, width: 0.03, stripes: 8, tailFork: 0, dorsalFin: 0.03, eyeSize: 0.03,
+               spineSegments: 12, radialSegments: 6 }
+    }),
+    fish('penguinsprat', 'Penguin Sprat', 'penguins', 'torpedo', {
+      alsoIn: ['islet', 'shallows'], planets: [4],
+      note: 'A shiny little silver fish that swarms the water round Penguin Isle in huge numbers - ' +
+            'which is exactly why the penguins live there.',
+      backColor: C(0.60, 0.68, 0.76), bellyColor: C(0.96, 0.97, 0.98), finColor: C(0.70, 0.76, 0.82),
+      eyeColor: C(0.05, 0.05, 0.07),
+      maxHealth: 3, schoolSize: 10, groups: 2.5, altitude: 2, cruiseSpeed: 1.6, sprintSpeed: 4.2, wagRate: 9,
+      shape: { length: 0.1, height: 0.18, width: 0.06, noseSharpness: 0.4, tailFork: 0.45,
+               dorsalFin: 0.08, sideFin: 0.08, eyeSize: 0.07 }
+    }),
+    fish('palelantern', 'Pale Lanternfish', 'farkelp', 'torpedo', {
+      alsoIn: ['kelp', 'kings'], planets: [4], glow: 0.5,
+      note: 'A small grey fish with a row of glowing green dots down each side. In the gloom of the ' +
+            'Pale Forest a shoal of them looks like the lit windows of a passing train.',
+      backColor: C(0.46, 0.50, 0.54), bellyColor: C(0.78, 0.82, 0.84), finColor: C(0.40, 0.44, 0.48),
+      spotColor: C(0.50, 1.0, 0.66), eyeColor: C(0.40, 0.90, 0.60),
+      schoolSize: 6, groups: 2.5, altitude: 4, cruiseSpeed: 1.1, wagRate: 6,
+      shape: { length: 0.14, height: 0.2, width: 0.08, noseSharpness: 0.3, tailFork: 0.3,
+               dorsalFin: 0.1, sideFin: 0.1, spots: 10, spotSize: 0.03, eyeSize: 0.08 }
     }),
 
     // --- Penguin Isle ------------------------------------------------------------
