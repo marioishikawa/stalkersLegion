@@ -2408,8 +2408,8 @@
     fish('greenback', 'Greenback Tempiathan', 'plateau', 'whale', {
       leviathan: true, tempiathan: true, markerColor: '#6fd36a', onlyIfHit: true, ignoresScrap: true,
       armor: 0.35, armorNote: 'The knife sinks into moss and stops on the Greenback\'s hide',
-      note: 'The biggest and strongest of all the Tempiathans - the biggest animal anywhere: a green whale of ' +
-            'Staqrust thirty-four metres long, with a ' +
+      note: 'The biggest and strongest of all the Tempiathans: a green whale of Staqrust thirty-four ' +
+            'metres long - only the Gigantaur of The Last World is bigger - with a ' +
             'back so overgrown with weed and moss that whole schools of small fish live on it. It is peaceful, like ' +
             'the Glasswhale, and ignores divers completely - but hit it and you will have woken the most powerful ' +
             'animal on the planet. Scan it. You do not need to kill it.',
@@ -3736,25 +3736,25 @@
     // Its own animals. Everything else in its sea is the ordinary fish of
     // Staqrust, Vireth and Frostmere, each on its own side of the planet.
     fish('gigantaur', 'Gigantaur Purpleback Leviathan', 'abyss', 'whale', {
-      planets: [5], leviathan: true, markerColor: '#b46cff', onlyIfHit: true, ignoresScrap: true,
-      armor: 0.25, armorNote: 'The knife skids off the Gigantaur\'s purple plates',
-      note: 'The biggest animal on The Last World: a gentle giant twenty-six metres long, with a deep purple ' +
+      planets: [5], leviathan: true, tooStrong: true, markerColor: '#b46cff', onlyIfHit: true, ignoresScrap: true,
+      armor: 0.4, armorNote: 'The knife skids off the Gigantaur\'s purple plates',
+      note: 'The biggest and strongest animal anywhere: a gentle giant forty metres long, with a deep purple ' +
             'back studded with glowing violet knobs. Little Purpleback Sprats live in its wake. It drifts ' +
             'between all three sides of the planet and is peaceful - kind of. Hit it once and it will turn ' +
             'round and come for you. Scan it, leave it alone.',
       diet: 'whale',
       backColor: C(0.30, 0.12, 0.46), bellyColor: C(0.82, 0.74, 0.94), finColor: C(0.40, 0.18, 0.60),
       eyeColor: C(0.90, 0.70, 1.0), glow: 0.3,
-      maxHealth: 5000, cruiseSpeed: 1.5, sprintSpeed: 5.4, turnRate: 2.2,
-      senseRadius: 80, biteDamage: 50, biteInterval: 3.8,
-      schoolSize: 1, groups: 0, altitude: 20, wagRate: 0.6,
-      drops: { titanium: [12, 18], gold: [6, 10], tooth: [8, 12] },
-      shape: { length: 26, height: 0.2, width: 0.18, bellyPosition: 0.30, noseSharpness: 0.1,
+      maxHealth: 9000, cruiseSpeed: 1.5, sprintSpeed: 6, turnRate: 2.2,
+      senseRadius: 90, biteDamage: 65, biteInterval: 3.6,
+      schoolSize: 1, groups: 0, altitude: 24, wagRate: 0.5,
+      drops: { titanium: [18, 26], gold: [10, 14], tooth: [10, 14], diamond: [3, 5] },
+      shape: { length: 40, height: 0.2, width: 0.18, bellyPosition: 0.30, noseSharpness: 0.1,
                crossSection: 2.2, tailHeight: 0.28, tailSweep: 0.22, tailFork: 0.55,
                dorsalFin: 0.07, ventralFin: 0.04, sideFin: 0.16,
                eyeSize: 0.014, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
                mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
-               knobs: 110, knobSize: 2.6, knobColor: [0.78, 0.46, 1.0],
+               knobs: 200, knobSize: 3.4, knobColor: [0.78, 0.46, 1.0],
                spineSegments: 28, radialSegments: 12 }
     }),
     fish('magmawalker', 'Magmawalker', 'islet', 'lizard', {

@@ -606,7 +606,7 @@
       if (!p || p.dead) return;
       const look = _look.set(0, 0, -1).applyQuaternion(this.camera.getWorldQuaternion(_lookQ));
       for (const lev of this.stalkers) {
-        if (lev.warned || lev.dead || !lev.species.tempiathan) continue;
+        if (lev.warned || lev.dead || !(lev.species.tempiathan || lev.species.tooStrong)) continue;
         const to = _lookTo.subVectors(lev.position, p.position);
         const d = to.length();
         // Close enough to make out, and somewhere in front of you.
