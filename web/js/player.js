@@ -778,16 +778,29 @@
 
       this.camera.getWorldDirection(_forward);
       let best = null;
-      let bestDot = 0.975;
+      // How far off the aim line a target may be, as a share of what it allows.
+      let bestScore = 1;
+      // Kept for the Octopus Coral below, which still takes a plain angle.
+      const bestDot = 0.975;
 
       const eye = this.camera.getWorldPosition(_scanEye);
       const consider = (creature) => {
         if (creature.underground) return;
         _toTarget.subVectors(creature.position, this.position);
-        if (_toTarget.length() > 16) return;
-        const dot = _toTarget.normalize().dot(_forward);
+        const d = _toTarget.length();
+        // Measured to the animal's body, not its middle: the middle of a
+        // forty-metre Gigantaur is twenty metres inside it.
+        const half = Math.max(0, (creature.bodyLength || 0) * 0.5);
+        if (d - half > 16) return;
+        const along = _toTarget.dot(_forward);
+        if (along <= 0) return;
+        // How far the aim passes from its middle, against how much slack it
+        // gets: the old ~13 degrees for a small fish, its own bulk for a big one.
+        const off = Math.sqrt(Math.max(0, d * d - along * along));
+        const slack = Math.max(d * 0.224, half * 0.8);
+        const score = off / slack;
         // Only what you can actually see: not through rock, sand or walls.
-        if (dot > bestDot && clearView(eye, creature.position)) { bestDot = dot; best = creature; }
+        if (score < bestScore && clearView(eye, creature.position)) { bestScore = score; best = creature; }
       };
 
       for (const c of this.game.nearFish()) if (!c.dead) consider(c);
