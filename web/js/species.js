@@ -2405,24 +2405,27 @@
                knobs: 70, knobSize: 1.6, knobColor: [1.0, 0.42, 0.06],
                spineSegments: 26, radialSegments: 12 }
     }),
-    fish('greenback', 'Greenback Leviathan', 'plateau', 'whale', {
-      leviathan: true, markerColor: '#6fd36a', onlyIfHit: true, ignoresScrap: true,
-      note: 'A big gentle green whale of Staqrust, fourteen metres long, with a back so overgrown with ' +
-            'weed and moss that small fish live on it. Peaceful, like the Glasswhale: it ignores divers, ' +
-            'and even if you hit it, it only gives you a grumpy nip and swims off. Scan it - you do not need to kill it.',
+    fish('greenback', 'Greenback Tempiathan', 'plateau', 'whale', {
+      leviathan: true, tempiathan: true, markerColor: '#6fd36a', onlyIfHit: true, ignoresScrap: true,
+      armor: 0.35, armorNote: 'The knife sinks into moss and stops on the Greenback\'s hide',
+      note: 'The biggest and strongest of all the Tempiathans - the biggest animal anywhere: a green whale of ' +
+            'Staqrust thirty-four metres long, with a ' +
+            'back so overgrown with weed and moss that whole schools of small fish live on it. It is peaceful, like ' +
+            'the Glasswhale, and ignores divers completely - but hit it and you will have woken the most powerful ' +
+            'animal on the planet. Scan it. You do not need to kill it.',
       diet: 'whale',
       backColor: C(0.22, 0.42, 0.20), bellyColor: C(0.80, 0.88, 0.66), finColor: C(0.18, 0.34, 0.16),
       eyeColor: C(0.06, 0.08, 0.04), glow: 0.15,
-      maxHealth: 1800, cruiseSpeed: 1.5, sprintSpeed: 4.2, turnRate: 2.2,
-      senseRadius: 50, biteDamage: 12, biteInterval: 4,
-      schoolSize: 1, groups: 0, altitude: 12, wagRate: 0.8,
-      drops: { titanium: [6, 9], gold: [2, 4] },
-      shape: { length: 14, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.12,
+      maxHealth: 6500, cruiseSpeed: 1.5, sprintSpeed: 5.8, turnRate: 2.2,
+      senseRadius: 80, biteDamage: 55, biteInterval: 3.6,
+      schoolSize: 1, groups: 0, altitude: 20, wagRate: 0.8,
+      drops: { titanium: [14, 20], gold: [8, 12], diamond: [2, 4] },
+      shape: { length: 34, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.12,
                crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.5,
                dorsalFin: 0.06, ventralFin: 0.04, sideFin: 0.15,
                eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
                mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
-               knobs: 90, knobSize: 1.8, knobColor: [0.36, 0.66, 0.22],
+               knobs: 170, knobSize: 3, knobColor: [0.36, 0.66, 0.22],
                spineSegments: 26, radialSegments: 12 }
     }),
     fish('frostback', 'Frostback Tempiathan', 'abyss', 'whale', {

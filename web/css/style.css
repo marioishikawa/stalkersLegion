@@ -419,6 +419,18 @@ kbd {
 
 .toast.is-fading { opacity: 0; }
 
+/* A toast that matters: bigger, boxed and warmer, and up long enough to read. */
+.toast--notice {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: #ffd27a;
+  background: rgba(4, 20, 27, 0.78);
+  border: 1px solid rgba(255, 210, 122, 0.45);
+  padding: 8px 14px;
+  max-width: min(640px, calc(100vw - 32px));
+  text-align: center;
+}
+
 /* ------------------------------------------------------------ Fabricator */
 
 .fabricator {

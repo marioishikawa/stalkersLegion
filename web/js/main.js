@@ -4,6 +4,8 @@
 (function (SL) {
   'use strict';
 
+  const _look = new THREE.Vector3(), _lookTo = new THREE.Vector3(), _lookQ = new THREE.Quaternion();
+
   /** A developer's copy: the cheats only work here. */
   SL.devMode = (() => {
     try {
@@ -526,7 +528,9 @@
       }
       // Staqrust's gentle Greenback, out over the plateau.
       if (SL.Planet && SL.Planet.current === 1) {
-        this.spawnTempiathan(SL.Species.byId.greenback, 'plateau', 22);
+        // It is thirty-four metres long: deep water over the plateau, or the abyss if there is none.
+        this.spawnTempiathan(SL.Species.byId.greenback, 'plateau', 30);
+        if (!this.stalkers.some((s) => s.species.id === 'greenback')) this.spawnTempiathan(SL.Species.byId.greenback, 'abyss', 30);
         // And the Yellow Fish Elites: big, and they bite back.
         this.spawnEels(SL.Species.byId.yellowelite, { shallows: 4, plateau: 3, coral: 2 });
         return;
@@ -590,6 +594,26 @@
         lev.newPatrolTarget();
         this.stalkers.push(lev);
         return;
+      }
+    }
+
+    /**
+     * The first time a Tempiathan comes into view, say so: it is far too
+     * strong to fight, and it does not need killing - only scanning.
+     */
+    warnTempiathans() {
+      const p = this.player;
+      if (!p || p.dead) return;
+      const look = _look.set(0, 0, -1).applyQuaternion(this.camera.getWorldQuaternion(_lookQ));
+      for (const lev of this.stalkers) {
+        if (lev.warned || lev.dead || !lev.species.tempiathan) continue;
+        const to = _lookTo.subVectors(lev.position, p.position);
+        const d = to.length();
+        // Close enough to make out, and somewhere in front of you.
+        if (d > lev.bodyLength * 3 + 30 || to.dot(look) < d * 0.55) continue;
+        lev.warned = true;
+        this.hud.notice('The ' + lev.species.name + ' - this one is too strong. You don\'t need to kill it: just scan it.', 6);
+        this.audio.craft();
       }
     }
 
@@ -1071,6 +1095,7 @@
       if (SL.Wreck) SL.Wreck.update(dt);
       if (SL.Hollows) SL.Hollows.update(dt);
       if (SL.War) SL.War.update(dt);
+      this.warnTempiathans();
       if (SL.OctoCoral) SL.OctoCoral.update(dt);
       if (SL.Volcano) SL.Volcano.update(dt);
 

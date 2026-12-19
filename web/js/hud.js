@@ -126,6 +126,17 @@
       while (this.el.toasts.childElementCount > 6) this.el.toasts.firstChild.remove();
     }
 
+    /** Like a toast, but it stays up long enough to be read: for the things that matter. */
+    notice(text, seconds) {
+      const node = document.createElement('div');
+      node.className = 'toast toast--notice';
+      node.textContent = text;
+      this.el.toasts.appendChild(node);
+      const ms = (seconds || 5) * 1000;
+      setTimeout(() => node.classList.add('is-fading'), ms);
+      setTimeout(() => node.remove(), ms + 700);
+    }
+
     flashDamage() { this.damageTimer = 0.8; }
 
     showHitMarker(name, killed) {
