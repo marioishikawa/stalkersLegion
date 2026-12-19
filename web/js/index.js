@@ -1205,6 +1205,11 @@
       return { level, label: LABELS[level] + (s.onlyIfHit ? ' if provoked' : '') };
     },
 
+    /** How hard it hits: even the most peaceful thing can give you a 1-damage nibble. */
+    damageOf(s) {
+      return Math.max(1, Math.round(s.biteDamage || 0));
+    },
+
     makeCard(species) {
       const card = document.createElement('article');
       card.className = 'entry';
@@ -1264,7 +1269,8 @@
         body.querySelector('.entry__name').textContent = known ? species.name : 'Unscanned';
         const danger = this.danger(species);
         const dangerEl = body.querySelector('.entry__danger');
-        dangerEl.textContent = '\u25CF'.repeat(danger.level) + '\u25CB'.repeat(5 - danger.level) + '  ' + danger.label;
+        dangerEl.textContent = '\u25CF'.repeat(danger.level) + '\u25CB'.repeat(5 - danger.level) + '  ' + danger.label
+          + '  \u00B7  ' + this.damageOf(species) + ' damage';
         dangerEl.dataset.level = danger.level;
 
         const biome = SL.Biomes.byId[species.biome];
@@ -1281,9 +1287,8 @@
                 + (species.armor ? ' (' + Math.round(species.armor * 100) + '% armour)' : ''),
               (SL.Planet ? (this.viewing === this.ALL ? SL.Planet.nameOf(this.placeOf(species)) + ', ' : '')
                 + SL.Planet.biomeName(species.biome, this.placeOf(species)) : biome && biome.name) || '',
-              species.biteDamage > 0
-                ? species.biteDamage + (species.stings ? ' dmg sting' : species.pinches ? ' dmg pinch' : ' dmg bite')
-                : 'Harmless'
+              this.damageOf(species) + (species.stings ? ' dmg sting' : species.pinches ? ' dmg pinch'
+                : species.biteDamage > 0 ? ' dmg bite' : ' dmg nibble')
             ].filter(Boolean).join('  ·  ')
           : (hinted ? this.whereabouts(species) : 'Click for where it lives');
         stats.classList.toggle('entry__stats--ask', !known && !hinted);
