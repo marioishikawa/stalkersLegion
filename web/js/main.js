@@ -1219,7 +1219,10 @@
       this.frame = (this.frame || 0) + 1;
       this.measurePerformance(dt);
 
-      if (dt > 0) this.update(dt);
+      // Paused means everything: the fish, the leviathans, the water and the
+      // light all hold still until you come back. (Behind the title screen,
+      // before a game starts, the sea still moves.)
+      if (dt > 0 && !(this.paused && this.started)) this.update(dt);
       if (SL.Graphics) SL.Graphics.render(this);
       else this.renderer.render(this.scene, this.camera);
     }
