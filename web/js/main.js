@@ -914,6 +914,9 @@
       document.getElementById('completionScreen').classList.remove('is-visible');
       this.build(world.seed);
       SL.Saves.restore(world, this);
+      // What the rest of the journey scanned, loaded now rather than the
+      // first time the databank is opened.
+      SL.Index.gatherPast();
       // Infinite materials are a creative world's, switched on at the ship's computer.
       SL.Crafting.infinite = !!(world.infinite && this.mode === 'creative');
       this.hud.refreshFabricator();

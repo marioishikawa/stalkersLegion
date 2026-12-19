@@ -976,7 +976,31 @@
         if (!w || w.id === here.id || base(w) !== mine || !w.scanned) continue;
         Object.assign(past, w.scanned);
       }
+      // The world may have changed while the saves were being read.
+      if (!this.game || this.game.world !== here) return;
       this.past = past;
+      // The Last World's sea is the other planets' fish: any you scanned there
+      // are already in your databank here, and count towards this world.
+      if (SL.Planet && SL.Planet.onLast) {
+        let added = 0;
+        for (const id of Object.keys(past)) {
+          const s = SL.Species.byId[id];
+          if (!s || s.uncatalogued || this.scanned[id] || !SL.Planet.livesOn(s, SL.Planet.current)) continue;
+          this.scanned[id] = past[id];
+          added++;
+        }
+        // Said once the diver is in the water, not behind the loading screen.
+        if (added) {
+          const game = this.game;
+          const say = (tries) => {
+            if (game.world !== here) return;
+            if (!game.started || game.paused) { if (tries > 0) setTimeout(() => say(tries - 1), 1000); return; }
+            game.hud.notice(added + (added === 1 ? ' creature' : ' creatures')
+              + ' you scanned on other planets ' + (added === 1 ? 'is' : 'are') + ' already in your databank', 5);
+          };
+          say(30);
+        }
+      }
       if (this.el && this.el.classList.contains('is-visible')) this.refresh();
     },
 
