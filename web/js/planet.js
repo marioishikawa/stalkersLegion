@@ -27,6 +27,8 @@
 
   /** The Last World's sides, by number: which home planet each one is like. */
   const SIDE_NAMES = ['normal', 'hot', 'cold'];
+  /** The Last World's own places, named whichever side they are on. */
+  const LAST_NAMES = { penguins: 'Blazeye Isle' };
   const SIDE_OF_PLANET = { 1: 0, 2: 1, 4: 2 };
   const TAU = Math.PI * 2;
   const _hot = new THREE.Color(), _cold = new THREE.Color();
@@ -172,6 +174,7 @@
     /** What a place is called on The Last World: its hot or cold name on those sides. */
     placeName(biome, x, z) {
       if (this.current !== LAST || !biome) return biome ? biome.name : '';
+      if (LAST_NAMES[biome.id]) return LAST_NAMES[biome.id];
       const side = this.sideOf(x, z);
       if (side === 1) return (VIRETH[biome.id] && VIRETH[biome.id].name) || 'Hot ' + biome.name;
       if (side === 2) return (FROST[biome.id] && FROST[biome.id].name) || 'Frozen ' + biome.name;
@@ -180,6 +183,7 @@
 
     /** What a biome is called on planet n - not only the one this world is on. */
     biomeName(id, n) {
+      if (n === LAST && LAST_NAMES[id]) return LAST_NAMES[id];
       if (n === 2 && VIRETH[id] && VIRETH[id].name) return VIRETH[id].name;
       if (n === FROSTMERE && FROST[id] && FROST[id].name) return FROST[id].name;
       const i = SL.Biomes ? SL.Biomes.list.findIndex((b) => b.id === id) : -1;
@@ -214,6 +218,8 @@
           if (v.name) b.name = v.name;
           b.waterColor.copy(v.water);
           b.floorColor.copy(v.floor);
+        } else if (this.current === LAST && LAST_NAMES[b.id]) {
+          b.name = LAST_NAMES[b.id];
         } else if (this.current === FROSTMERE) {
           const f = FROST[b.id] || COLD;
           if (f.name) b.name = f.name;

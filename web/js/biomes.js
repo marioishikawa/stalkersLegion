@@ -487,7 +487,8 @@
     // Penguin Isle: on Frostmere only, a low snowy island on the bearing
     // furthest from every other far place.
     penguinIsle = null;
-    if (SL.Planet && SL.Planet.onFrost) {
+    // The same low island on The Last World, where it is Blazeye Isle.
+    if (SL.Planet && (SL.Planet.onFrost || SL.Planet.onLast)) {
       const others = [bankAngle, isletAngle, ventAngle, Math.atan2(meadow.z, meadow.x), Math.atan2(tentacles.z, tentacles.x)];
       const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
       let best = 0, bestGap = -1;

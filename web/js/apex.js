@@ -15,8 +15,10 @@
 
   /** How close the two apexes must be before they square up. */
   const CLASH_RANGE = 26;
-  const CLASH_DURATION = 9;
-  const CLASH_COOLDOWN = 70;
+  const CLASH_DURATION = 14;
+  const CLASH_COOLDOWN = 45;
+  /** How far the king will come off its hoard to meet the whale. */
+  const KING_CHALLENGE_RANGE = 90;
 
   /**
    * Starts a clash if both are willing. Neither dies - they trade a few real
@@ -34,10 +36,15 @@
       self.enterState('clash');
     }
 
-    game.hud.toast('Something enormous is fighting out there');
+    game.hud.toast(game.distanceToPlayer(a.position) < 160
+      ? 'The ' + whaleName(a.species.id === 'kingstalker' ? b : a) + ' and the Stalker Leviathan are fighting!'
+      : 'Something enormous is fighting out there');
     game.audio.bite(game.distanceToPlayer(a.position));
     return true;
   }
+
+  /** A whale's short name: "Glasswhale", "Rustwhale". */
+  function whaleName(w) { return w.species.name.replace(' Leviathan', ''); }
 
   /** Shared clash steering: circle the opponent, snapping at it. */
   function clashStep(self, dt, game) {
@@ -81,6 +88,7 @@
   const KING_LABELS = {
     guard: 'guarding the hoard',
     clash: 'fighting the whale',
+    challenge: 'going for the whale',
     withdraw: 'withdrawing',
     enraged: 'enraged'
   };
@@ -145,8 +153,14 @@
       this.senseTimer -= dt;
       if (this.senseTimer <= 0) {
         this.senseTimer = 0.5;
-        if (this.state === 'guard' || this.state === 'enraged') {
+        if (this.state === 'guard' || this.state === 'enraged' || this.state === 'challenge') {
           for (const whale of this.game.whales) tryClash(this, whale, this.game);
+        }
+        // Rivals: a Glasswhale anywhere near its water, and it goes out to meet it.
+        if (this.state === 'guard' && this.clashCooldown <= 0) {
+          const whale = this.game.whales.find((w) => !w.dead
+            && w.position.distanceTo(this.hoard) < KING_CHALLENGE_RANGE);
+          if (whale) { this.rivalWhale = whale; this.enterState('challenge'); }
         }
       }
 
@@ -161,6 +175,18 @@
             this.enterState('guard');
           }
           return _tmp.subVectors(this.hoard, this.position).normalize().multiplyScalar(S.cruiseSpeed);
+        }
+
+        case 'challenge': {
+          const whale = this.rivalWhale;
+          if (!whale || whale.dead || this.stateTimer > 30
+            || whale.position.distanceTo(this.hoard) > KING_CHALLENGE_RANGE * 1.4) {
+            this.rivalWhale = null;
+            this.enterState('withdraw');
+            return _tmp.set(0, 0, 0);
+          }
+          this.jawOpen = SL.damp(this.jawOpen, 0.8, 3, dt);
+          return _tmp.subVectors(whale.position, this.position).normalize().multiplyScalar(S.sprintSpeed);
         }
 
         case 'enraged': {
@@ -226,6 +252,7 @@
     raid: 'heading for the kelp forest',
     swallow: 'feeding',
     clash: 'fighting the king',
+    rival: 'going after the Stalker Leviathan',
     withdraw: 'withdrawing'
   };
 
@@ -247,6 +274,9 @@
       this.raidTimer = SL.randRange(60, 140);
       this.raidPoint = new THREE.Vector3();
       this.raiding = 0;
+      // And every so often it goes looking for its rival, the Stalker Leviathan.
+      this.rivalTimer = SL.randRange(50, 120);
+      this.rival = null;
     }
 
     get stateLabel() { return WHALE_LABELS[this.state] || ''; }
@@ -320,7 +350,20 @@
       this.raidPoint.set(point.x, this.swimHeight(point.x, point.z, 8), point.z);
       this.enterState('raid');
       if (this.game.distanceToPlayer(this.raidPoint) < 90 || this.game.distanceToPlayer(this.position) < 90) {
-        this.game.hud.toast('The Glasswhale is heading for the kelp forest to hunt');
+        this.game.hud.toast('The ' + whaleName(this) + ' is heading for the kelp forest to hunt');
+      }
+      return true;
+    }
+
+    /** Off to pick a fight with the Stalker Leviathan. */
+    startRival() {
+      this.rivalTimer = SL.randRange(110, 220);
+      const king = this.game.kings.find((k) => !k.dead);
+      if (!king) return false;
+      this.rival = king;
+      this.enterState('rival');
+      if (this.game.distanceToPlayer(king.position) < 120 || this.game.distanceToPlayer(this.position) < 90) {
+        this.game.hud.toast('The ' + whaleName(this) + ' is going after the Stalker Leviathan');
       }
       return true;
     }
@@ -359,7 +402,7 @@
       this.senseTimer -= dt;
       if (this.senseTimer <= 0) {
         this.senseTimer = 0.8;
-        if (this.state === 'drift' || this.state === 'hunt' || this.state === 'raid') this.sense();
+        if (this.state === 'drift' || this.state === 'hunt' || this.state === 'raid' || this.state === 'rival') this.sense();
       }
 
       // Time spent hunting the forest runs down; when it is gone it goes home.
@@ -367,6 +410,8 @@
       if (this.state === 'drift' && this.raiding <= 0) {
         this.raidTimer -= dt;
         if (this.raidTimer <= 0) this.startRaid();
+        this.rivalTimer -= dt;
+        if (this.rivalTimer <= 0 && this.state === 'drift') this.startRival();
       }
 
       switch (this.state) {
@@ -398,7 +443,7 @@
             this.prey = null;
             this.enterState('swallow');
             if (this.game.distanceToPlayer(this.position) < 70) {
-              this.game.hud.toast('The Glasswhale took a stalker');
+              this.game.hud.toast('The ' + whaleName(this) + (prey.species.name && /Rustjaw/.test(prey.species.name) ? ' took a rustjaw' : ' took a stalker'));
             }
             return _tmp.set(0, 0, 0);
           }
@@ -408,6 +453,19 @@
           // Never up into the surface after one - it stays a few metres under.
           _look.y = Math.min(_look.y, SL.WATER_LEVEL - 3.5);
           return _tmp.subVectors(_look, this.position).normalize().multiplyScalar(S.sprintSpeed);
+        }
+
+        case 'rival': {
+          const king = this.rival;
+          if (!king || king.dead || this.stateTimer > 300) {
+            this.rival = null;
+            this.enterState('drift');
+            return _tmp.set(0, 0, 0);
+          }
+          this.jawOpen = SL.damp(this.jawOpen, 0.4, 1, dt);
+          _look.copy(king.position);
+          _look.y = Math.min(_look.y, SL.WATER_LEVEL - 3.5);
+          return _tmp.subVectors(_look, this.position).normalize().multiplyScalar(S.sprintSpeed * 0.85);
         }
 
         case 'raid': {

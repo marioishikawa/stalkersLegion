@@ -166,8 +166,13 @@
 
     const penguins = SL.Biomes.penguinIsle;
     if (penguins) {
-      add('Penguin Isle', 'dry land, with penguins',
-        () => arriveAt(penguins.x + penguins.coneRadius * 0.9, penguins.z, 3), ['penguin', 'penguins', 'penguinisle']);
+      if (SL.Planet && SL.Planet.onLast) {
+        add('Blazeye Isle', 'dry land, with the Blazeye Komodo',
+          () => arriveAt(penguins.x + penguins.coneRadius * 0.9, penguins.z, 3), ['blazeye', 'blazeyeisle', 'komodo']);
+      } else {
+        add('Penguin Isle', 'dry land, with penguins',
+          () => arriveAt(penguins.x + penguins.coneRadius * 0.9, penguins.z, 3), ['penguin', 'penguins', 'penguinisle']);
+      }
     }
 
     const ground = SL.Biomes.whaleGround;

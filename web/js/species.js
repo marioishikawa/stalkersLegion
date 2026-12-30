@@ -771,6 +771,30 @@
                hiddenTeeth: true, toothColors: [[1.0, 0.70, 0.30], [1.0, 0.50, 0.14]],
                legPairs: 2, legScale: 0.3, spineSegments: 22, radialSegments: 12 }
     }),
+    // The Komodo Lava Lizard crossed with a Blue Eye, on its own island on
+    // The Last World. Unlike the Komodo it goes into the sea after fish.
+    fish('blazeye', 'Blazeye Komodo Leviathan', 'penguins', 'lizard', {
+      leviathan: true, markerColor: '#46b8ff', planets: [5],
+      diet: 'carnivore', groups: 0,
+      note: 'Half Komodo Lava Lizard, half Blue Eye Leviathan: a bus-sized lizard with the Komodo\'s crusted hide and ' +
+            'heavy tail, but white as a Blue Eye, its cracks glowing ice blue instead of orange, and two huge glowing ' +
+            'blue eyes you can see from far off. It lives on Blazeye Isle and it is always hungry - again and again it ' +
+            'walks down off the island into the sea, holding its breath, to drag fish out of the water, then climbs back ' +
+            'up to eat. Anything that comes onto its island, or into its reef, it comes for.',
+      backColor: C(0.86, 0.90, 0.94), bellyColor: C(0.98, 0.99, 1.0), finColor: C(0.20, 0.64, 1.0),
+      eyeColor: C(0.30, 0.80, 1.0), spotColor: C(0.30, 0.74, 1.0), glow: 0.35,
+      maxHealth: 2800, cruiseSpeed: 2.0, sprintSpeed: 6.8, turnRate: 1.6,
+      senseRadius: 60, biteDamage: 32, biteInterval: 3,
+      schoolSize: 1, altitude: 1.4, wagRate: 1.4,
+      drops: { tooth: [8, 12], emberite: [3, 5], titanium: [4, 6] },
+      shape: { length: 8, height: 0.2, width: 0.28, bellyPosition: 0.46,
+               noseSharpness: 0.36, crossSection: 4.6, tailHeight: 0.07,
+               tailSweep: 0.7, tailFork: 0, dorsalFin: 0, ventralFin: 0,
+               sideFin: 0, eyeSize: 0.04, eyeRing: true, eyePosition: 0.1, lizardEye: 2.2,
+               mouthLine: 0.012, jawLength: 0.22, backSpikes: 14, spots: 30, spotSize: 0.02,
+               hiddenTeeth: true, toothColors: [[0.80, 0.94, 1.0], [0.40, 0.80, 1.0]],
+               legPairs: 2, legScale: 0.3, spineSegments: 22, radialSegments: 12 }
+    }),
     fish('scorchmaw', 'Scorchmaw Leviathan', 'abyss', 'shark', {
       leviathan: true, markerColor: '#ff5a1e', planets: [2],
       diet: 'carnivore', groups: 0,
@@ -2450,7 +2474,7 @@
                spineSegments: 26, radialSegments: 12 }
     }),
     fish('kingstalker', 'Stalker Leviathan', 'kings', 'rustjaw', {
-      planets: [2],
+      planets: [1, 2],
       note: "Sits on a hoard its subjects drag out to it. Ignores divers until struck.",
       leviathan: true, markerColor: '#e08a2c',
       // Three times a stalker in every dimension, sitting on a hoard of scrap
@@ -2887,6 +2911,26 @@
                // and a broad baleen mouth that opens when it feeds.
                eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
                mouthLine: 0.012, jawLength: 0.17, jawTeeth: false,
+               spineSegments: 26, radialSegments: 12 }
+    }),
+
+    fish('rustwhale', 'Rustwhale Leviathan', 'abyss', 'whale', {
+      note: "A Glasswhale gone to rust: the same huge, slow whale, but with a rustjaw's mouth - a heavy rusted jaw " +
+            "that juts out past its snout, lined with rusty fangs - and a rustjaw's tall, forked, spiny tail. It hates " +
+            "stalkers and rustjaws even more than the Glasswhale does, hunts them across the sea and swallows them whole, " +
+            "and it picks fights with the Stalker Leviathan. Like the Glasswhale it has no interest in divers.",
+      leviathan: true, markerColor: '#c8642a', planets: [1],
+      diet: 'whale',
+      backColor: C(0.42, 0.26, 0.18), bellyColor: C(0.84, 0.74, 0.62), finColor: C(0.56, 0.30, 0.16),
+      eyeColor: C(1.0, 0.62, 0.16), glow: 0.15,
+      maxHealth: 2800, cruiseSpeed: 2.0, sprintSpeed: 4.8, turnRate: 0.55,
+      senseRadius: 65, biteDamage: 0, biteInterval: 5,
+      schoolSize: 1, groups: 0, altitude: 16, wagRate: 0.9,
+      shape: { length: 16, height: 0.19, width: 0.17, bellyPosition: 0.30, noseSharpness: 0.10,
+               crossSection: 2.2, tailHeight: 0.26, tailSweep: 0.24, tailFork: 0.55,
+               dorsalFin: 0.07, ventralFin: 0.04, sideFin: 0.16,
+               eyeSize: 0.016, eyePosition: 0.19, eyeHeight: 0.05, eyeRing: true,
+               mouthLine: 0.012, jawLength: 0.17, jawTeeth: false, rustJaw: true, rustTail: true,
                spineSegments: 26, radialSegments: 12 }
     }),
 

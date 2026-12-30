@@ -63,6 +63,9 @@
     get stateLabel() { return LABELS[this.state] || ''; }
     get biteReach() { return this.bodyLength * 0.6 + 0.8; }
 
+    /** How long between meals, in seconds: a range, picked from each time. */
+    get mealInterval() { return MEAL_INTERVAL; }
+
     /** How deep the water it will wade into gets before it turns back. */
     get wadeDepth() { return WADE_DEPTH; }
 
@@ -280,7 +283,7 @@
             this.meals++;
             this.game.audio.bite(this.game.distanceToPlayer(this.position));
             if (this.game.distanceToPlayer(this.position) < 40) {
-              this.game.hud.toast('The Walkingcarni takes a fish');
+              this.game.hud.toast(this.mealNote || 'The Walkingcarni takes a fish');
             }
             this.enterState('feed');
             return _tmp.set(0, 0, 0);
@@ -304,7 +307,8 @@
           this.faceTarget = null;
 
           // Hungry, and something within reach: go and get it. Otherwise walk.
-          if (this.hunger > SL.randRange(MEAL_INTERVAL[0], MEAL_INTERVAL[1]) * 0.5
+          const meal = this.mealInterval;
+          if (this.hunger > SL.randRange(meal[0], meal[1]) * 0.5
             && this.stateTimer > 2) {
             const prey = this.findPrey();
             if (prey) { this.prey = prey; this.enterState('hunt'); return _tmp.set(0, 0, 0); }
@@ -621,4 +625,85 @@
   }
 
   SL.KomodoLeviathan = KomodoLeviathan;
+
+  // ---------------------------------------------------------------------------
+  // The Blazeye Komodo Leviathan
+  // ---------------------------------------------------------------------------
+  //
+  // The Komodo Lava Lizard crossed with a Blue Eye: the Komodo's body, its
+  // crust cracked with glowing blue instead of orange, the Blue Eye's white
+  // belly and its huge glowing eyes. It lives on Blazeye Isle on The Last
+  // World - and unlike the Komodo it is always hungry and it can hold its
+  // breath, so it keeps going down off the island into the sea after fish,
+  // walking along the bottom, then climbing back out to eat.
+
+  class BlazeyeKomodo extends WalkingcarniLeviathan {
+    constructor(game, x, z) {
+      super(game, x, z, SL.Species.byId.blazeye);
+      const isle = SL.Biomes.penguinIsle;
+      if (isle) {
+        this.islandCentre.set(isle.x, 0, isle.z);
+        // Far enough to work the reef round the island, not the open sea.
+        this.leash = isle.flatRadius * 1.25;
+      }
+      this.rangeRadius = 140;
+      this.guardNote = 'The Blazeye Komodo Leviathan comes up out of the water at you';
+      this.deathNote = 'The Blazeye Komodo Leviathan is dead';
+      this.mealNote = 'The Blazeye Komodo drags a fish out of the sea';
+      // Hungry from the start.
+      this.hunger = 40;
+    }
+
+    /** Deep: it walks the sea floor round its island, holding its breath. */
+    get wadeDepth() { return 22; }
+    get guardRadius() { return 80; }
+    /** Always hungry: a fish every half a minute to a minute and a half. */
+    get mealInterval() { return [30, 90]; }
+
+    steer(dt) {
+      // Hungry and nothing in reach: off the island and into the water to find some.
+      if (this.state === 'roam' && this.hunger > 25 && !this.seaward) {
+        this.seaward = true;
+        this.pickTarget();
+      }
+      if (this.state !== 'roam') this.seaward = false;
+      return super.steer(dt);
+    }
+
+    /** Fish anywhere on its reef, not only the few that stray up to the beach. */
+    findPrey() {
+      const isle = SL.Biomes.penguinIsle;
+      let best = null, bestDist = 90 * 90;
+      for (const fish of this.game.fish) {
+        if (fish.dead || fish.species.leviathan || fish.bodyLength > 3) continue;
+        const d = fish.position.distanceToSquared(this.position);
+        if (d >= bestDist) continue;
+        if (isle && Math.hypot(fish.position.x - isle.x, fish.position.z - isle.z) > this.leash) continue;
+        if (-SL.Biomes.floorHeightAt(fish.position.x, fish.position.z) > this.wadeDepth) continue;
+        bestDist = d;
+        best = fish;
+      }
+      return best;
+    }
+
+    /** Its island and the reef round it, from the shore down as deep as it goes. */
+    pickTarget() {
+      const isle = SL.Biomes.penguinIsle;
+      if (!isle) return super.pickTarget();
+      // Fed, it mostly rests up on the island. Hungry, it goes down into the sea to look.
+      const onLand = this.hunger < 25 && SL.random() < 0.7;
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const a = SL.random() * Math.PI * 2;
+        const r = onLand ? SL.randRange(0, isle.coneRadius * 0.9) : SL.randRange(isle.coneRadius, isle.flatRadius * 1.1);
+        const x = isle.x + Math.cos(a) * r, z = isle.z + Math.sin(a) * r;
+        const depth = -SL.Biomes.floorHeightAt(x, z);
+        if (onLand ? depth > 0.5 : depth > this.wadeDepth) continue;
+        this.target.set(x, 0, z);
+        return;
+      }
+      this.target.set(isle.x, 0, isle.z);
+    }
+  }
+
+  SL.BlazeyeKomodo = BlazeyeKomodo;
 })(window.SL);

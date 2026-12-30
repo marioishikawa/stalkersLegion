@@ -700,7 +700,7 @@
     }
 
     // --- Eyes, high on the head, with a glint -------------------------------
-    const eyeR = L * 0.013;
+    const eyeR = L * 0.013 * (S.lizardEye || 1);
     for (const side of [1, -1]) {
       const ex = side * (croc ? 0.03 : 0.042) * L, ey = (croc ? 0.04 : 0.036) * L, ez = (croc ? 0.365 : 0.43) * L;
       // On a crocodile the eye sits up in a raised bony socket.
@@ -964,7 +964,22 @@
         }
       }
       const y = 0.004;
-      for (const side of [1, -1]) {
+      const rust = new THREE.Color(0.62, 0.30, 0.12);
+      if (S.rustTail) {
+        // A rustjaw's tail, whale-sized: a tall forked fin edged in rust, and
+        // rusty spines along the top of the stock.
+        const r = V(0, y, -0.41), notch = V(0, y, -0.46);
+        const upT = V(0, y + 0.16, -0.56), loT = V(0, y - 0.13, -0.55);
+        Geo.fin(tailMesh, V(0, y + 0.03, -0.38), upT, notch, fin);
+        Geo.fin(tailMesh, V(0, y - 0.02, -0.38), loT, notch, fin);
+        Geo.fin(tailMesh, r, upT, upT.clone().add(V(0, 0.012, 0.03)), rust);
+        Geo.fin(tailMesh, r, loT, loT.clone().add(V(0, -0.012, 0.03)), rust);
+        for (const z of [-0.22, -0.27, -0.32, -0.37]) {
+          const t = V(0, 0.012 - 0.008 * ((-0.18 - z) / 0.25) + SL.lerp(0.058, 0.026, (-0.18 - z) / 0.25), z);
+          Geo.fin(tailMesh, t.clone().add(V(0, -0.006, 0.014)), t.clone().add(V(0, -0.006, -0.014)), t.clone().add(V(0, 0.035, -0.022)), rust);
+        }
+      }
+      for (const side of (S.rustTail ? [] : [1, -1])) {
         const root = V(0, y, -0.41), notch = V(0, y, -0.455);
         const tip = V(side * 0.2, y + 0.012, -0.53);
         const lead = V(side * 0.1, y + 0.004, -0.44);
@@ -982,7 +997,34 @@
       const rows = [[0.0, 0.098, 0.05, -0.035], [0.06, 0.092, 0.046, -0.04], [0.12, 0.078, 0.04, -0.038],
         [0.17, 0.056, 0.03, -0.03], [0.2, 0.024, 0.016, -0.022]];
       for (const [z, w, h, y] of rows) { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(belly); }
+      if (S.rustJaw) {
+        // A rustjaw's mouth, whale-sized: a heavy jaw that juts out past the
+        // snout and rusts towards the chin, full of rusty fangs.
+        const rust = new THREE.Color(0.62, 0.30, 0.12);
+        const big = [[-0.02, 0.104, 0.058, -0.035], [0.07, 0.1, 0.056, -0.044], [0.15, 0.084, 0.048, -0.042],
+          [0.22, 0.06, 0.038, -0.032], [0.26, 0.032, 0.024, -0.02], [0.275, 0.01, 0.012, -0.012]];
+        js.length = jw.length = jh.length = jc.length = 0;
+        big.forEach(([z, w, h, y], i) => { js.push(V(0, y, z)); jw.push(w * L); jh.push(h * L); jc.push(belly.clone().lerp(rust, i / (big.length - 1))); });
+      }
       Geo.loft(jawMesh, js, jw, jh, jc, 12, 2.2, belly, 0.9);
+      if (S.rustJaw) {
+        Geo.quadPoly(jawMesh, V(-0.08, 0.006, 0.0), V(0.08, 0.006, 0.0), V(0.03, 0.002, 0.24), V(-0.03, 0.002, 0.24),
+          new THREE.Color(0.22, 0.05, 0.04), true);
+        const tooth = new THREE.Color(0.86, 0.62, 0.34), fang = new THREE.Color(0.70, 0.36, 0.14);
+        for (let i = 0; i < 12; i++) {
+          const z = SL.lerp(0.02, 0.24, i / 11), w = SL.lerp(0.088, 0.03, i / 11), hgt = i > 9 ? 0.07 : 0.04;
+          for (const side of [1, -1]) {
+            Geo.fin(jawMesh, V(side * w, 0.006, z - 0.008), V(side * w, 0.006, z + 0.008), V(side * w * 0.92, hgt, z), i > 9 ? fang : tooth);
+          }
+        }
+        // And a top row in the head, hanging down to meet them.
+        for (let i = 0; i < 10; i++) {
+          const z = SL.lerp(0.3, 0.46, i / 9), w = SL.lerp(0.09, 0.03, i / 9);
+          for (const side of [1, -1]) {
+            Geo.fin(body, V(side * w, -0.035, z - 0.008), V(side * w, -0.035, z + 0.008), V(side * w * 0.92, -0.07, z), tooth);
+          }
+        }
+      } else {
       // Dark inside, with a fringe of baleen along each side.
       Geo.quadPoly(jawMesh, V(-0.07, 0.006, 0.02), V(0.07, 0.006, 0.02), V(0.03, 0.002, 0.18), V(-0.03, 0.002, 0.18),
         new THREE.Color(0.18, 0.05, 0.06), true);
@@ -992,6 +1034,7 @@
         for (const side of [1, -1]) {
           Geo.fin(jawMesh, V(side * w, 0.006, z - 0.006), V(side * w, 0.006, z + 0.006), V(side * w * 0.95, 0.04, z), plate);
         }
+      }
       }
     }
 

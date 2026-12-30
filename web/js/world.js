@@ -573,10 +573,10 @@
     if (basin) {
       const y = SL.Biomes.floorHeightAt(basin.x, basin.z) + 10;
       const king = new SL.KingStalker(game, SL.Species.kingStalker, basin.x, y, basin.z);
-      // The Stalker Leviathan lives on Vireth, not here. It is still built
-      // and dropped, so the dice everything after it was dealt with are the
-      // same and an existing Staqrust world keeps its fish where they were.
-      king.destroy();
+      // Back in the Kings' Basin, as in the old days, where the Glasswhale and
+      // the Rustwhale come to fight it. (Vireth has its own as well.)
+      king.territory.set(basin.x, y, basin.z);
+      keepUnlessKilled(game, game.kings, king);
 
       // The hoard outlives him.
 
@@ -692,6 +692,26 @@
       const whale = new SL.Whale(game, SL.Species.whale, ground.x, y, ground.z);
       whale.territory.set(ground.x, y, ground.z);
       game.whales.push(whale);
+
+      // The Rustwhale: the Glasswhale's rusty cousin, across the sea from it.
+      // Placed without dice so the rest of the world stays where it was.
+      if (SL.Species.byId.rustwhale) {
+        let spot = null;
+        for (let i = 0; i < 24 && !spot; i++) {
+          const a = Math.atan2(ground.z, ground.x) + Math.PI + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.2;
+          const r = Math.hypot(ground.x, ground.z);
+          const x = Math.cos(a) * r, z = Math.sin(a) * r;
+          const basin = SL.Biomes.kingBasin;
+          if (basin && Math.hypot(x - basin.x, z - basin.z) < 300) continue;
+          if (SL.Biomes.floorHeightAt(x, z) < -45) spot = { x, z };
+        }
+        if (spot) {
+          const ry = SL.Biomes.floorHeightAt(spot.x, spot.z) + 26;
+          const rust = new SL.Whale(game, SL.Species.byId.rustwhale, spot.x, ry, spot.z);
+          rust.territory.set(spot.x, ry, spot.z);
+          game.whales.push(rust);
+        }
+      }
     }
   }
 
@@ -893,8 +913,13 @@
     return null;
   }
 
-  /** The Last World's island: Magmawalkers, half Walkingcarni and half Lava Lizard. */
+  /** The Last World's islands: Magmawalkers on the islet, the Blazeye Komodo on its own isle. */
   function spawnLastIslanders(game) {
+    const isle = SL.Biomes.penguinIsle;
+    if (isle && SL.BlazeyeKomodo && SL.Species.byId.blazeye) {
+      const spot = highestPointOn(isle, 0.6, 16) || { x: isle.x, z: isle.z };
+      keepUnlessKilled(game, game.carniLevs, new SL.BlazeyeKomodo(game, spot.x, spot.z));
+    }
     const islet = SL.Biomes.islet, S = SL.Species.byId.magmawalker;
     if (!islet || !SL.Walkingcarni || !S) return;
     for (let i = 0; i < 5; i++) {
