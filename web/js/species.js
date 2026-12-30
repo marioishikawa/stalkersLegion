@@ -4375,6 +4375,430 @@
     }),
 
 
+    // --- Yet more fish, on every planet ---
+    fish('rustgoby', 'Rust Goby', 'shallows', 'torpedo', {
+      alsoIn: ['coral'], planets: [1],
+      note: "A little rust-coloured goby that sits on old bits of wreck, perfectly matched to the corrosion.",
+      backColor: C(0.62, 0.34, 0.18), bellyColor: C(0.90, 0.76, 0.60), finColor: C(0.70, 0.40, 0.20),
+      schoolSize: 2, groups: 2.5, altitude: 0.6, cruiseSpeed: 0.7,
+      shape: { length: 0.12, height: 0.18, width: 0.08, noseSharpness: 0.2, tailFork: 0, sideFin: 0.12, spots: 10, spotSize: 0.03, eyeSize: 0.07 }
+    }),
+    fish('boltfish', 'Boltfish', 'plateau', 'arrow', {
+      alsoIn: ['kelp',  'shallows'], planets: [1],
+      note: "A steel-grey fish with a yellow zigzag down each side. Schools of them shoot past like sparks.",
+      backColor: C(0.50, 0.56, 0.62), bellyColor: C(0.90, 0.92, 0.94), finColor: C(0.96, 0.80, 0.20),
+      schoolSize: 8, groups: 2.5, altitude: 4, cruiseSpeed: 2.4, sprintSpeed: 7,
+      shape: { length: 0.3, height: 0.12, width: 0.06, noseSharpness: 0.9, tailFork: 0.8, stripes: 2, boldStripes: true, sideFin: 0.08 }
+    }),
+    fish('kelpbream', 'Kelp Bream', 'kelp', 'disc', {
+      alsoIn: ['farkelp'], planets: [1],
+      note: "An olive bream striped like the kelp it hides in. Nibbles the fronds all day.",
+      backColor: C(0.36, 0.46, 0.20), bellyColor: C(0.80, 0.84, 0.60), finColor: C(0.50, 0.60, 0.24),
+      schoolSize: 4, groups: 2.5, altitude: 3, cruiseSpeed: 1,
+      shape: { length: 0.3, height: 0.42, width: 0.08, bellyPosition: 0.5, noseSharpness: 0.35, tailFork: 0.3, stripes: 4, eyeSize: 0.06 }
+    }),
+    fish('copperpuffer', 'Copper Puffer', 'coral', 'boxy', {
+      alsoIn: ['boulders'], planets: [1],
+      note: "A round puffer the colour of an old copper pipe, with green patches like verdigris.",
+      backColor: C(0.76, 0.44, 0.24), bellyColor: C(0.96, 0.84, 0.70), finColor: C(0.80, 0.50, 0.26),
+      spotColor: C(0.30, 0.56, 0.46), schoolSize: 2, groups: 1.8, altitude: 1.5, cruiseSpeed: 0.7,
+      shape: { length: 0.3, height: 0.3, width: 0.26, backSpikes: 8, tailFork: 0.1, sideFin: 0.12, spots: 14, spotSize: 0.03 }
+    }),
+    fish('wreckray', 'Wreck Ray', 'boulders', 'ray', {
+      alsoIn: ['kings',  'plateau'], planets: [1],
+      note: "A dark ray with rusty spots that lies flat on old hull plates. It looks like a bit of the wreck until it flaps away.",
+      backColor: C(0.34, 0.30, 0.26), bellyColor: C(0.86, 0.84, 0.80), finColor: C(0.30, 0.26, 0.22),
+      spotColor: C(0.70, 0.44, 0.24), maxHealth: 40, schoolSize: 1, groups: 1.8, altitude: 1, cruiseSpeed: 1, wagRate: 1.6,
+      shape: { length: 0.9, height: 0.06, width: 0.8, spots: 18, spotSize: 0.05, eyeSize: 0.03 }
+    }),
+    fish('scrapseahorse', 'Scrap Seahorse', 'kelp', 'seahorse', {
+      alsoIn: ['coral'], planets: [1],
+      note: "A grey seahorse with bumpy plates like rivets. It curls its tail round bits of scrap instead of kelp.",
+      backColor: C(0.56, 0.58, 0.60), bellyColor: C(0.80, 0.80, 0.80), finColor: C(0.70, 0.50, 0.30),
+      schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 8, eyeSize: 0.035 }
+    }),
+    fish('crystalsquid', 'Crystal Squid', 'crystal', 'squid', {
+      alsoIn: ['trench'], planets: [1],
+      note: "A see-through squid that glitters like the crystals of the caverns it lives in.",
+      backColor: C(0.60, 0.80, 0.90), bellyColor: C(0.90, 0.96, 1.00), finColor: C(0.70, 0.90, 1.00),
+      spotColor: C(0.80, 1.0, 1.0), glow: 0.6, maxHealth: 6, schoolSize: 5, groups: 1.8, altitude: 4, cruiseSpeed: 0.9, wagRate: 4,
+      shape: { length: 0.16, width: 0.07, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 14 }
+    }),
+    fish('lampjaw', 'Lampjaw', 'abyss', 'torpedo', {
+      alsoIn: ['trench'], planets: [1],
+      note: "A black fish with a huge mouth and a row of glowing green dots along its jaw. It hangs in the dark and waits.",
+      backColor: C(0.10, 0.10, 0.14), bellyColor: C(0.26, 0.26, 0.30), finColor: C(0.14, 0.14, 0.18),
+      spotColor: C(0.60, 1.0, 0.80), glow: 0.7, maxHealth: 18, schoolSize: 1, groups: 1.6, altitude: 2, cruiseSpeed: 0.6,
+      shape: { length: 0.4, height: 0.3, width: 0.2, noseSharpness: 0.1, tailFork: 0.1, spots: 10, spotSize: 0.03, eyeSize: 0.04, mouthLine: 0.03 }
+    }),
+    fish('glowcoal', 'Glowcoal', 'vents', 'torpedo', {
+      alsoIn: ['boulders'], planets: [2],
+      note: "A little black fish that glows from inside like a coal. Shoals of them make the Boiling Field twinkle.",
+      backColor: C(0.16, 0.10, 0.08), bellyColor: C(0.40, 0.20, 0.10), finColor: C(1.00, 0.40, 0.10),
+      spotColor: C(1.0, 0.56, 0.12), glow: 0.6, schoolSize: 4, groups: 2.5, altitude: 2, cruiseSpeed: 1,
+      shape: { length: 0.2, height: 0.22, width: 0.1, noseSharpness: 0.4, tailFork: 0.3, spots: 16, spotSize: 0.03, eyeSize: 0.06 }
+    }),
+    fish('cinderpuff', 'Cinder Puff', 'plateau', 'boxy', {
+      alsoIn: ['shallows'], planets: [2],
+      note: "A pale grey fish full of tiny holes like pumice stone. It floats so easily it hardly has to swim.",
+      backColor: C(0.70, 0.66, 0.60), bellyColor: C(0.90, 0.86, 0.80), finColor: C(0.60, 0.56, 0.50),
+      schoolSize: 3, groups: 2, altitude: 2, cruiseSpeed: 0.6,
+      shape: { length: 0.32, height: 0.28, width: 0.24, tailFork: 0.1, sideFin: 0.12, spots: 30, spotSize: 0.015 }
+    }),
+    fish('flamewrasse', 'Flame Angelfish', 'coral', 'triangle', {
+      alsoIn: ['meadow'], planets: [2],
+      note: "A tall red-orange angelfish with yellow stripes, like a little flame flickering over the Magma Reef.",
+      backColor: C(1.00, 0.30, 0.06), bellyColor: C(1.00, 0.70, 0.20), finColor: C(1.00, 0.86, 0.30),
+      schoolSize: 3, groups: 2.2,
+      shape: { length: 0.28, height: 0.44, width: 0.07, noseSharpness: 0.8, crossSection: 3.2, bellyPosition: 0.8, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, stripes: 3, eyeSize: 0.05 }
+    }),
+    fish('sootray', 'Soot Ray', 'abyss', 'ray', {
+      alsoIn: ['trench',  'kings'], planets: [2],
+      note: "A ray as black as soot that glides over the Smoulder Plain, leaving a little trail of ash behind it.",
+      backColor: C(0.10, 0.08, 0.08), bellyColor: C(0.40, 0.30, 0.26), finColor: C(0.14, 0.10, 0.10),
+      maxHealth: 40, schoolSize: 1, groups: 1.6, altitude: 1, cruiseSpeed: 1, wagRate: 1.6,
+      shape: { length: 0.9, height: 0.06, width: 0.82, eyeSize: 0.03 }
+    }),
+    fish('sulphurshrimp', 'Sulphur Shrimp', 'crystal', 'shrimp', {
+      alsoIn: ['vents'], planets: [2],
+      note: "A bright yellow shrimp that swarms over the sulphur rocks in clouds.",
+      backColor: C(0.96, 0.84, 0.20), bellyColor: C(1.00, 0.96, 0.60), finColor: C(0.90, 0.70, 0.10),
+      glow: 0.3, cruiseSpeed: 0.8, sprintSpeed: 2.2, schoolSize: 10, groups: 2.5, altitude: 2,
+      shape: { length: 0.09, height: 0.12, width: 0.1, antennae: 0.6, legPairs: 4, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('emberneedle', 'Ember Needlefish', 'shallows', 'arrow', {
+      alsoIn: ['farkelp'], planets: [2],
+      note: "A long thin orange fish with a needle beak and a glowing tip, darting about the Ember Flats.",
+      backColor: C(0.80, 0.40, 0.16), bellyColor: C(1.00, 0.80, 0.60), finColor: C(1.00, 0.50, 0.20),
+      glow: 0.3, schoolSize: 5, groups: 2, altitude: 2, cruiseSpeed: 2, sprintSpeed: 6,
+      shape: { length: 0.5, height: 0.07, width: 0.05, noseSharpness: 0.95, tailFork: 0.4, dorsalFin: 0.06, sideFin: 0.06, eyeSize: 0.04 }
+    }),
+    fish('smokeseahorse', 'Smoke Seahorse', 'plateau', 'seahorse', {
+      alsoIn: ['boulders'], planets: [2],
+      note: "A grey seahorse with orange fins, almost invisible against the ash.",
+      backColor: C(0.50, 0.48, 0.46), bellyColor: C(0.70, 0.66, 0.62), finColor: C(0.90, 0.40, 0.16),
+      schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.3, wagRate: 4,
+      shape: { length: 0.12, belly: 1.1, snout: 0.12, spots: 8, eyeSize: 0.035 }
+    }),
+    fish('lavagrouper', 'Lava Grouper', 'boulders', 'torpedo', {
+      alsoIn: ['kings',  'coral'], planets: [2],
+      note: "A big, heavy red-brown grouper speckled with glowing orange. It sulks by the rocks and stares.",
+      backColor: C(0.30, 0.12, 0.08), bellyColor: C(0.70, 0.36, 0.20), finColor: C(0.50, 0.16, 0.08),
+      spotColor: C(1.0, 0.50, 0.10), glow: 0.3, maxHealth: 40, schoolSize: 1, groups: 1.6, altitude: 1.5, cruiseSpeed: 0.7, wagRate: 3,
+      shape: { length: 0.9, height: 0.32, width: 0.2, noseSharpness: 0.2, tailFork: 0.05, dorsalFin: 0.14, ventralFin: 0.06, sideFin: 0.12, spots: 40, spotSize: 0.012, eyeSize: 0.04, mouthLine: 0.02 }
+    }),
+    fish('snowgoby', 'Snow Goby', 'meadow', 'torpedo', {
+      alsoIn: ['shallows'], planets: [4],
+      note: "A tiny white goby that hops about the Snow Meadow. You see its black eyes before you see the rest of it.",
+      backColor: C(0.90, 0.92, 0.96), bellyColor: C(1.00, 1.00, 1.00), finColor: C(0.70, 0.80, 0.90),
+      schoolSize: 2, groups: 2.5, altitude: 0.6, cruiseSpeed: 0.7,
+      shape: { length: 0.12, height: 0.18, width: 0.08, noseSharpness: 0.2, tailFork: 0, sideFin: 0.12, eyeSize: 0.07 }
+    }),
+    fish('icicleeel', 'Icicle Eel', 'tentacles', 'eel', {
+      alsoIn: ['crystal'], planets: [4],
+      note: "A thin, clear, pale-blue eel that hangs straight down among the icicles, pretending to be one.",
+      backColor: C(0.80, 0.90, 1.00), bellyColor: C(0.94, 0.98, 1.00), finColor: C(0.60, 0.80, 1.00),
+      glow: 0.3, maxHealth: 20, schoolSize: 1, groups: 1.8, altitude: 1, cruiseSpeed: 0.9, wagRate: 3,
+      shape: { length: 1.0, height: 0.06, width: 0.05, dorsalFin: 0.05, spineSegments: 18 }
+    }),
+    fish('frostangel', 'Frost Angelfish', 'coral', 'triangle', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: "A tall white angelfish with blue stripes, like a sliver of frosted glass.",
+      backColor: C(0.80, 0.90, 1.00), bellyColor: C(0.96, 0.98, 1.00), finColor: C(0.50, 0.70, 1.00),
+      schoolSize: 3, groups: 2.2,
+      shape: { length: 0.28, height: 0.44, width: 0.07, noseSharpness: 0.8, crossSection: 3.2, bellyPosition: 0.8, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, stripes: 3, eyeSize: 0.05 }
+    }),
+    fish('blizzardbream', 'Blizzard Bream', 'plateau', 'disc', {
+      alsoIn: ['kings'], planets: [4],
+      note: "A silvery bream speckled with white like falling snow. Big groups of them drift over the plateau.",
+      backColor: C(0.70, 0.76, 0.82), bellyColor: C(0.96, 0.98, 1.00), finColor: C(0.60, 0.70, 0.80),
+      schoolSize: 5, groups: 2.5, altitude: 3, cruiseSpeed: 1,
+      shape: { length: 0.3, height: 0.42, width: 0.08, bellyPosition: 0.5, noseSharpness: 0.35, tailFork: 0.3, spots: 20, spotSize: 0.015, eyeSize: 0.06 }
+    }),
+    fish('glacierpuffer', 'Glacier Puffer', 'boulders', 'boxy', {
+      alsoIn: ['coral'], planets: [4],
+      note: "A pale blue puffer that blows up into a spiky ball of ice when you get too close.",
+      backColor: C(0.70, 0.84, 0.96), bellyColor: C(0.96, 0.98, 1.00), finColor: C(0.60, 0.80, 0.96),
+      schoolSize: 2, groups: 1.8, altitude: 1.5, cruiseSpeed: 0.7,
+      shape: { length: 0.3, height: 0.3, width: 0.26, backSpikes: 10, tailFork: 0.1, sideFin: 0.12 }
+    }),
+    fish('frostshrimp', 'Frost Shrimp', 'coldreef', 'shrimp', {
+      alsoIn: ['crystal',  'tentacles'], planets: [4],
+      note: "A see-through white shrimp in clouds over the Blue Reef. Only its eyes and a faint blue glow give it away.",
+      backColor: C(0.80, 0.90, 1.00), bellyColor: C(0.96, 1.00, 1.00), finColor: C(0.70, 0.86, 1.00),
+      glow: 0.25, cruiseSpeed: 0.8, sprintSpeed: 2.2, schoolSize: 10, groups: 2.5, altitude: 2,
+      shape: { length: 0.09, height: 0.12, width: 0.1, antennae: 0.6, legPairs: 4, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('auroraneedle', 'Aurora Needlefish', 'shallows', 'arrow', {
+      alsoIn: ['meadow'], planets: [4],
+      note: "A long thin fish that shimmers green and violet like the northern lights.",
+      backColor: C(0.30, 0.90, 0.70), bellyColor: C(0.80, 0.90, 1.00), finColor: C(0.70, 0.50, 1.00),
+      glow: 0.35, schoolSize: 5, groups: 2, altitude: 2, cruiseSpeed: 2, sprintSpeed: 6,
+      shape: { length: 0.5, height: 0.07, width: 0.05, noseSharpness: 0.95, tailFork: 0.4, dorsalFin: 0.06, sideFin: 0.06, eyeSize: 0.04 }
+    }),
+    fish('polargrouper', 'Polar Grouper', 'boulders', 'torpedo', {
+      alsoIn: ['kings',  'trench'], planets: [4],
+      note: "A big slow blue-grey grouper covered in white flecks. It lives under the icebergs and barely moves.",
+      backColor: C(0.40, 0.50, 0.60), bellyColor: C(0.80, 0.86, 0.92), finColor: C(0.36, 0.46, 0.56),
+      spotColor: C(0.90, 0.96, 1.0), maxHealth: 40, schoolSize: 1, groups: 1.6, altitude: 1.5, cruiseSpeed: 0.7, wagRate: 3,
+      shape: { length: 0.9, height: 0.32, width: 0.2, noseSharpness: 0.2, tailFork: 0.05, dorsalFin: 0.14, ventralFin: 0.06, sideFin: 0.12, spots: 40, spotSize: 0.012, eyeSize: 0.04, mouthLine: 0.02 }
+    }),
+    fish('triggerfish', 'Picasso Triggerfish', 'coral', 'disc', {
+      alsoIn: ['shallows'], planets: [3],
+      note: "A fish that looks painted by a child: beige, with black, blue and yellow stripes and a bright orange lip. It grunts when it is cross.",
+      backColor: C(0.80, 0.76, 0.60), bellyColor: C(0.96, 0.94, 0.86), finColor: C(0.10, 0.10, 0.14),
+      schoolSize: 1, groups: 2.2, altitude: 1.5, cruiseSpeed: 0.9,
+      shape: { length: 0.24, height: 0.4, width: 0.08, bellyPosition: 0.5, noseSharpness: 0.5, tailFork: 0.1, stripes: 4, boldStripes: true, eyeSize: 0.06 }
+    }),
+    fish('herring', 'Herring', 'plateau', 'torpedo', {
+      alsoIn: ['shallows',  'kelp'], planets: [3],
+      note: "A blue-backed, silver-sided fish in shoals of thousands. The fisherman says his grandad caught these.",
+      backColor: C(0.30, 0.46, 0.56), bellyColor: C(0.94, 0.96, 0.98), finColor: C(0.60, 0.70, 0.76),
+      schoolSize: 16, groups: 3, altitude: 5, cruiseSpeed: 2,
+      shape: { length: 0.22, height: 0.18, width: 0.07, noseSharpness: 0.6, tailFork: 0.7, sideFin: 0.08 }
+    }),
+    fish('pufferfish', 'Pufferfish', 'coral', 'boxy', {
+      alsoIn: ['shallows'], planets: [3],
+      note: "A spotty yellow-brown fish that gulps water and blows up into a spiky ball when it is scared.",
+      backColor: C(0.70, 0.66, 0.40), bellyColor: C(0.96, 0.94, 0.86), finColor: C(0.70, 0.60, 0.30),
+      spotColor: C(0.20, 0.18, 0.12), schoolSize: 1, groups: 2, altitude: 1.5, cruiseSpeed: 0.6,
+      shape: { length: 0.3, height: 0.3, width: 0.26, backSpikes: 10, tailFork: 0.1, sideFin: 0.12, spots: 24, spotSize: 0.02 }
+    }),
+    fish('angelfish', 'Queen Angelfish', 'coral', 'triangle', {
+      alsoIn: ['boulders'], planets: [3],
+      note: "Electric blue and bright yellow, with a little blue crown on its head. The most beautiful fish on the reef, and it knows it.",
+      backColor: C(0.20, 0.40, 0.86), bellyColor: C(1.00, 0.86, 0.10), finColor: C(1.00, 0.80, 0.10),
+      schoolSize: 2, groups: 2,
+      shape: { length: 0.3, height: 0.44, width: 0.07, noseSharpness: 0.8, crossSection: 3.2, bellyPosition: 0.8, tailSweep: 0.18, tailFork: 0.2, dorsalFin: 0, ventralFin: 0, sideFin: 0.08, eyeSize: 0.05 }
+    }),
+    fish('southernstingray', 'Southern Stingray', 'shallows', 'ray', {
+      alsoIn: ['plateau'], planets: [3],
+      note: "A flat brown ray that buries itself in the sand with only its eyes showing. Leave it alone and it leaves you alone.",
+      backColor: C(0.50, 0.44, 0.36), bellyColor: C(0.96, 0.94, 0.90), finColor: C(0.44, 0.38, 0.30),
+      maxHealth: 40, schoolSize: 1, groups: 1.8, altitude: 0.4, cruiseSpeed: 0.9, wagRate: 1.6,
+      shape: { length: 1.0, height: 0.06, width: 0.9, eyeSize: 0.03 }
+    }),
+    fish('garibaldi', 'Garibaldi', 'kelp', 'torpedo', {
+      alsoIn: ['boulders'], planets: [3],
+      note: "A bright orange fish that guards its patch of the kelp forest and chases off anything that comes near, divers included.",
+      backColor: C(1.00, 0.50, 0.06), bellyColor: C(1.00, 0.60, 0.16), finColor: C(1.00, 0.46, 0.06),
+      schoolSize: 1, groups: 2.2, altitude: 1.5, cruiseSpeed: 0.8,
+      shape: { length: 0.26, height: 0.3, width: 0.1, noseSharpness: 0.3, tailFork: 0.1, dorsalFin: 0.16, sideFin: 0.12, eyeSize: 0.05 }
+    }),
+    fish('cleanerwrasse', 'Wrasse Cleaner', 'coral', 'torpedo', {
+      alsoIn: ['shallows'], planets: [3],
+      note: "A tiny blue fish with a black stripe that runs a cleaning station on the reef. Big fish queue up to have their teeth picked.",
+      backColor: C(0.20, 0.40, 0.90), bellyColor: C(0.90, 0.94, 1.00), finColor: C(0.10, 0.10, 0.10),
+      schoolSize: 2, groups: 2.2, altitude: 1.5,
+      shape: { length: 0.1, height: 0.16, width: 0.06, noseSharpness: 0.6, tailFork: 0.1, stripes: 1, boldStripes: true, sideFin: 0.1 }
+    }),
+    fish('swordfish', 'Swordfish', 'abyss', 'arrow', {
+      alsoIn: ['plateau'], planets: [3],
+      note: "A big dark-blue fish with a long flat sword for a nose. One of the fastest things in the sea.",
+      backColor: C(0.20, 0.24, 0.34), bellyColor: C(0.80, 0.82, 0.86), finColor: C(0.18, 0.22, 0.30),
+      maxHealth: 60, schoolSize: 1, groups: 0.8, altitude: 8, cruiseSpeed: 2.4, sprintSpeed: 9,
+      shape: { length: 2.2, height: 0.12, width: 0.08, noseSharpness: 1.0, tailFork: 0.8, dorsalFin: 0.2, sideFin: 0.08, eyeSize: 0.03 }
+    }),
+    fish('tripletang', 'Triple Tang', 'coral', 'disc', {
+      alsoIn: ['shallows',  'coldreef'], planets: [5],
+      note: "A tang in three colours - green head, orange middle, blue tail - one for each side of its world.",
+      backColor: C(0.30, 0.70, 0.40), bellyColor: C(1.00, 0.70, 0.40), finColor: C(0.40, 0.70, 1.00),
+      schoolSize: 5, groups: 2.5, altitude: 2,
+      shape: { length: 0.22, height: 0.46, width: 0.06, bellyPosition: 0.5, noseSharpness: 0.4, tailFork: 0.2, stripes: 3, eyeSize: 0.06 }
+    }),
+    fish('twilightgoby', 'Twilight Goby', 'meadow', 'torpedo', {
+      alsoIn: ['shallows',  'plateau'], planets: [5],
+      note: "A tiny violet goby that hops about on the sand on every side of The Last World.",
+      backColor: C(0.50, 0.30, 0.70), bellyColor: C(0.90, 0.80, 1.00), finColor: C(0.70, 0.50, 1.00),
+      schoolSize: 2, groups: 2.5, altitude: 0.6, cruiseSpeed: 0.7,
+      shape: { length: 0.12, height: 0.18, width: 0.08, noseSharpness: 0.2, tailFork: 0, sideFin: 0.12, eyeSize: 0.07 }
+    }),
+    fish('steamwing', 'Steamwing', 'vents', 'arrow', {
+      alsoIn: ['coldreef',  'shallows'], planets: [5],
+      note: "A flying fish with huge wing fins, white like steam. It glides over the water where hot and cold sea meet and fog rises.",
+      backColor: C(0.80, 0.80, 0.84), bellyColor: C(1.00, 1.00, 1.00), finColor: C(1.00, 0.70, 0.50),
+      schoolSize: 5, groups: 2, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 5.5,
+      shape: { length: 0.24, height: 0.18, width: 0.07, dorsalFin: 0.1, ventralFin: 0.08, sideFin: 0.42, tailFork: 0.5 }
+    }),
+    fish('mosaicray', 'Mosaic Ray', 'plateau', 'ray', {
+      alsoIn: ['boulders',  'meadow'], planets: [5],
+      note: "A ray patterned in green, orange and blue tiles, like a mosaic floor that learned to swim.",
+      backColor: C(0.40, 0.50, 0.40), bellyColor: C(0.94, 0.92, 0.96), finColor: C(0.40, 0.36, 0.60),
+      spotColor: C(1.0, 0.60, 0.30), maxHealth: 40, schoolSize: 1, groups: 1.8, altitude: 1, cruiseSpeed: 1, wagRate: 1.6,
+      shape: { length: 0.9, height: 0.06, width: 0.8, spots: 24, spotSize: 0.04, eyeSize: 0.03 }
+    }),
+    fish('auroraeel', 'Borealis Eel', 'kelp', 'eel', {
+      alsoIn: ['farkelp',  'tentacles'], planets: [5],
+      note: "A long eel that ripples through green and violet as it swims, like the lights over the cold side of the planet.",
+      backColor: C(0.30, 0.70, 0.60), bellyColor: C(0.70, 0.90, 0.90), finColor: C(0.70, 0.40, 1.00),
+      glow: 0.4, maxHealth: 20, schoolSize: 1, groups: 1.8, altitude: 1, cruiseSpeed: 0.9, wagRate: 3,
+      shape: { length: 1.2, height: 0.07, width: 0.06, dorsalFin: 0.05, stripes: 8, spineSegments: 18 }
+    }),
+    fish('cindergoldfish', 'Cinder Goldfish', 'shallows', 'torpedo', {
+      alsoIn: ['coral',  'vents'], planets: [5],
+      note: "A plump golden fish with a long flowing tail that glows faintly orange at the edges.",
+      backColor: C(1.00, 0.56, 0.10), bellyColor: C(1.00, 0.84, 0.40), finColor: C(1.00, 0.40, 0.10),
+      glow: 0.3, schoolSize: 4, groups: 2.5, altitude: 2,
+      shape: { length: 0.16, height: 0.26, width: 0.1, noseSharpness: 0.3, tailFork: 0.6, tailHeight: 0.5, sideFin: 0.12, eyeSize: 0.07 }
+    }),
+    fish('icefire', 'Icefire Grouper', 'boulders', 'torpedo', {
+      alsoIn: ['kings',  'trench'], planets: [5],
+      note: "A big purple grouper with orange spots on one side and blue on the other.",
+      backColor: C(0.40, 0.30, 0.50), bellyColor: C(0.86, 0.86, 0.94), finColor: C(0.50, 0.60, 0.90),
+      spotColor: C(1.0, 0.50, 0.20), glow: 0.2, maxHealth: 40, schoolSize: 1, groups: 1.6, altitude: 1.5, cruiseSpeed: 0.7, wagRate: 3,
+      shape: { length: 0.9, height: 0.32, width: 0.2, noseSharpness: 0.2, tailFork: 0.05, dorsalFin: 0.14, ventralFin: 0.06, sideFin: 0.12, spots: 40, spotSize: 0.012, eyeSize: 0.04, mouthLine: 0.02 }
+    }),
+    fish('lastshrimp', 'Prism Shrimp', 'coral', 'shrimp', {
+      alsoIn: ['crystal',  'vents'], planets: [5],
+      note: "A little shrimp whose shell flashes every colour in turn. Clouds of them look like spilled glitter.",
+      backColor: C(0.80, 0.60, 0.90), bellyColor: C(1.00, 0.90, 1.00), finColor: C(0.60, 0.80, 1.00),
+      glow: 0.35, cruiseSpeed: 0.8, sprintSpeed: 2.2, schoolSize: 10, groups: 2.5, altitude: 2,
+      shape: { length: 0.09, height: 0.12, width: 0.1, antennae: 0.6, legPairs: 4, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+
+    // --- Sea creatures: crabs, octopuses, turtles, squid and shrimp ---
+    fish('tincrab', 'Tin Crab', 'shallows', 'shrimp', {
+      alsoIn: ['plateau',  'coral'], planets: [1],
+      note: "A crab that wears an old tin can on its back as a shell. It drags it everywhere.",
+      backColor: C(0.56, 0.40, 0.26), bellyColor: C(0.86, 0.74, 0.60), finColor: C(0.60, 0.30, 0.20),
+      maxHealth: 20, schoolSize: 2, groups: 2, altitude: 0.4, cruiseSpeed: 0.5, sprintSpeed: 2,
+      shape: { length: 0.16, height: 0.12, width: 0.18, antennae: 0.3, legPairs: 5, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('rustoctopus', 'Rust Octopus', 'boulders', 'octopus', {
+      alsoIn: ['coral',  'kings'], planets: [1],
+      note: "An octopus the exact orange-brown of old rust. It hides inside broken pipes and squeezes out to hunt crabs.",
+      backColor: C(0.64, 0.32, 0.16), bellyColor: C(0.90, 0.70, 0.54), finColor: C(0.70, 0.36, 0.18),
+      maxHealth: 30, cruiseSpeed: 0.9, sprintSpeed: 4, schoolSize: 1, groups: 2, altitude: 1, wagRate: 1.6,
+      shape: { length: 0.8, width: 0.12, mantle: 0.32, eyeSize: 0.3, spots: 10, spotSize: 0.13, radialSegments: 12 }
+    }),
+    fish('kelpturtle', 'Kelp Turtle', 'kelp', 'turtle', {
+      alsoIn: ['farkelp'], planets: [1],
+      note: "A turtle with weed growing on its shell, so it disappears into the kelp forest whenever it stops swimming.",
+      backColor: C(0.30, 0.42, 0.20), bellyColor: C(0.84, 0.86, 0.66), finColor: C(0.34, 0.48, 0.24),
+      diet: 'mammal', maxHealth: 85, cruiseSpeed: 1.2, sprintSpeed: 3.6, turnRate: 1.4, senseRadius: 14, schoolSize: 1, groups: 1, altitude: 3, wagRate: 2.2,
+      shape: TURTLE
+    }),
+    fish('needlesquid', 'Needle Squid', 'plateau', 'squid', {
+      alsoIn: ['abyss'], planets: [1],
+      note: "A long, thin, pinkish squid that shoots about in small groups over the plateau.",
+      backColor: C(0.70, 0.60, 0.56), bellyColor: C(0.94, 0.90, 0.88), finColor: C(0.80, 0.50, 0.40),
+      glow: 0.2, maxHealth: 10, schoolSize: 4, groups: 1.8, altitude: 4, cruiseSpeed: 1.2, wagRate: 4,
+      shape: { length: 0.3, width: 0.1, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 10 }
+    }),
+    fish('magmacrab', 'Magma Crab', 'vents', 'shrimp', {
+      alsoIn: ['volcano',  'boulders'], planets: [2],
+      note: "A black crab with glowing orange joints, scuttling over the hot rocks of the Boiling Field.",
+      backColor: C(0.20, 0.10, 0.08), bellyColor: C(0.60, 0.30, 0.16), finColor: C(1.00, 0.40, 0.10),
+      glow: 0.4, maxHealth: 20, schoolSize: 2, groups: 2, altitude: 0.4, cruiseSpeed: 0.5, sprintSpeed: 2,
+      shape: { length: 0.16, height: 0.12, width: 0.18, antennae: 0.3, legPairs: 5, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('ashoctopus', 'Ash Octopus', 'plateau', 'octopus', {
+      alsoIn: ['abyss'], planets: [2],
+      note: "A grey octopus that buries itself in the ash with only its eyes showing. When it moves, a little cloud goes up.",
+      backColor: C(0.46, 0.44, 0.42), bellyColor: C(0.76, 0.72, 0.68), finColor: C(0.90, 0.40, 0.16),
+      maxHealth: 30, cruiseSpeed: 0.9, sprintSpeed: 4, schoolSize: 1, groups: 2, altitude: 1, wagRate: 1.6,
+      shape: { length: 0.8, width: 0.12, mantle: 0.32, eyeSize: 0.3, spots: 4, spotSize: 0.13, radialSegments: 12 }
+    }),
+    fish('emberturtle', 'Ember Turtle', 'shallows', 'turtle', {
+      alsoIn: ['coral',  'meadow'], planets: [2],
+      note: "A turtle with a black shell cracked with glowing orange, like a stone just out of a fire.",
+      backColor: C(0.30, 0.12, 0.08), bellyColor: C(0.80, 0.50, 0.30), finColor: C(0.90, 0.36, 0.10),
+      glow: 0.3, diet: 'mammal', maxHealth: 85, cruiseSpeed: 1.2, sprintSpeed: 3.6, turnRate: 1.4, senseRadius: 14, schoolSize: 1, groups: 1, altitude: 3, wagRate: 2.2,
+      shape: TURTLE
+    }),
+    fish('flaresquid', 'Flare Squid', 'trench', 'squid', {
+      alsoIn: ['abyss',  'vents'], planets: [2],
+      note: "A red squid that flashes bright orange when it is startled, like a flare going off in the dark.",
+      backColor: C(0.80, 0.30, 0.10), bellyColor: C(1.00, 0.70, 0.40), finColor: C(1.00, 0.50, 0.20),
+      glow: 0.6, maxHealth: 10, schoolSize: 4, groups: 1.8, altitude: 4, cruiseSpeed: 1.2, wagRate: 4,
+      shape: { length: 0.3, width: 0.1, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 10 }
+    }),
+    fish('hermitcrab', 'Hermit Crab', 'shallows', 'shrimp', {
+      alsoIn: ['coral'], planets: [3],
+      note: "A little red crab living in a borrowed snail shell. When it outgrows it, it finds a bigger one.",
+      backColor: C(0.80, 0.40, 0.30), bellyColor: C(0.96, 0.80, 0.70), finColor: C(0.70, 0.30, 0.20),
+      maxHealth: 20, schoolSize: 2, groups: 2, altitude: 0.4, cruiseSpeed: 0.5, sprintSpeed: 2,
+      shape: { length: 0.16, height: 0.12, width: 0.18, antennae: 0.3, legPairs: 5, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('commonoctopus', 'Common Octopus', 'boulders', 'octopus', {
+      alsoIn: ['coral',  'kelp'], planets: [3],
+      note: "A clever brown octopus that can change colour in a blink and open jars. It watches you as closely as you watch it.",
+      backColor: C(0.70, 0.46, 0.30), bellyColor: C(0.94, 0.80, 0.66), finColor: C(0.76, 0.50, 0.34),
+      maxHealth: 30, cruiseSpeed: 0.9, sprintSpeed: 4, schoolSize: 1, groups: 2, altitude: 1, wagRate: 1.6,
+      shape: { length: 0.8, width: 0.12, mantle: 0.32, eyeSize: 0.3, spots: 8, spotSize: 0.13, radialSegments: 12 }
+    }),
+    fish('loggerhead', 'Loggerhead Turtle', 'plateau', 'turtle', {
+      alsoIn: ['shallows',  'coral'], planets: [3],
+      note: "A big sea turtle with a huge head and a reddish-brown shell. It swims thousands of kilometres and comes back to the beach where it hatched.",
+      backColor: C(0.56, 0.36, 0.20), bellyColor: C(0.90, 0.80, 0.56), finColor: C(0.60, 0.40, 0.24),
+      diet: 'mammal', maxHealth: 85, cruiseSpeed: 1.2, sprintSpeed: 3.6, turnRate: 1.4, senseRadius: 14, schoolSize: 1, groups: 1, altitude: 3, wagRate: 2.2,
+      shape: TURTLE
+    }),
+    fish('reefsquid', 'Reef Squid', 'coral', 'squid', {
+      alsoIn: ['shallows',  'kelp'], planets: [3],
+      note: "A small squid that ripples with colours as it hovers over the reef, talking to other squid with its skin.",
+      backColor: C(0.80, 0.70, 0.60), bellyColor: C(0.96, 0.92, 0.88), finColor: C(0.60, 0.80, 0.70),
+      glow: 0.1, maxHealth: 10, schoolSize: 4, groups: 1.8, altitude: 4, cruiseSpeed: 1.2, wagRate: 4,
+      shape: { length: 0.3, width: 0.1, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 10 }
+    }),
+    fish('icecrab', 'Ice Crab', 'shallows', 'shrimp', {
+      alsoIn: ['coldreef',  'crystal'], planets: [4],
+      note: "A white crab with long, spiky legs that walks over the frozen sand. Its shell is as cold as the water.",
+      backColor: C(0.80, 0.88, 0.96), bellyColor: C(0.96, 0.98, 1.00), finColor: C(0.60, 0.80, 1.00),
+      maxHealth: 20, schoolSize: 2, groups: 2, altitude: 0.4, cruiseSpeed: 0.5, sprintSpeed: 2,
+      shape: { length: 0.16, height: 0.12, width: 0.18, antennae: 0.3, legPairs: 5, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('frostoctopus', 'Frost Octopus', 'crystal', 'octopus', {
+      alsoIn: ['tentacles',  'trench'], planets: [4],
+      note: "A pale, see-through blue octopus that creeps around the Ice Caverns and glows softly when it is hunting.",
+      backColor: C(0.70, 0.86, 1.00), bellyColor: C(0.94, 0.98, 1.00), finColor: C(0.50, 0.70, 1.00),
+      glow: 0.3, maxHealth: 30, cruiseSpeed: 0.9, sprintSpeed: 4, schoolSize: 1, groups: 2, altitude: 1, wagRate: 1.6,
+      shape: { length: 0.8, width: 0.12, mantle: 0.32, eyeSize: 0.3, spots: 6, spotSize: 0.13, radialSegments: 12 }
+    }),
+    fish('snowturtle', 'Snow Turtle', 'plateau', 'turtle', {
+      alsoIn: ['meadow',  'shallows'], planets: [4],
+      note: "A white turtle with a shell like a snowdrift. It has a thick layer of fat to keep warm.",
+      backColor: C(0.86, 0.90, 0.94), bellyColor: C(0.98, 0.98, 1.00), finColor: C(0.70, 0.78, 0.86),
+      diet: 'mammal', maxHealth: 85, cruiseSpeed: 1.2, sprintSpeed: 3.6, turnRate: 1.4, senseRadius: 14, schoolSize: 1, groups: 1, altitude: 3, wagRate: 2.2,
+      shape: TURTLE
+    }),
+    fish('glacierquid', 'Glacier Squid', 'abyss', 'squid', {
+      alsoIn: ['trench',  'kings'], planets: [4],
+      note: "A big pale-blue squid that rises out of the Polar Plain at night in huge, glowing groups.",
+      backColor: C(0.60, 0.80, 0.96), bellyColor: C(0.90, 0.96, 1.00), finColor: C(0.70, 0.90, 1.00),
+      glow: 0.6, maxHealth: 10, schoolSize: 4, groups: 1.8, altitude: 4, cruiseSpeed: 1.2, wagRate: 4,
+      shape: { length: 0.3, width: 0.1, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 10 }
+    }),
+    fish('bordercrab', 'Border Crab', 'shallows', 'shrimp', {
+      alsoIn: ['meadow',  'vents'], planets: [5],
+      note: "A crab with one orange claw and one blue claw. It lives where the hot and cold sides meet and fights with both.",
+      backColor: C(0.90, 0.40, 0.16), bellyColor: C(0.80, 0.90, 1.00), finColor: C(0.50, 0.70, 1.00),
+      maxHealth: 20, schoolSize: 2, groups: 2, altitude: 0.4, cruiseSpeed: 0.5, sprintSpeed: 2,
+      shape: { length: 0.16, height: 0.12, width: 0.18, antennae: 0.3, legPairs: 5, tailFork: 0, dorsalFin: 0, eyeSize: 0.07 }
+    }),
+    fish('twilightoctopus', 'Twilight Octopus', 'tentacles', 'octopus', {
+      alsoIn: ['coral',  'trench'], planets: [5],
+      note: "A violet octopus with glowing spots that change colour - green, orange, blue - as it crawls across the planet.",
+      backColor: C(0.40, 0.20, 0.60), bellyColor: C(0.80, 0.70, 0.96), finColor: C(0.60, 0.40, 0.90),
+      glow: 0.4, maxHealth: 30, cruiseSpeed: 0.9, sprintSpeed: 4, schoolSize: 1, groups: 2, altitude: 1, wagRate: 1.6,
+      shape: { length: 0.8, width: 0.12, mantle: 0.32, eyeSize: 0.3, spots: 12, spotSize: 0.13, radialSegments: 12 }
+    }),
+    fish('prismturtle', 'Prism Turtle', 'plateau', 'turtle', {
+      alsoIn: ['coral',  'shallows'], planets: [5],
+      note: "A turtle with a shell of clear crystal plates, splitting the light into little rainbows as it swims.",
+      backColor: C(0.50, 0.60, 0.80), bellyColor: C(0.94, 0.92, 0.98), finColor: C(0.70, 0.60, 0.90),
+      glow: 0.2, diet: 'mammal', maxHealth: 85, cruiseSpeed: 1.2, sprintSpeed: 3.6, turnRate: 1.4, senseRadius: 14, schoolSize: 1, groups: 1, altitude: 3, wagRate: 2.2,
+      shape: TURTLE
+    }),
+    fish('emberfrostsquid', 'Emberfrost Squid', 'vents', 'squid', {
+      alsoIn: ['coldreef',  'abyss'], planets: [5],
+      note: "A squid that is orange at the top and ice blue at the bottom, flashing both colours when it is frightened.",
+      backColor: C(1.00, 0.50, 0.20), bellyColor: C(0.80, 0.90, 1.00), finColor: C(0.50, 0.80, 1.00),
+      glow: 0.5, maxHealth: 10, schoolSize: 4, groups: 1.8, altitude: 4, cruiseSpeed: 1.2, wagRate: 4,
+      shape: { length: 0.3, width: 0.1, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 10 }
+    }),
+
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
