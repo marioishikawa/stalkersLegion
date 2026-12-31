@@ -1555,6 +1555,14 @@
     const submerged = SL.clamp((SL.WATER_LEVEL - p.y) / 4, 0, 1);
     const depthFade = SL.clamp(1 - (SL.WATER_LEVEL - p.y) / 90, 0.12, 1);
 
+    // The mask's dark edges: a hint in the shallows, closing in further down.
+    if (!game._lens) game._lens = document.getElementById('lens') || { style: {} };
+    const lens = submerged * (0.55 + 0.45 * (1 - depthFade));
+    if (Math.abs((game._lensValue || 0) - lens) > 0.02) {
+      game._lensValue = lens;
+      game._lens.style.opacity = lens.toFixed(2);
+    }
+
     // The sky is only there when there is somewhere to see it from, and it
     // fades in across the same few metres the murk fades out over.
     if (game.sky) {

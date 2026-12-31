@@ -127,7 +127,21 @@
     const guard = C(T.guard);
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-    Geo.box(mesh, 0, 0, -0.06, 0.016, 0.022, 0.06, grip);
+    // A rounded, slightly waisted grip with a pommel, rather than a stick.
+    {
+      const spine = [], hw = [], hh = [], cols = [];
+      const N = 9;
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1);
+        spine.push(V(0, 0, -0.122 + u * 0.124));
+        const waist = 1 - 0.14 * Math.sin(u * Math.PI);
+        hw.push(0.016 * waist);
+        hh.push(0.022 * waist);
+        cols.push(grip);
+      }
+      Geo.loft(mesh, spine, hw, hh, cols, 10, 2.6, grip, 0);
+      Geo.sphere(mesh, 0, 0, -0.124, 0.019, 8, guard);
+    }
 
     // A wrapped grip on the later blades: three bands of cord.
     if (T.bound) {
@@ -138,12 +152,47 @@
     }
 
     Geo.box(mesh, 0, 0, 0.01, 0.030, 0.030, 0.010, guard);
-    Geo.box(mesh, 0, 0.006, 0.10, 0.005, 0.020, T.length, blade);
+    Geo.sphere(mesh, 0, 0.032, 0.01, 0.011, 6, guard);
+    Geo.sphere(mesh, 0, -0.032, 0.01, 0.011, 6, guard);
 
-    // Tapered point, which gets longer with every tier.
+    // A ground blade: a flat with a thick spine, a bevel down to a sharp edge,
+    // and a point that sweeps up to meet the spine. Built from its cross
+    // section so the light catches the bevel separately from the flat.
     const shoulder = 0.10 + T.length;
-    Geo.fin(mesh, V(-0.005, 0.026, shoulder), V(-0.005, -0.014, shoulder), V(-0.005, 0.012, T.tip), edge);
-    Geo.fin(mesh, V(0.005, -0.014, shoulder), V(0.005, 0.026, shoulder), V(0.005, 0.012, T.tip), edge);
+    const z0 = 0.018;
+    const ring = (z, k) => [
+      V(-0.0055 * k, 0.026, z), V(0.0055 * k, 0.026, z),     // spine
+      V(0.0045 * k, 0.004, z),                               // bevel line, right
+      V(0, -0.014, z),                                       // edge
+      V(-0.0045 * k, 0.004, z)                               // bevel line, left
+    ];
+    const r0 = ring(z0, 1), r1 = ring(shoulder, 1);
+    const faceCol = [blade, blade, edge, edge, blade];
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      Geo.quadPoly(mesh, r0[i], r0[j], r1[j], r1[i], faceCol[i], true);
+    }
+    // The point: the spine drops in a curve, the edge sweeps up to it.
+    const tip = V(0, 0.012, T.tip);
+    const mid = shoulder + (T.tip - shoulder) * 0.55;
+    const rm = [V(-0.004, 0.022, mid), V(0.004, 0.022, mid), V(0.003, 0.008, mid), V(0, -0.004, mid), V(-0.003, 0.008, mid)];
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      Geo.quadPoly(mesh, r1[i], r1[j], rm[j], rm[i], faceCol[i], true);
+      Geo.fin(mesh, rm[i], rm[j], tip, faceCol[i]);
+      Geo.fin(mesh, rm[j], rm[i], tip, faceCol[i]);
+    }
+    // Spine and heel caps.
+    Geo.quadPoly(mesh, r0[0], r0[1], r0[2], r0[4], blade, true);
+    Geo.fin(mesh, r0[2], r0[3], r0[4], edge);
+    Geo.fin(mesh, r0[4], r0[3], r0[2], edge);
+    // A fuller: a darker groove along the flat on both sides.
+    const fuller = blade.clone().multiplyScalar(0.62);
+    for (const sx of [-1, 1]) {
+      const x = sx * 0.0058;
+      Geo.quadPoly(mesh, V(x, 0.019, z0 + 0.01), V(x, 0.019, shoulder - 0.012),
+        V(x, 0.013, shoulder - 0.02), V(x, 0.013, z0 + 0.01), fuller, true);
+    }
 
     // The teeth. Steel serrations on the spine for the first two tiers;
     // stalker teeth hung off the cutting edge for the Tooth-Edged blade; and
@@ -528,6 +577,7 @@
       damage *= (1 - this.damageResist);
       // The mech's plating takes half of anything that gets at you in it.
       if (SL.Mech && SL.Mech.piloting) damage *= 0.5;
+      if (SL.Difficulty) damage *= SL.Difficulty.of(this.game).taken;
       this.health -= damage;
       this.timeSinceDamage = 0;
       this.game.audio.playerHurt();
@@ -730,13 +780,13 @@
         // Something that cannot be hurt is not a miss and not a hit - the blade
         // goes nowhere and the marker says which.
         if (best.immuneTo(this)) {
-          best.hurt(this.knifeDamage, this);
+          best.hurt(this.knifeDamage * (SL.Difficulty ? SL.Difficulty.of(this.game).dealt : 1), this);
           this.game.audio.swingMiss();
           this.game.hud.showHitMarker('Peaceful  ·  ' + best.species.name, false);
           return;
         }
 
-        best.hurt(this.knifeDamage, this);
+        best.hurt(this.knifeDamage * (SL.Difficulty ? SL.Difficulty.of(this.game).dealt : 1), this);
         this.game.audio.hit();
         this.game.hud.showHitMarker(best.species.name, best.dead);
 
@@ -1112,6 +1162,7 @@
 
       let drain = dt;
       if (this.sprinting && this.velocity.lengthSq() > 1) drain += dt * 0.8;
+      if (SL.Difficulty) drain *= SL.Difficulty.of(this.game).air;
       this.oxygen = Math.max(0, this.oxygen - drain);
 
       if (this.oxygen <= 0) {
@@ -1279,8 +1330,9 @@
 
       // Slow recovery once nothing has bitten you for a while. Without medkits
       // in the game, the alternative is a one-way trip.
-      if (this.timeSinceDamage > 18 && this.health < this.maxHealth && this.oxygen > 0) {
-        this.health = Math.min(this.maxHealth, this.health + 2.5 * dt);
+      const diff = SL.Difficulty ? SL.Difficulty.of(this.game) : { calm: 18, heal: 1 };
+      if (this.timeSinceDamage > diff.calm && this.health < this.maxHealth && this.oxygen > 0) {
+        this.health = Math.min(this.maxHealth, this.health + 2.5 * diff.heal * dt);
       }
 
       this.updateScan(dt, input.scan);

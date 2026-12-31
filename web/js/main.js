@@ -718,6 +718,7 @@
         world = SL.Saves.create(this.baseName(from) + ' · Earth');
         world.planet = 3;
         world.mode = (from && from.mode) || 'normal';
+        world.difficulty = (from && from.difficulty) || 'medium';
       world.infinite = !!(from && from.infinite);
       world.fullDatabank = !!(from && from.fullDatabank);
         world.biome = 'Safe Shallows';
@@ -815,6 +816,7 @@
       const world = SL.Saves.create(this.baseName(from) + ' · Vireth');
       world.planet = 2;
       world.mode = (from && from.mode) || 'normal';
+      world.difficulty = (from && from.difficulty) || 'medium';
       world.infinite = !!(from && from.infinite);
       world.fullDatabank = !!(from && from.fullDatabank);
       // The Earth this trip set off from, for the flight back.
@@ -840,6 +842,7 @@
         const world = SL.Saves.create(this.baseName(from) + ' · Frostmere');
         world.planet = 4;
         world.mode = (from && from.mode) || 'normal';
+        world.difficulty = (from && from.difficulty) || 'medium';
       world.infinite = !!(from && from.infinite);
       world.fullDatabank = !!(from && from.fullDatabank);
         world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
@@ -866,6 +869,7 @@
         const world = SL.Saves.create(this.baseName(from) + ' · The Last World');
         world.planet = 5;
         world.mode = (from && from.mode) || 'normal';
+        world.difficulty = (from && from.difficulty) || 'medium';
         world.infinite = !!(from && from.infinite);
       world.fullDatabank = !!(from && from.fullDatabank);
         world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
@@ -913,6 +917,7 @@
     enterWorld(world) {
       this.world = world;
       this.mode = world.mode || 'normal';
+      this.difficulty = world.difficulty || 'medium';
       this.completionOpen = false;
       this.travelOpen = false;
       document.getElementById('travelScreen').classList.remove('is-visible');

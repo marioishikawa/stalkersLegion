@@ -88,7 +88,14 @@
       float grain = dNoise(q * 8.5);
       float lying = smoothstep(0.55, 0.92, abs(vSunUp));
       float ripple = sin(q.x * 1.7 + q.y * 0.6 + blot * 6.0);
-      float d = (blot - 0.5) * 0.24 + ((grain - 0.5) * 0.11 + ripple * 0.05 * lying) * near;
+      // Rock faces: layered bands of strata, thin dark cracks and a mid-size
+      // mottle, so a cliff up close reads as stone instead of grey plastic.
+      float wall = 1.0 - lying;
+      float mid = dNoise(q * 3.3 + 2.1);
+      float strata = sin(vSunPos.y * 2.6 + blot * 3.0) * 0.5 + 0.5;
+      float crack = 1.0 - smoothstep(0.0, 0.045, abs(dNoise(q * 1.9 + 11.0) - 0.5));
+      float d = (blot - 0.5) * 0.24 + ((grain - 0.5) * 0.11 + ripple * 0.05 * lying) * near
+        + ((mid - 0.5) * 0.16 + (strata - 0.5) * 0.10 * wall - crack * 0.22 * (0.2 + wall * 0.8)) * near;
       gl_FragColor.rgb *= 1.0 + d;
     }
   `;

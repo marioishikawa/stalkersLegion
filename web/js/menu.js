@@ -30,8 +30,15 @@
     init(game) {
       this.game = game;
       for (const id of ['menuScreen', 'worldList', 'worldEmpty', 'newWorldName',
-        'newWorldButton', 'storageNote', 'newWorldMode', 'modeNote']) {
+        'newWorldButton', 'storageNote', 'newWorldMode', 'modeNote', 'newWorldDifficulty', 'difficultyNote']) {
         this.el[id] = document.getElementById(id);
+      }
+      if (this.el.newWorldDifficulty) {
+        this.el.newWorldDifficulty.addEventListener('change', () => {
+          const d = SL.Difficulty.list[this.el.newWorldDifficulty.value];
+          this.el.difficultyNote.textContent = d.name + ': ' + d.note.charAt(0).toLowerCase() + d.note.slice(1);
+        });
+        this.el.newWorldDifficulty.addEventListener('keydown', (e) => e.stopPropagation());
       }
       if (this.el.newWorldMode) {
         this.el.newWorldMode.addEventListener('change', () => {
@@ -86,6 +93,7 @@
         open.querySelector('.world__meta').textContent = [
           world.planet > 1 && SL.Planet ? SL.Planet.nameOf(world.planet) : null,
           world.mode && world.mode !== 'normal' ? SL.Modes.nameOf(world.mode) : null,
+          world.difficulty && world.difficulty !== 'medium' ? SL.Difficulty.nameOf(world.difficulty) : null,
           world.biome || 'Safe Shallows',
           (world.depth || 0).toFixed(0) + ' m down',
           formatPlaytime(world.playtime),
@@ -189,6 +197,7 @@
     async createWorld() {
       const world = SL.Saves.create(this.el.newWorldName.value);
       world.mode = this.el.newWorldMode ? this.el.newWorldMode.value : 'normal';
+      world.difficulty = this.el.newWorldDifficulty ? this.el.newWorldDifficulty.value : 'medium';
       this.el.newWorldName.value = '';
       await SL.Saves.put(world);
       this.enter(world);

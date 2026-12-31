@@ -17,6 +17,28 @@
     nohealth: { name: 'No Health', note: 'Nothing can hurt you - but run out of air and you die.', hurt: false, air: true }
   };
 
+  /**
+   * Difficulty, chosen alongside the mode. Medium is the game as it was built.
+   *  taken  - how much of every hurt reaches you
+   *  dealt  - how hard your knife lands on animals
+   *  air    - how fast your air runs out
+   *  heal   - how fast health comes back, and `calm` how long you must go
+   *           unbitten before it starts
+   */
+  const DIFFICULTY = {
+    easy: { name: 'Easy', note: 'Bites hurt half as much, your air lasts longer, your knife hits harder and you heal quickly.',
+      taken: 0.5, dealt: 1.35, air: 0.7, heal: 2, calm: 8 },
+    medium: { name: 'Medium', note: 'The sea as it was made.', taken: 1, dealt: 1, air: 1, heal: 1, calm: 18 },
+    hard: { name: 'Hard', note: 'Bites hurt a lot more, air runs out faster, animals are tougher and you heal slowly.',
+      taken: 1.6, dealt: 0.8, air: 1.35, heal: 0.6, calm: 30 }
+  };
+
+  SL.Difficulty = {
+    list: DIFFICULTY,
+    of(game) { return DIFFICULTY[(game && game.difficulty) || 'medium'] || DIFFICULTY.medium; },
+    nameOf(id) { return (DIFFICULTY[id] || DIFFICULTY.medium).name; }
+  };
+
   SL.Modes = {
     list: MODES,
     of(game) { return MODES[(game && game.mode) || 'normal'] || MODES.normal; },

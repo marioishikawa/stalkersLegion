@@ -265,6 +265,19 @@ kbd {
 
 /* ------------------------------------------------------------- Full screens */
 
+/* The diver's mask: dark soft edges that close in as the water gets deeper,
+   and a faint blue-green tint over the corners. */
+.lens {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgba(0, 18, 30, 0.55) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 70%, rgba(0, 60, 70, 0.25) 100%);
+  opacity: 0;
+  transition: opacity 400ms linear;
+}
+
 .damage-flash {
   position: fixed;
   inset: 0;

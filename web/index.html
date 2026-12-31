@@ -13,6 +13,7 @@
 
 <canvas id="scene"></canvas>
 
+<div class="lens" id="lens"></div>
 <div class="damage-flash" id="damageFlash"></div>
 
 <div class="hud">
@@ -182,9 +183,15 @@
         <option value="noair">No Air</option>
         <option value="nohealth">No Health</option>
       </select>
+      <select class="menu__input menu__select" id="newWorldDifficulty" aria-label="Difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
       <button class="screen__cta" type="button" id="newWorldButton">Dive in</button>
     </div>
     <p class="menu__note" id="modeNote">Health and air. Things bite; air runs out.</p>
+    <p class="menu__note" id="difficultyNote">Medium: the sea as it was made.</p>
 
     <p class="menu__note" id="storageNote"></p>
     <p class="screen__meta">Each world has its own sea floor &nbsp;·&nbsp; Esc pauses &nbsp;·&nbsp; Tab is the fabricator</p>
