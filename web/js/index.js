@@ -1101,6 +1101,18 @@
     get count() { return SL.Species.catalogue.filter((s) => this.scanned[s.id]).length; },
     get total() { return SL.Species.catalogue.length; },
 
+    /** Every creature on every planet, catalogued (creative's ship's computer). Returns how many were new. */
+    fillAll() {
+      const now = Date.now();
+      let added = 0;
+      for (const s of this.catalogueFor(this.ALL)) {
+        const id = s.scanAs || s.id;
+        if (!this.scanned[id]) { this.scanned[id] = now; added++; }
+      }
+      if (this.el && this.el.classList.contains('is-visible')) this.refresh();
+      return added;
+    },
+
     /** Records a species. Returns false if it was already known. */
     record(id) {
       // Not everything that can be scanned has a card. The bonded stalker is

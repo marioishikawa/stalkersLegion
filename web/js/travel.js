@@ -287,7 +287,8 @@
         list: document.getElementById('travelList'),
         feedback: document.getElementById('travelFeedback'),
         title: document.getElementById('travelTitle'),
-        infinite: document.getElementById('travelInfinite')
+        infinite: document.getElementById('travelInfinite'),
+        databank: document.getElementById('travelDatabank')
       };
       if (!this.el.screen) return;
 
@@ -320,6 +321,7 @@
       if (!this.bound) {
         this.bound = true;
         if (this.el.infinite) this.el.infinite.addEventListener('click', () => this.toggleInfinite(game));
+        if (this.el.databank) this.el.databank.addEventListener('click', () => this.fillDatabank(game));
         this.el.input.addEventListener('input', () => this.render(game, this.el.input.value));
         this.el.input.addEventListener('keydown', (e) => {
           e.stopPropagation();
@@ -335,6 +337,30 @@
       if (!b) return;
       b.hidden = !(this.computer && game.mode === 'creative');
       b.textContent = SL.Crafting.infinite ? 'Infinite materials: ON  (turn off)' : 'All materials (infinite)';
+      const d = this.el.databank;
+      if (d) {
+        d.hidden = b.hidden;
+        const I = SL.Index;
+        d.textContent = game.world && game.world.fullDatabank ? 'Databank full - every creature on every planet'
+          : 'Fill the databank (every creature)';
+      }
+    },
+
+    /** Creative: every creature on every planet, catalogued at once. */
+    fillDatabank(game) {
+      if (!(this.computer && game.mode === 'creative') || !SL.Index) return;
+      const I = SL.Index;
+      const added = I.fillAll();
+      if (game.world) game.world.fullDatabank = true;
+      if (SL.Pet) SL.Pet.checkUnlock(game);
+      if (SL.Quest) SL.Quest.check(game);
+      if (I.refresh) I.refresh();
+      game.audio.craft();
+      this.el.feedback.textContent = added
+        ? 'Databank filled: ' + added + ' creatures added - every fish, creature and leviathan on every planet.'
+        : 'The databank already has every creature.';
+      this.showInfinite(game);
+      game.saveWorld();
     },
 
     toggleInfinite(game) {

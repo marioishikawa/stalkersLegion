@@ -719,6 +719,7 @@
         world.planet = 3;
         world.mode = (from && from.mode) || 'normal';
       world.infinite = !!(from && from.infinite);
+      world.fullDatabank = !!(from && from.fullDatabank);
         world.biome = 'Safe Shallows';
         if (from) from.earthId = world.id;
       }
@@ -729,6 +730,7 @@
       };
       if (SL.Aquarium && SL.Aquarium.fish.length) world.aquarium = SL.Aquarium.capture();
       if (from && from.infinite) world.infinite = true;
+      if (from && from.fullDatabank) world.fullDatabank = true;
       // What you did on Legion, for the newspaper.
       if (from && (from.planet || 1) === 1) {
         world.legion = { species: SL.Index.count, total: SL.Index.total,
@@ -814,6 +816,7 @@
       world.planet = 2;
       world.mode = (from && from.mode) || 'normal';
       world.infinite = !!(from && from.infinite);
+      world.fullDatabank = !!(from && from.fullDatabank);
       // The Earth this trip set off from, for the flight back.
       world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
       // The fisherman, if you asked him along.
@@ -838,6 +841,7 @@
         world.planet = 4;
         world.mode = (from && from.mode) || 'normal';
       world.infinite = !!(from && from.infinite);
+      world.fullDatabank = !!(from && from.fullDatabank);
         world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
         // The fisherman stays on Earth: he does not like the cold.
         world.biome = 'Frost Shallows';
@@ -863,6 +867,7 @@
         world.planet = 5;
         world.mode = (from && from.mode) || 'normal';
         world.infinite = !!(from && from.infinite);
+      world.fullDatabank = !!(from && from.fullDatabank);
         world.earthId = from && from.planet === 3 ? from.id : (from && from.earthId) || null;
         world.biome = 'Safe Shallows';
         world.crafting = { inventory: {}, stacks: {}, built: Object.assign({}, SL.Crafting.built) };
@@ -919,6 +924,8 @@
       SL.Index.gatherPast();
       // Infinite materials are a creative world's, switched on at the ship's computer.
       SL.Crafting.infinite = !!(world.infinite && this.mode === 'creative');
+      // A full databank, filled at the ship's computer, follows you to every planet.
+      if (world.fullDatabank && this.mode === 'creative' && SL.Index.fillAll) SL.Index.fillAll();
       this.hud.refreshFabricator();
       this.hud.setWorldName(world.name);
       this.enter();
