@@ -4843,6 +4843,248 @@
       shape: { length: 0.3, width: 0.1, mantle: 0.45, fins: 0.2, eyeSize: 0.28, spots: 10 }
     }),
 
+    // --- Creatures with special abilities, on every planet ---
+    fish('voltpuffer', 'Volt Puffer', 'plateau', 'bulb', {
+      alsoIn: ['coral', 'kelp'], planets: [1], puffs: true,
+      note: 'A rusty-orange puffer that does two things when you get close: it blows up into a spiky ball, and ' +
+            'it gives you an electric shock. Don\'t hug it.',
+      shock: true, shockDamage: 12,
+      backColor: C(0.70, 0.40, 0.16), bellyColor: C(0.96, 0.84, 0.60), finColor: C(1.00, 0.80, 0.20),
+      eyeColor: C(0.10, 0.06, 0.02), glow: 0.3, spotColor: C(1.0, 0.94, 0.30),
+      maxHealth: 30, cruiseSpeed: 0.8, sprintSpeed: 2.0, schoolSize: 2, groups: 1, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.40, width: 0.38, bellyPosition: 0.42, noseSharpness: 0.05, crossSection: 2.1,
+               tailHeight: 0.18, tailSweep: 0.14, tailFork: 0, dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08,
+               backSpikes: 7, spots: 16, spotSize: 0.035 }
+    }),
+    fish('scrapmimic', 'Scrap Mimic', 'shallows', 'disc', {
+      alsoIn: ['plateau', 'boulders'], planets: [1],
+      note: 'A flat fish that hides by holding perfectly still and turning the colour of old rusty scrap. You ' +
+            'only see it when you are right on top of it - then it shoots off.',
+      backColor: C(0.50, 0.32, 0.20), bellyColor: C(0.70, 0.52, 0.36), finColor: C(0.56, 0.36, 0.22),
+      eyeColor: C(0.12, 0.03, 0.04),
+      maxHealth: 24, cruiseSpeed: 1.0, sprintSpeed: 4.8, turnRate: 2.6,
+      senseRadius: 13, schoolSize: 2, groups: 3, altitude: 1.8, wagRate: 3.2,
+      mimic: true, mimicRange: 26, mimicBreak: 4.2,
+      drops: { titanium: [1, 1] },
+      shape: { length: 0.42, height: 0.54, width: 0.05, bellyPosition: 0.46,
+               noseSharpness: 0.3, crossSection: 1.5, tailHeight: 0.30,
+               tailSweep: 0.16, tailFork: 0.15, dorsalFin: 0.20, ventralFin: 0.16,
+               sideFin: 0.06, eyeSize: 0.028, eyePosition: 0.10,
+               backSpikes: 9,
+               spineSegments: 16, radialSegments: 9 }
+    }),
+    fish('bubblegunner', 'Bubble Gunner', 'kelp', 'torpedo', {
+      alsoIn: ['shallows', 'coral'], planets: [1],
+      note: 'A little fish with a round mouth that fires streams of bubbles at anything that bothers it, like a ' +
+            'tiny water pistol.',
+      shootsBubbles: true,
+      backColor: C(0.30, 0.60, 0.80), bellyColor: C(0.90, 0.96, 1.00), finColor: C(0.40, 0.80, 1.00),
+      eyeColor: C(0.04, 0.05, 0.10),
+      maxHealth: 8, cruiseSpeed: 1.0, sprintSpeed: 3.0, turnRate: 2.4,
+      schoolSize: 4, groups: 1.5, altitude: 2.5, wagRate: 8,
+      shape: { length: 0.17, height: 0.24, width: 0.1, noseSharpness: 0.45,
+               tailHeight: 0.85, tailSweep: 0.55, tailFork: 0.05, dorsalFin: 0.3, sideFin: 0.1,
+               eyeSize: 0.07, mouthLine: 0.02, jawLength: 0.06, jawTeeth: false }
+    }),
+    fish('ashmimic', 'Ash Mimic', 'plateau', 'disc', {
+      alsoIn: ['volcano', 'boulders'], planets: [2],
+      note: 'A flat grey fish that lies on the ash and turns exactly the colour of it. When it moves, it\'s gone ' +
+            'in a puff of grey.',
+      backColor: C(0.36, 0.34, 0.32), bellyColor: C(0.56, 0.52, 0.48), finColor: C(0.70, 0.30, 0.12),
+      eyeColor: C(0.12, 0.03, 0.04),
+      maxHealth: 24, cruiseSpeed: 1.0, sprintSpeed: 4.8, turnRate: 2.6,
+      senseRadius: 13, schoolSize: 2, groups: 3, altitude: 1.8, wagRate: 3.2,
+      mimic: true, mimicRange: 26, mimicBreak: 4.2,
+      drops: { titanium: [1, 1] },
+      shape: { length: 0.42, height: 0.54, width: 0.05, bellyPosition: 0.46,
+               noseSharpness: 0.3, crossSection: 1.5, tailHeight: 0.30,
+               tailSweep: 0.16, tailFork: 0.15, dorsalFin: 0.20, ventralFin: 0.16,
+               sideFin: 0.06, eyeSize: 0.028, eyePosition: 0.10,
+               backSpikes: 9,
+               spineSegments: 16, radialSegments: 9 }
+    }),
+    fish('brimstonepuff', 'Brimstone Puff', 'vents', 'bulb', {
+      alsoIn: ['plateau', 'coral'], planets: [2],
+      note: 'A yellow, sulphur-smelling puffer. Scare it and it lets out a cloud of poison around itself - swim ' +
+            'away from the yellow cloud.',
+      poisonCloud: true,
+      backColor: C(0.86, 0.76, 0.20), bellyColor: C(1.00, 0.96, 0.70), finColor: C(0.90, 0.50, 0.10),
+      eyeColor: C(0.80, 0.10, 0.08),
+      maxHealth: 30, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 4, wagRate: 3.5,
+      shape: { length: 0.42, height: 0.42, width: 0.40, bellyPosition: 0.42, noseSharpness: 0.05,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 9, spots: 14, spotSize: 0.04 }
+    }),
+    fish('emberlurker', 'Ember Lurker', 'trench', 'bulb', {
+      alsoIn: ['abyss', 'vents'], planets: [2], glow: 0.3,
+      note: 'Sits still and dark in the deep with glass fins, then goes off like a firework - a blinding orange ' +
+            'flash that stuns you for a moment.',
+      lurker: true, glassFins: true,
+      backColor: C(0.20, 0.08, 0.06), bellyColor: C(0.50, 0.20, 0.10), finColor: C(1.00, 0.50, 0.16),
+      eyeColor: C(0.70, 0.62, 1.0),
+      maxHealth: 40, cruiseSpeed: 0.6, sprintSpeed: 1.8, turnRate: 1.2,
+      schoolSize: 1, groups: 2, altitude: 4, wagRate: 2,
+      shape: { length: 0.7, height: 0.32, width: 0.2, bellyPosition: 0.38, noseSharpness: 0.15,
+               tailHeight: 0.6, tailSweep: 0.45, tailFork: 0.2, dorsalFin: 0.45, ventralFin: 0.3, sideFin: 0.3,
+               jawLength: 0.2, mouthLine: 0.03, eyeSize: 0.05, eyeRing: true }
+    }),
+    fish('stonefish', 'Stonefish', 'coral', 'bulb', {
+      alsoIn: ['shallows', 'boulders'], planets: [3],
+      note: 'A real fish that looks exactly like a lumpy rock. It waits without moving for something to swim ' +
+            'past, then strikes - the most venomous fish in the world.',
+      lurker: true, backColor: C(0.40, 0.36, 0.30), bellyColor: C(0.60, 0.54, 0.46), finColor: C(0.50, 0.40, 0.30),
+      eyeColor: C(0.90, 0.50, 0.20),
+      maxHealth: 40, cruiseSpeed: 0.6, sprintSpeed: 1.8, turnRate: 1.2,
+      schoolSize: 1, groups: 2, altitude: 4, wagRate: 2,
+      shape: { length: 0.7, height: 0.32, width: 0.2, bellyPosition: 0.38, noseSharpness: 0.15,
+               tailHeight: 0.6, tailSweep: 0.45, tailFork: 0.2, dorsalFin: 0.45, ventralFin: 0.3, sideFin: 0.3,
+               jawLength: 0.2, mouthLine: 0.03, eyeSize: 0.05, eyeRing: true }
+    }),
+    fish('porcupinefish', 'Porcupinefish', 'coral', 'bulb', {
+      alsoIn: ['shallows', 'kelp'], planets: [3],
+      note: 'A real puffer covered in long spines. When it\'s scared it swallows water and becomes a round ball ' +
+            'of spikes that nothing can bite.',
+      puffs: true,
+      backColor: C(0.70, 0.62, 0.40), bellyColor: C(0.96, 0.94, 0.86), finColor: C(0.76, 0.66, 0.44),
+      eyeColor: C(0.08, 0.14, 0.20), spotColor: C(0.94, 0.96, 0.98),
+      maxHealth: 28, cruiseSpeed: 0.8, sprintSpeed: 2.0, turnRate: 1.3,
+      schoolSize: 2, groups: 3, wagRate: 3.5,
+      shape: { length: 0.42, height: 0.38, width: 0.36, bellyPosition: 0.44, noseSharpness: 0.06,
+               crossSection: 2.1, tailHeight: 0.18, tailSweep: 0.14, tailFork: 0,
+               dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08, backSpikes: 7, spots: 22, spotSize: 0.028 }
+    }),
+    fish('archerfish', 'Archerfish', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'coral'], planets: [3],
+      note: 'A real fish that shoots jets of water out of its mouth to knock insects off leaves. Here it shoots ' +
+            'streams of bubbles at you.',
+      shootsBubbles: true,
+      backColor: C(0.80, 0.80, 0.70), bellyColor: C(0.98, 0.98, 0.92), finColor: C(0.20, 0.20, 0.20),
+      eyeColor: C(0.04, 0.05, 0.10),
+      maxHealth: 8, cruiseSpeed: 1.0, sprintSpeed: 3.0, turnRate: 2.4,
+      schoolSize: 4, groups: 1.5, altitude: 2.5, wagRate: 8,
+      shape: { length: 0.17, height: 0.24, width: 0.1, noseSharpness: 0.45,
+               tailHeight: 0.85, tailSweep: 0.55, tailFork: 0.05, dorsalFin: 0.3, sideFin: 0.1,
+               eyeSize: 0.07, mouthLine: 0.02, jawLength: 0.06, jawTeeth: false }
+    }),
+    fish('auroraflicker', 'Aurora Flicker', 'plateau', 'torpedo', {
+      alsoIn: ['coldreef', 'shallows'], planets: [4], glow: 0.4,
+      note: 'A fish whose fins flicker green and pink like the aurora in the sky above Frostmere, so it\'s hard ' +
+            'to tell where it really is.',
+      flicker: true,
+      backColor: C(0.30, 0.80, 0.60), bellyColor: C(0.90, 1.00, 0.96), finColor: C(0.90, 0.50, 0.90),
+      eyeColor: C(1.0, 0.92, 0.50), glow: 0.3,
+      maxHealth: 20, cruiseSpeed: 1.3, sprintSpeed: 3.8, turnRate: 2.4,
+      schoolSize: 3, groups: 2.5, altitude: 3, wagRate: 6,
+      shape: { length: 0.36, height: 0.26, width: 0.11, noseSharpness: 0.5,
+               tailHeight: 0.85, tailSweep: 0.5, tailFork: 0.35, dorsalFin: 0.5, ventralFin: 0.22, sideFin: 0.24, eyeSize: 0.06 }
+    }),
+    fish('icemimic', 'Ice Mimic', 'crystal', 'disc', {
+      alsoIn: ['coldreef', 'shallows'], planets: [4],
+      note: 'A flat, see-through fish that freezes still against the ice and turns pale blue-white. It\'s ' +
+            'invisible until it darts away.',
+      backColor: C(0.80, 0.90, 0.98), bellyColor: C(0.96, 0.99, 1.00), finColor: C(0.60, 0.80, 1.00),
+      eyeColor: C(0.12, 0.03, 0.04),
+      maxHealth: 24, cruiseSpeed: 1.0, sprintSpeed: 4.8, turnRate: 2.6,
+      senseRadius: 13, schoolSize: 2, groups: 3, altitude: 1.8, wagRate: 3.2,
+      mimic: true, mimicRange: 26, mimicBreak: 4.2,
+      drops: { titanium: [1, 1] },
+      shape: { length: 0.42, height: 0.54, width: 0.05, bellyPosition: 0.46,
+               noseSharpness: 0.3, crossSection: 1.5, tailHeight: 0.30,
+               tailSweep: 0.16, tailFork: 0.15, dorsalFin: 0.20, ventralFin: 0.16,
+               sideFin: 0.06, eyeSize: 0.028, eyePosition: 0.10,
+               backSpikes: 9,
+               spineSegments: 16, radialSegments: 9 }
+    }),
+    fish('snowflick', 'Snowflick', 'shallows', 'torpedo', {
+      alsoIn: ['coldreef', 'plateau'], planets: [4],
+      note: 'A tiny white fish so quick that it dodges sideways the moment you try to grab it or cut at it.',
+      dodges: true,
+      backColor: C(0.92, 0.96, 1.00), bellyColor: C(1.00, 1.00, 1.00), finColor: C(0.60, 0.80, 1.00),
+      cruiseSpeed: 1.6, sprintSpeed: 7, turnRate: 5, schoolSize: 3, groups: 1.2, altitude: 0.6, wagRate: 10,
+      shape: { length: 0.18, height: 0.18, width: 0.1, noseSharpness: 0.3, tailFork: 0.2, dorsalFin: 0.2, eyeSize: 0.09 }
+    }),
+    fish('pinchback', 'Pinchback', 'plateau', 'diamond', {
+      alsoIn: ['crystal', 'coldreef'], planets: [4],
+      note: 'A small icy fish with claws on its face. It doesn\'t run away - it swims straight up to you and ' +
+            'pinches.',
+      confronts: true, pinches: true, knockback: 0.35,
+      backColor: C(0.60, 0.76, 0.90), bellyColor: C(0.92, 0.96, 1.00), finColor: C(0.40, 0.60, 0.90),
+      eyeColor: C(0.95, 0.70, 0.10),
+      maxHealth: 22, cruiseSpeed: 1.3, sprintSpeed: 3.2, turnRate: 3.0,
+      senseRadius: 7, biteDamage: 4, schoolSize: 1, groups: 3.0, altitude: 2, wagRate: 4,
+      shape: { length: 0.36, height: 0.30, width: 0.16, bellyPosition: 0.40,
+               noseSharpness: 0.3, crossSection: 2.4,
+               tailHeight: 0.26, tailSweep: 0.18, tailFork: 0.15,
+               dorsalFin: 0.10, ventralFin: 0.06, sideFin: 0.12,
+               eyeSize: 0.055, eyeRing: true, backSpikes: 4,
+               claws: 0.55, clawCount: 1, spineSegments: 14, radialSegments: 10 }
+    }),
+    fish('prismzapper', 'Prism Zapper', 'coral', 'bulb', {
+      alsoIn: ['meadow', 'shallows'], planets: [5], glow: 0.4,
+      note: 'A crystal-clear puffer full of rainbow light. Touch it and it gives you an electric shock that ' +
+            'flashes every colour.',
+      shock: true, shockDamage: 12,
+      backColor: C(0.70, 0.60, 0.90), bellyColor: C(0.96, 0.94, 1.00), finColor: C(0.50, 0.90, 1.00),
+      eyeColor: C(0.10, 0.06, 0.02), glow: 0.3, spotColor: C(1.0, 0.94, 0.30),
+      maxHealth: 30, cruiseSpeed: 0.8, sprintSpeed: 2.0, schoolSize: 2, groups: 1, wagRate: 3.5,
+      shape: { length: 0.40, height: 0.40, width: 0.38, bellyPosition: 0.42, noseSharpness: 0.05, crossSection: 2.1,
+               tailHeight: 0.18, tailSweep: 0.14, tailFork: 0, dorsalFin: 0.06, sideFin: 0.13, eyeSize: 0.08,
+               backSpikes: 7, spots: 16, spotSize: 0.035 }
+    }),
+    fish('scaldfin', 'Scaldfin', 'vents', 'torpedo', {
+      alsoIn: ['shallows', 'coral'], planets: [5],
+      note: 'A fish from the hot side of The Last World. Its body heats the water around it so much that ' +
+            'swimming next to it hurts.',
+      heats: true,
+      backColor: C(0.90, 0.36, 0.10), bellyColor: C(1.00, 0.80, 0.50), finColor: C(1.00, 0.60, 0.10),
+      eyeColor: C(1.0, 0.80, 0.30),
+      maxHealth: 40, cruiseSpeed: 1.0, sprintSpeed: 2.6, turnRate: 1.6,
+      schoolSize: 2, groups: 2.5, altitude: 2.5, wagRate: 4,
+      shape: { length: 0.55, height: 0.30, width: 0.18, noseSharpness: 0.45, tailFork: 0.4,
+               dorsalFin: 0.16, sideFin: 0.12, backSpikes: 5, eyeSize: 0.05 }
+    }),
+    fish('voidlurker', 'Void Lurker', 'trench', 'bulb', {
+      alsoIn: ['abyss', 'tentacles'], planets: [5], glow: 0.2,
+      note: 'A black fish you can barely see, with fins like dark glass. It hangs perfectly still, then explodes ' +
+            'in a purple flash that stuns you.',
+      lurker: true, glassFins: true,
+      backColor: C(0.10, 0.06, 0.16), bellyColor: C(0.30, 0.20, 0.40), finColor: C(0.60, 0.30, 1.00),
+      eyeColor: C(0.70, 0.62, 1.0),
+      maxHealth: 40, cruiseSpeed: 0.6, sprintSpeed: 1.8, turnRate: 1.2,
+      schoolSize: 1, groups: 2, altitude: 4, wagRate: 2,
+      shape: { length: 0.7, height: 0.32, width: 0.2, bellyPosition: 0.38, noseSharpness: 0.15,
+               tailHeight: 0.6, tailSweep: 0.45, tailFork: 0.2, dorsalFin: 0.45, ventralFin: 0.3, sideFin: 0.3,
+               jawLength: 0.2, mouthLine: 0.03, eyeSize: 0.05, eyeRing: true }
+    }),
+    fish('tongueray', 'Tongue Ray', 'plateau', 'disc', {
+      alsoIn: ['abyss', 'coral'], planets: [5, 4],
+      note: 'Half ray, half frog: a wide flat swimmer that shoots out a long sticky tongue to snatch small fish ' +
+            '- and sometimes your tools.',
+      tongue: true,
+      backColor: C(0.30, 0.50, 0.70), bellyColor: C(0.90, 0.80, 0.90), finColor: C(0.80, 0.40, 0.70),
+      eyeColor: C(0.90, 0.80, 0.20), spotColor: C(0.10, 0.30, 0.12),
+      maxHealth: 120, cruiseSpeed: 1.6, sprintSpeed: 3.8, turnRate: 1.0,
+      schoolSize: 1, groups: 0.8, altitude: 6, wagRate: 1.4,
+      shape: { length: 1.6, height: 0.08, width: 0.85, bellyPosition: 0.38, noseSharpness: 0.1,
+               crossSection: 1.8, tailHeight: 0.04, tailSweep: 0.5, tailFork: 0,
+               dorsalFin: 0, ventralFin: 0, sideFin: 0, eyeSize: 0.04, eyeRing: true,
+               mouthLine: 0.03, jawLength: 0.12, jawTeeth: false, spots: 16, spotSize: 0.04, spineSegments: 18 }
+    }),
+    fish('snowballer', 'Snowballer', 'plateau', 'bulb', {
+      alsoIn: ['shallows', 'kelp'], planets: [4],
+      note: 'A round white fish that keeps growing the more it eats, from a little ball to something twice as ' +
+            'big. It can\'t be killed - only out-swum.',
+      grows: true, maxGrowth: 2,
+      backColor: C(0.94, 0.96, 1.00), bellyColor: C(1.00, 1.00, 1.00), finColor: C(0.70, 0.84, 1.00),
+      eyeColor: C(0.06, 0.04, 0.08), spotColor: C(0.30, 0.12, 0.44),
+      maxHealth: 50000, cruiseSpeed: 1.0, sprintSpeed: 2.6, turnRate: 1.4,
+      schoolSize: 2, groups: 1.5, altitude: 3, wagRate: 3,
+      shape: { length: 0.5, height: 0.36, width: 0.26, bellyPosition: 0.44, noseSharpness: 0.2,
+               tailHeight: 0.3, tailSweep: 0.2, tailFork: 0.3, dorsalFin: 0.14, sideFin: 0.14,
+               eyeSize: 0.07, spots: 8, spotSize: 0.04 }
+    }),
+
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
