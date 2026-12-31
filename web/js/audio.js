@@ -187,6 +187,21 @@
       this.noise(0.08, 0.003, 0.08, 3200, 'highpass');
     }
 
+    /** A Chimejaw's glass bell: soft as it follows you, loud when a leviathan is near. */
+    chime(loud, distance) {
+      const g = (loud ? 0.22 : 0.05) * (distance === undefined ? 1 : Math.max(0.15, this.gainFor(distance)));
+      const base = 1568 * SL.randRange(0.98, 1.02);
+      this.tone(base, 'sine', g, 0.003, loud ? 1.2 : 0.7);
+      this.tone(base * 2.76, 'sine', g * 0.4, 0.003, loud ? 0.6 : 0.35);
+      this.tone(base * 5.4, 'sine', g * 0.15, 0.002, 0.2);
+      if (loud && this.ctx) {
+        // Rung again and again, like an alarm.
+        for (let i = 1; i <= 3; i++) {
+          setTimeout(() => this.tone(base * 1.06, 'sine', g * 0.8, 0.003, 0.8), i * 180);
+        }
+      }
+    }
+
     playerHurt() {
       this.tone(70, 'sawtooth', 0.35, 0.01, 0.45);
       this.noise(0.2, 0.005, 0.3, 300);

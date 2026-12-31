@@ -1174,6 +1174,7 @@
       // The pet is always beside you, so it is never culled.
       for (const pet of this.pets) pet.update(dt);
       SL.Pet.update(this, dt);
+      if (SL.Chime) SL.Chime.update(this, dt);
 
       for (let i = this.scrap.length - 1; i >= 0; i--) this.scrap[i].update(dt);
       for (let i = this.pickups.length - 1; i >= 0; i--) this.pickups[i].update(dt);

@@ -5085,6 +5085,23 @@
                eyeSize: 0.07, spots: 8, spotSize: 0.04 }
     }),
 
+    // The Chimejaw: a tiny silver fish with a glass bell on its head. It
+    // follows the diver, ringing softly, and rings loud and flees when a
+    // leviathan is near (js/chime.js). It never attacks.
+    fish('chimejaw', 'Chimejaw', 'shallows', 'torpedo', {
+      alsoIn: ['kelp', 'coral', 'plateau', 'coldreef', 'meadow'], planets: [1, 2, 3, 4, 5],
+      chime: true, peaceful: true,
+      note: 'A tiny silver fish with a little glass bell growing on top of its head. Swim close and it decides ' +
+            'it likes you: it follows you around, ringing softly now and then. It is the best friend a diver can ' +
+            'have - when a leviathan comes near, its bell rings loud, over and over, and it races away. Listen ' +
+            'for it. It never attacks anything.',
+      backColor: C(0.80, 0.84, 0.88), bellyColor: C(0.97, 0.98, 1.0), finColor: C(0.86, 0.92, 0.98),
+      eyeColor: C(0.10, 0.16, 0.24), glow: 0.15,
+      maxHealth: 10, cruiseSpeed: 1.4, sprintSpeed: 5.5, turnRate: 3.2,
+      senseRadius: 8, schoolSize: 3, groups: 3, altitude: 2.5, wagRate: 6,
+      shape: { length: 0.2, height: 0.2, width: 0.08, noseSharpness: 0.5, tailFork: 0.5,
+               dorsalFin: 0.1, sideFin: 0.1, eyeSize: 0.06, bell: 0.11 }
+    }),
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,

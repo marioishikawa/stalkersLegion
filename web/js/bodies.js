@@ -2289,6 +2289,27 @@
       }
     }
 
+    // --- A little glass bell on the head (the Chimejaw) -------------------------
+    if (S.bell) {
+      const r = SL.clamp(ringAt(0.3), 1, rings - 1);
+      const top = halfHeights[r] * 0.9, z = spine[r].z;
+      const br = length * S.bell;
+      const glass = new THREE.Color(0.78, 0.94, 1.0), rim = new THREE.Color(1.0, 1.0, 1.0);
+      // A thin glass stalk curving up from the head...
+      addSphere(0, top + br * 0.35, z, br * 0.22, 5, glass);
+      addSphere(0, top + br * 0.75, z - br * 0.1, br * 0.2, 5, glass);
+      addSphere(0, top + br * 1.15, z - br * 0.15, br * 0.22, 5, glass);
+      // ...and the bell hanging from it, mouth down: a narrow crown that
+      // widens to a flared, bright rim.
+      const bz = z + br * 0.6, by = top + br * 1.35;
+      addSphere(0, by + br * 0.55, bz, br * 0.35, 7, glass);
+      addSphere(0, by + br * 0.25, bz, br * 0.55, 8, glass);
+      addSphere(0, by - br * 0.1, bz, br * 0.72, 9, glass);
+      addSphere(0, by - br * 0.42, bz, br * 0.86, 9, rim);
+      // The clapper, hanging out under the rim.
+      addSphere(0, by - br * 0.95, bz, br * 0.22, 6, new THREE.Color(0.70, 0.74, 0.80));
+    }
+
     // --- Spots ------------------------------------------------------------------
     //
     // The stripe term bands a whole ring at a time, which is the wrong shape

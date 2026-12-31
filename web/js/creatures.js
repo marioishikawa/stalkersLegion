@@ -1180,6 +1180,12 @@
       const p = this.position;
       this.holdStill = false;
 
+      // The Chimejaw has its own mind: follow the diver, warn of leviathans.
+      if (this.species.chime && SL.Chime) {
+        const v = SL.Chime.steer(this, dt);
+        if (v) return v;
+      }
+
       this.senseTimer -= dt;
       if (this.senseTimer <= 0) { this.senseTimer = SL.randRange(0.3, 0.6); this.sense(); }
       this.stateTimer += dt;
