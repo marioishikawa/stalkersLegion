@@ -56,7 +56,7 @@
       waterColor: new THREE.Color(0.14, 0.30, 0.40),
       fogDensity: 0.028,
       scrapDensity: 0.3, stalkerDensity: 0.12,
-      flora: ['coralFan', 'coralTube', 'coralTube'], floraDensity: 1.8
+      flora: ['coralFan', 'coralTube', 'brainCoral', 'staghorn', 'brainCoral', 'staghorn', 'coralFan'], floraDensity: 2.4
     },
     {
       // The slopes: rubble shed off the shelf break and the seamount flanks.

@@ -65,17 +65,46 @@
     }
   `;
 
+  // Detail for the sea floor, rock and plants: big soft blotches so no stretch
+  // of sand is one flat colour, sand ripples on what lies flat, and a fine
+  // grain up close. Worked out from each point's place in the world, so it
+  // costs no textures and never repeats.
+  const DETAIL_HEAD = `
+    float dHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float dNoise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(dHash(i), dHash(i + vec2(1.0, 0.0)), f.x),
+                 mix(dHash(i + vec2(0.0, 1.0)), dHash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+  `;
+  const DETAIL_BODY = `
+    {
+      float dist = distance(cameraPosition, vSunPos);
+      float near = 1.0 - smoothstep(16.0, 55.0, dist);
+      // Walls get the pattern too: height folded in so it does not smear.
+      vec2 q = vSunPos.xz + vec2(vSunPos.y * 0.71, -vSunPos.y * 0.53);
+      float blot = dNoise(q * 0.31) * 0.6 + dNoise(q * 1.17 + 7.3) * 0.4;
+      float grain = dNoise(q * 8.5);
+      float lying = smoothstep(0.55, 0.92, abs(vSunUp));
+      float ripple = sin(q.x * 1.7 + q.y * 0.6 + blot * 6.0);
+      float d = (blot - 0.5) * 0.24 + ((grain - 0.5) * 0.11 + ripple * 0.05 * lying) * near;
+      gl_FragColor.rgb *= 1.0 + d;
+    }
+  `;
+
   /** Teaches a lit material to draw caustics. */
-  function addCaustics(material, extra) {
+  function addCaustics(material, extra, detail) {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       if (extra) Object.assign(shader.uniforms, extra.uniforms);
-      shader.vertexShader = VERTEX_HEAD + (extra && extra.vhead ? extra.vhead : '') + shader.vertexShader.replace(
-        '#include <project_vertex>', '#include <project_vertex>' + VERTEX_BODY + (extra && extra.vbody ? extra.vbody : ''));
-      shader.fragmentShader = FRAGMENT_HEAD + (extra ? extra.head : '') + shader.fragmentShader.replace(
-        '#include <fog_fragment>', FRAGMENT_BODY + (extra ? extra.body : '') + '\n#include <fog_fragment>');
+      shader.vertexShader = VERTEX_HEAD + (extra && extra.vhead ? extra.vhead : '') + shader.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>' + (extra && extra.vbegin ? extra.vbegin : ''))
+        .replace('#include <project_vertex>', '#include <project_vertex>' + VERTEX_BODY + (extra && extra.vbody ? extra.vbody : ''));
+      shader.fragmentShader = FRAGMENT_HEAD + (detail ? DETAIL_HEAD : '') + (extra ? extra.head : '') + shader.fragmentShader.replace(
+        '#include <fog_fragment>', (detail ? DETAIL_BODY : '') + FRAGMENT_BODY + (extra ? extra.body : '') + '\n#include <fog_fragment>');
     };
-    material.customProgramCacheKey = () => 'caustics' + (extra ? '-skin' : '') + material.type;
+    material.customProgramCacheKey = () => 'caustics' + (extra ? '-skin' : '') + (detail ? '-detail' : '') + material.type;
     material.needsUpdate = true;
   }
 
@@ -115,11 +144,11 @@
       // switching between them keeps it.
       const G = SL.Graphics;
       if (G && G.highSet) {
-        addCaustics(G.low.surface);
-        addCaustics(G.highSet.surface);
+        addCaustics(G.low.surface, null, true);
+        addCaustics(G.highSet.surface, null, true);
         addCaustics(G.highSet.skin, G.skinExtras());
       } else {
-        addCaustics(game.materials.surface);
+        addCaustics(game.materials.surface, null, true);
       }
       addCaustics(game.materials.jelly);
       uniforms.uSea.value = SL.WATER_LEVEL;

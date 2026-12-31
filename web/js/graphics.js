@@ -35,7 +35,20 @@
 
   const RIM_HEAD = 'uniform vec3 uRim;\nuniform float uRimStrength;\nvarying float vScale;\nvarying vec3 vObj;\n';
   // The body's own coordinates and its scale size, for the scale pattern.
-  const SKIN_VHEAD = 'attribute float aScale;\nvarying float vScale;\nvarying vec3 vObj;\n';
+  const SKIN_VHEAD = 'attribute float aScale;\nuniform float uTime;\nvarying float vScale;\nvarying vec3 vObj;\n';
+  // Fins carry a negative number there: how far their edge may ripple. Every
+  // fin waves out of its own plane, in a wave that runs along it, each fish
+  // a little out of step with the next.
+  const SKIN_VBEGIN = `
+  if (aScale < 0.0) {
+    float amp = -aScale;
+    vec3 fn = normalize(objectNormal);
+    fn *= dot(fn, vec3(0.83, 0.55, 0.07)) < 0.0 ? -1.0 : 1.0;
+    float k = 0.26 / amp;
+    float ph = modelMatrix[3].x * 1.7 + modelMatrix[3].z * 1.3;
+    transformed += fn * amp * sin(uTime * 6.5 + ph + (position.z + position.y * 0.6) * k);
+  }
+`;
   const SKIN_VBODY = '\n  vScale = aScale;\n  vObj = position;\n';
   const RIM_BODY = `
     {
@@ -198,7 +211,7 @@
     },
 
     /** The extra fragment code the skin material is given, alongside the caustics. */
-    skinExtras() { return { head: RIM_HEAD, body: RIM_BODY, vhead: SKIN_VHEAD, vbody: SKIN_VBODY, uniforms: rim }; },
+    skinExtras() { return { head: RIM_HEAD, body: RIM_BODY, vhead: SKIN_VHEAD, vbody: SKIN_VBODY, vbegin: SKIN_VBEGIN, uniforms: rim }; },
 
     buildPost() {
       const game = this.game;

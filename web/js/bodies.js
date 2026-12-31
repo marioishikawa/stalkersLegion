@@ -1307,8 +1307,12 @@
    * stretched over rays instead of a flat paper triangle. Two-sided.
    */
   const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fn = new THREE.Vector3();
-  function finStrip(mesh, bases, tips, baseCol, tipCol, rays) {
+  function finStrip(mesh, bases, tips, baseCol, tipCol, rays, flutter) {
     const n = Math.min(bases.length, tips.length);
+    // The skin shader ripples a fin by the (negative) amount its vertices
+    // carry in the scale channel: none at the root, the most at the edge.
+    const keep = mesh.scale;
+    const tipFlutter = flutter ? -flutter : 0;
     const shade = (c, i) => (rays && i % 2 ? c.clone().multiplyScalar(0.8) : c);
     for (let i = 0; i < n - 1; i++) {
       const a = bases[i], b = bases[i + 1], c = tips[i + 1], d = tips[i];
@@ -1317,13 +1321,16 @@
       _fn.normalize();
       const ca = shade(baseCol, i), cb = shade(baseCol, i + 1), cc = shade(tipCol, i + 1), cd = shade(tipCol, i);
       for (const s of [1, -1]) {
+        mesh.scale = 0;
         const v0 = mesh.vertex(a.x, a.y, a.z, _fn.x * s, _fn.y * s, _fn.z * s, ca);
         const v1 = mesh.vertex(b.x, b.y, b.z, _fn.x * s, _fn.y * s, _fn.z * s, cb);
+        mesh.scale = tipFlutter;
         const v2 = mesh.vertex(c.x, c.y, c.z, _fn.x * s, _fn.y * s, _fn.z * s, cc);
         const v3 = mesh.vertex(d.x, d.y, d.z, _fn.x * s, _fn.y * s, _fn.z * s, cd);
         if (s > 0) { mesh.tri(v0, v1, v2); mesh.tri(v0, v2, v3); } else { mesh.tri(v0, v2, v1); mesh.tri(v0, v3, v2); }
       }
     }
+    mesh.scale = keep;
   }
 
   function fin2(mesh, a, b, c, colour) {
@@ -2087,7 +2094,8 @@
     const finTip = species.finColor.clone().multiplyScalar(1.18).lerp(new THREE.Color(1, 1, 1), 0.06);
     const addStrip = (bases, tips, baseCol, tipCol) => {
       const z = (bases[0].z + bases[bases.length - 1].z) * 0.5;
-      finStrip(glass || pieceFor(z).mesh, bases, tips, baseCol || finBase, tipCol || finTip, true);
+      finStrip(glass || pieceFor(z).mesh, bases, tips, baseCol || finBase, tipCol || finTip, true,
+        S.stiffFins ? 0 : length * 0.03);
     };
     const FINS = 8;
 
@@ -2441,6 +2449,86 @@
       }
     }
 
+    // --- A mouth -------------------------------------------------------------------
+    //
+    // A short dark slit back from the tip of the snout, on every ordinary fish
+    // that has not been given a jaw or a mouth line of its own.
+    const noseRing = ringAt(0), forward = Math.sign(spine[noseRing].z - spine[ringAt(1)].z) || 1;
+    if (FISHY.indexOf(species.profile) >= 0 && !(S.mouthLine > 0.001) && !(S.jawLength > 0.001) && !S.noMouth) {
+      const front = SL.clamp(ringAt(0.015), 0, rings - 1), back = SL.clamp(ringAt(0.085), 1, rings - 1);
+      const lip = species.backColor.clone().lerp(species.bellyColor, 0.5).multiplyScalar(0.28);
+      const drop = length * 0.007;
+      for (const side of [1, -1]) {
+        addQuad(
+          V(side * halfWidths[back] * 1.01, -halfHeights[back] * 0.12, spine[back].z),
+          V(side * halfWidths[front] * 1.05, -halfHeights[front] * 0.05, spine[front].z),
+          V(side * halfWidths[front] * 1.05, -halfHeights[front] * 0.05 - drop, spine[front].z),
+          V(side * halfWidths[back] * 1.01, -halfHeights[back] * 0.12 - drop, spine[back].z),
+          lip, true);
+      }
+    }
+
+    // --- Barbels: whiskers hanging from the chin, catfish-style ------------------
+    if (S.barbels > 0.001) {
+      const r = SL.clamp(ringAt(0.06), 0, rings - 1);
+      const reach = length * S.barbels;
+      const whisker = species.finColor.clone().lerp(species.bellyColor, 0.3);
+      const pairs = S.barbelPairs || 2;
+      for (let k = 0; k < pairs; k++) {
+        for (const side of [1, -1]) {
+          const root = V(side * halfWidths[r] * (0.5 + 0.3 * k), -halfHeights[r] * (0.3 + 0.25 * k), spine[r].z);
+          const bases = [], tips = [];
+          const w = length * 0.006;
+          for (let i = 0; i <= 5; i++) {
+            const u = i / 5;
+            // Out to the side, drooping, and trailing back as they go.
+            const p = V(root.x + side * reach * 0.55 * u, root.y - reach * 0.35 * u * u - reach * 0.1 * k * u,
+              root.z - forward * reach * 0.55 * u * u);
+            bases.push(p.clone().add(V(0, w * (1 - u), 0)));
+            tips.push(p.clone().add(V(0, -w * (1 - u), 0)));
+          }
+          finStrip(pieceFor(spine[r].z).mesh, bases, tips, whisker, whisker, false, 0);
+        }
+      }
+    }
+
+    // --- A banner: one ray of the back fin drawn out into a long streamer -------
+    if (S.banner > 0.001) {
+      const r = ringAt(0.34);
+      const reach = length * S.banner;
+      const bases = [], tips = [];
+      const top = halfHeights[r] * 0.88 + length * (S.dorsalFin || 0.1) * 0.9;
+      for (let i = 0; i <= 8; i++) {
+        const u = i / 8;
+        // Up off the top of the fin, then curving back over the tail.
+        const p = V(0, top + reach * 0.45 * Math.sin(u * Math.PI * 0.55),
+          spine[r].z - forward * reach * (u * u * 0.95));
+        const w = length * 0.03 * (1 - u * 0.8);
+        bases.push(p.clone().add(V(0, w, 0)));
+        tips.push(p.clone().add(V(0, -w, 0)));
+      }
+      addStrip(bases, tips, finTip, species.bannerColor || finTip);
+    }
+
+    // --- A crest: a fin the whole length of the back, like an oarfish's ---------
+    if (S.crest > 0.001) {
+      const H = length * S.crest, bases = [], tips = [];
+      const N = 24;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const rr = ringAt(SL.lerp(0.04, 0.95, u));
+        const y = halfHeights[rr] * 0.9;
+        // Tallest at the head, a little ripple along it.
+        const lift = H * (u < 0.08 ? 1.8 : 1) * (0.75 + 0.25 * Math.sin(u * Math.PI * 9));
+        bases.push(V(0, y, spine[rr].z));
+        tips.push(V(0, y + lift, spine[rr].z - forward * H * 0.2));
+      }
+      // In short lengths, so each goes with its own piece of a bending body.
+      for (let i = 0; i < N; i += 2) {
+        addStrip(bases.slice(i, i + 3), tips.slice(i, i + 3), species.crestColor || finBase, species.crestColor || finTip);
+      }
+    }
+
     // --- Spots ------------------------------------------------------------------
     //
     // The stripe term bands a whole ring at a time, which is the wrong shape
@@ -2578,7 +2666,7 @@
         if (veil) y = tailHalf * (Math.sin(v * Math.PI * 0.42) / Math.sin(Math.PI * 0.42)) - tailHalf * 0.16 * reach;
         tips.push(V(0, y, -tailSpan * reach));
       }
-      finStrip(tailMesh, bases, tips, finBase, finTip, true);
+      finStrip(tailMesh, bases, tips, finBase, finTip, true, S.stiffFins ? 0 : length * 0.02);
     }
 
     // --- Hinged lower jaw for predators ------------------------------------------

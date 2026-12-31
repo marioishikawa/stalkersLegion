@@ -317,7 +317,7 @@
    * actually has, and skipped when there is not enough to look right.
    */
   const FLORA_HEIGHT = {
-    kelp: 10.2, seagrass: 2.0, coralFan: 1.0, coralTube: 2.7,
+    kelp: 10.2, seagrass: 2.0, coralFan: 1.0, coralTube: 2.7, brainCoral: 0.55, staghorn: 0.8,
     boulder: 4.4, glowPod: 3.2, crystal: 1.8
   };
 
@@ -326,6 +326,8 @@
 
   function scatterFlora(game) {
     let total = 0;
+    // Kept so the small stuff can be left undrawn once it is deep in the fog.
+    game.floraPatches = [];
 
     // The rocks are about to be baked into merged patches, after which nobody
     // can tell where any single one of them is. Recorded here first, so fish
@@ -409,6 +411,7 @@
         // Plants never move: worked out once, not every frame.
         patch.traverse((o) => { o.updateMatrix(); o.matrixAutoUpdate = false; });
         game.addToWorld(patch);
+        game.floraPatches.push(patch);
         total += instances.length;
       }
     }
@@ -1594,6 +1597,19 @@
     const cam = game.camera;
     const far = SL.clamp(2.3 / Math.max(game.scene.fog.density, 1e-4), 120, 400);
     if (Math.abs(cam.far - far) > 4) { cam.far = far; cam.updateProjectionMatrix(); }
+
+    // Plants and coral are small: well before the far plane the fog has
+    // swallowed them, so a patch that far off is not drawn at all. Checked a
+    // few times a second, which is plenty for something that does not move.
+    const patches = game.floraPatches;
+    if (patches && patches.length && ((game.frame || 0) & 7) === 0) {
+      const reach = far * 0.66 + 12, reach2 = reach * reach;
+      const cx = game.player.position.x, cz = game.player.position.z;
+      for (const patch of patches) {
+        const dx = patch.position.x - cx, dz = patch.position.z - cz;
+        patch.visible = dx * dx + dz * dz < reach2;
+      }
+    }
 
     game.audio.setDepth(game.player.depth);
   }
