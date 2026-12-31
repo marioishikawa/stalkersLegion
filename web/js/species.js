@@ -5413,6 +5413,146 @@
       shape: { length: 0.08, height: 0.36, width: 0.3, bellyPosition: 0.4, noseSharpness: 0.2, tailFork: 0, tailHeight: 0.4,
                dorsalFin: 0.3, ventralFin: 0.24, sideFin: 0.3, stripes: 5, spots: 14, spotSize: 0.022, eyeSize: 0.09 }
     }),
+    // --- Mix and match: new looks from old parts -----------------------------------
+    fish('whiskerlamp', 'Whisker Lamp', 'trench', 'torpedo', {
+      alsoIn: ['abyss'], planets: [5], diet: 'ambusher', lureColor: C(0.5, 1.0, 0.9), glow: 0.3,
+      note: 'A deep-sea catfish with long whiskers AND a glowing lure on a stalk over its head. Small fish swim up to ' +
+            'the light, bump into the whiskers, and that is the last thing they do.',
+      backColor: C(0.10, 0.10, 0.16), bellyColor: C(0.24, 0.22, 0.32), finColor: C(0.30, 0.60, 0.70),
+      maxHealth: 30, schoolSize: 1, groups: 1.8, altitude: 1, cruiseSpeed: 0.6, sprintSpeed: 3.5,
+      shape: { length: 0.7, height: 0.18, width: 0.18, bellyPosition: 0.3, noseSharpness: 0.05, crossSection: 2.2,
+               tailFork: 0.1, dorsalFin: 0.08, sideFin: 0.14, eyeSize: 0.02, lure: true, barbels: 0.36, barbelPairs: 2 }
+    }),
+    fish('silkbanner', 'Silk Bannerfish', 'coral', 'disc', {
+      alsoIn: ['shallows', 'meadow'], planets: [3],
+      note: 'A bannerfish that has gone all out: a long silky streamer off its back AND a huge flowing veil of a tail, ' +
+            'both pale pink. It moves through the reef like a dancer trailing scarves.',
+      backColor: C(0.98, 0.86, 0.90), bellyColor: C(1.0, 0.96, 0.96), finColor: C(1.0, 0.62, 0.74), stripeColor: C(0.80, 0.30, 0.46),
+      schoolSize: 2, groups: 2.2, altitude: 2, cruiseSpeed: 0.8,
+      shape: { length: 0.24, height: 0.42, width: 0.06, bellyPosition: 0.42, noseSharpness: 0.7, tailFork: 0,
+               tailHeight: 0.8, tailSweep: 0.5, dorsalFin: 0.2, ventralFin: 0.2, stripes: 1, boldStripes: true,
+               eyeSize: 0.055, banner: 1.0 }
+    }),
+    fish('moorishidol', 'Moorish Idol', 'coral', 'disc', {
+      alsoIn: ['shallows'], planets: [3],
+      note: 'A tall reef fish in bold black, white and yellow bands, with a long pointed snout and one spine of its ' +
+            'back fin drawn out into a white streamer longer than the fish. Every reef has a few, always in pairs.',
+      backColor: C(0.98, 0.94, 0.80), bellyColor: C(1.0, 0.98, 0.94), finColor: C(1.0, 0.84, 0.10), stripeColor: C(0.06, 0.06, 0.08),
+      schoolSize: 2, groups: 2.2, altitude: 2.5, cruiseSpeed: 1,
+      shape: { length: 0.24, height: 0.5, width: 0.05, bellyPosition: 0.45, noseSharpness: 0.95, tailFork: 0.3,
+               dorsalFin: 0.22, ventralFin: 0.18, stripes: 3, boldStripes: true, eyeSize: 0.05, banner: 1.2 }
+    }),
+    fish('moonfish', 'Moonfish', 'abyss', 'disc', {
+      alsoIn: ['plateau'], planets: [3],
+      note: 'A big round fish as flat as a dinner plate and nearly as wide as you are tall - silvery rose with white ' +
+            'spots and bright red fins. It is one of the only fish that is warm-blooded, which keeps it quick in cold deep water.',
+      backColor: C(0.56, 0.44, 0.62), bellyColor: C(0.96, 0.72, 0.68), finColor: C(0.94, 0.14, 0.16), spotColor: C(1, 1, 1),
+      maxHealth: 70, schoolSize: 1, groups: 1, altitude: 8, cruiseSpeed: 1.3, sprintSpeed: 4,
+      shape: { length: 1.8, height: 0.62, width: 0.14, bellyPosition: 0.45, noseSharpness: 0.3, tailFork: 0.6,
+               dorsalFin: 0.18, ventralFin: 0.1, sideFin: 0.14, eyeSize: 0.04, spots: 30, spotSize: 0.012 }
+    }),
+    fish('stargazer', 'Stargazer', 'meadow', 'boxy', {
+      alsoIn: ['shallows', 'plateau'], planets: [3], diet: 'ambusher',
+      note: 'A lumpy brown fish that buries itself in the sand with only its eyes poking out - and its eyes are on ' +
+            'top of its head, staring straight up, beside a wide grumpy mouth. When a fish passes over: gulp.',
+      backColor: C(0.46, 0.38, 0.28), bellyColor: C(0.86, 0.80, 0.70), finColor: C(0.40, 0.34, 0.26), spotColor: C(0.92, 0.88, 0.80),
+      maxHealth: 25, schoolSize: 1, groups: 2, altitude: 0.2, cruiseSpeed: 0.3, sprintSpeed: 3,
+      shape: { length: 0.4, height: 0.2, width: 0.24, noseSharpness: 0.02, tailFork: 0, sideFin: 0.2, dorsalFin: 0.06,
+               eyeSize: 0.05, eyeHeight: 0.95, eyePosition: 0.18, mouthLine: 0.03, spots: 20, spotSize: 0.02 }
+    }),
+    fish('thunderoar', 'Thunder Oarfish', 'abyss', 'ribbon', {
+      alsoIn: ['plateau', 'trench'], planets: [1], peaceful: true, onlyIfHit: true, shock: true, shockDamage: 14,
+      note: 'A steel-grey oarfish with a crackling yellow crest down its whole six-metre length. It never goes after ' +
+            'anybody - but hit it and the whole crest flashes and it zaps you.',
+      backColor: C(0.40, 0.42, 0.48), bellyColor: C(0.70, 0.72, 0.76), finColor: C(1.0, 0.92, 0.20), crestColor: C(1.0, 0.92, 0.20),
+      glow: 0.25,
+      maxHealth: 80, schoolSize: 1, groups: 0.8, altitude: 10, cruiseSpeed: 0.7, sprintSpeed: 2.5, turnRate: 0.9, wagRate: 2,
+      shape: { length: 6, height: 0.045, width: 0.02, noseSharpness: 0.3, tailFork: 0, tailHeight: 0.03, tailSweep: 0.05,
+               dorsalFin: 0, sideFin: 0.02, eyeSize: 0.012, crest: 0.04, bodySegments: 8, bodySwing: 0.3, spineSegments: 34 }
+    }),
+    fish('spikecrest', 'Spikecrest', 'vents', 'eel', {
+      alsoIn: ['abyss', 'coral'], planets: [2], diet: 'ambusher', biteDamage: 6,
+      note: 'A thick black eel with a ragged orange crest down its back and a row of spines poking up through it. ' +
+            'It weaves between the vents looking for small fish, and it bites if you get in its way.',
+      backColor: C(0.12, 0.08, 0.06), bellyColor: C(0.36, 0.20, 0.12), finColor: C(1.0, 0.42, 0.10), crestColor: C(1.0, 0.42, 0.10),
+      glow: 0.12,
+      maxHealth: 40, schoolSize: 1, groups: 1.5, altitude: 1.5, cruiseSpeed: 1, sprintSpeed: 4,
+      shape: { length: 1.6, height: 0.07, width: 0.07, noseSharpness: 0.4, tailFork: 0, dorsalFin: 0, sideFin: 0.04,
+               eyeSize: 0.025, crest: 0.05, backSpikes: 12, bodySegments: 6, bodySwing: 0.3, spineSegments: 28 }
+    }),
+    fish('voltwing', 'Voltwing', 'shallows', 'arrow', {
+      alsoIn: ['vents', 'coral'], planets: [2], glider: true, onlyIfHit: true, shock: true, shockDamage: 8,
+      note: 'A flying fish with wings that crackle with sparks. It leaps out of the hot sea and glides for metres, and ' +
+            'anything that grabs one gets a nasty zap.',
+      backColor: C(0.18, 0.14, 0.30), bellyColor: C(0.86, 0.84, 1.0), finColor: C(1.0, 0.90, 0.30), glow: 0.2,
+      maxHealth: 8, schoolSize: 5, groups: 2, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.32, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.62, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.06 }
+    }),
+    fish('mirrorfin', 'Mirrorfin Flyer', 'shallows', 'arrow', {
+      alsoIn: ['meadow', 'coldreef'], planets: [4], glider: true,
+      note: 'A flying fish as shiny as a mirror, with wide clear wings. When a school of them leap out of the icy sea ' +
+            'together the sun flashes off them like a handful of thrown coins.',
+      backColor: C(0.72, 0.76, 0.82), bellyColor: C(0.98, 0.99, 1.0), finColor: C(0.86, 0.94, 1.0),
+      maxHealth: 8, schoolSize: 7, groups: 2, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.3, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.6, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.065 }
+    }),
+    fish('puffveil', 'Puffveil', 'coldreef', 'bulb', {
+      alsoIn: ['kelp', 'meadow'], planets: [4], puffs: true,
+      note: 'A round little white puffer with a flowing veil of a tail, like a snowball wearing a wedding dress. ' +
+            'Startle it and it blows up into a fluffy ball with the veil floating out behind.',
+      backColor: C(0.90, 0.94, 0.98), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.72, 0.86, 1.0), spotColor: C(0.40, 0.60, 0.90),
+      maxHealth: 18, schoolSize: 1, groups: 2.2, altitude: 2, cruiseSpeed: 0.5, sprintSpeed: 2, wagRate: 3,
+      shape: { length: 0.3, height: 0.36, width: 0.32, bellyPosition: 0.42, noseSharpness: 0.05, crossSection: 2.1,
+               tailFork: 0, tailHeight: 0.8, tailSweep: 0.5, dorsalFin: 0.16, ventralFin: 0.14, sideFin: 0.12,
+               eyeSize: 0.08, spots: 16, spotSize: 0.02 }
+    }),
+    fish('tigerbetta', 'Tiger Betta', 'coral', 'torpedo', {
+      alsoIn: ['kelp', 'boulders'], planets: [1],
+      note: 'A betta striped orange and black like a tiger, with a huge flowing tail that is striped too. Small, ' +
+            'fierce and very proud of itself.',
+      backColor: C(1.0, 0.52, 0.10), bellyColor: C(1.0, 0.76, 0.40), finColor: C(1.0, 0.46, 0.08), stripeColor: C(0.08, 0.06, 0.04),
+      maxHealth: 8, schoolSize: 1, groups: 2.5, altitude: 1.5, cruiseSpeed: 0.6, sprintSpeed: 2.5, wagRate: 3,
+      shape: { length: 0.18, height: 0.2, width: 0.07, noseSharpness: 0.3, dorsalFin: 0.34, ventralFin: 0.32,
+               sideFin: 0.12, tailFork: 0, tailHeight: 0.9, tailSweep: 0.55, stripes: 4, boldStripes: true, eyeSize: 0.06 }
+    }),
+    fish('glassbanner', 'Glass Bannerfish', 'coldreef', 'disc', {
+      alsoIn: ['coral', 'meadow'], planets: [5], translucent: true, glow: 0.3,
+      note: 'A bannerfish you can see right through, glowing faintly blue, with a streamer like a thread of light ' +
+            'trailing behind it. In a school they look like ghosts of fish.',
+      backColor: C(0.60, 0.80, 1.0), bellyColor: C(0.86, 0.94, 1.0), finColor: C(0.70, 0.90, 1.0), stripeColor: C(0.30, 0.50, 0.90),
+      schoolSize: 4, groups: 2.2, altitude: 2.5, cruiseSpeed: 1,
+      shape: { length: 0.24, height: 0.44, width: 0.06, bellyPosition: 0.42, noseSharpness: 0.75, tailFork: 0.2,
+               dorsalFin: 0.2, ventralFin: 0.16, stripes: 2, eyeSize: 0.055, banner: 0.9 }
+    }),
+    fish('rubyveil', 'Ruby Veil', 'coral', 'torpedo', {
+      alsoIn: ['coldreef', 'shallows'], planets: [5], glow: 0.15,
+      note: 'A deep red fish with veils of fin above, below and behind, edged in gold. It looks like a jewel drifting ' +
+            'over the reef, and it knows it.',
+      backColor: C(0.60, 0.04, 0.10), bellyColor: C(0.80, 0.16, 0.20), finColor: C(1.0, 0.72, 0.20),
+      maxHealth: 10, schoolSize: 1, groups: 2.2, altitude: 2, cruiseSpeed: 0.6, sprintSpeed: 2.5, wagRate: 3,
+      shape: { length: 0.24, height: 0.22, width: 0.08, noseSharpness: 0.3, dorsalFin: 0.34, ventralFin: 0.32,
+               sideFin: 0.12, tailFork: 0, tailHeight: 0.9, tailSweep: 0.6, eyeSize: 0.06 }
+    }),
+    fish('scrapstar', 'Scrap Stargazer', 'boulders', 'boxy', {
+      alsoIn: ['plateau', 'meadow'], planets: [1], diet: 'ambusher',
+      note: 'A stargazer of Staqrust, rust-red and lumpy like a lump of old metal, buried in the gravel with its eyes ' +
+            'on top staring up. More than one diver has stepped on what they thought was a bolt.',
+      backColor: C(0.50, 0.26, 0.16), bellyColor: C(0.80, 0.64, 0.50), finColor: C(0.46, 0.26, 0.16), spotColor: C(0.30, 0.16, 0.10),
+      maxHealth: 25, schoolSize: 1, groups: 2, altitude: 0.2, cruiseSpeed: 0.3, sprintSpeed: 3,
+      shape: { length: 0.42, height: 0.2, width: 0.24, noseSharpness: 0.02, tailFork: 0, sideFin: 0.2, dorsalFin: 0.06,
+               eyeSize: 0.05, eyeHeight: 0.95, eyePosition: 0.18, mouthLine: 0.03, spots: 20, spotSize: 0.024 }
+    }),
+    fish('frostbarbel', 'Frost Bannerwhisker', 'kelp', 'torpedo', {
+      alsoIn: ['coldreef', 'farkelp'], planets: [4], diet: 'scavenger',
+      note: 'A slim pale-blue fish with whiskers under its chin and a long white streamer off its back. It noses ' +
+            'about the icekelp roots, its streamer waving above it like a little flag.',
+      backColor: C(0.56, 0.70, 0.86), bellyColor: C(0.92, 0.96, 1.0), finColor: C(0.90, 0.96, 1.0),
+      maxHealth: 12, schoolSize: 3, groups: 2.2, altitude: 1, cruiseSpeed: 0.9, sprintSpeed: 3.5,
+      shape: { length: 0.36, height: 0.18, width: 0.1, noseSharpness: 0.3, tailFork: 0.4, dorsalFin: 0.14,
+               sideFin: 0.12, eyeSize: 0.05, barbels: 0.22, barbelPairs: 1, banner: 0.8 }
+    }),
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
