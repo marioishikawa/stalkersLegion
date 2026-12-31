@@ -978,6 +978,7 @@
       // draining behind the title card and the pause screen.
       if (!this.paused) {
         this.player.update(dt, this.input);
+        if (SL.Taxi) SL.Taxi.update(this, dt);
         if (SL.Mech) SL.Mech.update(dt);
         if (SL.Rocket) SL.Rocket.update(dt);
         if (SL.Aquarium) SL.Aquarium.update(dt);

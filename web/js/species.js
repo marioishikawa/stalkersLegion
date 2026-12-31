@@ -5102,6 +5102,23 @@
       shape: { length: 0.2, height: 0.2, width: 0.08, noseSharpness: 0.5, tailFork: 0.5,
                dorsalFin: 0.1, sideFin: 0.1, eyeSize: 0.06, bell: 0.11 }
     }),
+    // The Bubble Taxi: grab it with E and it puffs up and floats you to the
+    // surface, then pops off and swims away (js/taxi.js).
+    fish('bubbletaxi', 'Bubble Taxi', 'plateau', 'bulb', {
+      alsoIn: ['kelp', 'abyss', 'trench', 'coldreef', 'boulders', 'crystal'], planets: [1, 2, 3, 4, 5],
+      taxi: true, puffs: true, peaceful: true,
+      note: 'A big, round, friendly blue fish. Swim up to it and grab it [E] - it gulps water, blows up like a ' +
+            'balloon and floats you straight up to the surface, fast. The best friend you can have when your air is ' +
+            'running low. At the top it pops off you, shrinks back down and swims away, and it needs a little rest ' +
+            'before it will carry you again. It never attacks.',
+      backColor: C(0.20, 0.52, 0.92), bellyColor: C(0.80, 0.92, 1.0), finColor: C(0.40, 0.74, 1.0),
+      eyeColor: C(0.04, 0.08, 0.16), spotColor: C(0.90, 0.97, 1.0), glow: 0.12,
+      maxHealth: 60, cruiseSpeed: 0.9, sprintSpeed: 3.4, turnRate: 1.3,
+      senseRadius: 6, schoolSize: 1, groups: 2, altitude: 4, wagRate: 3,
+      shape: { length: 1.2, height: 0.42, width: 0.4, bellyPosition: 0.44, noseSharpness: 0.06,
+               crossSection: 2.1, tailHeight: 0.2, tailSweep: 0.14, tailFork: 0.2,
+               dorsalFin: 0.08, sideFin: 0.15, eyeSize: 0.07, eyeRing: true, spots: 18, spotSize: 0.03 }
+    }),
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,

@@ -1181,6 +1181,10 @@
       this.holdStill = false;
 
       // The Chimejaw has its own mind: follow the diver, warn of leviathans.
+      if (this.species.taxi && SL.Taxi) {
+        const v = SL.Taxi.steer(this, dt);
+        if (v) return v;
+      }
       if (this.species.chime && SL.Chime) {
         const v = SL.Chime.steer(this, dt);
         if (v) return v;
