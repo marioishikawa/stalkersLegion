@@ -202,6 +202,13 @@
       }
     }
 
+    /** Something small hitting or leaving the water. */
+    splash(distance) {
+      const g = distance === undefined ? 1 : Math.max(0.1, this.gainFor(distance));
+      this.noise(0.12 * g, 0.004, 0.22, 1800);
+      this.noise(0.06 * g, 0.01, 0.35, 700);
+    }
+
     playerHurt() {
       this.tone(70, 'sawtooth', 0.35, 0.01, 0.45);
       this.noise(0.2, 0.005, 0.3, 300);

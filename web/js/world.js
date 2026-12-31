@@ -1587,6 +1587,14 @@
     game.scene.fog.density = SL.damp(game.scene.fog.density, density, 1.2, dt);
     game.scene.background = game.scene.fog.color;
 
+    // Nothing past where the fog is all but solid can be seen, so don't draw
+    // it: the far plane follows the fog in. Under water that is a big saving,
+    // since the drawing out there was a lot of rock and coral in thick murk.
+    // Above water the air haze is thin and the far plane goes back out.
+    const cam = game.camera;
+    const far = SL.clamp(2.3 / Math.max(game.scene.fog.density, 1e-4), 120, 400);
+    if (Math.abs(cam.far - far) > 4) { cam.far = far; cam.updateProjectionMatrix(); }
+
     game.audio.setDepth(game.player.depth);
   }
 

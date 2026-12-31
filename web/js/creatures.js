@@ -606,6 +606,9 @@
     update(dt) {
       if (this.dead) return this.updateDeath(dt);
 
+      // Flying fish: in the air, it is out of the water's rules (js/glider.js).
+      if (this.species.glider && SL.Glider && SL.Glider.update(this, dt)) return;
+
       // Puffed up after a hit, and slowly letting it out again.
       if (this.inflated !== undefined) {
         this.inflated = Math.max(0, this.inflated - dt);

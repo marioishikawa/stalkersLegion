@@ -20,6 +20,10 @@
       this.norm = [];
       this.col = [];
       this.idx = [];
+      /** Scale-pattern cell size, in metres, per vertex: 0 for no scales. */
+      this.sc = [];
+      /** The cell size new vertices are given (set it around a body loft). */
+      this.scale = 0;
     }
 
     get count() { return this.pos.length / 3; }
@@ -29,6 +33,7 @@
       this.pos.push(x, y, z);
       this.norm.push(nx, ny, nz);
       this.col.push(color.r, color.g, color.b);
+      this.sc.push(this.scale);
       return this.count - 1;
     }
 
@@ -49,6 +54,7 @@
         this.pos.push(_v.x, _v.y, _v.z);
         this.norm.push(_n.x, _n.y, _n.z);
         this.col.push(other.col[i * 3], other.col[i * 3 + 1], other.col[i * 3 + 2]);
+        this.sc.push((other.sc && other.sc[i]) || 0);
       }
 
       for (let i = 0; i < other.idx.length; i++) this.idx.push(base + other.idx[i]);
@@ -87,6 +93,9 @@
       g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(this.norm, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+      // Only bodies that asked for scales carry the attribute; the shader reads
+      // a missing one as 0, which is no scales.
+      if (this.sc.some((v) => v > 0)) g.setAttribute('aScale', new THREE.Float32BufferAttribute(this.sc, 1));
       g.setIndex(this.idx);
       g.computeBoundingSphere();
       return g;

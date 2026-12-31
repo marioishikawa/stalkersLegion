@@ -33,13 +33,40 @@
 
   const rim = { uRim: { value: new THREE.Color(0.3, 0.7, 0.8) }, uRimStrength: { value: 0.42 } };
 
-  const RIM_HEAD = 'uniform vec3 uRim;\nuniform float uRimStrength;\n';
+  const RIM_HEAD = 'uniform vec3 uRim;\nuniform float uRimStrength;\nvarying float vScale;\nvarying vec3 vObj;\n';
+  // The body's own coordinates and its scale size, for the scale pattern.
+  const SKIN_VHEAD = 'attribute float aScale;\nvarying float vScale;\nvarying vec3 vObj;\n';
+  const SKIN_VBODY = '\n  vScale = aScale;\n  vObj = position;\n';
   const RIM_BODY = `
     {
       // The edge of a body, seen against the water, picks up the water's light.
       vec3 rn = normalize(vNormal);
       float edge = 1.0 - clamp(abs(dot(rn, normalize(vViewPosition))), 0.0, 1.0);
       gl_FragColor.rgb += uRim * pow(edge, 3.0) * uRimStrength;
+      // A little fill light from the animal's own colours, so a fish's
+      // colours still read in dim water instead of going muddy.
+      gl_FragColor.rgb += diffuseColor.rgb * 0.07;
+
+      if (vScale > 0.0) {
+        float dist = length(vViewPosition);
+        // Faded out before the pattern gets small enough to shimmer.
+        float fade = 1.0 - smoothstep(vScale * 28.0, vScale * 80.0, dist);
+        if (fade > 0.0) {
+          // Overlapping scales: rows offset by half a scale, each with a
+          // darker rim towards the tail and a soft highlight in its middle.
+          vec2 q = vec2(vObj.z, vObj.y * 1.35) / vScale;
+          q.x += mod(floor(q.y), 2.0) * 0.5;
+          vec2 f = fract(q) - 0.5;
+          float d = length(f * vec2(1.0, 0.85));
+          float rimS = smoothstep(0.30, 0.5, d);
+          gl_FragColor.rgb *= 1.0 - rimS * 0.13 * fade;
+          gl_FragColor.rgb += gl_FragColor.rgb * (0.5 - d) * 0.16 * fade;
+        }
+        // Shimmer: a thin-film rainbow at glancing angles, like a wet, silvery flank.
+        float ndv = abs(dot(rn, normalize(vViewPosition)));
+        vec3 irid = 0.5 + 0.5 * cos(6.2831 * (ndv * 1.6 + vec3(0.0, 0.33, 0.67)));
+        gl_FragColor.rgb += irid * pow(1.0 - ndv, 2.2) * 0.07;
+      }
     }
   `;
 
@@ -171,7 +198,7 @@
     },
 
     /** The extra fragment code the skin material is given, alongside the caustics. */
-    skinExtras() { return { head: RIM_HEAD, body: RIM_BODY, uniforms: rim }; },
+    skinExtras() { return { head: RIM_HEAD, body: RIM_BODY, vhead: SKIN_VHEAD, vbody: SKIN_VBODY, uniforms: rim }; },
 
     buildPost() {
       const game = this.game;

@@ -3704,7 +3704,8 @@
       note: 'A silver-blue fish with huge clear side fins like wings of ice. Frightened, it shoots up and ' +
             'glides over the surface for metres before splashing back down.',
       backColor: C(0.46, 0.66, 0.92), bellyColor: C(0.94, 0.97, 1.0), finColor: C(0.80, 0.92, 1.0),
-      maxHealth: 6, schoolSize: 5, groups: 2, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 5.5, wagRate: 8,
+      glider: true,
+      maxHealth: 6, schoolSize: 5, groups: 2, altitude: 40, cruiseSpeed: 1.8, sprintSpeed: 5.5, wagRate: 8,
       shape: { length: 0.24, height: 0.18, width: 0.07, dorsalFin: 0.1, ventralFin: 0.08, sideFin: 0.42, tailFork: 0.5 }
     }),
     fish('snowmullet', 'Snow Mullet', 'meadow', 'torpedo', {
@@ -4662,7 +4663,8 @@
       alsoIn: ['coldreef',  'shallows'], planets: [5],
       note: "A flying fish with huge wing fins, white like steam. It glides over the water where hot and cold sea meet and fog rises.",
       backColor: C(0.80, 0.80, 0.84), bellyColor: C(1.00, 1.00, 1.00), finColor: C(1.00, 0.70, 0.50),
-      schoolSize: 5, groups: 2, altitude: 3, cruiseSpeed: 1.8, sprintSpeed: 5.5,
+      glider: true,
+      schoolSize: 5, groups: 2, altitude: 40, cruiseSpeed: 1.8, sprintSpeed: 5.5,
       shape: { length: 0.24, height: 0.18, width: 0.07, dorsalFin: 0.1, ventralFin: 0.08, sideFin: 0.42, tailFork: 0.5 }
     }),
     fish('mosaicray', 'Mosaic Ray', 'plateau', 'ray', {
@@ -5118,6 +5120,156 @@
       shape: { length: 1.2, height: 0.42, width: 0.4, bellyPosition: 0.44, noseSharpness: 0.06,
                crossSection: 2.1, tailHeight: 0.2, tailSweep: 0.14, tailFork: 0.2,
                dorsalFin: 0.08, sideFin: 0.15, eyeSize: 0.07, eyeRing: true, spots: 18, spotSize: 0.03 }
+    }),
+    // --- The flyers and the show-offs ------------------------------------------
+    //
+    // Fish that make the most of the new fins: flying fish that really leave
+    // the water and glide (js/glider.js), sailfish with a sail you can see
+    // the rays in, veil-tailed fancy fish and fan-finned lionfish.
+    fish('flyingfish', 'Flying Fish', 'shallows', 'arrow', {
+      alsoIn: ['coral', 'plateau'], planets: [3], glider: true,
+      note: 'A sleek blue-and-silver fish with side fins as long as its body. It swims just under the surface, and ' +
+            'every few seconds it bursts out of the sea, spreads its fins like wings and glides over the water for ' +
+            'metres before it splashes back in. Look up from the shallows and watch them fly.',
+      backColor: C(0.16, 0.34, 0.70), bellyColor: C(0.92, 0.95, 1.0), finColor: C(0.66, 0.80, 0.98),
+      irisColor: C(0.85, 0.88, 0.92),
+      maxHealth: 8, schoolSize: 6, groups: 2.5, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.32, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.62, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.06 }
+    }),
+    fish('rustwing', 'Rustwing Flyer', 'shallows', 'arrow', {
+      alsoIn: ['kelp', 'plateau'], planets: [1], glider: true,
+      note: 'A flying fish the colour of an old rusty can, with huge copper wing fins. It leaps out of the sea ' +
+            'and glides over the waves, and when the light catches its wings they flash like new pennies.',
+      backColor: C(0.56, 0.28, 0.14), bellyColor: C(0.94, 0.80, 0.62), finColor: C(0.92, 0.56, 0.24),
+      maxHealth: 8, schoolSize: 5, groups: 2.2, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.34, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.6, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.06 }
+    }),
+    fish('emberwing', 'Emberwing Flyer', 'shallows', 'arrow', {
+      alsoIn: ['vents', 'coral'], planets: [2], glider: true,
+      note: 'A black flying fish with glowing red wing fins. It jumps out of the hot sea and glides over it like a ' +
+            'spark blown off a fire, and its fins glow even in the dark.',
+      backColor: C(0.10, 0.08, 0.08), bellyColor: C(0.40, 0.20, 0.14), finColor: C(1.0, 0.36, 0.10),
+      eyeColor: C(1.0, 0.7, 0.2), glow: 0.25,
+      maxHealth: 8, schoolSize: 5, groups: 2.2, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.34, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.64, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.06 }
+    }),
+    fish('frostwing', 'Frostwing Flyer', 'shallows', 'arrow', {
+      alsoIn: ['meadow', 'kelp'], planets: [4], glider: true,
+      note: 'A white flying fish with wing fins as clear as ice. It shoots out of the freezing sea and glides over ' +
+            'the ice floes, and lands with a tiny splash that freezes on the water for a moment.',
+      backColor: C(0.80, 0.88, 0.96), bellyColor: C(1.0, 1.0, 1.0), finColor: C(0.80, 0.94, 1.0),
+      eyeColor: C(0.10, 0.20, 0.40),
+      maxHealth: 8, schoolSize: 5, groups: 2.2, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.3, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.6, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.065 }
+    }),
+    fish('prismwing', 'Prism Flyer', 'shallows', 'arrow', {
+      alsoIn: ['coldreef', 'meadow'], planets: [5], glider: true,
+      note: 'A violet flying fish whose wing fins shine every colour of the rainbow when it glides through the air. ' +
+            'A school of them leaping at once looks like someone threw a handful of rainbows over the sea.',
+      backColor: C(0.46, 0.22, 0.70), bellyColor: C(0.90, 0.86, 1.0), finColor: C(0.50, 0.90, 0.96),
+      glow: 0.12,
+      maxHealth: 8, schoolSize: 6, groups: 2.2, altitude: 40, cruiseSpeed: 2, sprintSpeed: 6, wagRate: 9,
+      shape: { length: 0.32, height: 0.17, width: 0.08, noseSharpness: 0.6, dorsalFin: 0.08, ventralFin: 0.1,
+               sideFin: 0.62, tailFork: 0.7, tailHeight: 0.4, eyeSize: 0.06 }
+    }),
+    fish('sailfish', 'Sailfish', 'abyss', 'arrow', {
+      alsoIn: ['plateau', 'shallows'], planets: [3],
+      note: 'A long blue fish with a spear for a nose and a huge sail of a fin along its back, blue with black spots. ' +
+            'It folds the sail down to swim fast and throws it up to look big. The fastest fish in Earth\'s sea.',
+      backColor: C(0.12, 0.20, 0.42), bellyColor: C(0.86, 0.88, 0.92), finColor: C(0.18, 0.36, 0.80),
+      maxHealth: 50, schoolSize: 1, groups: 1, altitude: 6, cruiseSpeed: 2.6, sprintSpeed: 10, turnRate: 1.8,
+      shape: { length: 2.4, height: 0.14, width: 0.09, noseSharpness: 1.0, jawLength: 0.24, dorsalFin: 0.34,
+               sideFin: 0.1, tailFork: 0.85, tailHeight: 0.45, eyeSize: 0.03, spots: 14, spotSize: 0.022 }
+    }),
+    fish('boltsail', 'Bolt Sailfin', 'plateau', 'arrow', {
+      alsoIn: ['abyss', 'kelp'], planets: [1],
+      note: 'A grey sailfish with a sail like a sheet of riveted metal and a yellow lightning stripe down each side. ' +
+            'It races about the plateau so fast you hear it before you see it.',
+      backColor: C(0.36, 0.38, 0.42), bellyColor: C(0.80, 0.80, 0.76), finColor: C(0.56, 0.58, 0.62),
+      stripeColor: C(1.0, 0.86, 0.2),
+      maxHealth: 45, schoolSize: 1, groups: 1.2, altitude: 5, cruiseSpeed: 2.6, sprintSpeed: 10, turnRate: 1.8,
+      shape: { length: 1.8, height: 0.14, width: 0.09, noseSharpness: 1.0, jawLength: 0.2, dorsalFin: 0.32,
+               sideFin: 0.1, tailFork: 0.85, tailHeight: 0.45, eyeSize: 0.035, stripes: 1, boldStripes: true }
+    }),
+    fish('eclipsesail', 'Eclipse Sailfin', 'abyss', 'arrow', {
+      alsoIn: ['plateau', 'meadow'], planets: [5],
+      note: 'A sailfish split down the middle: its sail is black on one end and gold on the other, like the sun ' +
+            'going behind a moon. It turns slowly in the deep, then shoots off faster than you can follow.',
+      backColor: C(0.10, 0.10, 0.14), bellyColor: C(0.96, 0.82, 0.40), finColor: C(0.96, 0.72, 0.18),
+      maxHealth: 50, schoolSize: 1, groups: 1, altitude: 6, cruiseSpeed: 2.4, sprintSpeed: 10, turnRate: 1.8,
+      shape: { length: 2.1, height: 0.14, width: 0.09, noseSharpness: 1.0, jawLength: 0.22, dorsalFin: 0.36,
+               sideFin: 0.1, tailFork: 0.85, tailHeight: 0.45, eyeSize: 0.03 }
+    }),
+    fish('magmasail', 'Magma Sailfin', 'vents', 'arrow', {
+      alsoIn: ['abyss', 'plateau'], planets: [2],
+      note: 'A sailfish with a sail like a sheet of cooling lava - black with glowing orange cracks. It hunts small ' +
+            'fish around the vents, slashing at them with its sword of a nose.',
+      backColor: C(0.14, 0.10, 0.10), bellyColor: C(0.40, 0.24, 0.18), finColor: C(1.0, 0.40, 0.10),
+      glow: 0.2, spotColor: C(1.0, 0.56, 0.12),
+      maxHealth: 50, schoolSize: 1, groups: 1, altitude: 6, cruiseSpeed: 2.4, sprintSpeed: 10, turnRate: 1.8,
+      shape: { length: 2, height: 0.14, width: 0.09, noseSharpness: 1.0, jawLength: 0.22, dorsalFin: 0.34,
+               sideFin: 0.1, tailFork: 0.85, tailHeight: 0.45, eyeSize: 0.03, spots: 16, spotSize: 0.02 }
+    }),
+    fish('betta', 'Betta', 'coral', 'torpedo', {
+      alsoIn: ['shallows', 'meadow'], planets: [3],
+      note: 'A small fish wearing far more fin than it needs: a huge flowing tail and long veils above and below, in ' +
+            'deep blue and red. It drifts more than it swims, and it flares everything at once at any fish that comes near.',
+      backColor: C(0.12, 0.18, 0.62), bellyColor: C(0.40, 0.14, 0.40), finColor: C(0.80, 0.10, 0.26),
+      maxHealth: 8, schoolSize: 1, groups: 2.5, altitude: 1.5, cruiseSpeed: 0.6, sprintSpeed: 2.5, wagRate: 3,
+      shape: { length: 0.16, height: 0.2, width: 0.07, noseSharpness: 0.3, dorsalFin: 0.34, ventralFin: 0.32,
+               sideFin: 0.12, tailFork: 0, tailHeight: 0.9, tailSweep: 0.55, eyeSize: 0.06 }
+    }),
+    fish('cinderbetta', 'Cinder Betta', 'coral', 'torpedo', {
+      alsoIn: ['vents', 'shallows'], planets: [2],
+      note: 'A betta from Vireth, black as soot with huge veils of fin that fade from orange to glowing yellow at the ' +
+            'edges. When it flares them it looks like a little fire burning underwater.',
+      backColor: C(0.12, 0.08, 0.06), bellyColor: C(0.40, 0.16, 0.08), finColor: C(1.0, 0.62, 0.10),
+      glow: 0.18,
+      maxHealth: 8, schoolSize: 1, groups: 2.5, altitude: 1.5, cruiseSpeed: 0.6, sprintSpeed: 2.5, wagRate: 3,
+      shape: { length: 0.18, height: 0.2, width: 0.07, noseSharpness: 0.3, dorsalFin: 0.36, ventralFin: 0.34,
+               sideFin: 0.12, tailFork: 0, tailHeight: 0.95, tailSweep: 0.6, eyeSize: 0.06 }
+    }),
+    fish('starveil', 'Starveil', 'coldreef', 'torpedo', {
+      alsoIn: ['coral', 'meadow'], planets: [5],
+      note: 'A slow, beautiful fish with a long sweeping veil of a tail, deep blue and speckled with little glowing ' +
+            'white dots like a night sky. At night you can follow one by the stars it carries.',
+      backColor: C(0.06, 0.08, 0.26), bellyColor: C(0.20, 0.24, 0.50), finColor: C(0.20, 0.28, 0.70),
+      spotColor: C(1.0, 1.0, 1.0), glow: 0.3,
+      maxHealth: 10, schoolSize: 1, groups: 2.2, altitude: 2, cruiseSpeed: 0.6, sprintSpeed: 2.5, wagRate: 3,
+      shape: { length: 0.24, height: 0.2, width: 0.08, noseSharpness: 0.3, dorsalFin: 0.3, ventralFin: 0.28,
+               sideFin: 0.12, tailFork: 0, tailHeight: 0.9, tailSweep: 0.6, eyeSize: 0.06, spots: 24, spotSize: 0.016 }
+    }),
+    fish('frostveil', 'Frostveil', 'coldreef', 'torpedo', {
+      alsoIn: ['kelp', 'meadow'], planets: [4],
+      note: 'A pale little fish with long, lacy veils of fin like frost on a window. It hangs very still in the cold ' +
+            'water, and its veils drift around it as if it were made of snow.',
+      backColor: C(0.80, 0.88, 0.96), bellyColor: C(0.96, 0.98, 1.0), finColor: C(0.70, 0.86, 1.0),
+      eyeColor: C(0.12, 0.24, 0.46),
+      maxHealth: 8, schoolSize: 1, groups: 2.5, altitude: 1.5, cruiseSpeed: 0.5, sprintSpeed: 2.4, wagRate: 3,
+      shape: { length: 0.18, height: 0.2, width: 0.07, noseSharpness: 0.3, dorsalFin: 0.32, ventralFin: 0.3,
+               sideFin: 0.14, tailFork: 0, tailHeight: 0.85, tailSweep: 0.55, eyeSize: 0.06 }
+    }),
+    fish('gearlion', 'Gear Lionfish', 'coral', 'torpedo', {
+      alsoIn: ['boulders', 'plateau'], planets: [1],
+      note: 'A lionfish striped in rust and cream, with big fan fins and a crest of spines like the teeth of a gear. ' +
+            'It hovers by the scrap, proud and slow. It does not look for trouble, but the spines sting.',
+      backColor: C(0.60, 0.26, 0.12), bellyColor: C(0.96, 0.88, 0.76), finColor: C(0.86, 0.50, 0.28),
+      maxHealth: 20, schoolSize: 1, groups: 2, altitude: 1.6, cruiseSpeed: 0.5, sprintSpeed: 2.2, wagRate: 3,
+      shape: { length: 0.36, height: 0.26, width: 0.12, noseSharpness: 0.35, dorsalFin: 0.3, ventralFin: 0.16,
+               sideFin: 0.36, tailFork: 0, tailHeight: 0.4, stripes: 6, boldStripes: true, backSpikes: 9, eyeSize: 0.05 }
+    }),
+    fish('icefanangel', 'Icefan Angel', 'coldreef', 'disc', {
+      alsoIn: ['coral', 'kelp'], planets: [4],
+      note: 'A tall, thin angelfish in white and pale blue, with fins above and below that reach back past its tail ' +
+            'like the points of a snowflake.',
+      backColor: C(0.78, 0.86, 0.96), bellyColor: C(0.96, 0.98, 1.0), finColor: C(0.56, 0.74, 0.96),
+      schoolSize: 2, groups: 2.5, altitude: 2,
+      shape: { length: 0.24, height: 0.5, width: 0.06, bellyPosition: 0.45, noseSharpness: 0.4, dorsalFin: 0.5,
+               ventralFin: 0.46, sideFin: 0.1, tailFork: 0.3, stripes: 2, eyeSize: 0.06 }
     }),
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {

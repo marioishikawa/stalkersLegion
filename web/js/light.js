@@ -70,8 +70,8 @@
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       if (extra) Object.assign(shader.uniforms, extra.uniforms);
-      shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace(
-        '#include <project_vertex>', '#include <project_vertex>' + VERTEX_BODY);
+      shader.vertexShader = VERTEX_HEAD + (extra && extra.vhead ? extra.vhead : '') + shader.vertexShader.replace(
+        '#include <project_vertex>', '#include <project_vertex>' + VERTEX_BODY + (extra && extra.vbody ? extra.vbody : ''));
       shader.fragmentShader = FRAGMENT_HEAD + (extra ? extra.head : '') + shader.fragmentShader.replace(
         '#include <fog_fragment>', FRAGMENT_BODY + (extra ? extra.body : '') + '\n#include <fog_fragment>');
     };

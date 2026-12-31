@@ -35,8 +35,17 @@
 
     switch (profile) {
       case 'torpedo':
-        // Even spindle: fat amidships, tapering smoothly to both ends.
-        w = bump(t, peak, 0.65); h = bump(t, peak, 0.6);
+        // A real fish's spindle: a rounded head swelling to the deepest point,
+        // then a long smooth taper down to a narrow tail stem.
+        if (t < peak) {
+          const u = t / peak;
+          w = Math.pow(Math.sin(Math.PI * 0.5 * u), 0.7);
+          h = Math.pow(Math.sin(Math.PI * 0.5 * u), 0.62);
+        } else {
+          const u = (t - peak) / (1 - peak);
+          w = 0.14 + 0.86 * Math.pow(Math.cos(Math.PI * 0.5 * u), 1.25);
+          h = 0.16 + 0.84 * Math.pow(Math.cos(Math.PI * 0.5 * u), 1.15);
+        }
         break;
 
       case 'disc':
@@ -1291,6 +1300,32 @@
   }
 
   /** A fin both ways round, so it shows from either side. */
+  /**
+   * A fin as a strip of quads from a row of base points out to a row of tip
+   * points, coloured per vertex: the base takes one colour and the edge
+   * another, and every other ray is a shade darker, so a fin reads as webbing
+   * stretched over rays instead of a flat paper triangle. Two-sided.
+   */
+  const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fn = new THREE.Vector3();
+  function finStrip(mesh, bases, tips, baseCol, tipCol, rays) {
+    const n = Math.min(bases.length, tips.length);
+    const shade = (c, i) => (rays && i % 2 ? c.clone().multiplyScalar(0.8) : c);
+    for (let i = 0; i < n - 1; i++) {
+      const a = bases[i], b = bases[i + 1], c = tips[i + 1], d = tips[i];
+      _fn.crossVectors(_fa.subVectors(b, a), _fb.subVectors(d, a));
+      if (_fn.lengthSq() < 1e-14) _fn.crossVectors(_fa.subVectors(c, a), _fb.subVectors(d, b));
+      _fn.normalize();
+      const ca = shade(baseCol, i), cb = shade(baseCol, i + 1), cc = shade(tipCol, i + 1), cd = shade(tipCol, i);
+      for (const s of [1, -1]) {
+        const v0 = mesh.vertex(a.x, a.y, a.z, _fn.x * s, _fn.y * s, _fn.z * s, ca);
+        const v1 = mesh.vertex(b.x, b.y, b.z, _fn.x * s, _fn.y * s, _fn.z * s, cb);
+        const v2 = mesh.vertex(c.x, c.y, c.z, _fn.x * s, _fn.y * s, _fn.z * s, cc);
+        const v3 = mesh.vertex(d.x, d.y, d.z, _fn.x * s, _fn.y * s, _fn.z * s, cd);
+        if (s > 0) { mesh.tri(v0, v1, v2); mesh.tri(v0, v2, v3); } else { mesh.tri(v0, v2, v1); mesh.tri(v0, v3, v2); }
+      }
+    }
+  }
+
   function fin2(mesh, a, b, c, colour) {
     Geo.fin(mesh, a, b, c, colour);   // Geo.fin is already two-sided
   }
@@ -1952,7 +1987,7 @@
 
     // Smoother than they were: four in ten more rings along the body, and the
     // same again round it, so curves read as curves rather than as facets.
-    const rings = SL.clamp(Math.round(S.spineSegments * 1.4), 8, 48);
+    const rings = SL.clamp(Math.round((S.spineSegments || 16) * 1.4), 24, 48);
     const length = Math.max(0.04, S.length);
     const maxHalfHeight = length * Math.max(0.01, S.height);
     const maxHalfWidth = length * Math.max(0.01, S.width);
@@ -2000,12 +2035,17 @@
     // and the loft caps both ends of each, so the joints stay closed however
     // far they bend.
     const pieceCount = SL.clamp(Math.round(S.bodySegments || 1), 1, 16);
-    const radial = SL.clamp(Math.round(S.radialSegments * 1.4), 8, 24);
+    const radial = SL.clamp(Math.round((S.radialSegments || 10) * 1.4), 16, 24);
     const pieces = [];
 
+    // Scales, on the body only (the skin shader draws them, on High): about
+    // twenty-five along any fish, whatever its size.
+    const scaleCell = S.noScales || species.profile === 'shrimp' ? 0 : length * 0.04;
     if (pieceCount === 1) {
+      body.scale = scaleCell;
       Geo.loft(body, spine, halfWidths, halfHeights, ringColors,
         radial, S.crossSection, species.bellyColor, 0.85);
+      body.scale = 0;
       // A body in one piece pivots about its middle, the way it always has.
       pieces.push({ mesh: body, frontZ: 0, originZ: length * 0.5 });
     } else {
@@ -2013,9 +2053,11 @@
         const from = Math.round(i * (rings - 1) / pieceCount);
         const to = Math.round((i + 1) * (rings - 1) / pieceCount);
         const mesh = i === 0 ? body : new MeshData();
+        mesh.scale = scaleCell;
         Geo.loft(mesh, spine.slice(from, to + 1), halfWidths.slice(from, to + 1),
           halfHeights.slice(from, to + 1), ringColors.slice(from, to + 1),
           radial, S.crossSection, species.bellyColor, 0.85);
+        mesh.scale = 0;
         // Each piece hangs off the joint at its own nose end.
         pieces.push({ mesh, frontZ: spine[from].z, originZ: spine[from].z });
       }
@@ -2039,6 +2081,15 @@
     const addSphere = (x, y, z, r, seg, colour) => Geo.sphere(pieceFor(z).mesh, x, y, z, r, seg, colour);
     const addQuad = (a, b, c, d, colour, flat) =>
       Geo.quadPoly(pieceFor((a.z + b.z + c.z + d.z) / 4).mesh, a, b, c, d, colour, flat);
+    // Fins: the body's colour where they grow out of it, the fin colour,
+    // lighter, out at the edge.
+    const finBase = species.finColor.clone().lerp(species.backColor, 0.45);
+    const finTip = species.finColor.clone().multiplyScalar(1.18).lerp(new THREE.Color(1, 1, 1), 0.06);
+    const addStrip = (bases, tips, baseCol, tipCol) => {
+      const z = (bases[0].z + bases[bases.length - 1].z) * 0.5;
+      finStrip(glass || pieceFor(z).mesh, bases, tips, baseCol || finBase, tipCol || finTip, true);
+    };
+    const FINS = 8;
 
     /**
      * A fin running the length of a segmented body.
@@ -2071,11 +2122,18 @@
       if (pieceCount > 1) {
         ribbon(0.14, 0.97, 1);
       } else {
-        const f = ringAt(0.34), b = ringAt(0.72);
-        const front = V(0, halfHeights[f] * 0.9, spine[f].z);
-        const back = V(0, halfHeights[b] * 0.9, spine[b].z);
-        const peak = V(0, Math.max(front.y, back.y) + length * S.dorsalFin, (front.z + back.z) * 0.5);
-        addFin(front, back, peak, species.finColor);
+        // Swept back: tallest a third of the way along, falling away behind,
+        // its edge raked towards the tail the way a real dorsal is.
+        const H = length * S.dorsalFin, bases = [], tips = [];
+        for (let i = 0; i <= FINS; i++) {
+          const u = i / FINS;
+          const r = ringAt(SL.lerp(0.32, 0.74, u));
+          const y = halfHeights[r] * 0.88;
+          const lift = H * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.35 + 0.02)), 0.75) * (1 - 0.35 * u);
+          bases.push(V(0, y, spine[r].z));
+          tips.push(V(0, y + Math.max(lift, length * 0.004), spine[r].z + H * 0.5 * Math.sin(Math.PI * u * 0.9)));
+        }
+        addStrip(bases, tips);
       }
     }
 
@@ -2084,23 +2142,57 @@
       if (pieceCount > 1) {
         ribbon(0.3, 0.97, -1);
       } else {
-        const f = ringAt(0.45), b = ringAt(0.75);
-        const front = V(0, -halfHeights[f] * 0.9, spine[f].z);
-        const back = V(0, -halfHeights[b] * 0.9, spine[b].z);
-        const peak = V(0, Math.min(front.y, back.y) - length * S.ventralFin, (front.z + back.z) * 0.5);
-        addFin(back, front, peak, species.finColor);
+        const H = length * S.ventralFin, bases = [], tips = [];
+        for (let i = 0; i <= FINS; i++) {
+          const u = i / FINS;
+          const r = ringAt(SL.lerp(0.5, 0.78, u));
+          const y = -halfHeights[r] * 0.88;
+          const drop = H * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.25 + 0.02)), 0.8);
+          bases.push(V(0, y, spine[r].z));
+          tips.push(V(0, y - Math.max(drop, length * 0.004), spine[r].z + H * 0.45 * Math.sin(Math.PI * u * 0.9)));
+        }
+        addStrip(bases, tips);
       }
     }
 
     // --- Pectoral fins: one per side, angled back -------------------------------
     if (S.sideFin > 0.001) {
-      const r = ringAt(0.32);
+      // A rounded fan behind the gill, lying back along the flank.
+      const r = ringAt(0.3);
       const finLen = length * S.sideFin;
       for (const side of [1, -1]) {
-        const root = V(side * halfWidths[r] * 0.85, 0, spine[r].z);
-        const tip = V(side * (halfWidths[r] + finLen), -finLen * 0.35, root.z - finLen * 0.7);
-        const back = V(side * halfWidths[r] * 0.85, 0, root.z + finLen * 0.45);
-        addFin(root, back, tip, species.finColor);
+        const bases = [], tips = [];
+        for (let i = 0; i <= 6; i++) {
+          const u = i / 6;
+          const root = V(side * halfWidths[r] * 0.9, -halfHeights[r] * (0.05 + 0.2 * u), spine[r].z + finLen * 0.22 * u);
+          const reach = finLen * (0.75 + 0.3 * Math.sin(Math.PI * u));
+          const a = SL.lerp(0.25, 1.15, u);
+          bases.push(root);
+          if (species.glider) {
+            // Wings: spread flat out to the side and swept back, a little
+            // raised at the tips, the way a flying fish holds them to glide.
+            tips.push(V(root.x + side * reach * (0.95 - 0.35 * u), root.y + reach * 0.06 * (1 - u),
+              root.z + reach * (0.15 + 0.55 * u)));
+          } else {
+            tips.push(V(root.x + side * reach * 0.42 * Math.cos(a * 0.6), root.y - reach * Math.sin(a) * 0.45,
+              root.z + reach * Math.cos(a * 0.55)));
+          }
+        }
+        addStrip(bases, tips);
+      }
+      // A small pair of pelvic fins under the belly, for the fish-shaped ones.
+      if (!S.noPelvic && species.profile !== 'shrimp' && !(S.legPairs > 0)) {
+        const rp = ringAt(0.46), pl = Math.min(finLen * 0.6, length * 0.1);
+        for (const side of [1, -1]) {
+          const bases = [], tips = [];
+          for (let i = 0; i <= 4; i++) {
+            const u = i / 4;
+            const root = V(side * halfWidths[rp] * 0.35, -halfHeights[rp] * 0.92, spine[rp].z + pl * 0.3 * u);
+            bases.push(root);
+            tips.push(V(root.x + side * pl * 0.25, root.y - pl * (0.55 + 0.25 * Math.sin(Math.PI * u)), root.z + pl * (0.45 + 0.35 * u)));
+          }
+          addStrip(bases, tips);
+        }
       }
     }
 
@@ -2281,11 +2373,14 @@
           addSphere(ex * 0.97, ey, spine[r].z, eyeRadius * 1.45, 7,
             new THREE.Color(0.92, 0.90, 0.84));
         }
-        addSphere(ex, ey, spine[r].z, eyeRadius, 9, species.eyeColor);
+        // A coloured iris round the pupil: gold, silver or the fish's own.
+        const iris = species.irisColor || species.bellyColor.clone().lerp(new THREE.Color(0.96, 0.78, 0.32), 0.5);
+        addSphere(ex, ey, spine[r].z, eyeRadius * 1.08, 10, iris);
+        addSphere(ex + side * eyeRadius * 0.42, ey, spine[r].z, eyeRadius * 0.72, 9, species.eyeColor);
         // A glint: a speck of reflected light up and forward in each eye,
         // which is most of what makes an animal look alive rather than made.
-        addSphere(ex + side * eyeRadius * 0.55, ey + eyeRadius * 0.42, spine[r].z + eyeRadius * 0.42,
-          eyeRadius * 0.3, 5, new THREE.Color(1, 1, 1));
+        addSphere(ex + side * eyeRadius * 0.78, ey + eyeRadius * 0.3, spine[r].z + eyeRadius * 0.3,
+          eyeRadius * 0.22, 5, new THREE.Color(1, 1, 1));
       }
     }
 
@@ -2308,6 +2403,42 @@
       addSphere(0, by - br * 0.42, bz, br * 0.86, 9, rim);
       // The clapper, hanging out under the rim.
       addSphere(0, by - br * 0.95, bz, br * 0.22, 6, new THREE.Color(0.70, 0.74, 0.80));
+    }
+
+    // --- Gill cover and lateral line -------------------------------------------
+    //
+    // A dark curved seam behind the head where the gill cover lies over the
+    // gills, and a faint line along each flank: two small things that make a
+    // fish read as a fish rather than as a smooth toy.
+    const FISHY = ['torpedo', 'disc', 'arrow', 'triangle', 'boxy', 'ribbon', 'diamond', 'bulb'];
+    if (FISHY.indexOf(species.profile) >= 0 && pieceCount === 1 && !S.noGill && !(S.legPairs > 0)) {
+      const gr = SL.clamp(ringAt(0.24), 1, rings - 1);
+      const seam = species.backColor.clone().lerp(species.bellyColor, 0.3).multiplyScalar(0.5);
+      const w = length * 0.006;
+      for (const side of [1, -1]) {
+        const pts = [];
+        for (let i = 0; i <= 8; i++) {
+          const a = SL.lerp(-1.05, 1.05, i / 8);
+          const bulge = Math.cos(a) * length * 0.025;
+          const z = spine[gr].z - bulge;
+          const rr = SL.clamp(ringAt(z / length), 1, rings - 1);
+          pts.push([Math.cos(a), Math.sin(a) * 0.82, z, rr]);
+        }
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [c0, s0, z0, r0] = pts[i], [c1, s1, z1, r1] = pts[i + 1];
+          const x0 = side * halfWidths[r0] * c0 * 1.015, y0 = halfHeights[r0] * s0;
+          const x1 = side * halfWidths[r1] * c1 * 1.015, y1 = halfHeights[r1] * s1;
+          addQuad(V(x0, y0, z0), V(x1, y1, z1), V(x1, y1, z1 + w), V(x0, y0, z0 + w), seam, true);
+        }
+        // The lateral line, from behind the gill to the tail.
+        const line = species.bellyColor.clone().lerp(species.backColor, 0.55).multiplyScalar(1.08);
+        for (let r = gr + 1; r < rings - 2; r++) {
+          const y = halfHeights[r] * 0.12, y1 = halfHeights[r + 1] * 0.12;
+          addQuad(V(side * halfWidths[r] * 1.008, y, spine[r].z), V(side * halfWidths[r + 1] * 1.008, y1, spine[r + 1].z),
+            V(side * halfWidths[r + 1] * 1.008, y1 + w * 0.8, spine[r + 1].z), V(side * halfWidths[r] * 1.008, y + w * 0.8, spine[r].z),
+            line, true);
+        }
+      }
     }
 
     // --- Spots ------------------------------------------------------------------
@@ -2425,12 +2556,29 @@
     const tailPivot = new THREE.Vector3(0, 0, length * 0.97);
     {
       // Built around its own origin; the Object3D sits at tailPivot.
-      const root = V(0, 0, 0);
-      const top = V(0, tailHalf, -tailSpan);
-      const bottom = V(0, -tailHalf, -tailSpan);
-      const notch = V(0, 0, -tailSpan * (1 - SL.clamp(S.tailFork, 0, 0.95)));
-      Geo.fin(tailMesh, root, notch, top, species.finColor);
-      Geo.fin(tailMesh, notch, root, bottom, species.finColor);
+      // A real tail: a narrow root fanning out to a curved edge - deeply
+      // forked, notched, or round, by tailFork - with rays, and the colour
+      // fading from the body's at the root to the fin's at the edge.
+      const fork = SL.clamp(S.tailFork, 0, 0.95);
+      const n = 12, bases = [], tips = [];
+      const rootH = Math.min(tailHalf * 0.32, length * 0.05);
+      for (let i = 0; i <= n; i++) {
+        const v = 1 - 2 * i / n, av = Math.abs(v);
+        bases.push(V(0, rootH * v, 0));
+        // Forked: the middle pulled in towards the root. Round: the middle
+        // pushed out a little past the corners.
+        // A big round tail is a veil: fuller, with a soft scalloped edge
+        // and a little sag, as if it were trailing in the water.
+        const veil = fork <= 0.08 && S.tailHeight >= 0.6;
+        let reach = fork > 0.08
+          ? SL.lerp(1 - fork, 1, Math.pow(av, 1.2))
+          : 1 - (veil ? 0.32 * Math.pow(av, 3) : 0.18 * av * av);
+        if (veil) reach *= 1 + 0.05 * Math.sin(v * Math.PI * 5.5);
+        let y = tailHalf * Math.sin(v * Math.PI * 0.5) * (fork > 0.08 ? 1 : 0.92);
+        if (veil) y = tailHalf * (Math.sin(v * Math.PI * 0.42) / Math.sin(Math.PI * 0.42)) - tailHalf * 0.16 * reach;
+        tips.push(V(0, y, -tailSpan * reach));
+      }
+      finStrip(tailMesh, bases, tips, finBase, finTip, true);
     }
 
     // --- Hinged lower jaw for predators ------------------------------------------
