@@ -112,6 +112,12 @@
       cost: { gold: 3, quartz: 4, tooth: 4 }
     },
     {
+      id: 'compass',
+      name: 'Treasure Compass',
+      blurb: 'Marks every sunken treasure chest on the chart in gold, and tells you how far the nearest one is.',
+      cost: { titanium: 4, quartz: 2 }
+    },
+    {
       id: 'bait',
       name: 'Bait Pod',
       blurb: 'Throw with B. Every stalker that hears it goes there, not at you.',

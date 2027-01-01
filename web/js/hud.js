@@ -348,6 +348,29 @@
         }
       }
 
+      // The nearest unopened chest, with the Treasure Compass.
+      if (SL.Crafting.built.compass && SL.Treasure) {
+        let best = Infinity, left = 0, near = null;
+        for (const c of SL.Treasure.chests) {
+          if (c.open) continue;
+          left++;
+          const d = c.position.distanceTo(player.position);
+          if (d < best) { best = d; near = c; }
+        }
+        if (near) {
+          // Which way: a compass arrow relative to where you are facing.
+          const ang = Math.atan2(near.position.x - player.position.x, near.position.z - player.position.z);
+          const look = player.camera.getWorldDirection(new THREE.Vector3());
+          const rel = ang - Math.atan2(look.x, look.z);
+          const arrows = ['&#8593;', '&#8599;', '&#8594;', '&#8600;', '&#8595;', '&#8601;', '&#8592;', '&#8598;'];
+          const idx = ((Math.round(-rel / (Math.PI / 4)) % 8) + 8) % 8;
+          lines.push('<span style="color:#ffd23a">&#9632;</span> Treasure  ' + Math.round(best) + ' m ' + arrows[idx]
+            + '  (' + left + ' left)');
+        } else {
+          lines.push('<span style="color:#ffd23a">&#9632;</span> Every chest in this sea opened');
+        }
+      }
+
       if (!tracked && lines.length === 0) {
         lines.push('<span class="chart__hint">' + (SL.Planet && SL.Planet.onEarth
           ? 'Build a tracker to chart the whale sharks' : 'Build a tracker to chart leviathans') + '</span>');

@@ -109,6 +109,19 @@
         this.marker(this.project(game.deathDrop.x, game.deathDrop.z), '#c4551f', 3);
       }
 
+      // Unopened treasure chests, once the compass exists.
+      if (SL.Crafting.built.compass && SL.Treasure) {
+        for (const c of SL.Treasure.chests) {
+          if (c.open) continue;
+          const point = this.project(c.position.x, c.position.z);
+          ctx.fillStyle = '#ffd23a';
+          ctx.fillRect(point.x - 2, point.y - 2, 4, 4);
+          ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(point.x - 2, point.y - 2, 4, 4);
+        }
+      }
+
       // Leviathans, once the tracker exists.
       if (SL.Crafting.built.tracker) {
         for (const apex of (game.tracked ? game.tracked() : game.leviathans())) {
