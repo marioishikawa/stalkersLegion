@@ -152,6 +152,18 @@
         });
       }
 
+      // Split screen: a second diver on the same computer.
+      const splitButton = document.getElementById('splitButton');
+      if (splitButton && SL.Split) {
+        const label = () => { splitButton.textContent = 'Split screen: ' + (SL.Split.on ? 'On (2 players)' : 'Off'); };
+        label();
+        splitButton.addEventListener('click', () => {
+          SL.Split.toggle(this);
+          label();
+          this.audio.click();
+        });
+      }
+
       // Hats: the holiday's by default, or any one all year round, or none.
       const hatButton = document.getElementById('hatButton');
       if (hatButton && SL.Hats) {
@@ -939,6 +951,7 @@
 
     /** Generates `world`'s ocean and drops the diver back into it. */
     enterWorld(world) {
+      if (SL.Split) SL.Split.reset(this);
       this.world = world;
       // The aquarium is a game of its own: no sea, no diver.
       if (world.mode === 'aquarium' && SL.Tycoon) { SL.Tycoon.start(this, world); return; }
@@ -967,6 +980,7 @@
       // Leaving while dead: wake up first, or the death screen stays over the
       // world list and nothing on it can be clicked.
       if (this.player && this.player.dead) this.player.respawn();
+      if (SL.Split) SL.Split.reset(this);
       await this.saveWorld();
       this.started = false;
       this.setPaused(true);
@@ -1009,6 +1023,7 @@
       // draining behind the title card and the pause screen.
       if (!this.paused) {
         this.player.update(dt, this.input);
+        if (SL.Split && SL.Split.on) SL.Split.update(dt);
         if (SL.Taxi) SL.Taxi.update(this, dt);
         if (SL.Treasure) SL.Treasure.update(this, dt);
         if (SL.Mech) SL.Mech.update(dt);
@@ -1268,7 +1283,8 @@
       // light all hold still until you come back. (Behind the title screen,
       // before a game starts, the sea still moves.)
       if (dt > 0 && !(this.paused && this.started)) this.update(dt);
-      if (SL.Graphics) SL.Graphics.render(this);
+      if (SL.Split && SL.Split.on) SL.Split.render();
+      else if (SL.Graphics) SL.Graphics.render(this);
       else this.renderer.render(this.scene, this.camera);
     }
 
@@ -1471,6 +1487,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (SL.Tycoon && SL.Tycoon.active) return;
+      if (SL.Split && !game.travelOpen && SL.Split.key(e, true)) return;
       // While the teleport box is open the keyboard belongs to its text field:
       // no movement keys, no hotkeys, and no feeding the cheat buffer letters
       // that are part of a place name.
@@ -1549,6 +1566,7 @@
     });
 
     window.addEventListener('keyup', (e) => {
+      if (SL.Split && SL.Split.key(e, false)) return;
       if (KEYS[e.code] !== undefined) { game.input[KEYS[e.code]] = false; e.preventDefault(); }
     });
 

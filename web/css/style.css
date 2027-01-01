@@ -1225,3 +1225,29 @@ body.is-tycoon .hud, body.is-tycoon .lens, body.is-tycoon .damage-flash, body.is
 .ty-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
 .ty-table td { padding: 5px 4px; border-bottom: 1px solid #1d3d4c; }
 .ty-table td:last-child { text-align: right; font-weight: 700; }
+
+/* ---- Split screen ------------------------------------------------------- */
+body.is-split .reticle { position: relative; left: -25vw; }
+.split-hud { position: fixed; inset: 0; pointer-events: none; z-index: 30; color: #e8f2f5; }
+body.is-paused .split-hud__keys { display: block; }
+.split-hud__line { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #061018; box-shadow: 0 0 8px #000; }
+.split-hud__p2 { position: absolute; right: 18px; bottom: 130px; width: 240px; background: #0a1c27cc; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+.split-hud__p2 b { color: #ff8a5a; letter-spacing: 0.08em; }
+.split-hud__row { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.split-hud__row span { width: 44px; opacity: 0.8; }
+.split-hud__row em { width: 36px; text-align: right; font-style: normal; }
+.split-hud__bar { flex: 1; height: 7px; background: #06141c; border-radius: 4px; overflow: hidden; }
+.split-hud__bar i { display: block; height: 100%; background: #e0523f; }
+.split-hud__bar.is-air i { background: #5fe3e8; }
+.split-hud__depth { margin-top: 5px; opacity: 0.75; }
+.split-hud__label { position: absolute; top: 10px; font-size: 12px; letter-spacing: 0.1em; opacity: 0.7; }
+.split-hud__label--1 { left: calc(50% - 90px); color: #7fb8ff; }
+.split-hud__cross { position: absolute; left: 75%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #ffffffaa; border-radius: 50%; }
+.split-hud__keys { display: none; position: absolute; right: 18px; bottom: 225px; font-size: 12px; background: #0a1c27cc; padding: 4px 8px; border-radius: 6px; }
+.split-hud__dead { display: none; position: absolute; left: 75%; top: 40%; transform: translateX(-50%); text-align: center; font-size: 22px; color: #ff7a6a; font-weight: 700; }
+.split-hud.is-dead .split-hud__dead { display: block; }
+.ty-divider, .ty-p2tag { display: none; }
+.ty.is-split .ty-divider { display: block; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #061018; }
+.ty.is-split .ty-p2tag { display: block; position: absolute; left: calc(50% + 14px); top: 62px; font-size: 12px; background: #3a1a0ecc; color: #ffb08a; padding: 4px 9px; border-radius: 6px; }
+.ty-table tr.is-done td { opacity: 0.55; }
+body.is-split .hint { display: none; }

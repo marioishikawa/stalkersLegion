@@ -55,6 +55,28 @@
     { n: 5, name: 'The Last World', trip: 30, mark: 1.8 }
   ];
 
+  /** Goals: each pays a bonus once, the first time it is reached. */
+  const GOALS = [
+    { id: 'tank1', name: 'Build your first tank', reward: 200, test: (T) => T.state.tanks.length >= 1 },
+    { id: 'fish1', name: 'Get your first fish from NASA', reward: 150, test: (T, a) => a.fish >= 1 },
+    { id: 'sp5', name: 'Show 5 different species', reward: 600, test: (T, a) => a.species >= 5 },
+    { id: 'sp10', name: 'Show 10 different species', reward: 1500, test: (T, a) => a.species >= 10 },
+    { id: 'sp25', name: 'Show 25 different species', reward: 5000, test: (T, a) => a.species >= 25 },
+    { id: 'sp50', name: 'Show 50 different species', reward: 15000, test: (T, a) => a.species >= 50 },
+    { id: 'planets', name: 'Animals from all five planets', reward: 6000, test: (T) => T.planetsShown() >= 5 },
+    { id: 'lev', name: 'A leviathan in your aquarium', reward: 12000, test: (T) => T.hasLeviathan() },
+    { id: 'v100', name: '100 visitors', reward: 800, test: (T) => T.state.stats.visitors >= 100 },
+    { id: 'v1000', name: '1,000 visitors', reward: 5000, test: (T) => T.state.stats.visitors >= 1000 },
+    { id: 'v10000', name: '10,000 visitors', reward: 25000, test: (T) => T.state.stats.visitors >= 10000 },
+    { id: 'star3', name: 'Reach a 3 star rating', reward: 2500, test: (T, a) => a.rating >= 3 },
+    { id: 'star5', name: 'Reach a 5 star rating', reward: 20000, test: (T, a) => a.rating >= 4.95 },
+    { id: 'baby', name: 'A baby is born', reward: 700, test: (T) => (T.state.stats.babies || 0) >= 1 },
+    { id: 'decor20', name: 'Place 20 decorations', reward: 1200, test: (T) => T.state.tanks.reduce((n, t) => n + t.decor.length, 0) >= 20 },
+    { id: 'full', name: 'Fill every space in a hall of 12 or more', reward: 8000, test: (T) => T.state.cols * T.state.rows >= 12 && T.state.tanks.length >= T.state.cols * T.state.rows },
+    { id: 'mega', name: 'Build a Mega Tank', reward: 3000, test: (T) => T.state.tanks.some((t) => t.size === 'giant') },
+    { id: 'rich', name: 'Have $100,000 in the bank', reward: 10000, test: (T) => !T.state.infinite && T.state.money >= 100000 }
+  ];
+
   const $ = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -235,6 +257,7 @@
         orders: [],
         stats: { visitors: 0, today: 0, earned: 0, bestRating: 0 },
         infinite: false,
+        goals: [],
         nextId: 1
       };
     },
@@ -268,6 +291,10 @@
       this.scene = new THREE.Scene();
       this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
       this.cam = { target: new THREE.Vector3(0, 1, 0), yaw: 0.6, pitch: 0.75, dist: 48, goal: null };
+      // Player two's view, for split screen.
+      this.camera2 = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
+      this.cam2 = { target: new THREE.Vector3(0, 1, 0), yaw: -0.6, pitch: 0.75, dist: 48, goal: null };
+      this.split = false;
       this.buildScene();
       this.buildUI();
       this.bindInput();
@@ -601,12 +628,12 @@
       this.refresh();
     },
 
-    select(t) {
+    select(t, cam) {
       this.selected = t;
       if (t) {
         const S = SIZES[t.size];
         const p = this.slotPos(t.slot[0], t.slot[1]);
-        this.cam.goal = { target: new THREE.Vector3(p.x, PLINTH + S.h * 0.5, p.z), dist: Math.max(7, S.w * 1.5), pitch: 0.18 };
+        (cam || this.cam).goal = { target: new THREE.Vector3(p.x, PLINTH + S.h * 0.5, p.z), dist: Math.max(7, S.w * 1.5), pitch: 0.18 };
       }
       this.refreshPanel();
     },
@@ -810,6 +837,8 @@
       const ap = this.appeal();
       this.rating = ap;
       st.stats.bestRating = Math.max(st.stats.bestRating, ap.rating);
+      this._goalT = (this._goalT || 0) - dt;
+      if (this._goalT <= 0) { this._goalT = 1; this.checkGoals(ap); }
       const fair = 4 + ap.appeal / 25;
       const open = st.time > DAY * 0.25 && st.time < DAY * 0.85 && st.tanks.length > 0;
       const perSec = open ? (ap.appeal / 160) * SL.clamp(Math.pow(fair / Math.max(1, st.ticket), 1.6), 0, 2.5) : 0;
@@ -822,6 +851,38 @@
         st.stats.earned += st.ticket;
         this.spawnVisitor();
       }
+    },
+
+    planetsShown() {
+      const seen = new Set();
+      for (const t of this.state.tanks) for (const f of t.fish) {
+        const s = SL.Species.list.find((x) => x.id === f.s);
+        if (s && SL.Planet) for (const p of PLANETS) if (SL.Planet.livesOn(s, p.n)) seen.add(p.n);
+      }
+      return seen.size;
+    },
+
+    hasLeviathan() {
+      return this.state.tanks.some((t) => t.fish.some((f) => { const s = SL.Species.list.find((x) => x.id === f.s); return s && s.leviathan; }));
+    },
+
+    checkGoals(ap) {
+      const st = this.state;
+      st.goals = st.goals || [];
+      for (const g of GOALS) {
+        if (st.goals.indexOf(g.id) >= 0 || !g.test(this, ap)) continue;
+        st.goals.push(g.id);
+        st.money += g.reward;
+        this.toast('🏆 Goal complete: ' + g.name + '!  +' + money(g.reward));
+        if (this.game.audio.pickUp) this.game.audio.pickUp();
+      }
+    },
+
+    openGoals() {
+      const done = this.state.goals || [];
+      this.openModal('<h2>🏆 Goals</h2><p class="ty-sub">' + done.length + ' of ' + GOALS.length + ' done. Each one pays a bonus the first time you reach it.</p><table class="ty-table">'
+        + GOALS.map((g) => '<tr class="' + (done.indexOf(g.id) >= 0 ? 'is-done' : '') + '"><td>' + (done.indexOf(g.id) >= 0 ? '✅ ' : '⬜ ') + g.name + '</td><td>' + money(g.reward) + '</td></tr>').join('')
+        + '</table>');
     },
 
     hunt(t) {
@@ -858,6 +919,7 @@
           t.fish.push(f);
           this.addFishView(t, f);
           this.toast('🐣 A baby ' + s.name + ' was born in ' + t.name + '!');
+          this.state.stats.babies = (this.state.stats.babies || 0) + 1;
         }
       }
     },
@@ -1008,22 +1070,50 @@
       const r = this.game.renderer;
       const canvas = r.domElement;
       const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
-      if (this.camera.aspect !== w / h) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
-      r.render(this.scene, this.camera);
+      if (!this.split) {
+        if (this.camera.aspect !== w / h) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+        r.render(this.scene, this.camera);
+        return;
+      }
+      const half = Math.floor(w / 2);
+      r.setScissorTest(true);
+      for (const [cam, x] of [[this.camera, 0], [this.camera2, half]]) {
+        if (cam.aspect !== (w - half) / h) { cam.aspect = (w - half) / h; cam.updateProjectionMatrix(); }
+        r.setViewport(x, 0, w - half, h);
+        r.setScissor(x, 0, w - half, h);
+        r.render(this.scene, cam);
+      }
+      r.setScissorTest(false);
+      r.setViewport(0, 0, w, h);
     },
 
     updateCamera(dt) {
-      const c = this.cam;
-      const keys = this.keys || {};
+      const k = this.keys || {};
+      const two = this.split;
+      this.moveCam(dt, this.cam, this.camera, {
+        f: k.KeyW || (!two && k.ArrowUp), b: k.KeyS || (!two && k.ArrowDown), l: k.KeyA || (!two && k.ArrowLeft), r: k.KeyD || (!two && k.ArrowRight),
+        tl: k.KeyQ, tr: k.KeyE, zi: k.KeyR, zo: k.KeyF
+      });
+      if (two) {
+        this.moveCam(dt, this.cam2, this.camera2, {
+          f: k.ArrowUp, b: k.ArrowDown, l: k.ArrowLeft, r: k.ArrowRight,
+          tl: k.Comma, tr: k.Period, zi: k.Equal || k.NumpadAdd || k.PageUp, zo: k.Minus || k.NumpadSubtract || k.PageDown
+        });
+      }
+    },
+
+    moveCam(dt, c, cam, keys) {
       const pan = c.dist * 0.8 * dt;
       const fwd = new THREE.Vector3(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
       const right = new THREE.Vector3(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
-      if (keys.KeyW || keys.ArrowUp) { c.target.addScaledVector(fwd, pan); c.goal = null; }
-      if (keys.KeyS || keys.ArrowDown) { c.target.addScaledVector(fwd, -pan); c.goal = null; }
-      if (keys.KeyA || keys.ArrowLeft) { c.target.addScaledVector(right, -pan); c.goal = null; }
-      if (keys.KeyD || keys.ArrowRight) { c.target.addScaledVector(right, pan); c.goal = null; }
-      if (keys.KeyQ) c.yaw += dt * 1.5;
-      if (keys.KeyE) c.yaw -= dt * 1.5;
+      if (keys.f) { c.target.addScaledVector(fwd, pan); c.goal = null; }
+      if (keys.b) { c.target.addScaledVector(fwd, -pan); c.goal = null; }
+      if (keys.l) { c.target.addScaledVector(right, -pan); c.goal = null; }
+      if (keys.r) { c.target.addScaledVector(right, pan); c.goal = null; }
+      if (keys.tl) c.yaw += dt * 1.5;
+      if (keys.tr) c.yaw -= dt * 1.5;
+      if (keys.zi) { c.dist *= Math.exp(-dt * 1.2); c.goal = null; }
+      if (keys.zo) { c.dist *= Math.exp(dt * 1.2); c.goal = null; }
       if (c.goal) {
         const k = 1 - Math.exp(-dt * 4);
         c.target.lerp(c.goal.target, k);
@@ -1036,7 +1126,6 @@
       c.target.z = SL.clamp(c.target.z, -half.z - 30, half.z + 30);
       c.pitch = SL.clamp(c.pitch, 0.02, 1.45);
       c.dist = SL.clamp(c.dist, 3, 160);
-      const cam = this.camera;
       cam.position.set(
         c.target.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist,
         c.target.y + Math.sin(c.pitch) * c.dist,
@@ -1054,7 +1143,7 @@
       this.h = {
         down: (e) => {
           if (!this.active) return;
-          down = { x: e.clientX, y: e.clientY, b: e.button, moved: 0, shift: e.shiftKey };
+          down = { x: e.clientX, y: e.clientY, b: e.button, moved: 0, shift: e.shiftKey, c: this.viewAt(e.clientX).c };
           e.preventDefault();
         },
         move: (e) => {
@@ -1062,7 +1151,7 @@
           const dx = e.clientX - down.x, dy = e.clientY - down.y;
           down.moved += Math.abs(dx) + Math.abs(dy);
           down.x = e.clientX; down.y = e.clientY;
-          const c = this.cam;
+          const c = down.c;
           if (down.b === 2 || down.shift) {
             const right = new THREE.Vector3(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
             const fwd = new THREE.Vector3(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
@@ -1081,8 +1170,9 @@
         },
         wheel: (e) => {
           if (!this.active) return;
-          this.cam.dist *= Math.pow(1.0015, e.deltaY);
-          this.cam.goal = null;
+          const c = this.viewAt(e.clientX).c;
+          c.dist *= Math.pow(1.0015, e.deltaY);
+          c.goal = null;
           e.preventDefault();
         },
         menu: (e) => { if (this.active) e.preventDefault(); },
@@ -1092,6 +1182,18 @@
           this.keys[e.code] = true;
           if (e.code === 'Escape') { this.closeModal(); this.mode = null; this.refreshGhosts(); this.refreshTools(); }
           if (e.code === 'Space') { this.speed = this.speed ? 0 : 1; this.refreshTop(); e.preventDefault(); }
+          if (this.split && /^Arrow|^Page/.test(e.code)) e.preventDefault();
+          // Player two looks into the tank nearest the middle of their view.
+          if (this.split && (e.code === 'Enter' || e.code === 'NumpadEnter')) {
+            e.preventDefault();
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            let best = null, bd = Infinity;
+            for (const t of this.state.tanks) {
+              const d = this.slotPos(t.slot[0], t.slot[1]).distanceTo(this.cam2.target.clone().setY(0));
+              if (d < bd) { bd = d; best = t; }
+            }
+            if (best) this.select(best, this.cam2);
+          }
         },
         keyup: (e) => { if (this.keys) this.keys[e.code] = false; }
       };
@@ -1118,11 +1220,12 @@
     },
 
     click(e) {
-      const canvas = this.game.canvas;
-      const rect = canvas.getBoundingClientRect();
+      const view = this.viewAt(e.clientX);
+      const rect = view.rect;
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       const ray = new THREE.Raycaster();
-      ray.setFromCamera(ndc, this.camera);
+      ray.setFromCamera(ndc, view.camera);
+      this._clickCam = view.c;
       if (this.mode === 'build') {
         const hit = ray.intersectObjects(this.ghosts.children, false)[0];
         if (hit) this.buildTankAt(hit.object.userData.slot[0], hit.object.userData.slot[1]);
@@ -1140,7 +1243,24 @@
       const targets = [];
       for (const view of this.tankViews.values()) targets.push(view.glass, view.sand);
       const hit = ray.intersectObjects(targets, false)[0];
-      if (hit) this.select(hit.object.userData.tank);
+      if (hit) this.select(hit.object.userData.tank, view.c);
+    },
+
+    /** Which half of the screen a point is in: its camera and its rectangle. */
+    viewAt(x) {
+      const r = this.game.canvas.getBoundingClientRect();
+      if (!this.split) return { c: this.cam, camera: this.camera, rect: r };
+      const half = r.width / 2;
+      if (x - r.left < half) return { c: this.cam, camera: this.camera, rect: { left: r.left, top: r.top, width: half, height: r.height } };
+      return { c: this.cam2, camera: this.camera2, rect: { left: r.left + half, top: r.top, width: r.width - half, height: r.height } };
+    },
+
+    toggleSplit() {
+      this.split = !this.split;
+      if (this.split) { this.cam2.target.copy(this.cam.target); this.cam2.dist = this.cam.dist; this.cam2.pitch = this.cam.pitch; this.cam2.yaw = this.cam.yaw + 1.2; }
+      this.ui.classList.toggle('is-split', this.split);
+      this.toast(this.split ? 'Split screen on: player two uses the arrow keys to move, , and . to turn, + and - to zoom, Enter to look into a tank. The mouse works in both halves.' : 'Split screen off.');
+      this.refresh();
     },
 
     // --- Panels ------------------------------------------------------------
@@ -1166,6 +1286,7 @@
           <div class="ty-stat"><b id="tyVisitors"></b><span>visitors today</span></div>
           <div class="ty-stat"><b id="tyStars"></b><span id="tyRating"></span></div>
           <div class="ty-speed" id="tySpeed"></div>
+          <button class="ty-btn" id="tySplit">👥 Split screen</button>
           <button class="ty-btn ty-btn--quit" id="tyQuit">Save &amp; quit</button>
         </div>
         <div class="ty-tools" id="tyTools"></div>
@@ -1182,7 +1303,11 @@
       }
       this.el.toasts = this.el.toasts;
       this.el.quit.addEventListener('click', () => this.quit());
+      ui.querySelector('#tySplit').addEventListener('click', (e) => { this.game.audio.click(); this.toggleSplit(); e.currentTarget.blur(); });
+      ui.insertBefore($('div', 'ty-divider'), this.el.modal);
+      ui.insertBefore($('div', 'ty-p2tag', 'PLAYER 2 · arrows move · , . turn · + − zoom · Enter look in'), this.el.modal);
       this.el.modal.addEventListener('mousedown', (e) => { if (e.target === this.el.modal) this.closeModal(); });
+      this._splitBtn = ui.querySelector('#tySplit');
       for (const sp of [0, 1, 2, 4, 8]) {
         const b = $('button', 'ty-btn ty-btn--small', sp ? sp + 'x' : '❚❚');
         b.dataset.speed = sp;
@@ -1225,6 +1350,7 @@
       this.el.stars.textContent = '★★★★★'.slice(0, Math.floor(stars)) + (stars % 1 ? '½' : '') + '☆☆☆☆☆'.slice(0, 5 - Math.ceil(stars));
       this.el.rating.textContent = ap.species + ' species · ' + ap.fish + ' animals';
       for (const b of this.el.speed.children) b.classList.toggle('is-on', +b.dataset.speed === this.speed);
+      if (this._splitBtn) this._splitBtn.classList.toggle('is-on', !!this.split);
       // Orders in flight.
       const lines = st.orders.map((o) => {
         if (o.food) return '<div>🍤 ' + o.food + ' fish food <b>' + Math.ceil(o.eta) + ' s</b></div>';
@@ -1257,7 +1383,8 @@
       tool('📐', 'Expand hall', () => this.openExpand());
       tool('🎨', 'Customize', () => this.openCustomize());
       tool('📊', 'Stats', () => this.openStats());
-      tool('🏛️', 'Whole hall', () => { this.selected = null; this.cam.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.8 }; this.refreshPanel(); });
+      tool('🏆', 'Goals', () => this.openGoals());
+      tool('🏛️', 'Whole hall', () => { this.selected = null; if (this.split) this.cam2.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.8 }; this.cam.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.8 }; this.refreshPanel(); });
     },
 
     bar(v, cls) {
