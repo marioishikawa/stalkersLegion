@@ -1743,8 +1743,11 @@
         st.stats.today = 0;
         this.breed();
         this.payStaff();
+        this.eventAt = Math.random() < 0.7 ? DAY * (0.35 + Math.random() * 0.35) : null;
       }
       this.staffWork(dt);
+      if (this.eventAt && st.time >= this.eventAt) { this.eventAt = null; this.startEvent(); }
+      if (this.celebrity > 0) this.celebrity -= dt;
       // NASA orders in flight.
       const landing = [];
       const fast = this.has('pad2') ? 2 : 1;
@@ -1793,7 +1796,7 @@
       }
       const fair = 4 + ap.appeal / 25;
       const open = st.time > DAY * 0.25 && st.time < DAY * 0.85 && st.tanks.length > 0;
-      const boost = (this.has('parking') ? 1.3 : 1) * (this.has('billboard') ? 1.15 : 1) * (this.has('playground') ? 1.1 : 1);
+      const boost = (this.celebrity > 0 ? 2 : 1) * (this.has('parking') ? 1.3 : 1) * (this.has('billboard') ? 1.15 : 1) * (this.has('playground') ? 1.1 : 1);
       const perSec = open ? boost * (ap.appeal / 160) * SL.clamp(Math.pow(fair / Math.max(1, st.ticket), 1.6), 0, 2.5) : 0;
       this.spawnAcc += perSec * dt;
       while (this.spawnAcc >= 1) {
@@ -1933,19 +1936,110 @@
       }
     },
 
-    spawnVisitor() {
-      if (this.visitors.filter((v) => !v.staff).length >= 36 || !this.state.tanks.length) return;
-      const seed = Math.floor(Math.random() * 1e6);
-      const mesh = personMesh(seed);
+    spawnVisitor(kid) {
+      if (this.visitors.filter((v) => !v.staff).length >= (kid ? 50 : 36) || !this.state.tanks.length) return;
+      let seed = Math.floor(Math.random() * 1e6);
+      let mesh = personMesh(seed);
+      for (let k = 0; kid && !mesh.userData.kid && k < 40; k++) { seed = Math.floor(Math.random() * 1e6); mesh = personMesh(seed); }
       mesh.position.copy(this.entrance).add(new THREE.Vector3((Math.random() - 0.5) * 3, 0, 0));
       this.people.add(mesh);
       const v = { mesh, seed, stops: 2 + Math.floor(Math.random() * 4), wait: 0, goal: this.door.clone(), leaving: false };
       this.visitors.push(v);
     },
 
+    /** What a visitor thinks of the tank in front of them, said in a bubble. */
+    think(v, t) {
+      const say = [];
+      const kinds = t.fish.map((f) => SL.Species.list.find((x) => x.id === f.s)).filter(Boolean);
+      if (!kinds.length) say.push('It\'s empty...', 'Where are the fish?');
+      else {
+        if (t.clean < 0.35) say.push('Eww, dirty water!', 'I can\'t see anything', 'Someone clean this!');
+        if (t.fish.some((f) => f.food < 0.15)) say.push('The fish look hungry', 'Poor little fish...');
+        const big = kinds.find((s) => facts(s).fierce);
+        if (big) say.push('Whoa, a ' + big.name + '!', 'Look at those teeth!', 'Is the glass strong enough?');
+        const alien = kinds.find((s) => facts(s).home.n !== 3);
+        if (alien) say.push('A ' + alien.name + ' from ' + facts(alien).home.name + '!', 'That\'s from another planet?!');
+        if (t.decor.length >= 6) say.push('So pretty!', 'I love the plants');
+        if (new Set(kinds.map((s) => s.id)).size >= 4) say.push('So many kinds of fish!');
+        if (t.clean > 0.6 && !t.fish.some((f) => f.food < 0.15)) {
+          const k = kinds[Math.floor(Math.random() * kinds.length)];
+          say.push('Cool ' + k.name + '!', 'I love the ' + k.name, 'Mom, look!', 'Best aquarium ever!');
+        }
+      }
+      if (!say.length) return;
+      const text = say[Math.floor(Math.random() * say.length)];
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 112;
+      const x = cv.getContext('2d');
+      x.font = 'bold 34px sans-serif';
+      const w = Math.min(500, x.measureText(text).width + 44);
+      x.fillStyle = '#ffffff'; x.strokeStyle = '#223'; x.lineWidth = 4;
+      const l = (512 - w) / 2;
+      x.beginPath(); x.moveTo(l + 20, 6); x.arcTo(l + w - 2, 6, l + w - 2, 80, 20); x.arcTo(l + w - 2, 80, l, 80, 20);
+      x.lineTo(270, 80); x.lineTo(256, 104); x.lineTo(242, 80);
+      x.arcTo(l + 2, 80, l + 2, 6, 20); x.arcTo(l + 2, 6, l + w, 6, 20); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#123'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(text, 256, 44, 480);
+      if (v.bubble) v.mesh.remove(v.bubble);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+      sp.scale.set(2.2, 0.48, 1);
+      sp.position.y = v.mesh.userData.kid ? 1.7 : 2.3;
+      sp.renderOrder = 8;
+      v.mesh.add(sp);
+      v.bubble = sp;
+      v.bubbleT = 3.5;
+    },
+
+    /** Something happens today: a school trip, an inspector, a celebrity, a gift from NASA. */
+    startEvent() {
+      const st = this.state;
+      if (!st.tanks.length) return;
+      const ap = this.rating || this.appeal();
+      const pick = ['school', 'inspector', 'celebrity', 'gift', 'school'][Math.floor(Math.random() * 5)];
+      if (pick === 'school') {
+        const n = 10 + Math.floor(Math.random() * 6);
+        const each = Math.max(1, Math.round(st.ticket * 0.5));
+        this.toast('🚌 A school trip! ' + n + ' kids are coming in - half price tickets (' + money(each) + ' each).');
+        let i = 0;
+        const iv = setInterval(() => {
+          if (!this.active || i++ >= n) { clearInterval(iv); return; }
+          this.spawnVisitor(true);
+          st.money += each; st.stats.earned += each; st.stats.visitors++; st.stats.today++;
+        }, 450);
+      } else if (pick === 'inspector') {
+        const r = ap.rating;
+        if (r >= 3) {
+          const prize = Math.round(r * 900);
+          st.money += prize;
+          this.toast('🕵️ The aquarium inspector came by and loved it (' + r.toFixed(1) + ' stars)! Award: ' + money(prize) + '.');
+        } else {
+          this.toast('🕵️ The aquarium inspector came by: only ' + r.toFixed(1) + ' stars. Reach 3 stars to win an award next time.');
+        }
+      } else if (pick === 'celebrity') {
+        this.celebrity = 40;
+        this.toast('🌟 A famous diver is visiting! Twice as many visitors for a while.');
+      } else {
+        const L = SL.Species.list.filter((s) => facts(s).price <= 900);
+        for (let k = 0; k < 30; k++) {
+          const s = L[Math.floor(Math.random() * L.length)];
+          const t = st.tanks.find((x) => !this.cannotAdd(x, s.id));
+          if (s && t) {
+            this.toast('🎁 NASA sent a free gift: a ' + s.name + '!');
+            this.deliver({ s: s.id, tank: t.id });
+            return;
+          }
+        }
+      }
+    },
+
     updateVisitors(dt) {
       for (const v of this.visitors.slice()) {
         const m = v.mesh;
+        if (v.bubble) {
+          v.bubbleT -= dt;
+          v.bubble.material.opacity = SL.clamp(v.bubbleT / 0.5, 0, 1);
+          if (v.bubbleT <= 0) { m.remove(v.bubble); v.bubble = null; }
+        }
         const to = v.goal.clone().sub(m.position).setY(0);
         const d = to.length();
         if (v.wait > 0) {
@@ -1970,6 +2064,8 @@
           this.routeTo(v, new THREE.Vector3((Math.random() - 0.5) * S.w * 0.8, 0, side * (S.d / 2 + 1.2))
             .applyAxisAngle(new THREE.Vector3(0, 1, 0), (t.rot || 0) * Math.PI / 2).add(p), t.floor || 0);
           const prev = v.look;
+          if (v.arrived && v.atTank && Math.random() < 0.45) this.think(v, v.atTank);
+          v.atTank = t;
           v.look = p.clone();
           v.stops--;
           if (v.arrived) v.wait = 2 + Math.random() * 5;
