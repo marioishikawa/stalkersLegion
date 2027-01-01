@@ -87,9 +87,20 @@
     { id: 'star5', name: 'Reach a 5 star rating', reward: 20000, test: (T, a) => a.rating >= 4.95 },
     { id: 'baby', name: 'A baby is born', reward: 700, test: (T) => (T.state.stats.babies || 0) >= 1 },
     { id: 'decor20', name: 'Place 20 decorations', reward: 1200, test: (T) => T.state.tanks.reduce((n, t) => n + t.decor.length, 0) >= 20 },
-    { id: 'full', name: 'Fill every space in a hall of 12 or more', reward: 8000, test: (T) => T.state.cols * T.state.rows >= 12 && T.state.tanks.length >= T.state.cols * T.state.rows },
+    { id: 'full', name: 'Have 12 tanks', reward: 8000, test: (T) => T.state.tanks.length >= 12 },
+    { id: 'floor2', name: 'Build a second floor', reward: 5000, test: (T) => (T.state.floors || 1) > 1 },
     { id: 'mega', name: 'Build a Mega Tank', reward: 3000, test: (T) => T.state.tanks.some((t) => t.size === 'giant') },
+    { id: 'team', name: 'Hire all four kinds of staff', reward: 3000, test: (T) => STAFF.every((j) => T.hired(j.id)) },
     { id: 'rich', name: 'Have $100,000 in the bank', reward: 10000, test: (T) => !T.state.infinite && T.state.money >= 100000 }
+  ];
+
+  /** Staff you can hire: each is paid once a month (every MONTH days) and can be let go any time. */
+  const MONTH = 10;
+  const STAFF = [
+    { id: 'keeper', name: 'Fish Keeper', pay: 1200, vest: 0x3cb4d8, blurb: 'Feeds every hungry fish in every tank, and orders more fish food from NASA before it runs out.' },
+    { id: 'cleaner', name: 'Tank Cleaner', pay: 1000, vest: 0x5dd37a, blurb: 'Scrubs the glass and changes the water: every tank stays clean.' },
+    { id: 'doctor', name: 'Fish Doctor', pay: 1500, vest: 0xf4f4f4, blurb: 'Sick fish get better fast, and no fish dies while the doctor is here.' },
+    { id: 'handler', name: 'Delivery Handler', pay: 800, vest: 0xffa030, blurb: 'Takes fish out of their delivery bags and puts them in their tanks for you.' }
   ];
 
   const $ = (tag, cls, html) => {
@@ -434,6 +445,8 @@
         stats: { visitors: 0, today: 0, earned: 0, bestRating: 0 },
         infinite: false,
         goals: [],
+        staff: {},
+        bags: [],
         extras: [],
         nextId: 1
       };
@@ -446,6 +459,14 @@
       const st = this.state;
       st.colors = Object.assign(this.fresh(world).colors, st.colors || {});
       st.stats = Object.assign(this.fresh(world).stats, st.stats || {});
+      st.floors = st.floors || 1;
+      // Older aquariums kept tanks in fixed spaces: give each its spot on the floor.
+      for (const t of st.tanks) {
+        if (!t.pos) { const p = this.slotPos(t.slot[0], t.slot[1]); t.pos = [p.x, p.z]; }
+        t.rot = t.rot || 0;
+        t.floor = t.floor || 0;
+      }
+      this.viewFloor = 0;
       this.active = true;
       this.speed = 1;
       this.selected = null;
@@ -475,6 +496,7 @@
       this.buildScene();
       this.buildUI();
       this.bindInput();
+      for (const id of Object.keys(st.staff || {})) this.spawnStaff(id);
       this.refresh();
       this.toast('Welcome to ' + st.name + '! Build a tank, then order fish from NASA.');
     },
@@ -565,7 +587,7 @@
         l.position.set(0, 0.01, z); g.add(l);
       }
       const wallMat = materials().plain(st.colors.wall);
-      const H = ROOF_H, T = 0.6, DOOR = 4.2;
+      const H = this.wallH(), T = 0.6, DOOR = 4.2;
       const wall = (x, z, w, d) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wallMat);
         m.position.set(x, H / 2, z); g.add(m);
@@ -599,6 +621,7 @@
           lamp.position.set(x, H - 0.5, z); g.add(lamp);
         }
       }
+      this.buildUpper(half, wallMat);
       this.buildRoof(half, wallMat);
       this.pad2Pos = null;
 
@@ -645,7 +668,7 @@
       const glass = fade(new THREE.MeshStandardMaterial({ color: 0x9fe0ff, emissive: 0x1a4a60, roughness: 0.1, metalness: 0.3 }));
       glass.userData.max = 0.75;
       const ceil = fade(new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9, side: THREE.DoubleSide }));
-      const H = ROOF_H, over = 0.9;
+      const H = this.wallH(), over = 0.9;
       const span = half.z + over, rise = Math.min(6, span * 0.45), len = half.x * 2 + over * 2;
       const slope = Math.atan2(rise, span), slab = Math.hypot(span, rise);
       for (const side of [-1, 1]) {
@@ -707,6 +730,100 @@
     },
 
     has(id) { return (this.state.extras || []).indexOf(id) >= 0; },
+
+    hired(id) { return !!(this.state.staff && this.state.staff[id]); },
+
+    hire(id) {
+      const j = STAFF.find((x) => x.id === id);
+      if (!j || this.hired(id) || !this.spend(j.pay)) return;
+      this.state.staff = this.state.staff || {};
+      this.state.staff[id] = { since: this.state.day };
+      this.spawnStaff(id);
+      this.game.audio.click();
+      this.toast('👷 Hired a ' + j.name + ' for ' + money(j.pay) + ' a month. First month paid.');
+      this.refresh();
+    },
+
+    fire(id) {
+      const j = STAFF.find((x) => x.id === id);
+      if (!this.hired(id)) return;
+      delete this.state.staff[id];
+      for (const v of this.visitors.filter((x) => x.staff === id)) { this.people.remove(v.mesh); }
+      this.visitors = this.visitors.filter((x) => x.staff !== id);
+      this.toast('The ' + (j ? j.name : 'worker') + ' has gone. No more wages for them.');
+      this.refresh();
+    },
+
+    /** Payday: each worker is paid every MONTH days from the day they were hired. */
+    payStaff() {
+      const st = this.state;
+      for (const j of STAFF) {
+        const h = st.staff && st.staff[j.id];
+        if (!h || (st.day - h.since) % MONTH !== 0) continue;
+        if (st.infinite) continue;
+        if (st.money < j.pay) { this.toast('💸 You could not pay the ' + j.name + ', so they quit.'); this.fire(j.id); continue; }
+        st.money -= j.pay;
+        this.toast('💵 Payday: ' + j.name + ' paid ' + money(j.pay) + '.');
+      }
+    },
+
+    /** A worker, in a coloured vest and cap, walking from tank to tank. */
+    spawnStaff(id) {
+      const j = STAFF.find((x) => x.id === id);
+      if (!j || this.visitors.some((v) => v.staff === id)) return;
+      const mesh = personMesh(1000 + STAFF.indexOf(j) * 7);
+      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.5, 14), materials().plain(j.vest));
+      vest.scale.z = 0.75; vest.position.y = 1.16;
+      mesh.children[0].add(vest);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), materials().plain(j.vest));
+      cap.position.y = 0.02;
+      mesh.userData.head.add(cap);
+      mesh.position.copy(this.door).add(new THREE.Vector3(0, 0, -2));
+      this.people.add(mesh);
+      this.visitors.push({ mesh, seed: 1000, stops: 1e9, wait: 0, goal: mesh.position.clone(), leaving: false, staff: id });
+    },
+
+    /** What the staff do, every tick. */
+    staffWork(dt) {
+      const st = this.state;
+      if (!st.staff) return;
+      for (const t of st.tanks) {
+        if (this.hired('cleaner')) t.clean = Math.min(1, t.clean + dt * 0.02);
+        for (const f of t.fish) {
+          if (this.hired('keeper') && f.food < 0.5 && (st.infinite || st.food > 0)) { if (!st.infinite) st.food--; f.food = 1; }
+          if (this.hired('doctor')) f.health = Math.min(1, Math.max(0.3, f.health + dt / 30));
+        }
+      }
+      if (this.hired('keeper') && !st.infinite && st.food < 15 && !st.orders.some((o) => o.food) && st.money >= 80) {
+        st.money -= 80;
+        st.orders.push({ food: 60, eta: 6, from: 'Earth' });
+        this.toast('🍤 The Fish Keeper ordered 60 portions of fish food ($80).');
+      }
+      if (this.hired('handler') && (st.bags || []).length) {
+        this._handle = (this._handle || 0) - dt;
+        if (this._handle <= 0) {
+          this._handle = 2;
+          for (const b of st.bags.slice()) {
+            const t = st.tanks.find((x) => x.id === b.tank);
+            if (t && !this.cannotAdd(t, b.s)) { this.release(b, t); break; }
+          }
+        }
+      }
+    },
+
+    openStaff() {
+      const st = this.state;
+      const box = this.openModal('<h2>👷 Staff</h2><p class="ty-sub">Optional workers. Each is paid once a month (every ' + MONTH + ' days), starting the day you hire them. Let them go any time.</p><div class="ty-sizes">'
+        + STAFF.map((j) => {
+          const h = st.staff && st.staff[j.id];
+          const next = h ? MONTH - ((st.day - h.since) % MONTH) : 0;
+          return '<div class="ty-size"><b>' + j.name + '</b><span>' + j.blurb + '</span><em>' + money(j.pay) + ' / month</em>'
+            + (h ? '<span>✅ Working here · next payday in ' + next + ' day' + (next === 1 ? '' : 's') + '</span><button class="ty-btn ty-btn--danger" data-fire="' + j.id + '">Let go</button>'
+              : '<button class="ty-btn ty-btn--buy" data-hire="' + j.id + '">Hire</button>') + '</div>';
+        }).join('') + '</div>');
+      for (const b of box.querySelectorAll('[data-hire]')) b.onclick = () => { this.hire(b.dataset.hire); this.openStaff(); };
+      for (const b of box.querySelectorAll('[data-fire]')) b.onclick = () => { this.fire(b.dataset.fire); this.openStaff(); };
+    },
 
     buyExtra(id) {
       const x = EXTRAS.find((e) => e.id === id);
@@ -844,6 +961,83 @@
       }
     },
 
+    /** The second floor: a floor slab, stairs up from the back corner, railings and windows. */
+    buildUpper(half, wallMat) {
+      this.upper = null;
+      this.stairs = null;
+      if ((this.state.floors || 1) < 2) return;
+      const F = ROOF_H;
+      const g = new THREE.Group();
+      const floorMat = materials().plain(0xa8875f);      // a wooden floor upstairs
+      const slab = (x0, x1, z0, z1) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.4, z1 - z0), floorMat);
+        m.position.set((x0 + x1) / 2, F - 0.2, (z0 + z1) / 2);
+        g.add(m);
+      };
+      const st = { x0: -half.x + 0.9, x1: -half.x + 4.4, zTop: -half.z + 3, zBot: -half.z + 15 };
+      slab(-half.x, half.x, -half.z, st.zTop);          // the landing and the back strip
+      slab(st.x1, half.x, st.zTop, half.z);              // most of the floor
+      slab(-half.x, st.x1, st.zBot, half.z);             // in front of the stairwell
+      // Stairs.
+      const steps = 26, run = st.zBot - st.zTop;
+      const stepMat = materials().plain(0xb9ada0);
+      for (let i = 0; i < steps; i++) {
+        const y = F * (i + 1) / steps;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(st.x1 - st.x0, F / steps, run / steps + 0.02), stepMat);
+        m.position.set((st.x0 + st.x1) / 2, y - F / steps / 2, st.zBot - (i + 0.5) * run / steps);
+        this.hall.add(m);          // the stairs show from both floors
+      }
+      const under = new THREE.Mesh(new THREE.BoxGeometry(0.2, F, run), materials().plain(0x8a7f74));
+      under.position.set(st.x1 + 0.1, F / 2, (st.zTop + st.zBot) / 2);
+      under.scale.y = 1;
+      // A rail up the open side of the stairs, and round the stairwell upstairs.
+      const railMat = materials().plain(0x3a4048);
+      const rail = (x, y, z, w, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), railMat); m.position.set(x, y, z); g.add(m); };
+      const slope = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, Math.hypot(run, F)), railMat);
+      slope.position.set(st.x1, F / 2 + 1, (st.zTop + st.zBot) / 2);
+      slope.rotation.x = Math.atan2(F, run);
+      this.hall.add(slope);
+      rail(st.x1 + 0.05, F + 1, (st.zTop + st.zBot) / 2, 0.08, run);
+      rail((st.x0 + st.x1) / 2, F + 1, st.zBot, st.x1 - st.x0, 0.08);
+      for (let z = st.zTop; z <= st.zBot; z += 2) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.06), railMat);
+        post.position.set(st.x1 + 0.05, F + 0.5, z); g.add(post);
+      }
+      // Windows round the upper floor, outside.
+      const glass = new THREE.MeshStandardMaterial({ color: 0x9fe0ff, emissive: 0x1a3a50, roughness: 0.1 });
+      for (const side of [-1, 1]) {
+        const w1 = new THREE.Mesh(new THREE.BoxGeometry(half.x * 2 - 4, 1.8, 0.1), glass);
+        w1.position.set(0, F + 3.2, side * (half.z + 0.32)); g.add(w1);
+        const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.8, half.z * 2 - 4), glass);
+        w2.position.set(side * (half.x + 0.32), F + 3.2, 0); g.add(w2);
+      }
+      // A band between the floors, outside.
+      const bandMat = materials().plain(new THREE.Color(this.state.colors.wall).multiplyScalar(0.8));
+      for (const side of [-1, 1]) {
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(half.x * 2 + 1.2, 0.5, 0.2), bandMat);
+        b1.position.set(0, F, side * (half.z + 0.35)); this.hall.add(b1);
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, half.z * 2 + 1.2), bandMat);
+        b2.position.set(side * (half.x + 0.35), F, 0); this.hall.add(b2);
+      }
+      // Ceiling lamps for the ground floor, under the slab.
+      const lampMat = new THREE.MeshBasicMaterial({ color: this.state.colors.lamp });
+      for (let x = -half.x + CELL_W / 2; x < half.x; x += CELL_W / 2) {
+        for (let z = -half.z + CELL_D / 2; z < half.z; z += CELL_D) {
+          if (x < st.x1 + 1 && z < st.zBot + 1) continue;
+          const l = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 14), lampMat);
+          l.position.set(x, F - 0.45, z); this.hall.add(l);
+        }
+      }
+      this.hall.add(g);
+      this.upper = g;
+      const mx = (st.x0 + st.x1) / 2;
+      this.stairs = Object.assign(st, {
+        bottom: new THREE.Vector3(mx, 0, st.zBot + 1),
+        top: new THREE.Vector3(mx, 0, st.zTop - 1),
+        off: new THREE.Vector3(st.x1 + 1.5, 0, st.zTop - 1)
+      });
+    },
+
     /** How solid the roof should be when seen from this camera. */
     roofAlpha(camera) {
       const mode = this.state.roof || 'auto';
@@ -852,7 +1046,7 @@
       const p = camera.position, r = this.roofSize;
       if (!r) return 0;
       const inside = Math.abs(p.x) < r.x && Math.abs(p.z) < r.z;
-      if (inside) return p.y < ROOF_H - 0.3 ? 1 : 0;        // a ceiling overhead, or looking straight down in
+      if (inside) return p.y < this.wallH() - 0.3 ? 1 : 0;        // a ceiling overhead, or looking straight down in
       // Outside: shown when you look at the building from the side or from far
       // off, faded when you look steeply down into it.
       const edge = Math.hypot(Math.max(0, Math.abs(p.x) - r.x), Math.max(0, Math.abs(p.z) - r.z));
@@ -877,19 +1071,21 @@
     },
 
     rebuildTanks() {
+      this.clearBagViews();
       const g = this.tankGroup;
       while (g.children.length) g.remove(g.children[0]);
       this.tankViews = new Map();
       for (const t of this.state.tanks) this.buildTank(t);
+      for (const bag of this.state.bags || []) this.addBagView(bag);
       this.refreshGhosts();
     },
 
     buildTank(t) {
       const m = materials();
       const S = SIZES[t.size];
-      const pos = this.slotPos(t.slot[0], t.slot[1]);
       const root = new THREE.Group();
-      root.position.copy(pos);
+      root.position.copy(this.tankPos(t));
+      root.rotation.y = (t.rot || 0) * Math.PI / 2;
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(S.w + 0.4, PLINTH, S.d + 0.4), m.frame);
       plinth.position.y = PLINTH / 2;
       root.add(plinth);
@@ -1016,33 +1212,190 @@
     },
 
     refreshGhosts() {
-      if (!this.ghosts) return;
-      const g = this.ghosts;
-      while (g.children.length) g.remove(g.children[0]);
-      if (this.mode !== 'build') return;
-      const mat = new THREE.MeshBasicMaterial({ color: 0x5dffa0, transparent: true, opacity: 0.35, depthWrite: false });
-      const S = SIZES[this.buildSize];
-      for (let c = 0; c < this.state.cols; c++) {
-        for (let r = 0; r < this.state.rows; r++) {
-          if (this.tankAt(c, r)) continue;
-          const m = new THREE.Mesh(new THREE.BoxGeometry(S.w, S.h + PLINTH, S.d), mat);
-          m.position.copy(this.slotPos(c, r)).setY((S.h + PLINTH) / 2);
-          m.userData.slot = [c, r];
-          g.add(m);
-        }
-      }
+      // The fixed spaces are gone: tanks go wherever you put them.
     },
 
-    tankAt(c, r) { return this.state.tanks.find((t) => t.slot[0] === c && t.slot[1] === r); },
+    tankPos(t) { return new THREE.Vector3(t.pos[0], (t.floor || 0) * ROOF_H, t.pos[1]); },
+
+    wallH() { return ROOF_H * (this.state.floors || 1); },
+
+    footprint(size, rot) {
+      const S = SIZES[size];
+      return rot % 2 ? { w: S.d + 0.4, d: S.w + 0.4 } : { w: S.w + 0.4, d: S.d + 0.4 };
+    },
+
+    /** Why a tank cannot go here, or null if it can. */
+    whyNot(x, z, size, rot, ignore, floor) {
+      const f = this.footprint(size, rot);
+      const half = this.halfSize();
+      floor = floor || 0;
+      if (Math.abs(x) + f.w / 2 > half.x - 0.9 || Math.abs(z) + f.d / 2 > half.z - 0.9) return 'Too close to the wall';
+      if (floor === 0 && Math.abs(x) - f.w / 2 < 3.5 && z + f.d / 2 > half.z - 5) return 'Keep the door clear';
+      const st = this.stairs;
+      if (st && x - f.w / 2 < st.x1 + 1.5 && z - f.d / 2 < st.zBot + 1.5) return 'Keep the stairs clear';
+      for (const t of this.state.tanks) {
+        if (t === ignore || (t.floor || 0) !== floor) continue;
+        const o = this.footprint(t.size, t.rot);
+        if (Math.abs(x - t.pos[0]) < (f.w + o.w) / 2 + 1.4 && Math.abs(z - t.pos[1]) < (f.d + o.d) / 2 + 1.4) return 'Too close to another tank - leave room to walk';
+      }
+      return null;
+    },
+
+    /** The see-through tank that follows the mouse while you choose a spot. */
+    showGhost(size, rot) {
+      const S = SIZES[size];
+      if (!this.ghost || this.ghost.userData.size !== size) {
+        if (this.ghost) this.ghosts.remove(this.ghost);
+        const g = new THREE.Group();
+        const mat = new THREE.MeshBasicMaterial({ color: 0x5dff8a, transparent: true, opacity: 0.35, depthWrite: false });
+        const box = new THREE.Mesh(new THREE.BoxGeometry(S.w + 0.4, S.h + PLINTH, S.d + 0.4), mat);
+        box.position.y = (S.h + PLINTH) / 2;
+        g.add(box);
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: 0xffffff }));
+        edges.position.copy(box.position);
+        g.add(edges);
+        // An arrow on the floor at the front, where the name plate goes.
+        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.2, 3), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        arrow.rotation.x = Math.PI / 2;
+        arrow.position.set(0, 0.1, S.d / 2 + 1.2);
+        g.add(arrow);
+        g.userData = { size, mat };
+        this.ghost = g;
+        this.ghosts.add(g);
+      }
+      this.ghost.rotation.y = rot * Math.PI / 2;
+      this.ghost.visible = false;
+    },
+
+    hover(e) {
+      if (!this.ghost) return;
+      const view = this.viewAt(e.clientX);
+      const r = view.rect;
+      const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, view.camera);
+      const fy = this.viewFloor * ROOF_H;
+      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -fy), new THREE.Vector3());
+      if (!hit) { this.ghost.visible = false; return; }
+      const x = Math.round(hit.x * 2) / 2, z = Math.round(hit.z * 2) / 2;
+      const size = this.mode === 'move' ? this.moving.size : this.buildSize;
+      const why = this.whyNot(x, z, size, this.placeRot, this.mode === 'move' ? this.moving : null, this.viewFloor);
+      this.ghost.position.set(x, fy, z);
+      this.ghost.visible = true;
+      this.ghost.userData.mat.color.set(why ? 0xff5a4a : 0x5dff8a);
+      this.placeAt = { x, z, why };
+      if (this.el && this.el.help) this.el.help.textContent = why ? '✖ ' + why : 'Click to put it here · T turns it · Esc cancels';
+    },
+
+    startPlacing(mode, tank) {
+      this.mode = mode;
+      this.moving = tank || null;
+      this.placeRot = tank ? tank.rot : 0;
+      this.placeAt = null;
+      if (tank) { const v = this.tankViews.get(tank); if (v) v.root.visible = false; }
+      this.showGhost(tank ? tank.size : this.buildSize, this.placeRot);
+      this.selected = null;
+      this.refresh();
+    },
+
+    stopPlacing() {
+      if (this.moving) { const v = this.tankViews.get(this.moving); if (v) v.root.visible = true; }
+      this.moving = null;
+      this.mode = null;
+      if (this.ghost) this.ghost.visible = false;
+      this.refresh();
+    },
+
+    place() {
+      const at = this.placeAt;
+      if (!at) return;
+      if (at.why) { this.toast(at.why + '.'); return; }
+      if (this.mode === 'move') {
+        const t = this.moving;
+        t.pos = [at.x, at.z];
+        t.rot = this.placeRot;
+        t.floor = this.viewFloor;
+        this.moving = null;
+        this.rebuildTank(t);
+        this.placeBags();
+        this.mode = null;
+        if (this.ghost) this.ghost.visible = false;
+        this.toast(t.name + ' moved.');
+        this.game.audio.click();
+        this.select(t);
+        this.refresh();
+        return;
+      }
+      this.buildTankAt(at.x, at.z, this.placeRot);
+    },
+
+    setFloor(n) {
+      this.viewFloor = (this.state.floors || 1) > 1 ? n : 0;
+      const y = this.viewFloor * ROOF_H + 1;
+      for (const c of [this.cam, this.cam2]) {
+        c.goal = { target: new THREE.Vector3(c.target.x, y, c.target.z), dist: Math.max(20, c.dist), pitch: Math.max(0.6, c.pitch) };
+      }
+      this.selected = null;
+      if (this.mode === 'build' || this.mode === 'move') this.ghost.visible = false;
+      this.refresh();
+    },
+
+    /** Showing one floor: looking at the ground floor hides everything upstairs. */
+    applyFloorView() {
+      const two = (this.state.floors || 1) > 1;
+      const hideUp = two && this.viewFloor === 0 && !this.ghostOn;
+      if (this.upper) this.upper.visible = !hideUp;
+      for (const [t, v] of this.tankViews) v.root.visible = !(hideUp && (t.floor || 0) === 1) && t !== this.moving;
+      for (const v of this.visitors) v.mesh.visible = !(hideUp && (v.upper || v.mesh.position.y > ROOF_H * 0.6));
+    },
+
+    buyFloor() {
+      if ((this.state.floors || 1) >= 2 || !this.spend(25000)) return;
+      this.state.floors = 2;
+      this.rebuildHall();
+      this.rebuildTanks();
+      for (const v of this.visitors) this.people.remove(v.mesh);
+      this.visitors = [];
+      for (const id of Object.keys(this.state.staff || {})) this.spawnStaff(id);
+      this.game.audio.click();
+      this.toast('🏢 Second floor built! Stairs go up from the back corner. Use the Floor button at the top to switch floors.');
+      this.setFloor(1);
+    },
+
+    /** Walks a visitor to a point on a floor, by the stairs if it is the other floor. */
+    routeTo(v, goal, floor) {
+      v.path = [];
+      const s = this.stairs;
+      if (s && (v.upper ? 1 : 0) !== floor) {
+        if (floor === 1) v.path.push({ p: s.bottom, upper: false }, { p: s.top, upper: true }, { p: s.off, upper: true });
+        else v.path.push({ p: s.off, upper: true }, { p: s.top, upper: true }, { p: s.bottom, upper: false });
+      }
+      v.path.push({ p: goal, upper: floor === 1 });
+      const n = v.path.shift();
+      v.goal = n.p.clone();
+      v.nextUpper = n.upper;
+    },
+
+    visitorY(v) {
+      const s = this.stairs, p = v.mesh.position;
+      if (s && p.x > s.x0 - 0.3 && p.x < s.x1 + 0.3 && p.z > s.zTop && p.z < s.zBot) {
+        return ROOF_H * SL.clamp((s.zBot - p.z) / (s.zBot - s.zTop), 0, 1);
+      }
+      return v.upper ? ROOF_H : 0;
+    },
 
     // --- Actions -------------------------------------------------------------
 
-    buildTankAt(c, r) {
+    buildTankAt(x, z, rot) {
       const S = SIZES[this.buildSize];
-      if (this.tankAt(c, r) || !this.spend(S.cost)) return;
+      rot = rot || 0;
+      const floor = this.viewFloor || 0;
+      const why = this.whyNot(x, z, this.buildSize, rot, null, floor);
+      if (why) { this.toast(why + '.'); return; }
+      if (!this.spend(S.cost)) return;
       const st = this.state;
       const t = {
-        id: st.nextId++, slot: [c, r], size: this.buildSize, name: S.name + ' ' + (st.tanks.length + 1),
+        id: st.nextId++, pos: [x, z], rot, floor, size: this.buildSize, name: S.name + ' ' + (st.tanks.length + 1),
         water: '#3fa8d8', sand: '#e3d3a8', light: '#eaf8ff', decor: [], fish: [], clean: 1, food: 1,
         feeder: false, filter: false
       };
@@ -1051,9 +1404,9 @@
       this.refreshGhosts();
       this.game.audio.click();
       this.toast('Built a ' + S.name + ' for ' + money(S.cost) + '.');
-      this.select(t);
       this.mode = null;
-      this.refreshGhosts();
+      if (this.ghost) this.ghost.visible = false;
+      this.select(t);
       this.refresh();
     },
 
@@ -1061,8 +1414,12 @@
       this.selected = t;
       if (t) {
         const S = SIZES[t.size];
-        const p = this.slotPos(t.slot[0], t.slot[1]);
-        (cam || this.cam).goal = { target: new THREE.Vector3(p.x, PLINTH + S.h * 0.5, p.z), dist: Math.max(7, S.w * 1.5), pitch: 0.18 };
+        const p = this.tankPos(t);
+        if ((t.floor || 0) !== this.viewFloor) { this.viewFloor = t.floor || 0; this.refreshTop(); }
+        // Look at it from the front, where the name plate is.
+        const yaw = (t.rot || 0) * Math.PI / 2;
+        if (this.ghostOn && (!cam || cam === this.cam)) { this.refreshPanel(); return; }
+        (cam || this.cam).goal = { target: new THREE.Vector3(p.x, p.y + PLINTH + S.h * 0.5, p.z), dist: Math.max(7, S.w * 1.5), pitch: 0.18, yaw };
       }
       this.refreshPanel();
     },
@@ -1072,9 +1429,10 @@
       if (!t) { this.toast('Pick a tank for it first.'); return; }
       const S = SIZES[t.size];
       if (f.L > S.maxLen) { this.toast(s.name + ' is too big for a ' + S.name + ' - it needs a ' + SIZES[f.size].name + '.'); return; }
-      const used = this.used(t) + this.state.orders.filter((o) => o.tank === t.id).reduce((a, o) => a + facts(SL.Species.list.find((x) => x.id === o.s)).units, 0);
+      const pending = this.state.orders.concat(this.holding || [], this.state.bags || []).filter((o) => o.tank === t.id);
+      const used = this.used(t) + pending.reduce((a, o) => a + facts(SL.Species.list.find((x) => x.id === o.s)).units, 0);
       if (used + f.units > S.cap) { this.toast(t.name + ' is full - build a bigger tank or move some fish out.'); return; }
-      const no = forbidden(t.fish.map((x) => x.s).concat(this.state.orders.filter((o) => o.tank === t.id).map((o) => o.s), [s.id]));
+      const no = forbidden(t.fish.map((x) => x.s).concat(pending.map((o) => o.s), [s.id]));
       if (no) { this.toast('NASA says no: ' + no); return; }
       if (!this.spend(f.price)) return;
       this.state.orders.push({ s: s.id, tank: t.id, eta: f.home.trip, from: f.home.name });
@@ -1094,10 +1452,146 @@
       const t = this.state.tanks.find((x) => x.id === o.tank);
       const s = SL.Species.list.find((x) => x.id === o.s);
       if (!t || !s) { if (s) this.state.money += facts(s).price; return; }
+      // It comes in a bag, set down in front of the tank it was ordered for.
+      const bag = { id: this.state.nextId++, s: s.id, tank: t.id };
+      this.state.bags = (this.state.bags || []).concat(bag);
+      this.addBagView(bag);
+      this.toast('🛍️ ' + s.name + ' is in a bag in front of ' + t.name + ' - click the bag to put it in.');
+    },
+
+    bagSpot(bag, i) {
+      const t = this.state.tanks.find((x) => x.id === bag.tank);
+      if (!t) return null;
+      const S = SIZES[t.size];
+      const local = new THREE.Vector3(-S.w / 2 + 0.6 + (i % 6) * 0.9, 0, S.d / 2 + 0.9 + Math.floor(i / 6) * 0.9);
+      return local.applyAxisAngle(new THREE.Vector3(0, 1, 0), (t.rot || 0) * Math.PI / 2).add(this.tankPos(t));
+    },
+
+    addBagView(bag) {
+      const s = SL.Species.list.find((x) => x.id === bag.s);
+      const t = this.state.tanks.find((x) => x.id === bag.tank);
+      if (!s || !t) return;
+      this.bagViews = this.bagViews || new Map();
+      const g = new THREE.Group();
+      const water = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), new THREE.MeshStandardMaterial({
+        color: 0xbfe8ff, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1, depthWrite: false }));
+      water.scale.set(0.32, 0.38, 0.32);
+      water.position.y = 0.4;
+      water.renderOrder = 4;
+      water.userData.bag = bag;
+      g.add(water);
+      const neck = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+      neck.position.y = 0.86; neck.rotation.x = Math.PI;
+      g.add(neck);
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.015, 6, 12), materials().plain(0xffd23a));
+      tie.position.y = 0.76; tie.rotation.x = Math.PI / 2;
+      g.add(tie);
+      const body = fishMesh(s);
+      const sc = Math.min(0.42 / Math.max(0.05, body.length), 0.4 / Math.max(0.02, body.radius * 2));
+      body.root.scale.setScalar(sc);
+      body.root.position.y = 0.38;
+      g.add(body.root);
+      // A tag: which tank it is going into.
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 64;
+      const x = cv.getContext('2d');
+      x.fillStyle = '#0b2a3c'; x.fillRect(0, 0, 256, 64);
+      x.fillStyle = '#ffd23a'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('→ ' + t.name.slice(0, 15), 128, 33);
+      const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv) }));
+      tag.scale.set(0.9, 0.23, 1);
+      tag.position.y = 1.2;
+      tag.renderOrder = 6;
+      g.add(tag);
+      this.scene.add(g);
+      this.bagViews.set(bag, { g, water, tag, fish: body, phase: Math.random() * 6 });
+      this.placeBags();
+    },
+
+    placeBags() {
+      if (!this.bagViews) return;
+      const count = {};
+      for (const bag of this.state.bags || []) {
+        const v = this.bagViews.get(bag);
+        if (!v) continue;
+        const i = count[bag.tank] = (count[bag.tank] || 0) + 1;
+        const at = this.bagSpot(bag, i - 1);
+        if (at) v.g.position.copy(at);
+        // One tag for the row of bags in front of a tank.
+        v.tag.visible = i === 1;
+        const t = this.state.tanks.find((x) => x.id === bag.tank);
+        v.floor = t ? t.floor || 0 : 0;
+      }
+    },
+
+    clearBagViews() {
+      if (!this.bagViews) return;
+      for (const v of this.bagViews.values()) this.scene.remove(v.g);
+      this.bagViews.clear();
+    },
+
+    updateBags(dt) {
+      if (!this.bagViews) return;
+      const t = this.clock || 0;
+      const two = (this.state.floors || 1) > 1;
+      for (const [bag, v] of this.bagViews) {
+        const f = v.fish;
+        f.root.rotation.y = Math.sin(t * 0.7 + v.phase) * 1.2;
+        if (f.tail) f.tail.rotation.y = Math.sin(t * 8 + v.phase) * 0.4;
+        v.water.scale.x = 0.32 + Math.sin(t * 2 + v.phase) * 0.008;
+        v.g.visible = !two || this.ghostOn || (v.floor || 0) === this.viewFloor;
+      }
+    },
+
+    /** Why this animal cannot go into this tank, or null. */
+    cannotAdd(t, sid) {
+      const s = SL.Species.list.find((x) => x.id === sid);
+      if (!s || !t) return 'That tank is gone';
+      const fa = facts(s), S = SIZES[t.size];
+      if (fa.L > S.maxLen) return 'Too big for a ' + S.name;
+      if (this.used(t) + fa.units > S.cap) return 'Full';
+      return forbidden(t.fish.map((x) => x.s).concat([sid]));
+    },
+
+    release(bag, t) {
+      const why = this.cannotAdd(t, bag.s);
+      if (why) { this.toast(why + '.'); return false; }
+      const s = SL.Species.list.find((x) => x.id === bag.s);
+      this.state.bags = this.state.bags.filter((b) => b !== bag);
+      const v = this.bagViews && this.bagViews.get(bag);
+      if (v) { this.scene.remove(v.g); this.bagViews.delete(bag); }
       const f = { id: this.state.nextId++, s: s.id, name: s.name, food: 1, health: 1 };
       t.fish.push(f);
       this.addFishView(t, f);
-      this.toast('🚀 NASA delivery landed: ' + s.name + ' is now in ' + t.name + '!');
+      this.placeBags();
+      this.game.audio.click();
+      this.toast('🐟 ' + s.name + ' swims out of its bag into ' + t.name + '!');
+      this.refresh();
+      return true;
+    },
+
+    openBag(bag) {
+      const s = SL.Species.list.find((x) => x.id === bag.s);
+      const box = this.openModal('<h2>🛍️ ' + esc(s ? s.name : 'Fish') + ' in a bag</h2><p class="ty-sub">Which tank should it go in? It was ordered for the one marked ★.</p><div class="ty-sizes">'
+        + this.state.tanks.map((t) => {
+          const why = this.cannotAdd(t, bag.s);
+          return '<button class="ty-size" data-into="' + t.id + '"' + (why ? ' disabled' : '') + '><b>' + (t.id === bag.tank ? '★ ' : '') + esc(t.name) + '</b><span>' + SIZES[t.size].name
+            + ((this.state.floors || 1) > 1 ? ' · floor ' + ((t.floor || 0) + 1) : '') + ' · ' + this.used(t) + '/' + SIZES[t.size].cap + ' space</span><em>' + (why ? '✖ ' + esc(why) : 'Put it in here') + '</em></button>';
+        }).join('') + '</div><div class="ty-buttons"><button class="ty-btn ty-btn--danger" data-sellbag="1">Send it back to NASA (half price back)</button></div>');
+      for (const b of box.querySelectorAll('[data-into]')) {
+        b.onclick = () => { const t = this.state.tanks.find((x) => x.id === +b.dataset.into); if (this.release(bag, t)) this.closeModal(); };
+      }
+      box.querySelector('[data-sellbag]').onclick = () => {
+        const back = s ? Math.round(facts(s).price * 0.5) : 0;
+        this.state.money += back;
+        this.state.bags = this.state.bags.filter((x) => x !== bag);
+        const v = this.bagViews.get(bag);
+        if (v) { this.scene.remove(v.g); this.bagViews.delete(bag); }
+        this.placeBags();
+        this.closeModal();
+        this.toast('Sent back to NASA for ' + money(back) + '.');
+        this.refresh();
+      };
     },
 
     feed(t) {
@@ -1150,6 +1644,8 @@
       for (const f of t.fish) { const s = SL.Species.list.find((x) => x.id === f.s); if (s) back += Math.round(facts(s).price * 0.5); }
       this.state.tanks = this.state.tanks.filter((x) => x !== t);
       this.state.orders = this.state.orders.filter((o) => o.tank !== t.id);
+      for (const b of (this.state.bags || []).filter((x) => x.tank === t.id)) { const bs = SL.Species.list.find((x) => x.id === b.s); if (bs) back += facts(bs).price; }
+      this.state.bags = (this.state.bags || []).filter((x) => x.tank !== t.id);
       this.state.money += back;
       this.selected = null;
       this.rebuildTanks();
@@ -1184,7 +1680,7 @@
       // Slots are counted from the corner, so the hall grows around the tanks.
       this.rebuildHall();
       this.rebuildTanks();
-      this.toast('The hall is bigger: ' + st.cols + ' x ' + st.rows + ' tank spaces.');
+      this.toast('The hall is bigger: ' + Math.round(this.halfSize().x * 2) + ' × ' + Math.round(this.halfSize().z * 2) + ' m.');
       this.refresh();
     },
 
@@ -1228,7 +1724,9 @@
         this.toast('Day ' + st.day + '. Yesterday ' + st.stats.today + ' visitors came. Upkeep paid: ' + money(bill) + '.');
         st.stats.today = 0;
         this.breed();
+        this.payStaff();
       }
+      this.staffWork(dt);
       // NASA orders in flight.
       const landing = [];
       const fast = this.has('pad2') ? 2 : 1;
@@ -1257,7 +1755,7 @@
           if (f.health <= 0) {
             t.fish = t.fish.filter((x) => x !== f);
             this.removeFishView(t, f);
-            this.toast('💀 ' + f.name + ' died in ' + t.name + (f.food < 0.05 ? ' - nobody fed it.' : ' - the water was too dirty.'));
+            this.toast('💀 ' + f.name + ' died in ' + t.name + (f.food < 0.05 ? ' - nobody fed it.' : ' - the water was too dirty.') + ' Staff can look after the tanks for you.');
           }
         }
         // Hunters eat the little ones.
@@ -1361,12 +1859,23 @@
       }
     },
 
+    /** A free pad, or null while every pad has a rocket on it or coming in. */
+    freePad() {
+      const pads = [this.padPos].concat(this.pad2Pos ? [this.pad2Pos] : []);
+      return pads.find((p) => !this.rockets.some((r) => r.pad === p)) || null;
+    },
+
     launchRocket(orders) {
+      // One rocket to a pad: the next waits in orbit until a pad is clear.
+      const pad = this.freePad();
+      if (!pad) {
+        this.holding = (this.holding || []).concat(orders);
+        return;
+      }
       const mesh = rocketMesh();
-      const pad = this.pad2Pos && (this._padFlip = !this._padFlip) ? this.pad2Pos : this.padPos;
       mesh.position.copy(pad).setY(120);
       this.scene.add(mesh);
-      this.rockets.push({ mesh, t: 0, orders, delivered: false });
+      this.rockets.push({ mesh, t: 0, orders, delivered: false, pad });
       this.toast('🚀 NASA rocket coming in to land with ' + orders.length + (orders.length === 1 ? ' fish' : ' fish') + '!');
     },
 
@@ -1394,13 +1903,17 @@
           m.position.y = 0.3 + 150 * k * k;
           flame.visible = true;
           flame.scale.y = 1 + Math.random() * 0.6;
-          if (k >= 1) { this.scene.remove(m); this.rockets = this.rockets.filter((x) => x !== r); }
+          if (k >= 1) {
+            this.scene.remove(m);
+            this.rockets = this.rockets.filter((x) => x !== r);
+            if (this.holding && this.holding.length) { const next = this.holding; this.holding = []; this.launchRocket(next); }
+          }
         }
       }
     },
 
     spawnVisitor() {
-      if (this.visitors.length >= 36 || !this.state.tanks.length) return;
+      if (this.visitors.filter((v) => !v.staff).length >= 36 || !this.state.tanks.length) return;
       const seed = Math.floor(Math.random() * 1e6);
       const mesh = personMesh(seed);
       mesh.position.copy(this.entrance).add(new THREE.Vector3((Math.random() - 0.5) * 3, 0, 0));
@@ -1416,21 +1929,25 @@
         const d = to.length();
         if (v.wait > 0) {
           v.wait -= dt;
-          m.position.y = 0;
+          m.position.y = this.visitorY(v);
           animatePerson(m, false, this.clock, v.pointing);
           continue;
         }
         if (d < 0.4) {
+          if (v.nextUpper !== undefined) { v.upper = v.nextUpper; v.nextUpper = undefined; }
+          if (v.path && v.path.length) { const n = v.path.shift(); v.goal = n.p.clone(); v.nextUpper = n.upper; continue; }
           if (v.leaving && v.goal.z > this.door.z + 5) { this.people.remove(m); this.visitors = this.visitors.filter((x) => x !== v); continue; }
-          if (v.leaving) { v.goal = this.entrance.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, 6)); continue; }
-          if (v.stops <= 0) { v.leaving = true; v.goal = this.door.clone(); continue; }
+          if (v.leaving && !v.upper && v.goal.distanceTo(this.door) < 0.5) { v.goal = this.entrance.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, 6)); continue; }
+          if (v.leaving) { this.routeTo(v, this.door, 0); continue; }
+          if (v.stops <= 0) { v.leaving = true; this.routeTo(v, this.door, 0); continue; }
           // Walk to the front of a tank and look in.
           const t = this.state.tanks[Math.floor(Math.random() * this.state.tanks.length)];
-          if (!t) { v.leaving = true; v.goal = this.door.clone(); continue; }
+          if (!t) { v.leaving = true; this.routeTo(v, this.door, 0); continue; }
           const S = SIZES[t.size];
-          const p = this.slotPos(t.slot[0], t.slot[1]);
+          const p = this.tankPos(t).setY(0);
           const side = Math.random() < 0.5 ? 1 : -1;
-          v.goal = new THREE.Vector3(p.x + (Math.random() - 0.5) * S.w * 0.8, 0, p.z + side * (S.d / 2 + 1.2));
+          this.routeTo(v, new THREE.Vector3((Math.random() - 0.5) * S.w * 0.8, 0, side * (S.d / 2 + 1.2))
+            .applyAxisAngle(new THREE.Vector3(0, 1, 0), (t.rot || 0) * Math.PI / 2).add(p), t.floor || 0);
           const prev = v.look;
           v.look = p.clone();
           v.stops--;
@@ -1444,7 +1961,7 @@
         to.normalize();
         m.position.addScaledVector(to, Math.min(d, dt * (m.userData.kid ? 1.9 : 1.5)));
         m.rotation.y = Math.atan2(to.x, to.z);
-        m.position.y = 0;
+        m.position.y = this.visitorY(v);
         animatePerson(m, true, this.clock, false);
         if (d < 0.5 && v.look) m.lookAt(v.look.x, 0, v.look.z);
       }
@@ -1499,6 +2016,8 @@
         this.updateVisitors(sdt);
       }
       this.updateCamera(dt);
+      this.applyFloorView();
+      this.updateBags(dt);
       // Sky through the day.
       const k = this.state.time / DAY;
       const sun = Math.max(0, Math.sin(Math.PI * (k - 0.2) / 0.7));
@@ -1533,9 +2052,64 @@
       r.setViewport(0, 0, w, h);
     },
 
+    /**
+     * The ghost camera: fly anywhere, through walls and glass, looking with
+     * the mouse. W A S D fly, E up, Q down, Shift faster.
+     */
+    toggleGhost() {
+      const cam = this.camera;
+      this.ghostOn = !this.ghostOn;
+      if (this.ghostOn) {
+        const d = cam.getWorldDirection(new THREE.Vector3());
+        this.ghostView = { pos: cam.position.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(SL.clamp(d.y, -1, 1)) };
+        this.toast('👻 Ghost camera: W A S D fly, E up, Q down, Shift faster, drag to look. G or Esc to go back.');
+      } else {
+        // Back to orbiting, round a point just ahead of where the ghost was looking.
+        const gv = this.ghostView;
+        const d = new THREE.Vector3(-Math.sin(gv.yaw) * Math.cos(gv.pitch), Math.sin(gv.pitch), -Math.cos(gv.yaw) * Math.cos(gv.pitch));
+        const c = this.cam;
+        c.dist = 12;
+        c.target.copy(gv.pos).addScaledVector(d, c.dist);
+        c.yaw = gv.yaw;
+        c.pitch = SL.clamp(-gv.pitch, 0.05, 1.4);
+        c.goal = null;
+      }
+      this.refresh();
+    },
+
+    flyGhost(dt) {
+      const k = this.keys || {};
+      const gv = this.ghostView;
+      const fast = k.ShiftLeft || k.ShiftRight ? 3 : 1;
+      const speed = 9 * fast * dt;
+      const fwd = new THREE.Vector3(-Math.sin(gv.yaw) * Math.cos(gv.pitch), Math.sin(gv.pitch), -Math.cos(gv.yaw) * Math.cos(gv.pitch));
+      const right = new THREE.Vector3(Math.cos(gv.yaw), 0, -Math.sin(gv.yaw));
+      if (k.KeyW || (!this.split && k.ArrowUp)) gv.pos.addScaledVector(fwd, speed);
+      if (k.KeyS || (!this.split && k.ArrowDown)) gv.pos.addScaledVector(fwd, -speed);
+      if (k.KeyA || (!this.split && k.ArrowLeft)) gv.pos.addScaledVector(right, -speed);
+      if (k.KeyD || (!this.split && k.ArrowRight)) gv.pos.addScaledVector(right, speed);
+      if (k.KeyE) gv.pos.y += speed;
+      if (k.KeyQ) gv.pos.y -= speed;
+      gv.pos.y = SL.clamp(gv.pos.y, 0.3, 200);
+      gv.pos.x = SL.clamp(gv.pos.x, -400, 400);
+      gv.pos.z = SL.clamp(gv.pos.z, -400, 400);
+      this.camera.position.copy(gv.pos);
+      this.camera.rotation.set(gv.pitch, gv.yaw, 0, 'YXZ');
+      // Up the stairs, or through the ceiling: the floor you are on is the one shown.
+      if ((this.state.floors || 1) > 1) this.viewFloor = gv.pos.y > ROOF_H ? 1 : 0;
+    },
+
     updateCamera(dt) {
       const k = this.keys || {};
       const two = this.split;
+      if (this.ghostOn) {
+        this.flyGhost(dt);
+        if (two) this.moveCam(dt, this.cam2, this.camera2, {
+          f: k.ArrowUp, b: k.ArrowDown, l: k.ArrowLeft, r: k.ArrowRight,
+          tl: k.Comma, tr: k.Period, zi: k.Equal || k.NumpadAdd || k.PageUp, zo: k.Minus || k.NumpadSubtract || k.PageDown
+        });
+        return;
+      }
       this.moveCam(dt, this.cam, this.camera, {
         f: k.KeyW || (!two && k.ArrowUp), b: k.KeyS || (!two && k.ArrowDown), l: k.KeyA || (!two && k.ArrowLeft), r: k.KeyD || (!two && k.ArrowRight),
         tl: k.KeyQ, tr: k.KeyE, zi: k.KeyR, zo: k.KeyF
@@ -1565,6 +2139,12 @@
         c.target.lerp(c.goal.target, k);
         c.dist += (c.goal.dist - c.dist) * k;
         c.pitch += (c.goal.pitch - c.pitch) * k;
+        if (c.goal.yaw !== undefined) {
+          let dy = c.goal.yaw - c.yaw;
+          while (dy > Math.PI) dy -= Math.PI * 2;
+          while (dy < -Math.PI) dy += Math.PI * 2;
+          c.yaw += dy * k;
+        }
         if (c.target.distanceTo(c.goal.target) < 0.05 && Math.abs(c.goal.dist - c.dist) < 0.05) c.goal = null;
       }
       const half = this.halfSize();
@@ -1593,11 +2173,18 @@
           e.preventDefault();
         },
         move: (e) => {
+          if (this.active) this._lastMouse = { clientX: e.clientX, clientY: e.clientY };
+          if (this.active && (this.mode === 'build' || this.mode === 'move') && e.target === this.game.canvas) this.hover(e);
           if (!this.active || !down) return;
           const dx = e.clientX - down.x, dy = e.clientY - down.y;
           down.moved += Math.abs(dx) + Math.abs(dy);
           down.x = e.clientX; down.y = e.clientY;
           const c = down.c;
+          if (this.ghostOn && c === this.cam) {
+            this.ghostView.yaw -= dx * 0.004;
+            this.ghostView.pitch = SL.clamp(this.ghostView.pitch - dy * 0.004, -1.5, 1.5);
+            return;
+          }
           if (down.b === 2 || down.shift) {
             const right = new THREE.Vector3(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
             const fwd = new THREE.Vector3(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
@@ -1617,6 +2204,13 @@
         wheel: (e) => {
           if (!this.active) return;
           const c = this.viewAt(e.clientX).c;
+          if (this.ghostOn && c === this.cam) {
+            const gv = this.ghostView;
+            const fwd = new THREE.Vector3(-Math.sin(gv.yaw) * Math.cos(gv.pitch), Math.sin(gv.pitch), -Math.cos(gv.yaw) * Math.cos(gv.pitch));
+            gv.pos.addScaledVector(fwd, -e.deltaY * 0.02);
+            e.preventDefault();
+            return;
+          }
           c.dist *= Math.pow(1.0015, e.deltaY);
           c.goal = null;
           e.preventDefault();
@@ -1626,7 +2220,14 @@
           if (!this.active) return;
           if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
           this.keys[e.code] = true;
-          if (e.code === 'Escape') { this.closeModal(); this.mode = null; this.refreshGhosts(); this.refreshTools(); }
+          if (e.code === 'Escape') { this.closeModal(); if (this.mode === 'build' || this.mode === 'move') this.stopPlacing(); else { this.mode = null; this.refreshTools(); } }
+          if (e.code === 'KeyG') this.toggleGhost();
+          if (e.code === 'Escape' && this.ghostOn && !(this.mode === 'build' || this.mode === 'move')) this.toggleGhost();
+          if (e.code === 'KeyT' && (this.mode === 'build' || this.mode === 'move')) {
+            this.placeRot = (this.placeRot + 1) % 4;
+            if (this.ghost) this.ghost.rotation.y = this.placeRot * Math.PI / 2;
+            if (this._lastMouse) this.hover(this._lastMouse);
+          }
           if (e.code === 'Space') { this.speed = this.speed ? 0 : 1; this.refreshTop(); e.preventDefault(); }
           if (this.split && /^Arrow|^Page/.test(e.code)) e.preventDefault();
           // Player two looks into the tank nearest the middle of their view.
@@ -1635,7 +2236,7 @@
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             let best = null, bd = Infinity;
             for (const t of this.state.tanks) {
-              const d = this.slotPos(t.slot[0], t.slot[1]).distanceTo(this.cam2.target.clone().setY(0));
+              const d = this.tankPos(t).setY(0).distanceTo(this.cam2.target.clone().setY(0));
               if (d < bd) { bd = d; best = t; }
             }
             if (best) this.select(best, this.cam2);
@@ -1672,9 +2273,9 @@
       const ray = new THREE.Raycaster();
       ray.setFromCamera(ndc, view.camera);
       this._clickCam = view.c;
-      if (this.mode === 'build') {
-        const hit = ray.intersectObjects(this.ghosts.children, false)[0];
-        if (hit) this.buildTankAt(hit.object.userData.slot[0], hit.object.userData.slot[1]);
+      if (this.mode === 'build' || this.mode === 'move') {
+        this.hover(e);
+        this.place();
         return;
       }
       if (this.mode === 'decor' && this.selected) {
@@ -1686,8 +2287,14 @@
           return;
         }
       }
+      if (this.bagViews && this.bagViews.size) {
+        const bags = [];
+        for (const v of this.bagViews.values()) if (v.g.visible) bags.push(v.water);
+        const bh = ray.intersectObjects(bags, false)[0];
+        if (bh) { this.openBag(bh.object.userData.bag); return; }
+      }
       const targets = [];
-      for (const view of this.tankViews.values()) targets.push(view.glass, view.sand);
+      for (const [t, view] of this.tankViews) if (view.root.visible) targets.push(view.glass, view.sand);
       const hit = ray.intersectObjects(targets, false)[0];
       if (hit) this.select(hit.object.userData.tank, view.c);
     },
@@ -1732,6 +2339,8 @@
           <div class="ty-stat"><b id="tyVisitors"></b><span>visitors today</span></div>
           <div class="ty-stat"><b id="tyStars"></b><span id="tyRating"></span></div>
           <div class="ty-speed" id="tySpeed"></div>
+          <button class="ty-btn" id="tyGhost">👻 Ghost camera</button>
+          <button class="ty-btn" id="tyFloor"></button>
           <button class="ty-btn" id="tyRoof"></button>
           <button class="ty-btn" id="tySplit">👥 Split screen</button>
           <button class="ty-btn ty-btn--quit" id="tyQuit">Save &amp; quit</button>
@@ -1740,12 +2349,12 @@
         <div class="ty-panel" id="tyPanel"></div>
         <div class="ty-orders" id="tyOrders"></div>
         <div class="ty-toasts" id="tyToasts"></div>
-        <div class="ty-help">Drag: turn · Right-drag / WASD: move · Wheel: zoom · Click a tank to look in · Space: pause</div>
+        <div class="ty-help" id="tyHelp">Drag: turn · Right-drag / WASD: move · Wheel: zoom · Click a tank to look in · Space: pause</div>
         <div class="ty-modal" id="tyModal"><div class="ty-modal__box" id="tyModalBox"></div></div>`;
       document.body.appendChild(ui);
       this.ui = ui;
       this.el = {};
-      for (const id of ['tyName', 'tyMoney', 'tyFood', 'tyDay', 'tyClock', 'tyVisitors', 'tyStars', 'tyRating', 'tySpeed', 'tyQuit', 'tyTools', 'tyPanel', 'tyOrders', 'tyToasts', 'tyModal', 'tyModalBox']) {
+      for (const id of ['tyHelp', 'tyName', 'tyMoney', 'tyFood', 'tyDay', 'tyClock', 'tyVisitors', 'tyStars', 'tyRating', 'tySpeed', 'tyQuit', 'tyTools', 'tyPanel', 'tyOrders', 'tyToasts', 'tyModal', 'tyModalBox']) {
         this.el[id.slice(2).toLowerCase()] = ui.querySelector('#' + id);
       }
       this.el.toasts = this.el.toasts;
@@ -1756,6 +2365,10 @@
       this.el.modal.addEventListener('mousedown', (e) => { if (e.target === this.el.modal) this.closeModal(); });
       this._splitBtn = ui.querySelector('#tySplit');
       this._roofBtn = ui.querySelector('#tyRoof');
+      this._floorBtn = ui.querySelector('#tyFloor');
+      this._ghostBtn = ui.querySelector('#tyGhost');
+      this._ghostBtn.addEventListener('click', (e) => { this.game.audio.click(); e.currentTarget.blur(); this.toggleGhost(); });
+      this._floorBtn.addEventListener('click', (e) => { this.game.audio.click(); e.currentTarget.blur(); this.setFloor(this.viewFloor ? 0 : 1); });
       this._roofBtn.addEventListener('click', (e) => {
         const order = ['auto', 'on', 'off'];
         this.state.roof = order[(order.indexOf(this.state.roof || 'auto') + 1) % 3];
@@ -1807,6 +2420,11 @@
       this.el.rating.textContent = ap.species + ' species · ' + ap.fish + ' animals';
       for (const b of this.el.speed.children) b.classList.toggle('is-on', +b.dataset.speed === this.speed);
       if (this._splitBtn) this._splitBtn.classList.toggle('is-on', !!this.split);
+      if (this._ghostBtn) this._ghostBtn.classList.toggle('is-on', !!this.ghostOn);
+      if (this._floorBtn) {
+        this._floorBtn.style.display = (st.floors || 1) > 1 ? '' : 'none';
+        this._floorBtn.textContent = '🏢 Floor ' + (this.viewFloor + 1) + ' of 2';
+      }
       if (this._roofBtn) this._roofBtn.textContent = '🏠 Roof: ' + { auto: 'Auto', on: 'On', off: 'Off' }[this.state.roof || 'auto'];
       // Orders in flight.
       const lines = st.orders.map((o) => {
@@ -1815,8 +2433,11 @@
         const t = st.tanks.find((x) => x.id === o.tank);
         return '<div>🚀 ' + esc(s ? s.name : o.s) + ' → ' + esc(t ? t.name : '?') + ' <b>' + Math.ceil(o.eta) + ' s</b></div>';
       });
+      if (this.holding && this.holding.length) lines.unshift('<div>🛰️ A rocket is waiting for a free pad…</div>');
       if (this.rockets.length) lines.unshift('<div>🛬 A NASA rocket is landing…</div>');
-      const html = lines.length ? '<h4>NASA deliveries</h4>' + lines.join('') : '';
+      const nb = (st.bags || []).length;
+      if (nb) lines.push('<div>🛍️ <b>' + nb + '</b> fish waiting in bags - click a bag to put it in a tank</div>');
+      const html = lines.length ? '<h4>Deliveries</h4>' + lines.join('') : '';
       if (html !== this._ordersHtml) { this._ordersHtml = html; this.el.orders.innerHTML = html; }
     },
 
@@ -1824,12 +2445,16 @@
       if (!this.ui) return;
       const box = this.el.tools;
       box.innerHTML = '';
+      if (this.el.help && this.mode !== 'build' && this.mode !== 'move') {
+        this.el.help.textContent = this.ghostOn ? '👻 W A S D fly · E up · Q down · Shift faster · Drag to look · Wheel: forward/back · G: stop'
+          : 'Drag: turn · Right-drag / WASD: move · Wheel: zoom · Click a tank to look in · G: ghost camera · Space: pause';
+      }
       const tool = (icon, label, fn, on) => {
         const b = $('button', 'ty-tool' + (on ? ' is-on' : ''), '<span>' + icon + '</span>' + label);
         b.addEventListener('click', () => { this.game.audio.click(); fn(); });
         box.appendChild(b);
       };
-      tool('🏗️', 'Build tank', () => this.openBuild(), this.mode === 'build');
+      tool('🏗️', 'Build tank', () => (this.mode === 'build' ? this.stopPlacing() : this.openBuild()), this.mode === 'build');
       tool('🚀', 'Order from NASA', () => this.openShop());
       tool('🍤', 'Order food', () => this.openFood());
       tool('🌿', 'Decorate', () => {
@@ -1840,6 +2465,7 @@
       tool('📐', 'Expand', () => this.openExpand());
       tool('🎨', 'Customize', () => this.openCustomize());
       tool('📊', 'Stats', () => this.openStats());
+      tool('👷', 'Staff', () => this.openStaff());
       tool('🏆', 'Goals', () => this.openGoals());
       tool('🏛️', 'Whole hall', () => { this.selected = null; if (this.split) this.cam2.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.8 }; this.cam.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.8 }; this.refreshPanel(); });
     },
@@ -1888,6 +2514,7 @@
         + (t.feeder ? '' : '<button class="ty-btn" data-act="feeder">Auto-feeder ($600)</button>')
         + (t.filter ? '' : '<button class="ty-btn" data-act="filter">Filter ($900)</button>')
         + '<button class="ty-btn" data-act="decor">' + (this.mode === 'decor' ? '✔ Done decorating' : '🌿 Decorate') + '</button>'
+        + '<button class="ty-btn" data-act="move">↔ Move tank</button>'
         + '</div>'
         + '<div class="ty-colors">'
         + '<label>Water<input type="color" data-col="water" value="' + t.water + '"></label>'
@@ -1899,6 +2526,8 @@
           + DECOR.map((d) => '<button class="ty-chip' + (d.type === this.decorType ? ' is-on' : '') + '" data-decor="' + d.type + '">' + d.name + ' <b>$' + d.cost + '</b></button>').join('')
           + '</div><div class="ty-buttons"><button class="ty-btn" data-act="undo">Remove last piece</button><button class="ty-btn" data-act="cleardecor">Clear all</button></div>';
       }
+      const waiting = (this.state.bags || []).filter((b) => b.tank === t.id);
+      if (waiting.length) html += '<div class="ty-buttons"><button class="ty-btn ty-btn--buy" data-act="bags">🛍️ Put in ' + waiting.length + ' bagged fish</button></div>';
       html += '<h4>Animals (' + t.fish.length + ')</h4><div class="ty-fish">';
       if (!t.fish.length) html += '<div class="ty-sub">Empty. Order some fish from NASA!</div>';
       const others = this.state.tanks.filter((x) => x !== t);
@@ -1919,6 +2548,8 @@
       for (const b of p.querySelectorAll('[data-act]')) {
         b.onclick = () => {
           const a = b.dataset.act;
+          if (a === 'move') { this.toast('Choose a new spot for ' + t.name + ': T turns it, click to put it down, Esc leaves it where it was.' + ((this.state.floors || 1) > 1 ? ' Switch floors to move it up or down.' : '')); this.startPlacing('move', t); return; }
+          if (a === 'bags') { for (const b of (this.state.bags || []).filter((x) => x.tank === t.id)) this.release(b, t); return; }
           if (a === 'order') this.openShop(t);
           if (a === 'feed') this.feed(t);
           if (a === 'clean') this.clean(t);
@@ -1968,7 +2599,7 @@
     closeModal() { if (this.el) this.el.modal.classList.remove('is-visible'); },
 
     openBuild() {
-      const box = this.openModal('<h2>🏗️ Build a tank</h2><p class="ty-sub">Pick a size, then click a green space in the hall.</p><div class="ty-sizes">'
+      const box = this.openModal('<h2>🏗️ Build a tank</h2><p class="ty-sub">Pick a size, then put it anywhere in the hall: it shows green where it fits and red where it does not.</p><div class="ty-sizes">'
         + SIZE_ORDER.map((k) => {
           const S = SIZES[k];
           return '<button class="ty-size" data-size="' + k + '"><b>' + S.name + '</b><span>' + S.w + ' × ' + S.d + ' m · holds ' + S.cap + ' space</span>'
@@ -1977,14 +2608,10 @@
       for (const b of box.querySelectorAll('[data-size]')) {
         b.onclick = () => {
           this.buildSize = b.dataset.size;
-          this.mode = 'build';
-          this.selected = null;
           this.closeModal();
-          this.cam.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.95 };
-          if (!this.state.tanks.length || this.state.tanks.length < this.state.cols * this.state.rows) this.toast('Click a green space to build your ' + SIZES[this.buildSize].name + '.');
-          else this.toast('The hall is full - expand it to make room.');
-          this.refreshGhosts();
-          this.refresh();
+          this.cam.goal = { target: new THREE.Vector3(0, this.viewFloor * ROOF_H + 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.95 };
+          this.toast('Choose where your ' + SIZES[this.buildSize].name + ' goes' + ((this.state.floors || 1) > 1 ? ' (on floor ' + (this.viewFloor + 1) + ')' : '') + ': move the mouse, T turns it, click to build.');
+          this.startPlacing('build');
         };
       }
     },
@@ -2025,10 +2652,20 @@
         return true;
       });
       list.sort((a, b) => facts(a).price - facts(b).price);
-      const per = 40;
-      const show = list.slice(0, (sh.page + 1) * per);
+      // Every fish at once; each picture is drawn when it scrolls into view.
+      const show = list;
       const cards = box.querySelector('#tyCards');
       cards.innerHTML = '';
+      if (this._shopObs) this._shopObs.disconnect();
+      const obs = window.IntersectionObserver ? new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const cv = en.target;
+          obs.unobserve(cv);
+          try { SL.Index.drawFish(cv.getContext('2d'), cv._species, true); } catch (e) { /* no picture */ }
+        }
+      }, { root: this.el.modalbox, rootMargin: '300px' }) : null;
+      this._shopObs = obs;
       for (const s of show) {
         const f = facts(s);
         const fits = !tank || f.L <= SIZES[tank.size].maxLen;
@@ -2036,7 +2673,9 @@
         const cv = document.createElement('canvas');
         cv.width = 240; cv.height = 144;
         card.appendChild(cv);
-        try { SL.Index.drawFish(cv.getContext('2d'), s, true); } catch (e) { /* no picture */ }
+        cv._species = s;
+        if (obs) obs.observe(cv);
+        else { try { SL.Index.drawFish(cv.getContext('2d'), s, true); } catch (e) { /* no picture */ } }
         card.appendChild($('div', 'ty-card__info',
           '<b>' + esc(s.name) + '</b><span>' + f.home.name + ' · ' + (f.L < 1 ? Math.round(f.L * 100) + ' cm' : f.L.toFixed(1) + ' m')
           + (f.fierce ? ' · <i>hunter</i>' : '') + '</span>'
@@ -2048,12 +2687,7 @@
         cards.appendChild(card);
       }
       const more = box.querySelector('#tyMore');
-      more.innerHTML = '';
-      if (list.length > show.length) {
-        const b = $('button', 'ty-btn', 'Show more (' + (list.length - show.length) + ' left)');
-        b.onclick = () => { sh.page++; this.renderShop(); };
-        more.appendChild(b);
-      } else if (!list.length) more.textContent = 'No fish found.';
+      more.textContent = list.length ? list.length + ' animals' : 'No fish found.';
     },
 
     openFood() {
@@ -2077,14 +2711,16 @@
     openExpand() {
       const st = this.state;
       const cost = this.expandCost();
-      const box = this.openModal('<h2>📐 Expand</h2><p class="ty-sub">Your hall has room for ' + st.cols * st.rows + ' tanks (' + st.cols + ' × ' + st.rows + '). Buy land to add a whole row or column of tank spaces.</p>'
+      const box = this.openModal('<h2>📐 Expand</h2><p class="ty-sub">Your hall is ' + Math.round(this.halfSize().x * 2) + ' × ' + Math.round(this.halfSize().z * 2) + ' m' + ((st.floors || 1) > 1 ? ', on two floors' : '') + '. Buy land to make it wider or deeper, or build a second floor on top.</p>'
         + '<div class="ty-buttons">'
-        + (st.cols < MAX_COLS ? '<button class="ty-btn" data-x="col">Add a column - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as wide as it gets.</span>')
-        + (st.rows < MAX_ROWS ? '<button class="ty-btn" data-x="row">Add a row - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as deep as it gets.</span>')
+        + (st.cols < MAX_COLS ? '<button class="ty-btn" data-x="col">↔ Make it wider - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as wide as it gets.</span>')
+        + (st.rows < MAX_ROWS ? '<button class="ty-btn" data-x="row">↕ Make it deeper - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as deep as it gets.</span>')
+        + ((st.floors || 1) < 2 ? '<button class="ty-btn" data-floor="1">🏢 Build a second floor - $25,000</button>' : '<span class="ty-sub">✅ Two floors</span>')
         + '</div><h3>Buildings for the grounds</h3><div class="ty-sizes">'
         + EXTRAS.map((x) => '<button class="ty-size" data-extra="' + x.id + '"' + (this.has(x.id) ? ' disabled' : '') + '><b>' + x.name + '</b><span>' + x.blurb + '</span><em>' + (this.has(x.id) ? '✅ Built' : money(x.cost)) + '</em></button>').join('')
         + '</div>');
       for (const b of box.querySelectorAll('[data-x]')) b.onclick = () => { this.expand(b.dataset.x); this.openExpand(); };
+      for (const b of box.querySelectorAll('[data-floor]')) b.onclick = () => { this.buyFloor(); this.openExpand(); };
       for (const b of box.querySelectorAll('[data-extra]')) b.onclick = () => { this.buyExtra(b.dataset.extra); this.openExpand(); };
     },
 
@@ -2121,7 +2757,8 @@
       const rows = [
         ['Visitors ever', st.stats.visitors.toLocaleString('en-US')],
         ['Ticket money ever', money(st.stats.earned)],
-        ['Tanks', st.tanks.length + ' of ' + st.cols * st.rows + ' spaces'],
+        ['Tanks', st.tanks.length],
+        ['Floors', st.floors || 1],
         ['Animals', ap.fish],
         ['Different species', ap.species],
         ['Happy fish', Math.round(ap.happy * 100) + '%'],
