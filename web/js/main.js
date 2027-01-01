@@ -414,6 +414,14 @@
     enter() {
       this.audio.start();
       this.started = true;
+      // A holiday greeting, once per visit.
+      const hat = SL.Hats && SL.Hats.today();
+      if (hat && !this._hatGreeted) {
+        this._hatGreeted = true;
+        const words = { newyear: 'Happy New Year!', santa: 'Merry Christmas!', valentine: "Happy Valentine's Day!",
+          leprechaun: "Happy St Patrick's Day!", bunny: 'Happy Easter!', pumpkin: 'Happy Halloween!' };
+        this.hud.toast((words[hat] || 'Happy holidays!') + ' Everything in the sea is wearing a hat.');
+      }
       this.paused = false;
       this.fabricatorOpen = false;
       this.hud.setFabricatorOpen(false);

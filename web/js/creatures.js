@@ -87,6 +87,9 @@
       this.bodyMesh = this.segmentMeshes[0];
       this.segmented = this.segmentMeshes.length > 1;
 
+      // On a holiday, everything in the sea dresses up for it.
+      if (SL.Hats) SL.Hats.dress(this, game);
+
       // A ray's wings are pieces of their own, hinged at the body, so they flap.
       if (built.wings) {
         this.wingMeshes = built.wings.map((w) => {

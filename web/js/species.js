@@ -5553,6 +5553,132 @@
       shape: { length: 0.36, height: 0.18, width: 0.1, noseSharpness: 0.3, tailFork: 0.4, dorsalFin: 0.14,
                sideFin: 0.12, eyeSize: 0.05, barbels: 0.22, barbelPairs: 1, banner: 0.8 }
     }),
+    // --- More reef and deep fish ---------------------------------------------------
+    fish('cowfish', 'Longhorn Cowfish', 'coral', 'boxy', {
+      alsoIn: ['shallows', 'meadow'], planets: [3],
+      note: 'A yellow box with blue spots and a little horn sticking forward off its face, like a cow\'s. It ' +
+            'hovers about the reef by fanning its tiny fins, and it cannot turn quickly at all.',
+      backColor: C(1.0, 0.80, 0.12), bellyColor: C(1.0, 0.92, 0.50), finColor: C(1.0, 0.76, 0.20), spotColor: C(0.20, 0.50, 0.90),
+      maxHealth: 12, schoolSize: 1, groups: 2.2, altitude: 2, cruiseSpeed: 0.4, sprintSpeed: 1.6, turnRate: 1.2,
+      shape: { length: 0.3, height: 0.22, width: 0.2, crossSection: 4, noseSharpness: 0.05, tailFork: 0, tailHeight: 0.5,
+               dorsalFin: 0.08, sideFin: 0.1, eyeSize: 0.06, eyeRing: true, spots: 24, spotSize: 0.02, tusk: 0.14 }
+    }),
+    fish('unicornfish', 'Unicornfish', 'coral', 'disc', {
+      alsoIn: ['boulders', 'shallows'], planets: [3],
+      note: 'A grey-blue fish with a long horn sticking straight out of its forehead. Nobody is quite sure what the ' +
+            'horn is for - it might just be for showing off.',
+      backColor: C(0.40, 0.50, 0.60), bellyColor: C(0.70, 0.78, 0.84), finColor: C(0.30, 0.50, 0.80),
+      schoolSize: 4, groups: 2, altitude: 3, cruiseSpeed: 1.2,
+      shape: { length: 0.4, height: 0.3, width: 0.08, bellyPosition: 0.45, noseSharpness: 0.5, tailFork: 0.5,
+               dorsalFin: 0.12, ventralFin: 0.1, eyeSize: 0.045, tusk: 0.3 }
+    }),
+    fish('searobin', 'Sea Robin', 'meadow', 'torpedo', {
+      alsoIn: ['shallows', 'plateau'], planets: [3], diet: 'scavenger',
+      note: 'A fish that walks. It has little finger-like legs under its chin and tiptoes across the sand on them, ' +
+            'feeling for food, with huge blue wings of fins spread out at its sides like a bird about to fly.',
+      backColor: C(0.60, 0.36, 0.24), bellyColor: C(0.92, 0.84, 0.74), finColor: C(0.20, 0.50, 0.90), spotColor: C(0.40, 0.20, 0.12),
+      maxHealth: 14, schoolSize: 2, groups: 2.2, altitude: 0.3, cruiseSpeed: 0.5, sprintSpeed: 3,
+      shape: { length: 0.36, height: 0.16, width: 0.14, noseSharpness: 0.1, tailFork: 0.2, dorsalFin: 0.12,
+               sideFin: 0.5, eyeSize: 0.05, eyeHeight: 0.8, legPairs: 3, legScale: 0.14, spots: 16, spotSize: 0.02 }
+    }),
+    fish('frogfish', 'Frogfish', 'coral', 'bulb', {
+      alsoIn: ['kelp', 'boulders'], planets: [3], diet: 'ambusher', lureColor: C(1.0, 0.8, 0.5),
+      note: 'A lumpy, warty pink blob that looks exactly like a sponge. It sits still waving a little lure over its ' +
+            'head, and when a fish comes close its mouth opens faster than you can blink.',
+      backColor: C(0.96, 0.46, 0.56), bellyColor: C(1.0, 0.70, 0.70), finColor: C(0.90, 0.40, 0.50), spotColor: C(0.70, 0.22, 0.30),
+      maxHealth: 20, schoolSize: 1, groups: 1.8, altitude: 0.6, cruiseSpeed: 0.2, sprintSpeed: 2,
+      shape: { length: 0.3, height: 0.28, width: 0.24, bellyPosition: 0.4, noseSharpness: 0.02, crossSection: 2.2,
+               tailFork: 0, sideFin: 0.16, dorsalFin: 0.1, eyeSize: 0.03, lure: true, spots: 30, spotSize: 0.024, mouthLine: 0.04 }
+    }),
+    fish('batfish', 'Batfish', 'coral', 'disc', {
+      alsoIn: ['shallows'], planets: [3],
+      note: 'A tall silver fish with enormous back and belly fins that make it taller than it is long. Batfish are ' +
+            'curious and swim right up to divers to have a look.',
+      backColor: C(0.78, 0.80, 0.82), bellyColor: C(0.96, 0.96, 0.96), finColor: C(0.30, 0.30, 0.34), stripeColor: C(0.18, 0.18, 0.20),
+      schoolSize: 5, groups: 2, altitude: 3, cruiseSpeed: 0.8,
+      shape: { length: 0.36, height: 0.44, width: 0.06, bellyPosition: 0.45, noseSharpness: 0.6, tailFork: 0.1,
+               dorsalFin: 0.4, ventralFin: 0.4, eyeSize: 0.05, stripes: 2, boldStripes: true }
+    }),
+    fish('discus', 'Discus', 'meadow', 'disc', {
+      alsoIn: ['kelp', 'shallows'], planets: [3],
+      note: 'A perfectly round, flat fish covered in wavy turquoise and red lines, like a painted dinner plate.',
+      backColor: C(0.94, 0.36, 0.20), bellyColor: C(1.0, 0.60, 0.36), finColor: C(0.20, 0.80, 0.80), stripeColor: C(0.10, 0.80, 0.80),
+      schoolSize: 4, groups: 2, altitude: 2, cruiseSpeed: 0.7,
+      shape: { length: 0.2, height: 0.42, width: 0.05, bellyPosition: 0.5, noseSharpness: 0.2, tailFork: 0,
+               dorsalFin: 0.12, ventralFin: 0.12, eyeSize: 0.06, stripes: 7 }
+    }),
+    fish('sweetlips', 'Harlequin Sweetlips', 'coral', 'torpedo', {
+      alsoIn: ['boulders'], planets: [3],
+      note: 'A fat white fish with big black spots and thick rubbery lips, which it uses to suck little animals out ' +
+            'of the sand. It always looks like it is about to give you a kiss.',
+      backColor: C(0.96, 0.94, 0.90), bellyColor: C(1, 1, 1), finColor: C(0.96, 0.84, 0.30), spotColor: C(0.05, 0.05, 0.05),
+      maxHealth: 16, schoolSize: 2, groups: 2, altitude: 2, cruiseSpeed: 0.8,
+      shape: { length: 0.5, height: 0.2, width: 0.12, noseSharpness: 0.2, tailFork: 0.1, dorsalFin: 0.12,
+               eyeSize: 0.04, spots: 24, spotSize: 0.04, mouthLine: 0.05 }
+    }),
+    fish('rustgrouper', 'Rust Grouper', 'boulders', 'torpedo', {
+      alsoIn: ['trench', 'plateau'], planets: [1], diet: 'ambusher', biteDamage: 8,
+      note: 'A huge lazy grouper the colour of old iron, as big as a diver, lurking in the gaps between the boulders. ' +
+            'It swallows anything that fits in its mouth, and that mouth is very big.',
+      backColor: C(0.42, 0.24, 0.14), bellyColor: C(0.66, 0.46, 0.32), finColor: C(0.36, 0.20, 0.12), spotColor: C(0.70, 0.50, 0.30),
+      maxHealth: 90, schoolSize: 1, groups: 1, altitude: 1.5, cruiseSpeed: 0.5, sprintSpeed: 4,
+      shape: { length: 1.6, height: 0.26, width: 0.18, noseSharpness: 0.1, tailFork: 0, dorsalFin: 0.1, sideFin: 0.14,
+               eyeSize: 0.025, spots: 30, spotSize: 0.018, mouthLine: 0.06, backSpikes: 8 }
+    }),
+    fish('emberwrasse', 'Ember Wrasse', 'vents', 'torpedo', {
+      alsoIn: ['coral', 'shallows'], planets: [2], glow: 0.2,
+      note: 'A slim fish that glows orange-red along its back like a stick pulled out of a fire. Schools of them ' +
+            'streak between the vents, always in a hurry.',
+      backColor: C(1.0, 0.36, 0.06), bellyColor: C(1.0, 0.80, 0.40), finColor: C(1.0, 0.90, 0.30), stripeColor: C(0.5, 0.05, 0.02),
+      schoolSize: 8, groups: 2.2, altitude: 2, cruiseSpeed: 1.5, sprintSpeed: 5,
+      shape: { length: 0.22, height: 0.13, width: 0.06, noseSharpness: 0.4, tailFork: 0.3, dorsalFin: 0.1,
+               eyeSize: 0.05, stripes: 1 }
+    }),
+    fish('frostgoby', 'Frost Goby', 'coldreef', 'torpedo', {
+      alsoIn: ['shallows', 'meadow'], planets: [4],
+      note: 'A tiny pale fish that lives in a hole in the ice-coral and pops its head out to look at you with ' +
+            'big blue eyes. Tap near its hole and it vanishes.',
+      backColor: C(0.80, 0.88, 0.96), bellyColor: C(1, 1, 1), finColor: C(0.60, 0.80, 1.0), spotColor: C(0.30, 0.50, 0.90),
+      maxHealth: 4, schoolSize: 1, groups: 3, altitude: 0.3, cruiseSpeed: 0.3, sprintSpeed: 3,
+      shape: { length: 0.12, height: 0.14, width: 0.1, noseSharpness: 0.05, tailFork: 0, dorsalFin: 0.14,
+               sideFin: 0.16, eyeSize: 0.09, eyeHeight: 0.8, eyeRing: true, spots: 10, spotSize: 0.018 }
+    }),
+    fish('hogfish', 'Frost Hogfish', 'kelp', 'torpedo', {
+      alsoIn: ['coldreef'], planets: [4],
+      note: 'A fish with a long pig-like snout that it shoves into the sand, snorting up shellfish. The front ' +
+            'spines of its back fin stick up long and loose like a mohawk.',
+      backColor: C(0.70, 0.60, 0.80), bellyColor: C(0.94, 0.90, 0.96), finColor: C(0.80, 0.70, 0.90),
+      maxHealth: 18, schoolSize: 2, groups: 2, altitude: 1, cruiseSpeed: 0.8, diet: 'scavenger',
+      shape: { length: 0.5, height: 0.24, width: 0.1, noseSharpness: 0.85, tailFork: 0.2, dorsalFin: 0.22,
+               eyeSize: 0.035, eyeHeight: 0.7, backSpikes: 4 }
+    }),
+    fish('voidhatchet', 'Void Hatchetfish', 'abyss', 'disc', {
+      alsoIn: ['trench'], planets: [5], glow: 0.35,
+      note: 'A tiny silver fish shaped like the head of an axe, with big tube eyes that point straight up and a row ' +
+            'of glowing dots along its belly that hide its shadow from things looking up from below.',
+      backColor: C(0.60, 0.64, 0.72), bellyColor: C(0.90, 0.92, 0.98), finColor: C(0.70, 0.80, 0.90), spotColor: C(0.40, 0.90, 1.0),
+      maxHealth: 4, schoolSize: 10, groups: 2, altitude: 12, cruiseSpeed: 0.8,
+      shape: { length: 0.12, height: 0.18, width: 0.04, bellyPosition: 0.2, noseSharpness: 0.3, tailFork: 0.4,
+               dorsalFin: 0.08, ventralFin: 0.04, eyeSize: 0.1, eyeHeight: 0.85, spots: 12, spotSize: 0.016 }
+    }),
+    fish('blenny', 'Star Blenny', 'coral', 'eel', {
+      alsoIn: ['coldreef', 'shallows'], planets: [5],
+      note: 'A little wiggly fish with two feathery tufts above its eyes like eyebrows, peeping out of holes in the ' +
+            'coral with a worried look. Its body is speckled with glowing stars.',
+      backColor: C(0.24, 0.16, 0.40), bellyColor: C(0.60, 0.50, 0.80), finColor: C(0.60, 0.40, 0.90), spotColor: C(1.0, 0.96, 0.60),
+      glow: 0.18, maxHealth: 5, schoolSize: 1, groups: 3, altitude: 0.5, cruiseSpeed: 0.4, sprintSpeed: 2.5,
+      shape: { length: 0.18, height: 0.06, width: 0.05, noseSharpness: 0.05, tailFork: 0, dorsalFin: 0, sideFin: 0.06,
+               eyeSize: 0.08, eyeHeight: 0.8, crest: 0.03, antennae: 0.35, spots: 14, spotSize: 0.012, spineSegments: 18 }
+    }),
+    fish('tilefish', 'Scrap Tilefish', 'plateau', 'torpedo', {
+      alsoIn: ['boulders', 'meadow'], planets: [1],
+      note: 'A pale yellow fish that digs itself a burrow in the gravel and piles scrap up round the entrance. ' +
+            'Follow a trail of neatly stacked bolts and you will find one.',
+      backColor: C(0.88, 0.78, 0.40), bellyColor: C(0.98, 0.94, 0.80), finColor: C(0.40, 0.70, 0.90), spotColor: C(0.60, 0.50, 0.24),
+      maxHealth: 14, schoolSize: 1, groups: 2.2, altitude: 0.6, cruiseSpeed: 0.6,
+      shape: { length: 0.4, height: 0.12, width: 0.08, noseSharpness: 0.4, tailFork: 0.3, dorsalFin: 0.1,
+               ventralFin: 0.08, eyeSize: 0.05, spots: 14, spotSize: 0.016 }
+    }),
     // --- Penguin Isle ------------------------------------------------------------
     fish('bluepenguin', 'Blue Penguin', 'penguins', 'seal', {
       planets: [4], diet: 'carnivore', grounded: true, penguin: true,
