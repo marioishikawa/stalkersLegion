@@ -14,6 +14,7 @@
     normal: { name: 'Normal', note: 'Health and air. Things bite; air runs out.', hurt: true, air: true },
     creative: { name: 'Creative', note: 'You deal damage, you take none, and there is no air to worry about.', hurt: false, air: false },
     noair: { name: 'No Air', note: 'Health as normal, but air does not exist - stay down as long as you like.', hurt: true, air: false },
+    aquarium: { name: 'Aquarium Simulator', note: 'No diving: run your own aquarium. Build tanks, order fish from every planet through NASA, decorate, and pull in the visitors. Difficulty sets your starting money.', hurt: false, air: false },
     nohealth: { name: 'No Health', note: 'Nothing can hurt you - but run out of air and you die.', hurt: false, air: true }
   };
 

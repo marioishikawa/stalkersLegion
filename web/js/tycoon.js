@@ -1,0 +1,1551 @@
+/**
+ * Aquarium Simulator: a world mode of its own.
+ *
+ * No diver and no sea. You run a public aquarium: build glass tanks in the
+ * hall, order fish from every planet through NASA's deep space delivery (a
+ * rocket really lands on the pad outside with each order), decorate the
+ * tanks, keep them fed and clean, and set the ticket price. Visitors walk in,
+ * pay, and wander from tank to tank; the better the show, the more come. Buy
+ * more land to grow the hall. Nearly everything can be changed: the name, the
+ * colours of the walls, floor and lamps, every tank's water, sand and light,
+ * the names of the fish.
+ *
+ * It runs in its own scene on the game's renderer, with its own controls and
+ * its own panels, and it saves into the world record as `world.tycoon`.
+ */
+(function (SL) {
+  'use strict';
+
+  const SIZES = {
+    small: { name: 'Nano Tank', w: 3, h: 1.8, d: 1.6, cap: 8, cost: 300, maxLen: 0.6 },
+    medium: { name: 'Reef Tank', w: 5, h: 2.4, d: 2.6, cap: 20, cost: 1200, maxLen: 1.6 },
+    large: { name: 'Big Tank', w: 8, h: 3.4, d: 4, cap: 45, cost: 4000, maxLen: 5 },
+    giant: { name: 'Mega Tank', w: 13, h: 5, d: 7, cap: 120, cost: 15000, maxLen: Infinity }
+  };
+  const SIZE_ORDER = ['small', 'medium', 'large', 'giant'];
+  const CELL_W = 17, CELL_D = 12, PLINTH = 0.9;
+  const DAY = 150;           // real seconds in a day at 1x
+  const MAX_COLS = 6, MAX_ROWS = 5;
+
+  const DECOR = [
+    { type: 'kelp', name: 'Kelp', cost: 30, scale: 0.35 },
+    { type: 'seagrass', name: 'Sea grass', cost: 15, scale: 0.6 },
+    { type: 'coralFan', name: 'Fan coral', cost: 60, scale: 0.5 },
+    { type: 'brainCoral', name: 'Brain coral', cost: 70, scale: 0.5 },
+    { type: 'staghorn', name: 'Staghorn coral', cost: 70, scale: 0.5 },
+    { type: 'tableCoral', name: 'Table coral', cost: 80, scale: 0.5 },
+    { type: 'anemone', name: 'Anemone', cost: 50, scale: 0.6 },
+    { type: 'barrelSponge', name: 'Barrel sponge', cost: 55, scale: 0.45 },
+    { type: 'seaWhip', name: 'Sea whip', cost: 40, scale: 0.4 },
+    { type: 'tubeWorms', name: 'Tube worms', cost: 45, scale: 0.45 },
+    { type: 'giantClam', name: 'Giant clam', cost: 120, scale: 0.6 },
+    { type: 'urchins', name: 'Urchins', cost: 25, scale: 0.6 },
+    { type: 'boulder', name: 'Rock', cost: 20, scale: 0.3 },
+    { type: 'pebbles', name: 'Pebbles', cost: 10, scale: 0.6 },
+    { type: 'rockArch', name: 'Rock arch', cost: 150, scale: 0.2 },
+    { type: 'anchor', name: 'Old anchor', cost: 90, scale: 0.45 },
+    { type: 'glowPod', name: 'Glow pods', cost: 100, scale: 0.5 }
+  ];
+
+  const PLANETS = [
+    { n: 3, name: 'Earth', trip: 8, mark: 1.0 },
+    { n: 1, name: 'Staqrust', trip: 14, mark: 1.2 },
+    { n: 2, name: 'Vireth', trip: 18, mark: 1.3 },
+    { n: 4, name: 'Frostmere', trip: 22, mark: 1.4 },
+    { n: 5, name: 'The Last World', trip: 30, mark: 1.8 }
+  ];
+
+  const $ = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (v) => '$' + Math.floor(v).toLocaleString('en-US');
+
+  // --- Species facts -------------------------------------------------------
+
+  const info = {};
+  function facts(s) {
+    if (info[s.id]) return info[s.id];
+    const L = (s.shape && s.shape.length) || s.length || 0.5;
+    let home = PLANETS[0];
+    if (SL.Planet) {
+      for (const p of PLANETS) if (SL.Planet.livesOn(s, p.n)) { home = p; break; }
+    }
+    const harm = SL.harmOf ? SL.harmOf(s) : { amount: 1 };
+    const fierce = s.diet === 'carnivore' || s.diet === 'ambusher' || s.biteDamage || s.swallowsWhole;
+    let price = 15 + L * 35 + L * L * 30;
+    if (fierce) price *= 1.6;
+    if (s.glow > 0.35) price *= 1.3;
+    if (s.leviathan) price = Math.max(price * 3, 25000);
+    price = Math.round(price * home.mark / 5) * 5;
+    const size = SIZE_ORDER.find((k) => L <= SIZES[k].maxLen) || 'giant';
+    const units = Math.max(1, Math.min(80, Math.ceil(L * 3)));
+    info[s.id] = { L, home, price, size, units, fierce: !!fierce, harm: typeof harm.amount === 'number' ? harm.amount : 100 };
+    return info[s.id];
+  }
+
+  /**
+   * Animals that may not share a tank. Returns why, or null.
+   * `names` is the species ids already in the tank, with the newcomer added.
+   */
+  const isShark = (id) => id === 'shark' || /shark/i.test(id) || /Shark/.test((SL.Species.list.find((x) => x.id === id) || {}).name || '');
+  function forbidden(ids) {
+    const count = (id) => ids.filter((x) => x === id).length;
+    if (count('whiteeyelev') && count('eliteblackeye') >= 2) {
+      return 'The White Eye Leviathan and two Elite Black Eyes would go to war - they can never share a tank.';
+    }
+    if (count('glimmerfin') && ids.some(isShark)) {
+      return 'A Glimmerfin can never live with a shark.';
+    }
+    return null;
+  }
+
+  function catalogue() {
+    return SL.Species.list.filter((s) => !s.uncatalogued && s.profile && !s.noTank);
+  }
+
+  // --- Meshes --------------------------------------------------------------
+
+  let MAT = null;
+  function materials() {
+    if (MAT) return MAT;
+    MAT = {
+      surface: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.0, side: THREE.DoubleSide }),
+      glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+      jelly: new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }),
+      glass: new THREE.MeshStandardMaterial({ color: 0xcfefff, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.1, depthWrite: false }),
+      frame: new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.4, metalness: 0.6 }),
+      plain: (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })
+    };
+    return MAT;
+  }
+
+  const bodies = {};
+  function fishMesh(s) {
+    const m = materials();
+    const built = bodies[s.id] || (bodies[s.id] = SL.buildBody(s));
+    const mat = s.glow > 0.35 ? m.glow : (s.translucent ? m.jelly : m.surface);
+    const root = new THREE.Group();
+    const segs = [];
+    let parent = root;
+    built.segments.forEach((seg, i) => {
+      const mesh = new THREE.Mesh(seg.geometry, mat);
+      if (i === 0) mesh.position.copy(built.rootOffset);
+      else mesh.position.set(0, 0, -built.segments[i - 1].span);
+      parent.add(mesh);
+      parent = mesh;
+      segs.push(mesh);
+    });
+    let tail = null;
+    if (built.tail) {
+      tail = new THREE.Mesh(built.tail, mat);
+      tail.position.copy(built.tailPivot);
+      (segs.length > 1 ? segs[built.tailSegment] : root).add(tail);
+    }
+    if (built.glass) segs[0].add(new THREE.Mesh(built.glass, m.jelly));
+    if (built.jaw) {
+      const jaw = new THREE.Mesh(built.jaw, mat);
+      jaw.position.copy(built.jawPivot);
+      (segs.length > 1 ? segs[built.jawSegment] : root).add(jaw);
+    }
+    const wings = (built.wings || []).map((w) => {
+      const mesh = new THREE.Mesh(w.geometry, mat);
+      mesh.position.copy(w.pivot);
+      mesh.userData.side = w.side;
+      root.add(mesh);
+      return mesh;
+    });
+    if (built.lure) {
+      const lure = new THREE.Mesh(built.lure, m.glow);
+      lure.position.copy(built.lurePivot);
+      root.add(lure);
+    }
+    return { root, segs, tail, wings, length: built.length, radius: built.radius };
+  }
+
+  function rocketMesh() {
+    const g = new THREE.Group();
+    const white = materials().plain(0xeef2f5), dark = materials().plain(0x1d2a3a), red = materials().plain(0xd8342c);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 9, 20), white);
+    body.position.y = 5.5; g.add(body);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.2, 20), white);
+    nose.position.y = 11.6; g.add(nose);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.6, 20), dark);
+    band.position.y = 8.2; g.add(band);
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.55, 0.5, 20), red);
+    stripe.position.y = 3.2; g.add(stripe);
+    const win = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), new THREE.MeshStandardMaterial({ color: 0x5ad0ff, emissive: 0x1a6a90 }));
+    win.position.set(0, 7, 1.35); g.add(win);
+    for (let i = 0; i < 4; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.6, 1.8), red);
+      const a = i * Math.PI / 2;
+      fin.position.set(Math.sin(a) * 1.7, 1.6, Math.cos(a) * 1.7);
+      fin.rotation.y = a;
+      g.add(fin);
+    }
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.1, 1.0, 16), dark);
+    bell.position.y = 0.6; g.add(bell);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.9, 4, 14), new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 0.85 }));
+    flame.rotation.x = Math.PI; flame.position.y = -1.9; g.add(flame);
+    g.userData.flame = flame;
+    // A crate hangs off its side until it lands.
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.2), materials().plain(0x3b82c4));
+    crate.position.set(2.4, 0.6, 0);
+    g.add(crate);
+    g.userData.crate = crate;
+    return g;
+  }
+
+  function personMesh(seed) {
+    const g = new THREE.Group();
+    const shirts = [0xe0523f, 0x3f8fe0, 0xf0c03a, 0x55b867, 0xb45ad8, 0xf08a3a, 0xeeeeee, 0x2e3a4a];
+    const skins = [0xf1c8a4, 0xd9a47a, 0xa86d45, 0x6e4327, 0xf5d7bd];
+    const h = SL.hash(seed, 1, 5);
+    const tall = 0.85 + SL.hash(seed, 2, 5) * 0.3;
+    const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.8, 10), materials().plain(shirts[Math.floor(h * shirts.length)]));
+    shirt.position.y = 1.05; g.add(shirt);
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 0.65, 10), materials().plain(0x2f3550));
+    legs.position.y = 0.33; g.add(legs);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), materials().plain(skins[Math.floor(SL.hash(seed, 3, 5) * skins.length)]));
+    head.position.y = 1.68; g.add(head);
+    g.scale.setScalar(tall * (SL.hash(seed, 4, 5) < 0.25 ? 0.7 : 1));
+    return g;
+  }
+
+  // --- The simulator -------------------------------------------------------
+
+  const Tycoon = {
+    active: false,
+
+    fresh(world) {
+      const start = { easy: 20000, medium: 6000, hard: 2500 }[world.difficulty || 'medium'] || 6000;
+      return {
+        name: (world.name || 'My Aquarium'),
+        money: start,
+        food: 40,
+        time: 0.3 * DAY,
+        day: 1,
+        cols: 2, rows: 2,
+        ticket: 12,
+        colors: { wall: '#e9e2d4', floor: '#8a9aa6', lamp: '#fff2cc', sky: '#9fd4f0' },
+        tanks: [],
+        orders: [],
+        stats: { visitors: 0, today: 0, earned: 0, bestRating: 0 },
+        infinite: false,
+        nextId: 1
+      };
+    },
+
+    start(game, world) {
+      this.game = game;
+      this.world = world;
+      this.state = Object.assign(this.fresh(world), world.tycoon || {});
+      const st = this.state;
+      st.colors = Object.assign(this.fresh(world).colors, st.colors || {});
+      st.stats = Object.assign(this.fresh(world).stats, st.stats || {});
+      this.active = true;
+      this.speed = 1;
+      this.selected = null;
+      this.mode = null;            // 'build' | 'decor'
+      this.buildSize = 'small';
+      this.decorType = 'coralFan';
+      this.visitors = [];
+      this.rockets = [];
+      this.saveTimer = 20;
+      this.spawnAcc = 0;
+
+      game.started = false;
+      game.paused = true;
+      document.body.classList.add('is-cursor-free', 'is-tycoon');
+      for (const id of ['hud', 'pauseScreen']) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('is-visible');
+      }
+
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
+      this.cam = { target: new THREE.Vector3(0, 1, 0), yaw: 0.6, pitch: 0.75, dist: 48, goal: null };
+      this.buildScene();
+      this.buildUI();
+      this.bindInput();
+      this.refresh();
+      this.toast('Welcome to ' + st.name + '! Build a tank, then order fish from NASA.');
+    },
+
+    stop() {
+      this.save();
+      this.active = false;
+      document.body.classList.remove('is-tycoon');
+      if (this.ui) this.ui.remove();
+      this.ui = null;
+      this.unbindInput();
+      this.scene = null;
+    },
+
+    save() {
+      if (!this.world) return Promise.resolve(false);
+      this.world.tycoon = JSON.parse(JSON.stringify(this.state));
+      this.world.updatedAt = Date.now();
+      this.world.biome = 'Aquarium';
+      return SL.Saves.put(this.world);
+    },
+
+    spend(v) {
+      if (this.state.infinite) return true;
+      if (this.state.money < v) { this.toast('Not enough money - you need ' + money(v) + '.'); this.game.audio.click(); return false; }
+      this.state.money -= v;
+      return true;
+    },
+
+    // --- Scene -------------------------------------------------------------
+
+    buildScene() {
+      const sc = this.scene;
+      const st = this.state;
+      sc.background = new THREE.Color(st.colors.sky);
+      sc.fog = new THREE.Fog(st.colors.sky, 160, 600);
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x5a6a50, 0.75));
+      const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+      sun.position.set(40, 80, 30);
+      sc.add(sun);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), materials().plain(0x4a7a3c));
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05;
+      sc.add(ground);
+
+      // The road up to the door.
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 400), materials().plain(0x55585c));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, -0.02, 200);
+      sc.add(road);
+
+      this.hall = new THREE.Group();
+      sc.add(this.hall);
+      this.tankGroup = new THREE.Group();
+      sc.add(this.tankGroup);
+      this.ghosts = new THREE.Group();
+      sc.add(this.ghosts);
+      this.people = new THREE.Group();
+      sc.add(this.people);
+
+      this.rebuildHall();
+      this.rebuildTanks();
+    },
+
+    halfSize() {
+      return { x: this.state.cols * CELL_W / 2 + 3, z: this.state.rows * CELL_D / 2 + 3 };
+    },
+
+    slotPos(c, r) {
+      return new THREE.Vector3((c - (this.state.cols - 1) / 2) * CELL_W, 0, (r - (this.state.rows - 1) / 2) * CELL_D);
+    },
+
+    rebuildHall() {
+      const g = this.hall;
+      while (g.children.length) g.remove(g.children[0]);
+      const st = this.state;
+      const half = this.halfSize();
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(half.x * 2, 0.3, half.z * 2), materials().plain(st.colors.floor));
+      floor.position.y = -0.15;
+      g.add(floor);
+      // Tiles: thin lines over the floor.
+      const lineMat = materials().plain(new THREE.Color(st.colors.floor).multiplyScalar(0.8));
+      for (let x = -half.x + 2; x < half.x; x += 2) {
+        const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, half.z * 2), lineMat);
+        l.position.set(x, 0.01, 0); g.add(l);
+      }
+      for (let z = -half.z + 2; z < half.z; z += 2) {
+        const l = new THREE.Mesh(new THREE.BoxGeometry(half.x * 2, 0.02, 0.05), lineMat);
+        l.position.set(0, 0.01, z); g.add(l);
+      }
+      const wallMat = materials().plain(st.colors.wall);
+      const H = 4.2, T = 0.6;
+      const wall = (x, z, w, d) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wallMat);
+        m.position.set(x, H / 2, z); g.add(m);
+      };
+      wall(0, -half.z, half.x * 2 + T, T);
+      wall(-half.x, 0, T, half.z * 2);
+      wall(half.x, 0, T, half.z * 2);
+      // The front, with the doors in the middle.
+      const side = half.x - 3;
+      wall(-half.x + side / 2, half.z, side, T);
+      wall(half.x - side / 2, half.z, side, T);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(6, 1, T), wallMat);
+      lintel.position.set(0, H + 0.5, half.z); g.add(lintel);
+
+      // The sign over the door.
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b2a3c'; ctx.fillRect(0, 0, 512, 96);
+      ctx.fillStyle = '#7fe3ff'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(st.name.slice(0, 22), 256, 50);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.25), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) }));
+      sign.position.set(0, H + 2.1, half.z + T / 2 + 0.02);
+      g.add(sign);
+
+      // Lamps on posts along the walls.
+      const lampMat = new THREE.MeshBasicMaterial({ color: st.colors.lamp });
+      for (let x = -half.x + 4; x < half.x - 1; x += 8) {
+        for (const z of [-half.z + 0.6]) {
+          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), lampMat);
+          lamp.position.set(x, H - 0.5, z); g.add(lamp);
+        }
+      }
+      const pl = new THREE.PointLight(st.colors.lamp, 0.5, 120);
+      pl.position.set(0, 14, 0); g.add(pl);
+
+      // NASA's landing pad, out on the lawn.
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.3, 32), materials().plain(0x3c4248));
+      this.padPos = new THREE.Vector3(half.x + 16, 0, half.z + 8);
+      pad.position.copy(this.padPos).setY(0.15);
+      g.add(pad);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(5, 0.18, 6, 40), new THREE.MeshBasicMaterial({ color: 0xffd23a }));
+      ring.rotation.x = -Math.PI / 2; ring.position.copy(this.padPos).setY(0.32);
+      g.add(ring);
+      const pc = document.createElement('canvas');
+      pc.width = 256; pc.height = 256;
+      const px = pc.getContext('2d');
+      px.fillStyle = '#ffffff'; px.font = 'bold 150px sans-serif'; px.textAlign = 'center'; px.textBaseline = 'middle';
+      px.fillText('H', 128, 136);
+      const h = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc), transparent: true }));
+      h.rotation.x = -Math.PI / 2; h.position.copy(this.padPos).setY(0.33);
+      g.add(h);
+
+      this.entrance = new THREE.Vector3(0, 0, half.z + 14);
+      this.door = new THREE.Vector3(0, 0, half.z - 1);
+      this.refreshGhosts();
+    },
+
+    rebuildTanks() {
+      const g = this.tankGroup;
+      while (g.children.length) g.remove(g.children[0]);
+      this.tankViews = new Map();
+      for (const t of this.state.tanks) this.buildTank(t);
+      this.refreshGhosts();
+    },
+
+    buildTank(t) {
+      const m = materials();
+      const S = SIZES[t.size];
+      const pos = this.slotPos(t.slot[0], t.slot[1]);
+      const root = new THREE.Group();
+      root.position.copy(pos);
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(S.w + 0.4, PLINTH, S.d + 0.4), m.frame);
+      plinth.position.y = PLINTH / 2;
+      root.add(plinth);
+      const inner = new THREE.Group();
+      inner.position.y = PLINTH;
+      root.add(inner);
+
+      const sand = new THREE.Mesh(new THREE.BoxGeometry(S.w, 0.25, S.d), m.plain(t.sand));
+      sand.position.y = 0.125;
+      sand.userData.tank = t;
+      inner.add(sand);
+
+      const water = new THREE.Mesh(new THREE.BoxGeometry(S.w - 0.04, S.h * 0.92 - 0.25, S.d - 0.04),
+        new THREE.MeshStandardMaterial({ color: t.water, transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }));
+      water.position.y = 0.25 + (S.h * 0.92 - 0.25) / 2;
+      water.renderOrder = 2;
+      inner.add(water);
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(S.w, S.h, S.d), m.glass);
+      glass.position.y = S.h / 2;
+      glass.renderOrder = 3;
+      glass.userData.tank = t;
+      inner.add(glass);
+      // Frame edges.
+      const e = 0.08;
+      for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(e, S.h, e), m.frame);
+        post.position.set(x * S.w / 2, S.h / 2, z * S.d / 2);
+        inner.add(post);
+      }
+      for (const y of [0, S.h]) {
+        for (const z of [-1, 1]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(S.w, e, e), m.frame);
+          bar.position.set(0, y, z * S.d / 2); inner.add(bar);
+        }
+        for (const x of [-1, 1]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(e, e, S.d), m.frame);
+          bar.position.set(x * S.w / 2, y, 0); inner.add(bar);
+        }
+      }
+      // The lamp along the lid, and the light it throws into the water.
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(S.w * 0.9, 0.08, 0.3), new THREE.MeshBasicMaterial({ color: t.light }));
+      lid.position.y = S.h + 0.06; inner.add(lid);
+      const light = new THREE.PointLight(t.light, 0.9, Math.max(S.w, S.d) * 1.4);
+      light.position.y = S.h * 0.85; inner.add(light);
+
+      // A small plaque in front.
+      const pc = document.createElement('canvas');
+      pc.width = 256; pc.height = 64;
+      const px = pc.getContext('2d');
+      px.fillStyle = '#10202b'; px.fillRect(0, 0, 256, 64);
+      px.fillStyle = '#e8f4f8'; px.font = 'bold 30px sans-serif'; px.textAlign = 'center'; px.textBaseline = 'middle';
+      px.fillText((t.name || S.name).slice(0, 16), 128, 34);
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc) }));
+      plaque.position.set(0, PLINTH / 2, S.d / 2 + 0.21);
+      root.add(plaque);
+
+      // Decoration.
+      const decor = new THREE.Group();
+      inner.add(decor);
+      if (t.decor.length) {
+        const list = t.decor.map((d) => {
+          const def = DECOR.find((x) => x.type === d.type) || DECOR[0];
+          return { type: d.type, x: d.x * S.w / 2, y: 0.22, z: d.z * S.d / 2, yaw: d.yaw, seed: d.seed, scale: def.scale * Math.min(1.6, S.h / 2.4) };
+        });
+        decor.add(SL.buildFloraPatch(list, { surface: m.surface, glow: m.glow }));
+      }
+
+      // Bubbles from the back corner.
+      const bubbles = [];
+      const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+      for (let i = 0; i < 10; i++) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.04 + Math.random() * 0.04, 6, 5), bubbleMat);
+        b.position.set(-S.w / 2 + 0.3, Math.random() * S.h * 0.9, -S.d / 2 + 0.3);
+        inner.add(b);
+        bubbles.push(b);
+      }
+
+      const view = { root, inner, sand, glass, water, decor, bubbles, fish: new Map(), size: S };
+      this.tankViews.set(t, view);
+      this.tankGroup.add(root);
+      for (const f of t.fish) this.addFishView(t, f);
+    },
+
+    addFishView(t, f) {
+      const view = this.tankViews.get(t);
+      const s = SL.Species.list.find((x) => x.id === f.s);
+      if (!view || !s) return;
+      const S = view.size;
+      const body = fishMesh(s);
+      const fitLen = S.w * 0.55 / Math.max(0.05, body.length);
+      const fitH = S.h * 0.35 / Math.max(0.02, body.radius * 2);
+      // Little fish are shown bigger than life, so they can be seen across
+      // the hall; big ones are shrunk to fit the glass.
+      const show = Math.max(1, Math.min(S.w * 0.11, 1.2) / Math.max(0.05, body.length));
+      const scale = Math.min(show, fitLen, fitH);
+      body.root.scale.setScalar(scale);
+      const margin = Math.min(S.w, S.d) * 0.25;
+      const bx = S.w / 2 - Math.min(margin, body.length * scale * 0.5 + 0.15);
+      const bz = S.d / 2 - Math.min(S.d * 0.35, body.length * scale * 0.3 + 0.15);
+      const floorY = s.grounded ? 0.3 : 0.45;
+      const bounds = { x: Math.max(0.1, bx), z: Math.max(0.1, bz), y0: floorY, y1: Math.max(floorY + 0.05, S.h * 0.85 - body.radius * scale) };
+      const v = {
+        mesh: body, s, bounds, scale,
+        pos: new THREE.Vector3((Math.random() - 0.5) * bounds.x, SL.lerp(bounds.y0, bounds.y1, s.grounded ? 0 : Math.random()), (Math.random() - 0.5) * bounds.z),
+        goal: new THREE.Vector3(), heading: Math.random() * Math.PI * 2, phase: Math.random() * 6,
+        speed: Math.min(0.9, 0.25 + (s.cruiseSpeed || 1.5) * 0.15) * Math.max(0.5, S.w / 6), wait: 0
+      };
+      this.pickGoal(v);
+      body.root.position.copy(v.pos);
+      view.inner.add(body.root);
+      view.fish.set(f, v);
+    },
+
+    pickGoal(v) {
+      const b = v.bounds;
+      v.goal.set((Math.random() * 2 - 1) * b.x, v.s.grounded ? b.y0 : SL.lerp(b.y0, b.y1, Math.random()), (Math.random() * 2 - 1) * b.z);
+    },
+
+    removeFishView(t, f) {
+      const view = this.tankViews.get(t);
+      if (!view) return;
+      const v = view.fish.get(f);
+      if (v) { view.inner.remove(v.mesh.root); view.fish.delete(f); }
+    },
+
+    refreshGhosts() {
+      if (!this.ghosts) return;
+      const g = this.ghosts;
+      while (g.children.length) g.remove(g.children[0]);
+      if (this.mode !== 'build') return;
+      const mat = new THREE.MeshBasicMaterial({ color: 0x5dffa0, transparent: true, opacity: 0.35, depthWrite: false });
+      const S = SIZES[this.buildSize];
+      for (let c = 0; c < this.state.cols; c++) {
+        for (let r = 0; r < this.state.rows; r++) {
+          if (this.tankAt(c, r)) continue;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(S.w, S.h + PLINTH, S.d), mat);
+          m.position.copy(this.slotPos(c, r)).setY((S.h + PLINTH) / 2);
+          m.userData.slot = [c, r];
+          g.add(m);
+        }
+      }
+    },
+
+    tankAt(c, r) { return this.state.tanks.find((t) => t.slot[0] === c && t.slot[1] === r); },
+
+    // --- Actions -------------------------------------------------------------
+
+    buildTankAt(c, r) {
+      const S = SIZES[this.buildSize];
+      if (this.tankAt(c, r) || !this.spend(S.cost)) return;
+      const st = this.state;
+      const t = {
+        id: st.nextId++, slot: [c, r], size: this.buildSize, name: S.name + ' ' + (st.tanks.length + 1),
+        water: '#3fa8d8', sand: '#e3d3a8', light: '#eaf8ff', decor: [], fish: [], clean: 1, food: 1,
+        feeder: false, filter: false
+      };
+      st.tanks.push(t);
+      this.buildTank(t);
+      this.refreshGhosts();
+      this.game.audio.click();
+      this.toast('Built a ' + S.name + ' for ' + money(S.cost) + '.');
+      this.select(t);
+      this.mode = null;
+      this.refreshGhosts();
+      this.refresh();
+    },
+
+    select(t) {
+      this.selected = t;
+      if (t) {
+        const S = SIZES[t.size];
+        const p = this.slotPos(t.slot[0], t.slot[1]);
+        this.cam.goal = { target: new THREE.Vector3(p.x, PLINTH + S.h * 0.5, p.z), dist: Math.max(7, S.w * 1.5), pitch: 0.18 };
+      }
+      this.refreshPanel();
+    },
+
+    order(s, t) {
+      const f = facts(s);
+      if (!t) { this.toast('Pick a tank for it first.'); return; }
+      const S = SIZES[t.size];
+      if (f.L > S.maxLen) { this.toast(s.name + ' is too big for a ' + S.name + ' - it needs a ' + SIZES[f.size].name + '.'); return; }
+      const used = this.used(t) + this.state.orders.filter((o) => o.tank === t.id).reduce((a, o) => a + facts(SL.Species.list.find((x) => x.id === o.s)).units, 0);
+      if (used + f.units > S.cap) { this.toast(t.name + ' is full - build a bigger tank or move some fish out.'); return; }
+      const no = forbidden(t.fish.map((x) => x.s).concat(this.state.orders.filter((o) => o.tank === t.id).map((o) => o.s), [s.id]));
+      if (no) { this.toast('NASA says no: ' + no); return; }
+      if (!this.spend(f.price)) return;
+      this.state.orders.push({ s: s.id, tank: t.id, eta: f.home.trip, from: f.home.name });
+      this.game.audio.click();
+      this.toast('NASA: order confirmed. ' + s.name + ' launching from ' + f.home.name + ', landing in ' + f.home.trip + ' s.');
+      this.refresh();
+    },
+
+    used(t) {
+      let u = 0;
+      for (const f of t.fish) { const s = SL.Species.list.find((x) => x.id === f.s); if (s) u += facts(s).units; }
+      return u;
+    },
+
+    deliver(o) {
+      if (o.food) { this.state.food += o.food; this.toast('🍤 ' + o.food + ' portions of fish food delivered.'); return; }
+      const t = this.state.tanks.find((x) => x.id === o.tank);
+      const s = SL.Species.list.find((x) => x.id === o.s);
+      if (!t || !s) { if (s) this.state.money += facts(s).price; return; }
+      const f = { id: this.state.nextId++, s: s.id, name: s.name, food: 1, health: 1 };
+      t.fish.push(f);
+      this.addFishView(t, f);
+      this.toast('🚀 NASA delivery landed: ' + s.name + ' is now in ' + t.name + '!');
+    },
+
+    feed(t) {
+      if (!t.fish.length) return;
+      const need = t.fish.length;
+      if (!this.state.infinite) {
+        if (this.state.food < need) { this.toast('Not enough fish food (' + this.state.food + ' left, ' + need + ' needed). Order food from NASA!'); return; }
+        this.state.food -= need;
+      }
+      t.food = 1;
+      for (const f of t.fish) f.food = 1;
+      this.game.audio.click();
+      this.refreshPanel();
+    },
+
+    clean(t) {
+      if (!this.spend(25)) return;
+      t.clean = 1;
+      this.game.audio.click();
+      this.refreshPanel();
+    },
+
+    sellFish(t, f) {
+      const s = SL.Species.list.find((x) => x.id === f.s);
+      const back = s ? Math.round(facts(s).price * 0.5) : 0;
+      t.fish = t.fish.filter((x) => x !== f);
+      this.removeFishView(t, f);
+      this.state.money += back;
+      this.toast('Sold ' + f.name + ' back to NASA for ' + money(back) + '.');
+      this.refreshPanel();
+    },
+
+    moveFish(t, f, to) {
+      const s = SL.Species.list.find((x) => x.id === f.s);
+      if (!s || !to || to === t) return;
+      const fa = facts(s), S = SIZES[to.size];
+      if (fa.L > S.maxLen) { this.toast(f.name + ' will not fit in a ' + S.name + '.'); return; }
+      if (this.used(to) + fa.units > S.cap) { this.toast(to.name + ' is full.'); return; }
+      const no = forbidden(to.fish.map((x) => x.s).concat([f.s]));
+      if (no) { this.toast(no); return; }
+      t.fish = t.fish.filter((x) => x !== f);
+      this.removeFishView(t, f);
+      to.fish.push(f);
+      this.addFishView(to, f);
+      this.refreshPanel();
+    },
+
+    sellTank(t) {
+      let back = Math.round(SIZES[t.size].cost * 0.5);
+      for (const f of t.fish) { const s = SL.Species.list.find((x) => x.id === f.s); if (s) back += Math.round(facts(s).price * 0.5); }
+      this.state.tanks = this.state.tanks.filter((x) => x !== t);
+      this.state.orders = this.state.orders.filter((o) => o.tank !== t.id);
+      this.state.money += back;
+      this.selected = null;
+      this.rebuildTanks();
+      this.toast('Tank sold for ' + money(back) + '.');
+      this.refresh();
+    },
+
+    placeDecor(t, lx, lz) {
+      const def = DECOR.find((d) => d.type === this.decorType);
+      if (!def || !this.spend(def.cost)) return;
+      const S = SIZES[t.size];
+      t.decor.push({ type: def.type, x: SL.clamp(lx / (S.w / 2), -0.9, 0.9), z: SL.clamp(lz / (S.d / 2), -0.9, 0.9), yaw: Math.random() * 6.28, seed: Math.floor(Math.random() * 1e6) });
+      this.rebuildTank(t);
+      this.game.audio.click();
+      this.refreshPanel();
+    },
+
+    rebuildTank(t) {
+      const view = this.tankViews.get(t);
+      if (view) this.tankGroup.remove(view.root);
+      this.tankViews.delete(t);
+      this.buildTank(t);
+    },
+
+    expand(axis) {
+      const st = this.state;
+      if (axis === 'col' && st.cols >= MAX_COLS) return;
+      if (axis === 'row' && st.rows >= MAX_ROWS) return;
+      const cost = this.expandCost();
+      if (!this.spend(cost)) return;
+      if (axis === 'col') st.cols++; else st.rows++;
+      // Slots are counted from the corner, so the hall grows around the tanks.
+      this.rebuildHall();
+      this.rebuildTanks();
+      this.toast('The hall is bigger: ' + st.cols + ' x ' + st.rows + ' tank spaces.');
+      this.refresh();
+    },
+
+    expandCost() { const n = this.state.cols * this.state.rows; return Math.round(1500 * Math.pow(n / 4, 1.5) / 50) * 50; },
+
+    // --- Simulation -------------------------------------------------------
+
+    appeal() {
+      const seen = new Set();
+      let a = 0, clean = 0, happy = 0, n = 0;
+      for (const t of this.state.tanks) {
+        a += 5 + t.decor.length * 3;
+        clean += t.clean;
+        for (const f of t.fish) {
+          const s = SL.Species.list.find((x) => x.id === f.s);
+          if (!s) continue;
+          const fa = facts(s);
+          const mood = Math.min(1, f.food * 1.5) * f.health;
+          a += (4 + Math.sqrt(fa.price) * 0.7) * (0.4 + 0.6 * mood) * (0.5 + 0.5 * t.clean);
+          happy += mood; n++;
+          if (!seen.has(s.id)) { seen.add(s.id); a += 12 + (fa.home.n === 3 ? 0 : 8); }
+        }
+      }
+      const tanks = this.state.tanks.length || 1;
+      const rating = Math.max(0, Math.min(5, (Math.log10(1 + a) - 0.8) * 2.2 * (n ? 0.5 + 0.5 * happy / n : 0.5) * (0.6 + 0.4 * clean / tanks)));
+      return { appeal: a, species: seen.size, fish: n, rating, happy: n ? happy / n : 0, clean: clean / tanks };
+    },
+
+    simulate(dt) {
+      const st = this.state;
+      st.time += dt;
+      if (st.time >= DAY) {
+        st.time -= DAY;
+        st.day++;
+        // Upkeep: the lights, the pumps, the staff.
+        let bill = 0;
+        for (const t of st.tanks) bill += 10 + (t.filter ? 15 : 0) + (t.feeder ? 10 : 0);
+        if (!st.infinite) st.money -= bill;
+        this.toast('Day ' + st.day + '. Yesterday ' + st.stats.today + ' visitors came. Upkeep paid: ' + money(bill) + '.');
+        st.stats.today = 0;
+        this.breed();
+      }
+      // NASA orders in flight.
+      const landing = [];
+      for (const o of st.orders) { o.eta -= dt; if (o.eta <= 0) landing.push(o); }
+      if (landing.length) {
+        st.orders = st.orders.filter((o) => o.eta > 0);
+        this.launchRocket(landing);
+      }
+      // The tanks: food, dirt, and the health that follows them.
+      for (const t of st.tanks) {
+        const S = SIZES[t.size];
+        const load = this.used(t) / S.cap;
+        t.clean = Math.max(0, t.clean - dt * (0.002 + load * 0.006) * (t.filter ? 0.25 : 1));
+        if (t.filter && t.clean < 0.9) t.clean = Math.min(1, t.clean + dt * 0.002);
+        for (const f of t.fish.slice()) {
+          f.food = Math.max(0, f.food - dt / 100);
+          if (t.feeder && f.food < 0.4 && (st.infinite || st.food > 0)) {
+            if (!st.infinite) st.food--;
+            f.food = 1;
+            if (st.food === 5) this.toast('Fish food is running low - only 5 left. Order more!');
+          }
+          const bad = f.food < 0.05 || t.clean < 0.12 || load > 1.001;
+          f.health = SL.clamp(f.health + dt * (bad ? -1 / 70 : 1 / 50), 0, 1);
+          if (f.health <= 0) {
+            t.fish = t.fish.filter((x) => x !== f);
+            this.removeFishView(t, f);
+            this.toast('💀 ' + f.name + ' died in ' + t.name + (f.food < 0.05 ? ' - nobody fed it.' : ' - the water was too dirty.'));
+          }
+        }
+        // Hunters eat the little ones.
+        t._hunt = (t._hunt || 0) + dt;
+        if (t._hunt > 25) {
+          t._hunt = 0;
+          this.hunt(t);
+        }
+      }
+      // Visitors.
+      const ap = this.appeal();
+      this.rating = ap;
+      st.stats.bestRating = Math.max(st.stats.bestRating, ap.rating);
+      const fair = 4 + ap.appeal / 25;
+      const open = st.time > DAY * 0.25 && st.time < DAY * 0.85 && st.tanks.length > 0;
+      const perSec = open ? (ap.appeal / 160) * SL.clamp(Math.pow(fair / Math.max(1, st.ticket), 1.6), 0, 2.5) : 0;
+      this.spawnAcc += perSec * dt;
+      while (this.spawnAcc >= 1) {
+        this.spawnAcc -= 1;
+        st.money += st.ticket;
+        st.stats.visitors++;
+        st.stats.today++;
+        st.stats.earned += st.ticket;
+        this.spawnVisitor();
+      }
+    },
+
+    hunt(t) {
+      for (const f of t.fish) {
+        const s = SL.Species.list.find((x) => x.id === f.s);
+        if (!s || !facts(s).fierce || f.food > 0.6) continue;
+        const L = facts(s).L;
+        const prey = t.fish.find((g) => {
+          if (g === f) return false;
+          const gs = SL.Species.list.find((x) => x.id === g.s);
+          return gs && facts(gs).L < L * 0.4;
+        });
+        if (prey && Math.random() < 0.5) {
+          t.fish = t.fish.filter((x) => x !== prey);
+          this.removeFishView(t, prey);
+          f.food = 1;
+          this.toast('😱 ' + f.name + ' ate ' + prey.name + ' in ' + t.name + '! Keep hunters fed, or apart from small fish.');
+          this.refreshPanel();
+          return;
+        }
+      }
+    },
+
+    breed() {
+      for (const t of this.state.tanks) {
+        const count = {};
+        for (const f of t.fish) if (f.health > 0.8 && f.food > 0.3) count[f.s] = (count[f.s] || 0) + 1;
+        for (const id of Object.keys(count)) {
+          if (count[id] < 2) continue;
+          const s = SL.Species.list.find((x) => x.id === id);
+          if (!s || s.leviathan || facts(s).L > 2) continue;
+          if (this.used(t) + facts(s).units > SIZES[t.size].cap || Math.random() > 0.45) continue;
+          const f = { id: this.state.nextId++, s: id, name: 'Baby ' + s.name, food: 1, health: 1 };
+          t.fish.push(f);
+          this.addFishView(t, f);
+          this.toast('🐣 A baby ' + s.name + ' was born in ' + t.name + '!');
+        }
+      }
+    },
+
+    launchRocket(orders) {
+      const mesh = rocketMesh();
+      mesh.position.copy(this.padPos).setY(120);
+      this.scene.add(mesh);
+      this.rockets.push({ mesh, t: 0, orders, delivered: false });
+      this.toast('🚀 NASA rocket coming in to land with ' + orders.length + (orders.length === 1 ? ' fish' : ' fish') + '!');
+    },
+
+    updateRockets(dt) {
+      for (const r of this.rockets.slice()) {
+        r.t += dt;
+        const m = r.mesh;
+        const flame = m.userData.flame;
+        if (r.t < 4) {
+          const k = r.t / 4;
+          m.position.y = 120 * Math.pow(1 - k, 2.2);
+          flame.visible = true;
+          flame.scale.y = 0.8 + Math.random() * 0.5;
+        } else if (r.t < 7) {
+          m.position.y = 0.3;
+          flame.visible = false;
+          if (!r.delivered) {
+            r.delivered = true;
+            m.userData.crate.visible = false;
+            for (const o of r.orders) this.deliver(o);
+            this.refresh();
+          }
+        } else {
+          const k = (r.t - 7) / 4;
+          m.position.y = 0.3 + 150 * k * k;
+          flame.visible = true;
+          flame.scale.y = 1 + Math.random() * 0.6;
+          if (k >= 1) { this.scene.remove(m); this.rockets = this.rockets.filter((x) => x !== r); }
+        }
+      }
+    },
+
+    spawnVisitor() {
+      if (this.visitors.length >= 36 || !this.state.tanks.length) return;
+      const seed = Math.floor(Math.random() * 1e6);
+      const mesh = personMesh(seed);
+      mesh.position.copy(this.entrance).add(new THREE.Vector3((Math.random() - 0.5) * 3, 0, 0));
+      this.people.add(mesh);
+      const v = { mesh, seed, stops: 2 + Math.floor(Math.random() * 4), wait: 0, goal: this.door.clone(), leaving: false };
+      this.visitors.push(v);
+    },
+
+    updateVisitors(dt) {
+      for (const v of this.visitors.slice()) {
+        const m = v.mesh;
+        const to = v.goal.clone().sub(m.position).setY(0);
+        const d = to.length();
+        if (v.wait > 0) {
+          v.wait -= dt;
+          m.position.y = 0;
+          continue;
+        }
+        if (d < 0.4) {
+          if (v.leaving && v.goal.z > this.door.z + 5) { this.people.remove(m); this.visitors = this.visitors.filter((x) => x !== v); continue; }
+          if (v.leaving) { v.goal = this.entrance.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, 6)); continue; }
+          if (v.stops <= 0) { v.leaving = true; v.goal = this.door.clone(); continue; }
+          // Walk to the front of a tank and look in.
+          const t = this.state.tanks[Math.floor(Math.random() * this.state.tanks.length)];
+          if (!t) { v.leaving = true; v.goal = this.door.clone(); continue; }
+          const S = SIZES[t.size];
+          const p = this.slotPos(t.slot[0], t.slot[1]);
+          const side = Math.random() < 0.5 ? 1 : -1;
+          v.goal = new THREE.Vector3(p.x + (Math.random() - 0.5) * S.w * 0.8, 0, p.z + side * (S.d / 2 + 1.2));
+          v.look = p.clone();
+          v.stops--;
+          if (v.arrived) v.wait = 2 + Math.random() * 5;
+          v.arrived = true;
+          continue;
+        }
+        to.normalize();
+        m.position.addScaledVector(to, Math.min(d, dt * 2.2));
+        m.rotation.y = Math.atan2(to.x, to.z);
+        m.position.y = Math.abs(Math.sin(this.clock * 9 + v.seed)) * 0.06;
+        if (d < 0.5 && v.look) m.lookAt(v.look.x, 0, v.look.z);
+      }
+    },
+
+    updateFish(dt) {
+      for (const [t, view] of this.tankViews) {
+        const S = view.size;
+        for (const b of view.bubbles) {
+          b.position.y += dt * 0.8;
+          if (b.position.y > S.h * 0.9) b.position.y = 0.3;
+        }
+        view.water.material.opacity = 0.22 + (1 - t.clean) * 0.5;
+        view.water.material.color.set(t.water).lerp(new THREE.Color(0x5a6a2a), (1 - t.clean) * 0.7);
+        for (const [f, v] of view.fish) {
+          if (v.wait > 0) v.wait -= dt;
+          const to = v.goal.clone().sub(v.pos);
+          const d = to.length();
+          if (d < 0.15) { this.pickGoal(v); v.wait = Math.random() < 0.3 ? Math.random() * 2 : 0; continue; }
+          const want = Math.atan2(to.x, to.z);
+          let diff = want - v.heading;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          v.heading += SL.clamp(diff, -dt * 2, dt * 2);
+          const sp = v.wait > 0 ? 0 : v.speed * (f.health < 0.4 ? 0.4 : 1) * (Math.abs(diff) > 1.2 ? 0.3 : 1);
+          v.pos.x += Math.sin(v.heading) * sp * dt;
+          v.pos.z += Math.cos(v.heading) * sp * dt;
+          v.pos.y += SL.clamp(to.y, -1, 1) * sp * dt * 0.6;
+          v.pos.x = SL.clamp(v.pos.x, -v.bounds.x, v.bounds.x);
+          v.pos.z = SL.clamp(v.pos.z, -v.bounds.z, v.bounds.z);
+          v.pos.y = SL.clamp(v.pos.y, v.bounds.y0, v.bounds.y1);
+          const root = v.mesh.root;
+          root.position.copy(v.pos);
+          root.rotation.set(-SL.clamp(to.y / Math.max(0.3, d), -0.5, 0.5) * 0.6, v.heading, f.health < 0.2 ? 1.2 : 0);
+          v.phase += dt * (3 + sp * 6);
+          const wag = Math.sin(v.phase) * 0.35;
+          if (v.mesh.tail) v.mesh.tail.rotation.y = wag;
+          for (let i = 1; i < v.mesh.segs.length; i++) v.mesh.segs[i].rotation.y = Math.sin(v.phase - i * 0.7) * 0.25;
+          for (const w of v.mesh.wings) w.rotation.z = w.userData.side * Math.sin(v.phase * 0.5) * 0.4;
+        }
+      }
+    },
+
+    frame(dt) {
+      if (!this.active) return;
+      this.clock = (this.clock || 0) + dt;
+      const sdt = dt * this.speed;
+      if (this.speed > 0) this.simulate(sdt);
+      this.updateRockets(dt);
+      if (this.speed > 0) {
+        this.updateFish(sdt);
+        this.updateVisitors(sdt);
+      }
+      this.updateCamera(dt);
+      // Sky through the day.
+      const k = this.state.time / DAY;
+      const sun = Math.max(0, Math.sin(Math.PI * (k - 0.2) / 0.7));
+      const sky = new THREE.Color(0x0d1830).lerp(new THREE.Color(this.state.colors.sky), Math.min(1, sun * 1.6));
+      this.scene.background.copy(sky);
+      this.scene.fog.color.copy(sky);
+
+      this.saveTimer -= dt;
+      if (this.saveTimer <= 0) { this.saveTimer = 30; this.save(); }
+      this._hud = (this._hud || 0) - dt;
+      if (this._hud <= 0) { this._hud = 0.25; this.refreshTop(); this.refreshPanelBars(); }
+
+      const r = this.game.renderer;
+      const canvas = r.domElement;
+      const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+      if (this.camera.aspect !== w / h) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+      r.render(this.scene, this.camera);
+    },
+
+    updateCamera(dt) {
+      const c = this.cam;
+      const keys = this.keys || {};
+      const pan = c.dist * 0.8 * dt;
+      const fwd = new THREE.Vector3(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
+      const right = new THREE.Vector3(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
+      if (keys.KeyW || keys.ArrowUp) { c.target.addScaledVector(fwd, pan); c.goal = null; }
+      if (keys.KeyS || keys.ArrowDown) { c.target.addScaledVector(fwd, -pan); c.goal = null; }
+      if (keys.KeyA || keys.ArrowLeft) { c.target.addScaledVector(right, -pan); c.goal = null; }
+      if (keys.KeyD || keys.ArrowRight) { c.target.addScaledVector(right, pan); c.goal = null; }
+      if (keys.KeyQ) c.yaw += dt * 1.5;
+      if (keys.KeyE) c.yaw -= dt * 1.5;
+      if (c.goal) {
+        const k = 1 - Math.exp(-dt * 4);
+        c.target.lerp(c.goal.target, k);
+        c.dist += (c.goal.dist - c.dist) * k;
+        c.pitch += (c.goal.pitch - c.pitch) * k;
+        if (c.target.distanceTo(c.goal.target) < 0.05 && Math.abs(c.goal.dist - c.dist) < 0.05) c.goal = null;
+      }
+      const half = this.halfSize();
+      c.target.x = SL.clamp(c.target.x, -half.x - 30, half.x + 30);
+      c.target.z = SL.clamp(c.target.z, -half.z - 30, half.z + 30);
+      c.pitch = SL.clamp(c.pitch, 0.02, 1.45);
+      c.dist = SL.clamp(c.dist, 3, 160);
+      const cam = this.camera;
+      cam.position.set(
+        c.target.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist,
+        c.target.y + Math.sin(c.pitch) * c.dist,
+        c.target.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
+      if (cam.position.y < 0.5) cam.position.y = 0.5;
+      cam.lookAt(c.target);
+    },
+
+    // --- Input ---------------------------------------------------------------
+
+    bindInput() {
+      const canvas = this.game.canvas;
+      this.keys = {};
+      let down = null;
+      this.h = {
+        down: (e) => {
+          if (!this.active) return;
+          down = { x: e.clientX, y: e.clientY, b: e.button, moved: 0, shift: e.shiftKey };
+          e.preventDefault();
+        },
+        move: (e) => {
+          if (!this.active || !down) return;
+          const dx = e.clientX - down.x, dy = e.clientY - down.y;
+          down.moved += Math.abs(dx) + Math.abs(dy);
+          down.x = e.clientX; down.y = e.clientY;
+          const c = this.cam;
+          if (down.b === 2 || down.shift) {
+            const right = new THREE.Vector3(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
+            const fwd = new THREE.Vector3(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
+            c.target.addScaledVector(right, -dx * c.dist * 0.002).addScaledVector(fwd, dy * c.dist * 0.002);
+          } else {
+            c.yaw -= dx * 0.005;
+            c.pitch += dy * 0.004;
+          }
+          c.goal = null;
+        },
+        up: (e) => {
+          if (!this.active || !down) return;
+          const d = down;
+          down = null;
+          if (d.moved < 6 && d.b === 0 && e.target === canvas) this.click(e);
+        },
+        wheel: (e) => {
+          if (!this.active) return;
+          this.cam.dist *= Math.pow(1.0015, e.deltaY);
+          this.cam.goal = null;
+          e.preventDefault();
+        },
+        menu: (e) => { if (this.active) e.preventDefault(); },
+        key: (e) => {
+          if (!this.active) return;
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+          this.keys[e.code] = true;
+          if (e.code === 'Escape') { this.closeModal(); this.mode = null; this.refreshGhosts(); this.refreshTools(); }
+          if (e.code === 'Space') { this.speed = this.speed ? 0 : 1; this.refreshTop(); e.preventDefault(); }
+        },
+        keyup: (e) => { if (this.keys) this.keys[e.code] = false; }
+      };
+      canvas.addEventListener('mousedown', this.h.down);
+      window.addEventListener('mousemove', this.h.move);
+      window.addEventListener('mouseup', this.h.up);
+      canvas.addEventListener('wheel', this.h.wheel, { passive: false });
+      canvas.addEventListener('contextmenu', this.h.menu);
+      window.addEventListener('keydown', this.h.key);
+      window.addEventListener('keyup', this.h.keyup);
+    },
+
+    unbindInput() {
+      if (!this.h) return;
+      const canvas = this.game.canvas;
+      canvas.removeEventListener('mousedown', this.h.down);
+      window.removeEventListener('mousemove', this.h.move);
+      window.removeEventListener('mouseup', this.h.up);
+      canvas.removeEventListener('wheel', this.h.wheel);
+      canvas.removeEventListener('contextmenu', this.h.menu);
+      window.removeEventListener('keydown', this.h.key);
+      window.removeEventListener('keyup', this.h.keyup);
+      this.h = null;
+    },
+
+    click(e) {
+      const canvas = this.game.canvas;
+      const rect = canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, this.camera);
+      if (this.mode === 'build') {
+        const hit = ray.intersectObjects(this.ghosts.children, false)[0];
+        if (hit) this.buildTankAt(hit.object.userData.slot[0], hit.object.userData.slot[1]);
+        return;
+      }
+      if (this.mode === 'decor' && this.selected) {
+        const view = this.tankViews.get(this.selected);
+        const hit = view && ray.intersectObject(view.sand, false)[0];
+        if (hit) {
+          const local = view.inner.worldToLocal(hit.point.clone());
+          this.placeDecor(this.selected, local.x, local.z);
+          return;
+        }
+      }
+      const targets = [];
+      for (const view of this.tankViews.values()) targets.push(view.glass, view.sand);
+      const hit = ray.intersectObjects(targets, false)[0];
+      if (hit) this.select(hit.object.userData.tank);
+    },
+
+    // --- Panels ------------------------------------------------------------
+
+    toast(text) {
+      if (!this.ui) { this._pending = (this._pending || []).concat(text); return; }
+      const t = $('div', 'ty-toast', esc(text));
+      this.el.toasts.prepend(t);
+      setTimeout(() => t.classList.add('is-gone'), 5200);
+      setTimeout(() => t.remove(), 6000);
+      while (this.el.toasts.children.length > 5) this.el.toasts.lastChild.remove();
+    },
+
+    buildUI() {
+      const ui = $('div', 'ty');
+      ui.id = 'tycoon';
+      ui.innerHTML = `
+        <div class="ty-top">
+          <div class="ty-name" id="tyName"></div>
+          <div class="ty-stat"><b id="tyMoney"></b><span>money</span></div>
+          <div class="ty-stat"><b id="tyFood"></b><span>fish food</span></div>
+          <div class="ty-stat"><b id="tyDay"></b><span id="tyClock"></span></div>
+          <div class="ty-stat"><b id="tyVisitors"></b><span>visitors today</span></div>
+          <div class="ty-stat"><b id="tyStars"></b><span id="tyRating"></span></div>
+          <div class="ty-speed" id="tySpeed"></div>
+          <button class="ty-btn ty-btn--quit" id="tyQuit">Save &amp; quit</button>
+        </div>
+        <div class="ty-tools" id="tyTools"></div>
+        <div class="ty-panel" id="tyPanel"></div>
+        <div class="ty-orders" id="tyOrders"></div>
+        <div class="ty-toasts" id="tyToasts"></div>
+        <div class="ty-help">Drag: turn · Right-drag / WASD: move · Wheel: zoom · Click a tank to look in · Space: pause</div>
+        <div class="ty-modal" id="tyModal"><div class="ty-modal__box" id="tyModalBox"></div></div>`;
+      document.body.appendChild(ui);
+      this.ui = ui;
+      this.el = {};
+      for (const id of ['tyName', 'tyMoney', 'tyFood', 'tyDay', 'tyClock', 'tyVisitors', 'tyStars', 'tyRating', 'tySpeed', 'tyQuit', 'tyTools', 'tyPanel', 'tyOrders', 'tyToasts', 'tyModal', 'tyModalBox']) {
+        this.el[id.slice(2).toLowerCase()] = ui.querySelector('#' + id);
+      }
+      this.el.toasts = this.el.toasts;
+      this.el.quit.addEventListener('click', () => this.quit());
+      this.el.modal.addEventListener('mousedown', (e) => { if (e.target === this.el.modal) this.closeModal(); });
+      for (const sp of [0, 1, 2, 4, 8]) {
+        const b = $('button', 'ty-btn ty-btn--small', sp ? sp + 'x' : '❚❚');
+        b.dataset.speed = sp;
+        b.addEventListener('click', () => { this.speed = sp; this.refreshTop(); });
+        this.el.speed.appendChild(b);
+      }
+      this.refreshTools();
+      if (this._pending) { for (const t of this._pending) this.toast(t); this._pending = null; }
+    },
+
+    async quit() {
+      await this.save();
+      this.stop();
+      this.game.world = null;
+      await SL.Menu.open(this.game);
+    },
+
+    refresh() {
+      this.refreshTop();
+      this.refreshTools();
+      this.refreshPanel();
+    },
+
+    refreshTop() {
+      if (!this.ui) return;
+      const st = this.state;
+      const ap = this.rating || this.appeal();
+      this.el.name.textContent = st.name;
+      this.el.money.textContent = st.infinite ? '∞' : money(st.money);
+      this.el.money.classList.toggle('is-bad', st.money < 0);
+      this.el.day.textContent = 'Day ' + st.day;
+      this.el.food.textContent = st.infinite ? '∞' : st.food;
+      this.el.food.classList.toggle('is-bad', !st.infinite && st.food < 10);
+      const hours = 6 + (st.time / DAY) * 24 * 0.75;
+      const hh = Math.floor(hours) % 24, mm = Math.floor((hours % 1) * 60);
+      const open = st.time > DAY * 0.25 && st.time < DAY * 0.85;
+      this.el.clock.textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm + (open ? ' · open' : ' · closed');
+      this.el.visitors.textContent = st.stats.today;
+      const stars = Math.round(ap.rating * 2) / 2;
+      this.el.stars.textContent = '★★★★★'.slice(0, Math.floor(stars)) + (stars % 1 ? '½' : '') + '☆☆☆☆☆'.slice(0, 5 - Math.ceil(stars));
+      this.el.rating.textContent = ap.species + ' species · ' + ap.fish + ' animals';
+      for (const b of this.el.speed.children) b.classList.toggle('is-on', +b.dataset.speed === this.speed);
+      // Orders in flight.
+      const lines = st.orders.map((o) => {
+        if (o.food) return '<div>🍤 ' + o.food + ' fish food <b>' + Math.ceil(o.eta) + ' s</b></div>';
+        const s = SL.Species.list.find((x) => x.id === o.s);
+        const t = st.tanks.find((x) => x.id === o.tank);
+        return '<div>🚀 ' + esc(s ? s.name : o.s) + ' → ' + esc(t ? t.name : '?') + ' <b>' + Math.ceil(o.eta) + ' s</b></div>';
+      });
+      if (this.rockets.length) lines.unshift('<div>🛬 A NASA rocket is landing…</div>');
+      const html = lines.length ? '<h4>NASA deliveries</h4>' + lines.join('') : '';
+      if (html !== this._ordersHtml) { this._ordersHtml = html; this.el.orders.innerHTML = html; }
+    },
+
+    refreshTools() {
+      if (!this.ui) return;
+      const box = this.el.tools;
+      box.innerHTML = '';
+      const tool = (icon, label, fn, on) => {
+        const b = $('button', 'ty-tool' + (on ? ' is-on' : ''), '<span>' + icon + '</span>' + label);
+        b.addEventListener('click', () => { this.game.audio.click(); fn(); });
+        box.appendChild(b);
+      };
+      tool('🏗️', 'Build tank', () => this.openBuild(), this.mode === 'build');
+      tool('🚀', 'Order from NASA', () => this.openShop());
+      tool('🍤', 'Order food', () => this.openFood());
+      tool('🌿', 'Decorate', () => {
+        if (!this.selected) { this.toast('Click a tank first, then decorate it.'); return; }
+        this.mode = this.mode === 'decor' ? null : 'decor';
+        this.refresh();
+      }, this.mode === 'decor');
+      tool('📐', 'Expand hall', () => this.openExpand());
+      tool('🎨', 'Customize', () => this.openCustomize());
+      tool('📊', 'Stats', () => this.openStats());
+      tool('🏛️', 'Whole hall', () => { this.selected = null; this.cam.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.8 }; this.refreshPanel(); });
+    },
+
+    bar(v, cls) {
+      return '<div class="ty-bar ' + (cls || '') + '"><i style="width:' + Math.round(SL.clamp(v, 0, 1) * 100) + '%"></i></div>';
+    },
+
+    refreshPanelBars() {
+      if (!this.ui || !this.selected) return;
+      const t = this.selected;
+      const p = this.el.panel;
+      const c = p.querySelector('[data-bar=clean] i');
+      if (c) c.style.width = Math.round(t.clean * 100) + '%';
+      for (const f of t.fish) {
+        const row = p.querySelector('[data-fish="' + f.id + '"]');
+        if (!row) continue;
+        const bars = row.querySelectorAll('.ty-bar i');
+        if (bars[0]) bars[0].style.width = Math.round(f.food * 100) + '%';
+        if (bars[1]) bars[1].style.width = Math.round(f.health * 100) + '%';
+      }
+      if (t.fish.length !== this._panelCount) this.refreshPanel();
+    },
+
+    refreshPanel() {
+      if (!this.ui) return;
+      const p = this.el.panel;
+      const t = this.selected;
+      if (!t || this.state.tanks.indexOf(t) < 0) {
+        this.selected = null;
+        p.classList.remove('is-visible');
+        return;
+      }
+      p.classList.add('is-visible');
+      this._panelCount = t.fish.length;
+      const S = SIZES[t.size];
+      const used = this.used(t);
+      let html = '<div class="ty-panel__head"><input class="ty-input" id="tyTankName" value="' + esc(t.name) + '" maxlength="24"><button class="ty-btn ty-btn--small" id="tyClose">✕</button></div>'
+        + '<div class="ty-sub">' + S.name + ' · fits animals up to ' + (isFinite(S.maxLen) ? S.maxLen + ' m' : 'any size') + '</div>'
+        + '<div class="ty-row"><span>Space</span>' + this.bar(used / S.cap, used > S.cap ? 'is-bad' : '') + '<em>' + used + '/' + S.cap + '</em></div>'
+        + '<div class="ty-row"><span>Clean</span><div class="ty-bar" data-bar="clean"><i style="width:' + Math.round(t.clean * 100) + '%"></i></div></div>'
+        + '<div class="ty-buttons">'
+        + '<button class="ty-btn" data-act="order">🚀 Order fish</button>'
+        + '<button class="ty-btn" data-act="feed">🍤 Feed (' + t.fish.length + ' food)</button>'
+        + '<button class="ty-btn" data-act="clean">🧽 Clean ($25)</button>'
+        + (t.feeder ? '' : '<button class="ty-btn" data-act="feeder">Auto-feeder ($600)</button>')
+        + (t.filter ? '' : '<button class="ty-btn" data-act="filter">Filter ($900)</button>')
+        + '<button class="ty-btn" data-act="decor">' + (this.mode === 'decor' ? '✔ Done decorating' : '🌿 Decorate') + '</button>'
+        + '</div>'
+        + '<div class="ty-colors">'
+        + '<label>Water<input type="color" data-col="water" value="' + t.water + '"></label>'
+        + '<label>Sand<input type="color" data-col="sand" value="' + t.sand + '"></label>'
+        + '<label>Light<input type="color" data-col="light" value="' + t.light + '"></label>'
+        + '</div>';
+      if (this.mode === 'decor') {
+        html += '<div class="ty-sub">Pick a piece, then click the sand inside the tank to place it.</div><div class="ty-decor">'
+          + DECOR.map((d) => '<button class="ty-chip' + (d.type === this.decorType ? ' is-on' : '') + '" data-decor="' + d.type + '">' + d.name + ' <b>$' + d.cost + '</b></button>').join('')
+          + '</div><div class="ty-buttons"><button class="ty-btn" data-act="undo">Remove last piece</button><button class="ty-btn" data-act="cleardecor">Clear all</button></div>';
+      }
+      html += '<h4>Animals (' + t.fish.length + ')</h4><div class="ty-fish">';
+      if (!t.fish.length) html += '<div class="ty-sub">Empty. Order some fish from NASA!</div>';
+      const others = this.state.tanks.filter((x) => x !== t);
+      for (const f of t.fish) {
+        const s = SL.Species.list.find((x) => x.id === f.s);
+        html += '<div class="ty-fishrow" data-fish="' + f.id + '">'
+          + '<div class="ty-fishrow__name"><input class="ty-input ty-input--small" data-rename="' + f.id + '" value="' + esc(f.name) + '" maxlength="24"><small>' + esc(s ? s.name : '?') + '</small></div>'
+          + '<div class="ty-fishrow__bars"><span>Food</span>' + this.bar(f.food) + '<span>Health</span>' + this.bar(f.health, 'is-health') + '</div>'
+          + '<div class="ty-fishrow__acts">'
+          + (others.length ? '<select class="ty-input ty-input--small" data-move="' + f.id + '"><option value="">Move to…</option>' + others.map((o) => '<option value="' + o.id + '">' + esc(o.name) + '</option>').join('') + '</select>' : '')
+          + '<button class="ty-btn ty-btn--small" data-sell="' + f.id + '">Sell</button></div></div>';
+      }
+      html += '</div><button class="ty-btn ty-btn--danger" data-act="selltank">Sell this tank</button>';
+      p.innerHTML = html;
+
+      p.querySelector('#tyClose').onclick = () => { this.selected = null; this.mode = null; this.refresh(); };
+      p.querySelector('#tyTankName').onchange = (e) => { t.name = e.target.value.trim() || S.name; this.rebuildTank(t); this.refreshTop(); };
+      for (const b of p.querySelectorAll('[data-act]')) {
+        b.onclick = () => {
+          const a = b.dataset.act;
+          if (a === 'order') this.openShop(t);
+          if (a === 'feed') this.feed(t);
+          if (a === 'clean') this.clean(t);
+          if (a === 'feeder' && this.spend(600)) { t.feeder = true; this.toast('Auto-feeder fitted: it feeds the tank by itself ($2 a meal).'); }
+          if (a === 'filter' && this.spend(900)) { t.filter = true; this.toast('Filter fitted: the water stays much cleaner.'); }
+          if (a === 'decor') this.mode = this.mode === 'decor' ? null : 'decor';
+          if (a === 'undo' && t.decor.length) { t.decor.pop(); this.rebuildTank(t); }
+          if (a === 'cleardecor') { t.decor = []; this.rebuildTank(t); }
+          if (a === 'selltank' && window.confirm('Sell ' + t.name + ' and everything in it for half price?')) { this.sellTank(t); return; }
+          this.refresh();
+        };
+      }
+      for (const inp of p.querySelectorAll('[data-col]')) {
+        inp.oninput = () => { t[inp.dataset.col] = inp.value; this.recolorTank(t); };
+        inp.onchange = () => this.rebuildTank(t);
+      }
+      for (const b of p.querySelectorAll('[data-decor]')) b.onclick = () => { this.decorType = b.dataset.decor; this.refreshPanel(); };
+      for (const inp of p.querySelectorAll('[data-rename]')) {
+        inp.onchange = () => { const f = t.fish.find((x) => x.id === +inp.dataset.rename); if (f) f.name = inp.value.trim() || f.name; };
+      }
+      for (const sel of p.querySelectorAll('[data-move]')) {
+        sel.onchange = () => {
+          const f = t.fish.find((x) => x.id === +sel.dataset.move);
+          const to = this.state.tanks.find((x) => x.id === +sel.value);
+          if (f && to) this.moveFish(t, f, to);
+        };
+      }
+      for (const b of p.querySelectorAll('[data-sell]')) {
+        b.onclick = () => { const f = t.fish.find((x) => x.id === +b.dataset.sell); if (f) this.sellFish(t, f); };
+      }
+    },
+
+    recolorTank(t) {
+      const view = this.tankViews.get(t);
+      if (!view) return;
+      view.water.material.color.set(t.water);
+      view.sand.material.color.set(t.sand);
+    },
+
+    openModal(html) {
+      this.el.modalbox.innerHTML = '<button class="ty-btn ty-btn--small ty-modal__x">✕</button>' + html;
+      this.el.modalbox.querySelector('.ty-modal__x').onclick = () => this.closeModal();
+      this.el.modal.classList.add('is-visible');
+      return this.el.modalbox;
+    },
+
+    closeModal() { if (this.el) this.el.modal.classList.remove('is-visible'); },
+
+    openBuild() {
+      const box = this.openModal('<h2>🏗️ Build a tank</h2><p class="ty-sub">Pick a size, then click a green space in the hall.</p><div class="ty-sizes">'
+        + SIZE_ORDER.map((k) => {
+          const S = SIZES[k];
+          return '<button class="ty-size" data-size="' + k + '"><b>' + S.name + '</b><span>' + S.w + ' × ' + S.d + ' m · holds ' + S.cap + ' space</span>'
+            + '<span>Animals up to ' + (isFinite(S.maxLen) ? S.maxLen + ' m long' : 'any size - even leviathans') + '</span><em>' + money(S.cost) + '</em></button>';
+        }).join('') + '</div>');
+      for (const b of box.querySelectorAll('[data-size]')) {
+        b.onclick = () => {
+          this.buildSize = b.dataset.size;
+          this.mode = 'build';
+          this.selected = null;
+          this.closeModal();
+          this.cam.goal = { target: new THREE.Vector3(0, 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.95 };
+          if (!this.state.tanks.length || this.state.tanks.length < this.state.cols * this.state.rows) this.toast('Click a green space to build your ' + SIZES[this.buildSize].name + '.');
+          else this.toast('The hall is full - expand it to make room.');
+          this.refreshGhosts();
+          this.refresh();
+        };
+      }
+    },
+
+    openShop(forTank) {
+      const st = this.state;
+      if (!st.tanks.length) { this.toast('Build a tank first - the fish need somewhere to live!'); this.openBuild(); return; }
+      this.shop = { planet: 0, q: '', tank: (forTank || this.selected || st.tanks[0]).id, page: 0 };
+      const box = this.openModal('<h2>🚀 NASA Deep Space Fish Delivery</h2>'
+        + '<p class="ty-sub">Every fish from every planet. NASA catches it, puts it in a tank on a rocket, and lands it on your pad. Farther planets cost more and take longer.</p>'
+        + '<div class="ty-shopbar"><div class="ty-tabs" id="tyTabs"></div>'
+        + '<input class="ty-input" id="tyQ" placeholder="Search fish…">'
+        + '<label>Deliver to <select class="ty-input" id="tyTo">' + st.tanks.map((t) => '<option value="' + t.id + '">' + esc(t.name) + ' (' + SIZES[t.size].name + ')</option>').join('') + '</select></label></div>'
+        + '<div class="ty-cards" id="tyCards"></div><div class="ty-more" id="tyMore"></div>');
+      box.classList.add('is-wide');
+      const tabs = box.querySelector('#tyTabs');
+      [{ n: 0, name: 'All planets' }].concat(PLANETS).forEach((p) => {
+        const b = $('button', 'ty-chip', p.name);
+        b.dataset.p = p.n;
+        b.onclick = () => { this.shop.planet = p.n; this.shop.page = 0; this.renderShop(); };
+        tabs.appendChild(b);
+      });
+      box.querySelector('#tyQ').oninput = (e) => { this.shop.q = e.target.value.toLowerCase(); this.shop.page = 0; this.renderShop(); };
+      const to = box.querySelector('#tyTo');
+      to.value = this.shop.tank;
+      to.onchange = () => { this.shop.tank = +to.value; this.renderShop(); };
+      this.renderShop();
+    },
+
+    renderShop() {
+      const box = this.el.modalbox;
+      const sh = this.shop;
+      for (const b of box.querySelectorAll('#tyTabs .ty-chip')) b.classList.toggle('is-on', +b.dataset.p === sh.planet);
+      const tank = this.state.tanks.find((t) => t.id === sh.tank);
+      let list = catalogue().filter((s) => {
+        if (sh.q && s.name.toLowerCase().indexOf(sh.q) < 0) return false;
+        if (sh.planet && !(SL.Planet && SL.Planet.livesOn(s, sh.planet))) return false;
+        return true;
+      });
+      list.sort((a, b) => facts(a).price - facts(b).price);
+      const per = 40;
+      const show = list.slice(0, (sh.page + 1) * per);
+      const cards = box.querySelector('#tyCards');
+      cards.innerHTML = '';
+      for (const s of show) {
+        const f = facts(s);
+        const fits = !tank || f.L <= SIZES[tank.size].maxLen;
+        const card = $('div', 'ty-card' + (fits ? '' : ' is-off'));
+        const cv = document.createElement('canvas');
+        cv.width = 240; cv.height = 144;
+        card.appendChild(cv);
+        try { SL.Index.drawFish(cv.getContext('2d'), s, true); } catch (e) { /* no picture */ }
+        card.appendChild($('div', 'ty-card__info',
+          '<b>' + esc(s.name) + '</b><span>' + f.home.name + ' · ' + (f.L < 1 ? Math.round(f.L * 100) + ' cm' : f.L.toFixed(1) + ' m')
+          + (f.fierce ? ' · <i>hunter</i>' : '') + '</span>'
+          + '<span>' + (fits ? 'Lands in ' + f.home.trip + ' s · space ' + f.units : 'Needs a ' + SIZES[f.size].name) + '</span>'));
+        const b = $('button', 'ty-btn ty-btn--buy', money(f.price));
+        b.disabled = !fits;
+        b.onclick = () => { this.order(s, this.state.tanks.find((t) => t.id === sh.tank)); this.refreshTop(); };
+        card.appendChild(b);
+        cards.appendChild(card);
+      }
+      const more = box.querySelector('#tyMore');
+      more.innerHTML = '';
+      if (list.length > show.length) {
+        const b = $('button', 'ty-btn', 'Show more (' + (list.length - show.length) + ' left)');
+        b.onclick = () => { sh.page++; this.renderShop(); };
+        more.appendChild(b);
+      } else if (!list.length) more.textContent = 'No fish found.';
+    },
+
+    openFood() {
+      const packs = [[20, 30], [60, 80], [200, 240], [1000, 1000]];
+      const box = this.openModal('<h2>🍤 Order fish food</h2><p class="ty-sub">Every fish eats one portion a meal, whether you feed the tank by hand or an auto-feeder does. You have <b>'
+        + this.state.food + '</b> portions. NASA flies it in from Earth in 6 seconds.</p><div class="ty-sizes">'
+        + packs.map((p) => '<button class="ty-size" data-n="' + p[0] + '"><b>' + p[0] + ' portions</b><span>' + (p[0] >= 200 ? 'Bulk - cheaper per portion' : 'A small tub') + '</span><em>' + money(p[1]) + '</em></button>').join('')
+        + '</div>');
+      for (const b of box.querySelectorAll('[data-n]')) {
+        b.onclick = () => {
+          const p = packs.find((x) => x[0] === +b.dataset.n);
+          if (!this.spend(p[1])) return;
+          this.state.orders.push({ food: p[0], eta: 6, from: 'Earth' });
+          this.toast('NASA: ' + p[0] + ' portions of fish food on the way.');
+          this.closeModal();
+          this.refresh();
+        };
+      }
+    },
+
+    openExpand() {
+      const st = this.state;
+      const cost = this.expandCost();
+      const box = this.openModal('<h2>📐 Expand the hall</h2><p class="ty-sub">Your hall has room for ' + st.cols * st.rows + ' tanks (' + st.cols + ' × ' + st.rows + '). Buy land to add a whole row or column of tank spaces.</p>'
+        + '<div class="ty-buttons">'
+        + (st.cols < MAX_COLS ? '<button class="ty-btn" data-x="col">Add a column - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as wide as it gets.</span>')
+        + (st.rows < MAX_ROWS ? '<button class="ty-btn" data-x="row">Add a row - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as deep as it gets.</span>')
+        + '</div>');
+      for (const b of box.querySelectorAll('[data-x]')) b.onclick = () => { this.expand(b.dataset.x); this.openExpand(); };
+    },
+
+    openCustomize() {
+      const st = this.state;
+      const box = this.openModal('<h2>🎨 Customize everything</h2>'
+        + '<div class="ty-form">'
+        + '<label>Aquarium name<input class="ty-input" id="tyCName" maxlength="22" value="' + esc(st.name) + '"></label>'
+        + '<label>Ticket price <b id="tyTicketV">' + money(st.ticket) + '</b><input type="range" id="tyTicket" min="0" max="120" value="' + st.ticket + '"></label>'
+        + '<p class="ty-sub">Too expensive and fewer people come; too cheap and you earn little. A better aquarium can charge more.</p>'
+        + '<label>Walls<input type="color" data-c="wall" value="' + st.colors.wall + '"></label>'
+        + '<label>Floor<input type="color" data-c="floor" value="' + st.colors.floor + '"></label>'
+        + '<label>Lamps<input type="color" data-c="lamp" value="' + st.colors.lamp + '"></label>'
+        + '<label>Sky<input type="color" data-c="sky" value="' + st.colors.sky + '"></label>'
+        + '<label class="ty-check"><input type="checkbox" id="tyInf"' + (st.infinite ? ' checked' : '') + '> Sandbox: unlimited money and food</label>'
+        + '<label>Every tank at once<span class="ty-buttons"><button class="ty-btn" data-all="feed">Feed all</button><button class="ty-btn" data-all="clean">Clean all</button></span></label>'
+        + '</div>');
+      box.querySelector('#tyCName').onchange = (e) => { st.name = e.target.value.trim() || st.name; this.rebuildHall(); this.refreshTop(); };
+      const tk = box.querySelector('#tyTicket');
+      tk.oninput = () => { st.ticket = +tk.value; box.querySelector('#tyTicketV').textContent = money(st.ticket); };
+      for (const inp of box.querySelectorAll('[data-c]')) {
+        inp.onchange = () => { st.colors[inp.dataset.c] = inp.value; this.rebuildHall(); };
+      }
+      box.querySelector('#tyInf').onchange = (e) => { st.infinite = e.target.checked; this.refreshTop(); };
+      for (const b of box.querySelectorAll('[data-all]')) {
+        b.onclick = () => { for (const t of st.tanks) (b.dataset.all === 'feed' ? this.feed(t) : this.clean(t)); this.refresh(); };
+      }
+    },
+
+    openStats() {
+      const st = this.state;
+      const ap = this.appeal();
+      const rows = [
+        ['Visitors ever', st.stats.visitors.toLocaleString('en-US')],
+        ['Ticket money ever', money(st.stats.earned)],
+        ['Tanks', st.tanks.length + ' of ' + st.cols * st.rows + ' spaces'],
+        ['Animals', ap.fish],
+        ['Different species', ap.species],
+        ['Happy fish', Math.round(ap.happy * 100) + '%'],
+        ['Clean water', Math.round(ap.clean * 100) + '%'],
+        ['Rating', ap.rating.toFixed(1) + ' / 5'],
+        ['Best rating', st.stats.bestRating.toFixed(1) + ' / 5'],
+        ['Fair ticket price right now', money(4 + ap.appeal / 25)]
+      ];
+      this.openModal('<h2>📊 ' + esc(st.name) + '</h2><table class="ty-table">' + rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'
+        + '<p class="ty-sub">Tips: fish food runs out, so keep some in stock. More different species and decorations bring more people. Hungry or sick fish and dirty water put them off. Hunters eat small fish when they are hungry. Two healthy fish of the same kind may have a baby overnight.</p>');
+    }
+  };
+
+  SL.Tycoon = Tycoon;
+})(window.SL);

@@ -940,6 +940,8 @@
     /** Generates `world`'s ocean and drops the diver back into it. */
     enterWorld(world) {
       this.world = world;
+      // The aquarium is a game of its own: no sea, no diver.
+      if (world.mode === 'aquarium' && SL.Tycoon) { SL.Tycoon.start(this, world); return; }
       this.mode = world.mode || 'normal';
       this.difficulty = world.difficulty || 'medium';
       this.completionOpen = false;
@@ -1260,6 +1262,7 @@
       this.lastFrame = now;
       this.frame = (this.frame || 0) + 1;
       this.measurePerformance(dt);
+      if (SL.Tycoon && SL.Tycoon.active) { SL.Tycoon.frame(dt); return; }
 
       // Paused means everything: the fish, the leviathans, the water and the
       // light all hold still until you come back. (Behind the title screen,
@@ -1467,6 +1470,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if (SL.Tycoon && SL.Tycoon.active) return;
       // While the teleport box is open the keyboard belongs to its text field:
       // no movement keys, no hotkeys, and no feeding the cheat buffer letters
       // that are part of a place name.
