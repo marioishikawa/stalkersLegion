@@ -1251,3 +1251,4 @@ body.is-paused .split-hud__keys { display: block; }
 .ty.is-split .ty-p2tag { display: block; position: absolute; left: calc(50% + 14px); top: 62px; font-size: 12px; background: #3a1a0ecc; color: #ffb08a; padding: 4px 9px; border-radius: 6px; }
 .ty-table tr.is-done td { opacity: 0.55; }
 body.is-split .hint { display: none; }
+.ty-modal__box h3 { color: #7fe3ff; margin: 16px 0 4px; } .ty-size:disabled { opacity: 0.55; cursor: default; }

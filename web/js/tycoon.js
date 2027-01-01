@@ -24,8 +24,23 @@
   };
   const SIZE_ORDER = ['small', 'medium', 'large', 'giant'];
   const CELL_W = 17, CELL_D = 12, PLINTH = 0.9;
+  const ROOF_H = 7.5;        // the walls: tall enough for a Mega Tank on its stand
   const DAY = 150;           // real seconds in a day at 1x
-  const MAX_COLS = 6, MAX_ROWS = 5;
+  const MAX_COLS = 10, MAX_ROWS = 8;
+
+  /** Buildings for the grounds, each bought once, each with a use. */
+  const EXTRAS = [
+    { id: 'giftshop', name: 'Gift Shop', cost: 3000, color: 0xf27ea9, blurb: 'Every visitor spends $3 on plush fish and snow globes.' },
+    { id: 'cafe', name: 'Seaside Café', cost: 5000, color: 0xf0c03a, blurb: 'Every visitor spends $4 on lunch.' },
+    { id: 'parking', name: 'Car Park', cost: 4000, color: 0x55585c, blurb: '30% more visitors can get here.' },
+    { id: 'billboard', name: 'Billboard', cost: 2500, color: 0x3f8fe0, blurb: 'Advertising: 15% more visitors.' },
+    { id: 'playground', name: 'Playground', cost: 3500, color: 0x55b867, blurb: 'Families love it: 10% more visitors, and the aquarium is more fun.' },
+    { id: 'touchpool', name: 'Touch Pool', cost: 6000, color: 0x2fb5b0, blurb: 'Kids can touch starfish and crabs. A big boost to how good the aquarium is.' },
+    { id: 'vet', name: 'Fish Vet', cost: 7000, color: 0xeeeeee, blurb: 'Sick fish get better twice as fast, and get sick half as fast.' },
+    { id: 'staff', name: 'Staff Room', cost: 8000, color: 0xb45ad8, blurb: 'Cleaners: every tank slowly cleans itself.' },
+    { id: 'lab', name: 'Research Lab', cost: 9000, color: 0xdfe8ee, blurb: 'Babies are born much more often.' },
+    { id: 'pad2', name: 'Second NASA Pad', cost: 12000, color: 0xffd23a, blurb: 'NASA deliveries arrive twice as fast.' }
+  ];
 
   const DECOR = [
     { type: 'kelp', name: 'Kelp', cost: 30, scale: 0.35 },
@@ -412,12 +427,14 @@
         day: 1,
         cols: 2, rows: 2,
         ticket: 12,
-        colors: { wall: '#e9e2d4', floor: '#8a9aa6', lamp: '#fff2cc', sky: '#9fd4f0' },
+        colors: { wall: '#e9e2d4', floor: '#8a9aa6', lamp: '#fff2cc', sky: '#9fd4f0', roof: '#2f6f8f' },
+        roof: 'auto',
         tanks: [],
         orders: [],
         stats: { visitors: 0, today: 0, earned: 0, bestRating: 0 },
         infinite: false,
         goals: [],
+        extras: [],
         nextId: 1
       };
     },
@@ -548,7 +565,7 @@
         l.position.set(0, 0.01, z); g.add(l);
       }
       const wallMat = materials().plain(st.colors.wall);
-      const H = 4.2, T = 0.6;
+      const H = ROOF_H, T = 0.6, DOOR = 4.2;
       const wall = (x, z, w, d) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wallMat);
         m.position.set(x, H / 2, z); g.add(m);
@@ -560,8 +577,8 @@
       const side = half.x - 3;
       wall(-half.x + side / 2, half.z, side, T);
       wall(half.x - side / 2, half.z, side, T);
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(6, 1, T), wallMat);
-      lintel.position.set(0, H + 0.5, half.z); g.add(lintel);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(6, H - DOOR, T), wallMat);
+      lintel.position.set(0, (H + DOOR) / 2, half.z); g.add(lintel);
 
       // The sign over the door.
       const canvas = document.createElement('canvas');
@@ -571,7 +588,7 @@
       ctx.fillStyle = '#7fe3ff'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(st.name.slice(0, 22), 256, 50);
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.25), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) }));
-      sign.position.set(0, H + 2.1, half.z + T / 2 + 0.02);
+      sign.position.set(0, DOOR + 1.5, half.z + T / 2 + 0.02);
       g.add(sign);
 
       // Lamps on posts along the walls.
@@ -582,6 +599,9 @@
           lamp.position.set(x, H - 0.5, z); g.add(lamp);
         }
       }
+      this.buildRoof(half, wallMat);
+      this.pad2Pos = null;
+
       const pl = new THREE.PointLight(st.colors.lamp, 0.5, 120);
       pl.position.set(0, 14, 0); g.add(pl);
 
@@ -602,9 +622,258 @@
       h.rotation.x = -Math.PI / 2; h.position.copy(this.padPos).setY(0.33);
       g.add(h);
 
+      this.buildExtras(half);
       this.entrance = new THREE.Vector3(0, 0, half.z + 14);
       this.door = new THREE.Vector3(0, 0, half.z - 1);
       this.refreshGhosts();
+    },
+
+    /**
+     * A pitched roof with skylights, and a ceiling with hanging lamps seen
+     * from inside. It fades away when you look down into the hall from above,
+     * which is how the game is mostly played - see roofAlpha().
+     */
+    buildRoof(half, wallMat) {
+      const st = this.state;
+      const roof = new THREE.Group();
+      this.roof = roof;
+      this.roofMats = [];
+      const fade = (m) => { m.transparent = true; this.roofMats.push(m); return m; };
+      const tile = fade(new THREE.MeshStandardMaterial({ color: st.colors.roof, roughness: 0.7 }));
+      const trim = fade(new THREE.MeshStandardMaterial({ color: new THREE.Color(st.colors.roof).multiplyScalar(0.6), roughness: 0.6 }));
+      const gable = fade(wallMat.clone());
+      const glass = fade(new THREE.MeshStandardMaterial({ color: 0x9fe0ff, emissive: 0x1a4a60, roughness: 0.1, metalness: 0.3 }));
+      glass.userData.max = 0.75;
+      const ceil = fade(new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9, side: THREE.DoubleSide }));
+      const H = ROOF_H, over = 0.9;
+      const span = half.z + over, rise = Math.min(6, span * 0.45), len = half.x * 2 + over * 2;
+      const slope = Math.atan2(rise, span), slab = Math.hypot(span, rise);
+      for (const side of [-1, 1]) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(len, 0.3, slab), tile);
+        panel.position.set(0, H + rise / 2, side * span / 2);
+        panel.rotation.x = side * slope;
+        roof.add(panel);
+        // Skylights along each slope.
+        for (let x = -half.x + 5; x < half.x - 3; x += 8) {
+          const sky = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, slab * 0.45), glass);
+          sky.position.set(x, 0.2, 0);
+          panel.add(sky);
+        }
+        // Gutters along the eaves.
+        const gutter = new THREE.Mesh(new THREE.BoxGeometry(len, 0.25, 0.3), trim);
+        gutter.position.set(0, H - 0.05, side * (span + 0.05));
+        roof.add(gutter);
+        // The gable wall: a triangle on each end.
+        const tri = new THREE.Shape();
+        tri.moveTo(-span, 0); tri.lineTo(span, 0); tri.lineTo(0, rise); tri.lineTo(-span, 0);
+        const end = new THREE.Mesh(new THREE.ShapeGeometry(tri), gable);
+        end.material.side = THREE.DoubleSide;
+        end.position.set(side * (half.x + 0.3), H, 0);
+        end.rotation.y = Math.PI / 2;
+        roof.add(end);
+        // A round window in each gable.
+        const win = new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.2, rise * 0.25), 20), glass);
+        win.position.set(side * (half.x + 0.35), H + rise * 0.38, 0);
+        win.rotation.y = side * Math.PI / 2;
+        roof.add(win);
+      }
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(len, 0.35, 0.5), trim);
+      ridge.position.y = H + rise + 0.1;
+      roof.add(ridge);
+      // The ceiling, and lamps hanging from it on cords.
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(half.x * 2, half.z * 2), ceil);
+      c.rotation.x = Math.PI / 2;
+      c.position.y = H - 0.02;
+      roof.add(c);
+      const lampMat = fade(new THREE.MeshBasicMaterial({ color: st.colors.lamp }));
+      const shadeMat = fade(new THREE.MeshStandardMaterial({ color: 0x2b3238, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
+      const cordMat = fade(new THREE.MeshBasicMaterial({ color: 0x222222 }));
+      for (let x = -half.x + CELL_W / 2; x < half.x; x += CELL_W / 2) {
+        for (let z = -half.z + CELL_D / 2; z < half.z; z += CELL_D) {
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 4), cordMat);
+          cord.position.set(x, H - 0.7, z); roof.add(cord);
+          const shade = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.45, 16, 1, true), shadeMat);
+          shade.position.set(x, H - 1.55, z); roof.add(shade);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), lampMat);
+          bulb.position.set(x, H - 1.75, z); roof.add(bulb);
+        }
+      }
+      // A chimney-vent or two for the pumps.
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2, 1.4), trim);
+      vent.position.set(half.x * 0.55, H + rise * 0.55 + 0.6, span * 0.35);
+      roof.add(vent);
+      this.hall.add(roof);
+      this.roofSize = { x: half.x, z: half.z, top: H + rise };
+    },
+
+    has(id) { return (this.state.extras || []).indexOf(id) >= 0; },
+
+    buyExtra(id) {
+      const x = EXTRAS.find((e) => e.id === id);
+      if (!x || this.has(id) || !this.spend(x.cost)) return;
+      this.state.extras = (this.state.extras || []).concat(id);
+      this.rebuildHall();
+      this.rebuildTanks();
+      this.game.audio.click();
+      this.toast('🏗️ Built the ' + x.name + '! ' + x.blurb);
+      this.refresh();
+    },
+
+    /** The bought buildings, round the outside of the hall. */
+    buildExtras(half) {
+      const g = this.hall;
+      const m = (c) => materials().plain(c);
+      const label = (text, w, color) => {
+        const cv = document.createElement('canvas');
+        cv.width = 512; cv.height = 110;
+        const x = cv.getContext('2d');
+        x.fillStyle = color || '#10202b'; x.fillRect(0, 0, 512, 110);
+        x.fillStyle = '#ffffff'; x.font = 'bold 60px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(text, 256, 58);
+        return new THREE.Mesh(new THREE.PlaneGeometry(w, w * 110 / 512), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+      };
+      const house = (x, z, w, d, h, color, name, rot) => {
+        const b = new THREE.Group();
+        b.position.set(x, 0, z);
+        b.rotation.y = rot || 0;
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m(color));
+        walls.position.y = h / 2; b.add(walls);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 * 1.05, h * 0.5, 4), m(new THREE.Color(color).multiplyScalar(0.55)));
+        roof.position.y = h + h * 0.25; roof.rotation.y = Math.PI / 4; roof.scale.set(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414);
+        b.add(roof);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.1, 0.1), m(0x5a3a22));
+        door.position.set(0, 1.05, d / 2 + 0.03); b.add(door);
+        for (const sx of [-1, 1]) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.08), new THREE.MeshStandardMaterial({ color: 0x9fe0ff, emissive: 0x1a3a50 }));
+          win.position.set(sx * w * 0.3, h * 0.55, d / 2 + 0.03); b.add(win);
+        }
+        const sign = label(name, Math.min(w * 0.9, 6));
+        sign.position.set(0, h - 0.5, d / 2 + 0.06); b.add(sign);
+        g.add(b);
+        return b;
+      };
+      const L = -half.x - 11, R = half.x + 11;
+      for (const id of this.state.extras || []) {
+        const x = EXTRAS.find((e) => e.id === id);
+        if (!x) continue;
+        if (id === 'giftshop') house(L, half.z - 4, 8, 6, 4, x.color, 'GIFT SHOP', Math.PI / 2);
+        if (id === 'cafe') {
+          house(L, half.z - 16, 8, 6, 4, x.color, 'CAFÉ', Math.PI / 2);
+          for (let i = 0; i < 3; i++) {
+            const t = new THREE.Group(); t.position.set(L + 6.5, 0, half.z - 20 + i * 4);
+            const top = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 14), m(0xffffff)); top.position.y = 0.8; t.add(top);
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 6), m(0x333333)); leg.position.y = 0.4; t.add(leg);
+            const um = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 10), m(i % 2 ? 0xe0523f : 0xf4f4f4)); um.position.y = 2.4; t.add(um);
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.8, 5), m(0x333333)); pole.position.y = 1.4; t.add(pole);
+            g.add(t);
+          }
+        }
+        if (id === 'parking') {
+          const lot = new THREE.Mesh(new THREE.BoxGeometry(22, 0.06, 16), m(0x44474b));
+          lot.position.set(-16, 0.03, half.z + 22); g.add(lot);
+          for (let i = 0; i < 8; i++) {
+            const line = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, 4.5), m(0xffffff));
+            line.position.set(-26 + i * 2.8, 0.07, half.z + 18); g.add(line);
+            if (i < 7 && SL.hash(i, 3, 9) < 0.7) {
+              const car = new THREE.Group(); car.position.set(-24.6 + i * 2.8, 0, half.z + 18);
+              const cc = [0xd8342c, 0x3f8fe0, 0xeeeeee, 0x222222, 0xf0c03a, 0x55b867][i % 6];
+              const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 3.8), m(cc)); body.position.y = 0.6; car.add(body);
+              const cab = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 2), new THREE.MeshStandardMaterial({ color: 0x9fd0e8, roughness: 0.1 })); cab.position.set(0, 1.2, -0.2); car.add(cab);
+              for (const wx of [-0.85, 0.85]) for (const wz of [-1.2, 1.2]) {
+                const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 12), m(0x111111));
+                wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.35, wz); car.add(wh);
+              }
+              g.add(car);
+            }
+          }
+        }
+        if (id === 'billboard') {
+          const bb = new THREE.Group(); bb.position.set(14, 0, half.z + 34);
+          for (const sx of [-3, 3]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 7, 8), m(0x555555)); p.position.set(sx, 3.5, 0); bb.add(p); }
+          const face = label('VISIT ' + this.state.name.toUpperCase().slice(0, 14) + '!', 11, '#0b5a8a').material;
+          const edge = m(0x20303a);
+          const board = new THREE.Mesh(new THREE.BoxGeometry(11, 2.4, 0.2), [edge, edge, edge, edge, face, face]);
+          board.position.y = 8; bb.add(board);
+          g.add(bb);
+        }
+        if (id === 'playground') {
+          const pg = new THREE.Group(); pg.position.set(L - 1, 0, half.z - 31);
+          const sand = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 0.08, 24), m(0xe3d3a8)); sand.position.y = 0.04; pg.add(sand);
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(2, 2.5, 2), m(0xe0523f)); tower.position.set(-2, 1.25, 0); pg.add(tower);
+          const slide = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 4), m(0xf0c03a)); slide.position.set(-2, 1.3, 2.9); slide.rotation.x = 0.55; pg.add(slide);
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(4, 0.15, 0.15), m(0x3f8fe0)); frame.position.set(2.5, 3, 0); pg.add(frame);
+          for (const sx of [0.8, 4.2]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3, 6), m(0x3f8fe0)); l.position.set(sx, 1.5, 0); pg.add(l); }
+          for (const sx of [1.8, 3.2]) {
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.06, 0.3), m(0x222222)); seat.position.set(sx, 0.8, 0); pg.add(seat);
+            for (const d of [-0.25, 0.25]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 2.2, 3), m(0x888888)); r.position.set(sx + d, 1.9, 0); pg.add(r); }
+          }
+          g.add(pg);
+        }
+        if (id === 'touchpool') {
+          const tp = new THREE.Group(); tp.position.set(R, 0, half.z - 8);
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.7, 0.9, 32), m(0xcfc6b5)); rim.position.y = 0.45; tp.add(rim);
+          const water = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.1, 0.1, 32), new THREE.MeshStandardMaterial({ color: 0x2fb5d8, roughness: 0.1, transparent: true, opacity: 0.8 }));
+          water.position.y = 0.85; tp.add(water);
+          for (let i = 0; i < 7; i++) {
+            const star = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.08, 5), m([0xff7a3a, 0xd8342c, 0xb45ad8][i % 3]));
+            const a = i * 0.9; star.position.set(Math.cos(a) * 2.6 * SL.hash(i, 1, 4), 0.82, Math.sin(a) * 2.6); tp.add(star);
+          }
+          const sign = label('TOUCH POOL', 4); sign.position.set(0, 2, 4.8); tp.add(sign);
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2, 6), m(0x555555)); post.position.set(0, 1, 4.75); tp.add(post);
+          g.add(tp);
+        }
+        if (id === 'vet') {
+          const b = house(R, half.z - 22, 7, 6, 4, x.color, 'FISH VET', -Math.PI / 2);
+          const cross = new THREE.Group();
+          cross.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.4, 0.1), m(0xd8342c)), new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 0.1), m(0xd8342c)));
+          cross.position.set(0, 4.6, 3.1); b.add(cross);
+        }
+        if (id === 'staff') house(L, half.z - 46, 7, 5, 3.5, x.color, 'STAFF', Math.PI / 2);
+        if (id === 'lab') {
+          const b = house(R, half.z - 36, 9, 7, 5, x.color, 'RESEARCH LAB', -Math.PI / 2);
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9fe0ff, roughness: 0.1, metalness: 0.4 }));
+          dome.position.set(0, 7.5, 0); b.add(dome);
+        }
+        if (id === 'pad2') {
+          const at = this.padPos.clone().add(new THREE.Vector3(0, 0, 18));
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.3, 32), m(0x3c4248)); pad.position.copy(at).setY(0.15); g.add(pad);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(5, 0.18, 6, 40), new THREE.MeshBasicMaterial({ color: 0xffd23a }));
+          ring.rotation.x = -Math.PI / 2; ring.position.copy(at).setY(0.32); g.add(ring);
+          this.pad2Pos = at;
+        }
+      }
+    },
+
+    /** How solid the roof should be when seen from this camera. */
+    roofAlpha(camera) {
+      const mode = this.state.roof || 'auto';
+      if (mode === 'on') return 1;
+      if (mode === 'off') return 0;
+      const p = camera.position, r = this.roofSize;
+      if (!r) return 0;
+      const inside = Math.abs(p.x) < r.x && Math.abs(p.z) < r.z;
+      if (inside) return p.y < ROOF_H - 0.3 ? 1 : 0;        // a ceiling overhead, or looking straight down in
+      // Outside: shown when you look at the building from the side or from far
+      // off, faded when you look steeply down into it.
+      const edge = Math.hypot(Math.max(0, Math.abs(p.x) - r.x), Math.max(0, Math.abs(p.z) - r.z));
+      const steep = (p.y - r.top) / Math.max(1, edge);
+      const far = Math.hypot(p.x, p.z) - Math.max(r.x, r.z);
+      return Math.max(SL.clamp((1.1 - steep) / 0.5, 0, 1), SL.clamp((far - 70) / 30, 0, 1));
+    },
+
+    setRoofFor(camera, dt) {
+      if (!this.roof) return;
+      const want = this.roofAlpha(camera);
+      const ud = camera.userData;
+      ud.roofA = ud.roofA === undefined || dt === 0 ? want : ud.roofA + (want - ud.roofA) * Math.min(1, dt * 6);
+      const a = ud.roofA;
+      this.roof.visible = a > 0.02;
+      for (const m of this.roofMats) {
+        const max = m.userData.max || 1;
+        m.opacity = a * max;
+        m.transparent = a < 0.99 || max < 1;
+        m.depthWrite = a > 0.99;
+      }
     },
 
     rebuildTanks() {
@@ -939,6 +1208,8 @@
           if (!seen.has(s.id)) { seen.add(s.id); a += 12 + (fa.home.n === 3 ? 0 : 8); }
         }
       }
+      if (this.has('touchpool')) a += 60;
+      if (this.has('playground')) a += 20;
       const tanks = this.state.tanks.length || 1;
       const rating = Math.max(0, Math.min(5, (Math.log10(1 + a) - 0.8) * 2.2 * (n ? 0.5 + 0.5 * happy / n : 0.5) * (0.6 + 0.4 * clean / tanks)));
       return { appeal: a, species: seen.size, fish: n, rating, happy: n ? happy / n : 0, clean: clean / tanks };
@@ -960,7 +1231,8 @@
       }
       // NASA orders in flight.
       const landing = [];
-      for (const o of st.orders) { o.eta -= dt; if (o.eta <= 0) landing.push(o); }
+      const fast = this.has('pad2') ? 2 : 1;
+      for (const o of st.orders) { o.eta -= dt * fast; if (o.eta <= 0) landing.push(o); }
       if (landing.length) {
         st.orders = st.orders.filter((o) => o.eta > 0);
         this.launchRocket(landing);
@@ -971,6 +1243,7 @@
         const load = this.used(t) / S.cap;
         t.clean = Math.max(0, t.clean - dt * (0.002 + load * 0.006) * (t.filter ? 0.25 : 1));
         if (t.filter && t.clean < 0.9) t.clean = Math.min(1, t.clean + dt * 0.002);
+        if (this.has('staff')) t.clean = Math.min(1, t.clean + dt * 0.003);
         for (const f of t.fish.slice()) {
           f.food = Math.max(0, f.food - dt / 100);
           if (t.feeder && f.food < 0.4 && (st.infinite || st.food > 0)) {
@@ -979,7 +1252,8 @@
             if (st.food === 5) this.toast('Fish food is running low - only 5 left. Order more!');
           }
           const bad = f.food < 0.05 || t.clean < 0.12 || load > 1.001;
-          f.health = SL.clamp(f.health + dt * (bad ? -1 / 70 : 1 / 50), 0, 1);
+          const vet = this.has('vet') ? 2 : 1;
+          f.health = SL.clamp(f.health + dt * (bad ? -1 / (70 * vet) : vet / 50), 0, 1);
           if (f.health <= 0) {
             t.fish = t.fish.filter((x) => x !== f);
             this.removeFishView(t, f);
@@ -1001,11 +1275,14 @@
       if (this._goalT <= 0) { this._goalT = 1; this.checkGoals(ap); }
       const fair = 4 + ap.appeal / 25;
       const open = st.time > DAY * 0.25 && st.time < DAY * 0.85 && st.tanks.length > 0;
-      const perSec = open ? (ap.appeal / 160) * SL.clamp(Math.pow(fair / Math.max(1, st.ticket), 1.6), 0, 2.5) : 0;
+      const boost = (this.has('parking') ? 1.3 : 1) * (this.has('billboard') ? 1.15 : 1) * (this.has('playground') ? 1.1 : 1);
+      const perSec = open ? boost * (ap.appeal / 160) * SL.clamp(Math.pow(fair / Math.max(1, st.ticket), 1.6), 0, 2.5) : 0;
       this.spawnAcc += perSec * dt;
       while (this.spawnAcc >= 1) {
         this.spawnAcc -= 1;
-        st.money += st.ticket;
+        const spend = (this.has('giftshop') ? 3 : 0) + (this.has('cafe') ? 4 : 0);
+        st.money += st.ticket + spend;
+        st.stats.earned += spend;
         st.stats.visitors++;
         st.stats.today++;
         st.stats.earned += st.ticket;
@@ -1074,7 +1351,7 @@
           if (count[id] < 2) continue;
           const s = SL.Species.list.find((x) => x.id === id);
           if (!s || s.leviathan || facts(s).L > 2) continue;
-          if (this.used(t) + facts(s).units > SIZES[t.size].cap || Math.random() > 0.45) continue;
+          if (this.used(t) + facts(s).units > SIZES[t.size].cap || Math.random() > (this.has('lab') ? 0.85 : 0.45)) continue;
           const f = { id: this.state.nextId++, s: id, name: 'Baby ' + s.name, food: 1, health: 1 };
           t.fish.push(f);
           this.addFishView(t, f);
@@ -1086,7 +1363,8 @@
 
     launchRocket(orders) {
       const mesh = rocketMesh();
-      mesh.position.copy(this.padPos).setY(120);
+      const pad = this.pad2Pos && (this._padFlip = !this._padFlip) ? this.pad2Pos : this.padPos;
+      mesh.position.copy(pad).setY(120);
       this.scene.add(mesh);
       this.rockets.push({ mesh, t: 0, orders, delivered: false });
       this.toast('🚀 NASA rocket coming in to land with ' + orders.length + (orders.length === 1 ? ' fish' : ' fish') + '!');
@@ -1238,6 +1516,7 @@
       const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
       if (!this.split) {
         if (this.camera.aspect !== w / h) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+        this.setRoofFor(this.camera, dt);
         r.render(this.scene, this.camera);
         return;
       }
@@ -1247,6 +1526,7 @@
         if (cam.aspect !== (w - half) / h) { cam.aspect = (w - half) / h; cam.updateProjectionMatrix(); }
         r.setViewport(x, 0, w - half, h);
         r.setScissor(x, 0, w - half, h);
+        this.setRoofFor(cam, dt);
         r.render(this.scene, cam);
       }
       r.setScissorTest(false);
@@ -1452,6 +1732,7 @@
           <div class="ty-stat"><b id="tyVisitors"></b><span>visitors today</span></div>
           <div class="ty-stat"><b id="tyStars"></b><span id="tyRating"></span></div>
           <div class="ty-speed" id="tySpeed"></div>
+          <button class="ty-btn" id="tyRoof"></button>
           <button class="ty-btn" id="tySplit">👥 Split screen</button>
           <button class="ty-btn ty-btn--quit" id="tyQuit">Save &amp; quit</button>
         </div>
@@ -1474,6 +1755,15 @@
       ui.insertBefore($('div', 'ty-p2tag', 'PLAYER 2 · arrows move · , . turn · + − zoom · Enter look in'), this.el.modal);
       this.el.modal.addEventListener('mousedown', (e) => { if (e.target === this.el.modal) this.closeModal(); });
       this._splitBtn = ui.querySelector('#tySplit');
+      this._roofBtn = ui.querySelector('#tyRoof');
+      this._roofBtn.addEventListener('click', (e) => {
+        const order = ['auto', 'on', 'off'];
+        this.state.roof = order[(order.indexOf(this.state.roof || 'auto') + 1) % 3];
+        this.game.audio.click();
+        e.currentTarget.blur();
+        this.toast({ auto: 'Roof: automatic - it shows from outside and inside, and fades when you look down into the hall.', on: 'Roof: always on.', off: 'Roof: off.' }[this.state.roof]);
+        this.refreshTop();
+      });
       for (const sp of [0, 1, 2, 4, 8]) {
         const b = $('button', 'ty-btn ty-btn--small', sp ? sp + 'x' : '❚❚');
         b.dataset.speed = sp;
@@ -1517,6 +1807,7 @@
       this.el.rating.textContent = ap.species + ' species · ' + ap.fish + ' animals';
       for (const b of this.el.speed.children) b.classList.toggle('is-on', +b.dataset.speed === this.speed);
       if (this._splitBtn) this._splitBtn.classList.toggle('is-on', !!this.split);
+      if (this._roofBtn) this._roofBtn.textContent = '🏠 Roof: ' + { auto: 'Auto', on: 'On', off: 'Off' }[this.state.roof || 'auto'];
       // Orders in flight.
       const lines = st.orders.map((o) => {
         if (o.food) return '<div>🍤 ' + o.food + ' fish food <b>' + Math.ceil(o.eta) + ' s</b></div>';
@@ -1546,7 +1837,7 @@
         this.mode = this.mode === 'decor' ? null : 'decor';
         this.refresh();
       }, this.mode === 'decor');
-      tool('📐', 'Expand hall', () => this.openExpand());
+      tool('📐', 'Expand', () => this.openExpand());
       tool('🎨', 'Customize', () => this.openCustomize());
       tool('📊', 'Stats', () => this.openStats());
       tool('🏆', 'Goals', () => this.openGoals());
@@ -1786,12 +2077,15 @@
     openExpand() {
       const st = this.state;
       const cost = this.expandCost();
-      const box = this.openModal('<h2>📐 Expand the hall</h2><p class="ty-sub">Your hall has room for ' + st.cols * st.rows + ' tanks (' + st.cols + ' × ' + st.rows + '). Buy land to add a whole row or column of tank spaces.</p>'
+      const box = this.openModal('<h2>📐 Expand</h2><p class="ty-sub">Your hall has room for ' + st.cols * st.rows + ' tanks (' + st.cols + ' × ' + st.rows + '). Buy land to add a whole row or column of tank spaces.</p>'
         + '<div class="ty-buttons">'
         + (st.cols < MAX_COLS ? '<button class="ty-btn" data-x="col">Add a column - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as wide as it gets.</span>')
         + (st.rows < MAX_ROWS ? '<button class="ty-btn" data-x="row">Add a row - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as deep as it gets.</span>')
+        + '</div><h3>Buildings for the grounds</h3><div class="ty-sizes">'
+        + EXTRAS.map((x) => '<button class="ty-size" data-extra="' + x.id + '"' + (this.has(x.id) ? ' disabled' : '') + '><b>' + x.name + '</b><span>' + x.blurb + '</span><em>' + (this.has(x.id) ? '✅ Built' : money(x.cost)) + '</em></button>').join('')
         + '</div>');
       for (const b of box.querySelectorAll('[data-x]')) b.onclick = () => { this.expand(b.dataset.x); this.openExpand(); };
+      for (const b of box.querySelectorAll('[data-extra]')) b.onclick = () => { this.buyExtra(b.dataset.extra); this.openExpand(); };
     },
 
     openCustomize() {
@@ -1805,6 +2099,7 @@
         + '<label>Floor<input type="color" data-c="floor" value="' + st.colors.floor + '"></label>'
         + '<label>Lamps<input type="color" data-c="lamp" value="' + st.colors.lamp + '"></label>'
         + '<label>Sky<input type="color" data-c="sky" value="' + st.colors.sky + '"></label>'
+        + '<label>Roof<input type="color" data-c="roof" value="' + st.colors.roof + '"></label>'
         + '<label class="ty-check"><input type="checkbox" id="tyInf"' + (st.infinite ? ' checked' : '') + '> Sandbox: unlimited money and food</label>'
         + '<label>Every tank at once<span class="ty-buttons"><button class="ty-btn" data-all="feed">Feed all</button><button class="ty-btn" data-all="clean">Clean all</button></span></label>'
         + '</div>');
