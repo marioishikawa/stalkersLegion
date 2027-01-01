@@ -1711,6 +1711,24 @@
       return { appeal: a, species: seen.size, fish: n, rating, happy: n ? happy / n : 0, clean: clean / tanks };
     },
 
+    /** How well the fish are looked after, and how much of the ticket visitors pay for it (0.3 to 1). */
+    care() {
+      let n = 0, sum = 0, hungry = 0, dirty = 0;
+      for (const t of this.state.tanks) {
+        for (const f of t.fish) {
+          const fed = SL.clamp(f.food / 0.3, 0, 1);
+          const clean = SL.clamp(t.clean / 0.4, 0, 1);
+          if (fed < 1) hungry++;
+          if (clean < 1) dirty++;
+          sum += fed * 0.5 + clean * 0.3 + f.health * 0.2;
+          n++;
+        }
+      }
+      const pay = n ? 0.3 + 0.7 * sum / n : 1;
+      const why = hungry && dirty ? 'fish are hungry and tanks are dirty' : hungry ? hungry + ' fish are hungry' : dirty ? 'some tanks are dirty' : 'some fish are weak';
+      return { pay, why };
+    },
+
     simulate(dt) {
       const st = this.state;
       st.time += dt;
@@ -1751,12 +1769,8 @@
           }
           const bad = f.food < 0.05 || t.clean < 0.12 || load > 1.001;
           const vet = this.has('vet') ? 2 : 1;
-          f.health = SL.clamp(f.health + dt * (bad ? -1 / (70 * vet) : vet / 50), 0, 1);
-          if (f.health <= 0) {
-            t.fish = t.fish.filter((x) => x !== f);
-            this.removeFishView(t, f);
-            this.toast('💀 ' + f.name + ' died in ' + t.name + (f.food < 0.05 ? ' - nobody fed it.' : ' - the water was too dirty.') + ' Staff can look after the tanks for you.');
-          }
+          // Fish never die of hunger or dirt: they get weak and sad, and visitors pay less to see them.
+          f.health = SL.clamp(f.health + dt * (bad ? -1 / (70 * vet) : vet / 50), 0.15, 1);
         }
         // Hunters eat the little ones.
         t._hunt = (t._hunt || 0) + dt;
@@ -1771,6 +1785,12 @@
       st.stats.bestRating = Math.max(st.stats.bestRating, ap.rating);
       this._goalT = (this._goalT || 0) - dt;
       if (this._goalT <= 0) { this._goalT = 1; this.checkGoals(ap); }
+      const care = this.care();
+      this._careWarn = (this._careWarn || 0) - dt;
+      if (care.pay < 0.85 && this._careWarn <= 0 && st.tanks.length) {
+        this._careWarn = 40;
+        this.toast('😟 Visitors are paying only ' + Math.round(care.pay * 100) + '% - ' + care.why + '. Staff can look after the tanks for you.');
+      }
       const fair = 4 + ap.appeal / 25;
       const open = st.time > DAY * 0.25 && st.time < DAY * 0.85 && st.tanks.length > 0;
       const boost = (this.has('parking') ? 1.3 : 1) * (this.has('billboard') ? 1.15 : 1) * (this.has('playground') ? 1.1 : 1);
@@ -1778,12 +1798,13 @@
       this.spawnAcc += perSec * dt;
       while (this.spawnAcc >= 1) {
         this.spawnAcc -= 1;
-        const spend = (this.has('giftshop') ? 3 : 0) + (this.has('cafe') ? 4 : 0);
-        st.money += st.ticket + spend;
+        const spend = Math.round(((this.has('giftshop') ? 3 : 0) + (this.has('cafe') ? 4 : 0)) * care.pay);
+        const pay = Math.round(st.ticket * care.pay);
+        st.money += pay + spend;
         st.stats.earned += spend;
         st.stats.visitors++;
         st.stats.today++;
-        st.stats.earned += st.ticket;
+        st.stats.earned += pay;
         this.spawnVisitor();
       }
     },
@@ -2765,7 +2786,8 @@
         ['Clean water', Math.round(ap.clean * 100) + '%'],
         ['Rating', ap.rating.toFixed(1) + ' / 5'],
         ['Best rating', st.stats.bestRating.toFixed(1) + ' / 5'],
-        ['Fair ticket price right now', money(4 + ap.appeal / 25)]
+        ['Fair ticket price right now', money(4 + ap.appeal / 25)],
+        ['Visitors pay (fed & clean fish)', Math.round(this.care().pay * 100) + '%']
       ];
       this.openModal('<h2>📊 ' + esc(st.name) + '</h2><table class="ty-table">' + rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'
         + '<p class="ty-sub">Tips: fish food runs out, so keep some in stock. More different species and decorations bring more people. Hungry or sick fish and dirty water put them off. Hunters eat small fish when they are hungry. Two healthy fish of the same kind may have a baby overnight.</p>');
