@@ -1237,14 +1237,18 @@
         const perSecond = bite / (s.biteInterval || 3);
         level = perSecond >= 8 ? 3 : perSecond >= 4 ? 2 : 1;
         if (bite >= 20 && (s.maxHealth || 0) >= 400) level = 4;
-      } else if (s.stings || s.pinches || s.poison || s.confronts) level = 1;
-      return { level, label: LABELS[level] + (s.onlyIfHit ? ' if provoked' : '') };
+      } else if (s.stings || s.pinches || s.poison || s.confronts || s.shock || s.heats || s.poisonCloud) level = 1;
+      const fightsBack = level === 0 && SL.harmOf(s).retaliates;
+      return { level, label: fightsBack ? 'Fights back if hit' : LABELS[level] + (s.onlyIfHit ? ' if provoked' : '') };
     },
 
-    /** How hard it hits: even the most peaceful thing can give you a 1-damage nibble. */
+    /** How hard it really hits: its bite, sting, zap, burn or poison - or, for something with no attack, what it does when you cut it. */
     damageOf(s) {
-      return Math.max(1, Math.round(s.biteDamage || 0));
+      const h = SL.harmOf(s);
+      return h.amount + (h.perSecond ? '/s' : '');
     },
+
+    damageKind(s) { return SL.harmOf(s).kind; },
 
     makeCard(species) {
       const card = document.createElement('article');
@@ -1306,7 +1310,7 @@
         const danger = this.danger(species);
         const dangerEl = body.querySelector('.entry__danger');
         dangerEl.textContent = '\u25CF'.repeat(danger.level) + '\u25CB'.repeat(5 - danger.level) + '  ' + danger.label
-          + '  \u00B7  ' + this.damageOf(species) + ' damage';
+          + '  \u00B7  ' + this.damageOf(species) + ' dmg';
         dangerEl.dataset.level = danger.level;
 
         const biome = SL.Biomes.byId[species.biome];
@@ -1323,8 +1327,7 @@
                 + (species.armor ? ' (' + Math.round(species.armor * 100) + '% armour)' : ''),
               (SL.Planet ? (this.viewing === this.ALL ? SL.Planet.nameOf(this.placeOf(species)) + ', ' : '')
                 + SL.Planet.biomeName(species.biome, this.placeOf(species)) : biome && biome.name) || '',
-              this.damageOf(species) + (species.stings ? ' dmg sting' : species.pinches ? ' dmg pinch'
-                : species.biteDamage > 0 ? ' dmg bite' : ' dmg nibble')
+              this.damageOf(species) + ' dmg ' + this.damageKind(species)
             ].filter(Boolean).join('  ·  ')
           : (hinted ? this.whereabouts(species) : 'Click for where it lives');
         stats.classList.toggle('entry__stats--ask', !known && !hinted);

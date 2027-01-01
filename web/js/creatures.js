@@ -243,6 +243,18 @@
 
       this.health -= damage;
 
+      // Nothing takes a knife lying down. A creature with no attack of its own
+      // still fights back when you cut it: a nip from a small fish, a slam of
+      // the tail from a big one - harder the bigger it is.
+      if (source === this.game.player && !this.dead && this.health > 0 && SL.harmOf) {
+        const harm = SL.harmOf(this.species);
+        if (harm.retaliates && this.game.time - (this.lastNip || -99) > 1.4
+          && this.position.distanceTo(source.position) < this.bodyLength * 0.8 + 2.2) {
+          this.lastNip = this.game.time;
+          source.hurt(harm.amount, { position: this.position, knockback: harm.amount >= 10 ? 1 : 0.3 });
+        }
+      }
+
       // A Puffpois hit by anything lets go of its poison - once in a while,
       // not on every cut, or one fish would fill the reef with it.
       if (this.species.poisonCloud && source && SL.Poison && this.game.time - (this.lastPoison || -99) > 6) {
@@ -2067,6 +2079,23 @@
       }
     }
   }
+
+  /**
+   * How a species actually hurts a diver, for the game and the databank alike:
+   * { amount, kind, perSecond, retaliates }. Anything with no attack of its
+   * own fights back when cut, by size: 1 for a small fish up to 25 for a giant.
+   */
+  SL.harmOf = function (s) {
+    const bite = s.biteDamage || 0;
+    if (s.swallowsWhole) return { amount: 'All', kind: 'slime bubble - one touch kills' };
+    if (bite > 0) return { amount: Math.round(bite), kind: s.stings ? 'sting' : s.pinches ? 'pinch' : 'bite' };
+    if (s.shock) return { amount: s.shockDamage || 10, kind: 'zap if hit' };
+    if (s.heats) return { amount: 14, kind: 'burn', perSecond: true };
+    if (s.poisonCloud) return { amount: 6, kind: 'poison cloud if hit', perSecond: true };
+    const len = s.shape && s.shape.length || 0.3;
+    const amount = Math.max(1, Math.min(25, Math.round(len < 1 ? 1 + len * 3 : 2 + len * 2.2)));
+    return { amount, kind: len >= 3 ? 'tail slam if hit' : len >= 1 ? 'ram if hit' : 'nip if hit', retaliates: true };
+  };
 
   SL.Creature = Creature;
   SL.Fish = Fish;

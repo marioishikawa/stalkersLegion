@@ -3179,6 +3179,7 @@
                backSpikes: 0, stripes: 5, eyeSize: 0.001, mouthLine: 0, spineSegments: 14, radialSegments: 14 }
     }),
     fish('blueslime', 'Blue Slime Leviathan', 'kings', 'bulb', {
+      swallowsWhole: true,
       leviathan: true, markerColor: '#3a8cff', planets: [4], diet: 'carnivore', groups: 0,
       note: 'A huge wobbling blob of blue slime in the Glacier Basin. It never bites - it spits big, slow ' +
             'bubbles of slime, and one touch of a bubble is the end of you. Dodge them. Every bubble is made of ' +
