@@ -31,7 +31,7 @@
       waterColor: new THREE.Color(0.10, 0.55, 0.62),
       fogDensity: 0.012,
       scrapDensity: 0, stalkerDensity: 0,
-      flora: ['seagrass', 'coralFan'], floraDensity: 0.9
+      flora: ['seagrass', 'coralFan', 'pebbles', 'pebbles', 'giantClam', 'anemone', 'urchins', 'anchor'], floraDensity: 0.9
     },
     {
       id: 'kelp', name: 'Kelp Forest',
@@ -39,7 +39,7 @@
       waterColor: new THREE.Color(0.06, 0.30, 0.26),
       fogDensity: 0.030,
       scrapDensity: 1.6, stalkerDensity: 0.5,
-      flora: ['kelp', 'kelp', 'seagrass'], floraDensity: 2.0
+      flora: ['kelp', 'kelp', 'seagrass', 'kelp', 'urchins', 'pebbles'], floraDensity: 2.0
     },
     {
       id: 'plateau', name: 'Grassy Plateau',
@@ -47,7 +47,7 @@
       waterColor: new THREE.Color(0.05, 0.28, 0.34),
       fogDensity: 0.034,
       scrapDensity: 0.4, stalkerDensity: 0.18,
-      flora: ['seagrass', 'seagrass', 'boulder'], floraDensity: 1.2
+      flora: ['seagrass', 'seagrass', 'boulder', 'pebbles', 'anemone', 'barrelSponge'], floraDensity: 1.2
     },
     {
       // Now grows on the sunlit tops of seamounts, wherever they rise.
@@ -56,7 +56,7 @@
       waterColor: new THREE.Color(0.14, 0.30, 0.40),
       fogDensity: 0.028,
       scrapDensity: 0.3, stalkerDensity: 0.12,
-      flora: ['coralFan', 'coralTube', 'brainCoral', 'staghorn', 'brainCoral', 'staghorn', 'coralFan'], floraDensity: 2.4
+      flora: ['coralFan', 'coralTube', 'brainCoral', 'staghorn', 'brainCoral', 'staghorn', 'coralFan', 'tableCoral', 'tableCoral', 'anemone', 'anemone', 'barrelSponge', 'seaWhip', 'giantClam'], floraDensity: 2.4
     },
     {
       // The slopes: rubble shed off the shelf break and the seamount flanks.
@@ -65,7 +65,7 @@
       waterColor: new THREE.Color(0.06, 0.13, 0.22),
       fogDensity: 0.040,
       scrapDensity: 0.3, stalkerDensity: 0.2,
-      flora: ['boulder', 'boulder', 'glowPod'], floraDensity: 1.0
+      flora: ['boulder', 'boulder', 'glowPod', 'rockPillar', 'rockArch', 'urchins', 'pebbles'], floraDensity: 1.0
     },
     {
       id: 'crystal', name: 'Crystal Caverns',
@@ -84,7 +84,7 @@
       waterColor: new THREE.Color(0.012, 0.035, 0.075),
       fogDensity: 0.070,
       scrapDensity: 0.2, stalkerDensity: 0.1,
-      flora: ['glowPod', 'boulder'], floraDensity: 0.6
+      flora: ['glowPod', 'boulder', 'rockPillar', 'tubeWorms'], floraDensity: 0.6
     },
     {
       id: 'kings', name: "King's Basin",
@@ -144,7 +144,7 @@
       // expensive thing to plant per square metre in the game and this biome
       // covers a slice of the largest one - at reef-flat density it put two
       // and a half seconds on world build all by itself.
-      flora: ['coralFan', 'coralTube', 'coralFan', 'glowPod'], floraDensity: 1.2
+      flora: ['coralFan', 'coralTube', 'coralFan', 'glowPod', 'tableCoral', 'seaWhip', 'anemone', 'urchins'], floraDensity: 1.2
     },
     {
       // A field of black smokers on the deep floor, a long way out. The only
@@ -163,7 +163,7 @@
       scrapDensity: 0.2, stalkerDensity: 0,
       // Heavy on the glow pods, because they are the light down here - the
       // chimneys themselves are basalt and carry none.
-      flora: ['glowPod', 'glowPod', 'coralTube', 'boulder'], floraDensity: 2.4,
+      flora: ['glowPod', 'glowPod', 'coralTube', 'boulder', 'tubeWorms', 'tubeWorms', 'rockPillar'], floraDensity: 2.4,
       // And here, on the warm ground round the chimneys.
       simyphitDensity: 0.8
     },
@@ -181,7 +181,7 @@
       // flat, not a pack: the islet is stuffed with glimmerfin and bubble
       // clowns and had nothing at all working on them.
       scrapDensity: 0.25, stalkerDensity: 0.14,
-      flora: ['coralFan', 'seagrass', 'coralTube', 'boulder'], floraDensity: 1.6
+      flora: ['coralFan', 'seagrass', 'coralTube', 'boulder', 'pebbles', 'anemone', 'anchor'], floraDensity: 1.6
     },
     {
       // Only on Vireth: a volcano island. Black rock above the water, dark
@@ -217,7 +217,7 @@
       scrapDensity: 0.25, stalkerDensity: 0,
       // Grass, and plenty of it, with a few kelp stalks and sea fans standing
       // up out of it.
-      flora: ['seagrass', 'seagrass', 'seagrass', 'kelp', 'coralFan'], floraDensity: 3.2,
+      flora: ['seagrass', 'seagrass', 'seagrass', 'kelp', 'coralFan', 'anemone', 'pebbles', 'giantClam'], floraDensity: 3.2,
       // Simyphit grows here, among the grass.
       simyphitDensity: 1.0
     },

@@ -356,7 +356,318 @@
     }
   }
 
-  const BUILDERS = { kelp, seagrass, coralFan, coralTube, boulder, glowPod, brainCoral, staghorn };
+  /** A solid of revolution round +Y from [radius, y] pairs, bottom up. */
+  function lathe(mesh, profile, segs, color, bump) {
+    const base = mesh.count;
+    for (let r = 0; r < profile.length; r++) {
+      for (let k = 0; k <= segs; k++) {
+        const a = (k / segs) * Math.PI * 2;
+        const rad = profile[r][0] * (bump ? bump(a, r) : 1);
+        mesh.vertex(Math.sin(a) * rad, profile[r][1], Math.cos(a) * rad, Math.sin(a), 0, Math.cos(a), color(k, r));
+      }
+    }
+    const row = segs + 1;
+    for (let r = 0; r < profile.length - 1; r++) {
+      for (let k = 0; k < segs; k++) {
+        const i0 = base + r * row + k;
+        mesh.quad(i0, i0 + row, i0 + row + 1, i0 + 1);
+      }
+    }
+  }
+
+  /** Table coral: flat round plates stacked on a short trunk, like a tiered cake left out in the sea. */
+  function tableCoral(mesh, seed, scale) {
+    const col = new THREE.Color(0.72, 0.58, 0.40).lerp(new THREE.Color(0.46, 0.66, 0.62), hash(seed, 1, 61))
+      .lerp(new THREE.Color(0.80, 0.52, 0.62), hash(seed, 2, 61) > 0.7 ? 0.8 : 0);
+    const rim = col.clone().lerp(new THREE.Color(1, 0.96, 0.86), 0.5);
+    const trunk = col.clone().multiplyScalar(0.6);
+    const tiers = 1 + Math.floor(hash(seed, 3, 61) * 3);
+    Geo.cone(mesh, 0, 0, 0, 0.16 * scale, 0.5 * scale, 7, trunk, col);
+    for (let t = 0; t < tiers; t++) {
+      const y = (0.42 + t * 0.3) * scale;
+      const r = SL.lerp(0.6, 1.3, hash(seed, t + 4, 61)) * scale * (1 - t * 0.28);
+      const ox = (hash(seed, t + 8, 61) - 0.5) * 0.3 * scale, oz = (hash(seed, t + 12, 61) - 0.5) * 0.3 * scale;
+      const plate = new MeshData();
+      // A shallow upturned plate with a wavy, paler lip.
+      lathe(plate, [[0.001, 0], [r * 0.35, 0.02 * scale], [r * 0.8, 0.05 * scale], [r, 0.1 * scale], [r * 0.96, 0.13 * scale],
+        [r * 0.75, 0.08 * scale], [r * 0.3, 0.06 * scale], [0.001, 0.05 * scale]], 12,
+        (k, ring) => (ring >= 3 && ring <= 4 ? rim : col),
+        (a, ring) => (ring >= 2 && ring <= 5 ? 1 + 0.08 * Math.sin(a * 7 + seed) : 1));
+      mesh.append(plate, new THREE.Matrix4().makeTranslation(ox, y, oz));
+      if (t > 0) Geo.cone(mesh, ox, y - 0.3 * scale, oz, 0.08 * scale, 0.32 * scale, 5, trunk, col);
+    }
+  }
+
+  /** A sea anemone: a soft squat column crowned with a ring of waving tentacles. */
+  function anemone(mesh, seed, scale) {
+    const palettes = [
+      [new THREE.Color(0.70, 0.20, 0.34), new THREE.Color(1.0, 0.60, 0.80)],
+      [new THREE.Color(0.24, 0.50, 0.30), new THREE.Color(0.70, 1.0, 0.60)],
+      [new THREE.Color(0.86, 0.50, 0.16), new THREE.Color(1.0, 0.90, 0.60)],
+      [new THREE.Color(0.40, 0.26, 0.66), new THREE.Color(0.90, 0.60, 1.0)]
+    ];
+    const [body, tip] = palettes[Math.floor(hash(seed, 1, 67) * palettes.length)];
+    const r = SL.lerp(0.18, 0.34, hash(seed, 2, 67)) * scale;
+    const h = r * 1.1;
+    lathe(mesh, [[r * 0.9, 0], [r * 1.05, h * 0.3], [r * 0.85, h * 0.8], [r * 1.05, h], [r * 0.5, h * 1.02], [0.001, h * 0.96]], 12,
+      (k, ring) => (ring >= 4 ? body.clone().multiplyScalar(0.55) : body));
+    const n = 10 + Math.floor(hash(seed, 3, 67) * 6);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + hash(seed, i, 71) * 0.3;
+      const inner = i % 2 ? 0.55 : 0.9;
+      const bx = Math.sin(a) * r * inner, bz = Math.cos(a) * r * inner;
+      const len = r * SL.lerp(1.0, 1.9, hash(seed, i + 40, 71));
+      const out = V(Math.sin(a) * 0.9, 1, Math.cos(a) * 0.9).normalize();
+      const p0 = V(bx, h, bz), p1 = p0.clone().addScaledVector(out, len * 0.5), p2 = p0.clone().addScaledVector(out, len).add(V(0, -len * 0.25, 0));
+      const w = r * 0.07;
+      Geo.loft(mesh, [p0, p1, p2], [w, w * 0.8, w * 0.3], [w, w * 0.8, w * 0.3], [body, body.clone().lerp(tip, 0.6), tip], 3, 2, body, 0);
+    }
+  }
+
+  /** A barrel sponge: a tall ribbed vase, open at the top. */
+  function barrelSponge(mesh, seed, scale) {
+    const col = new THREE.Color(0.70, 0.36, 0.20).lerp(new THREE.Color(0.55, 0.30, 0.45), hash(seed, 1, 73));
+    const inside = col.clone().multiplyScalar(0.35);
+    const h = SL.lerp(0.8, 1.6, hash(seed, 2, 73)) * scale;
+    const r = SL.lerp(0.35, 0.6, hash(seed, 3, 73)) * scale;
+    const prof = [[r * 0.5, 0], [r * 0.85, h * 0.25], [r, h * 0.6], [r * 1.02, h * 0.95], [r * 1.0, h], [r * 0.82, h * 0.98], [r * 0.78, h * 0.3]];
+    lathe(mesh, prof, 14, (k, ring) => (ring >= 5 ? inside : k % 2 ? col : col.clone().multiplyScalar(0.8)),
+      (a, ring) => (ring <= 4 ? 1 + 0.07 * Math.abs(Math.sin(a * 5)) : 1));
+  }
+
+  /** Sea whips: a bunch of thin, tall, bendy rods, red or yellow. */
+  function seaWhip(mesh, seed, scale) {
+    const col = hash(seed, 1, 79) > 0.5 ? new THREE.Color(0.86, 0.18, 0.14) : new THREE.Color(0.96, 0.74, 0.16);
+    const tip = col.clone().lerp(new THREE.Color(1, 1, 0.9), 0.4);
+    const n = 4 + Math.floor(hash(seed, 2, 79) * 5);
+    for (let i = 0; i < n; i++) {
+      const a = hash(seed, i, 83) * Math.PI * 2;
+      const lean = V(Math.cos(a), 0, Math.sin(a));
+      const len = SL.lerp(1.2, 2.4, hash(seed, i + 20, 83)) * scale;
+      const bow = (hash(seed, i + 40, 83) - 0.3) * 0.5;
+      const spine = [], rads = [], cols = [];
+      for (let k = 0; k <= 5; k++) {
+        const u = k / 5;
+        spine.push(V(lean.x * (u * 0.15 + bow * u * u) * len, u * len, lean.z * (u * 0.15 + bow * u * u) * len));
+        rads.push(0.03 * scale * (1 - u * 0.7));
+        cols.push(col.clone().lerp(tip, u));
+      }
+      Geo.loft(mesh, spine, rads, rads, cols, 4, 2, col, 0);
+    }
+  }
+
+  /** A giant clam: two wavy shells gaping open, with a bright blue-green lip between. */
+  function giantClam(mesh, seed, scale) {
+    const shell = new THREE.Color(0.98, 0.95, 0.86);
+    const mantle = new THREE.Color(0.10, 0.55, 0.80).lerp(new THREE.Color(0.20, 0.80, 0.50), hash(seed, 1, 89));
+    const L = SL.lerp(0.5, 0.9, hash(seed, 2, 89)) * scale, W = L * 0.55, H = L * 0.45;
+    for (const side of [-1, 1]) {
+      const half = new MeshData();
+      // One half-shell: a half-ellipsoid with fluted ridges, lying on its side.
+      for (let i = 0; i <= 8; i++) {
+        for (let j = 0; j <= 12; j++) {
+          const u = (i / 8) * Math.PI, v = (j / 12) * Math.PI * 0.5;
+          const flute = 1 + 0.12 * Math.abs(Math.sin(u * 5));
+          const x = Math.cos(u) * L * 0.5 * flute * Math.cos(v);
+          const y = Math.sin(u) * H * flute * Math.cos(v);
+          const z = side * W * 0.5 * Math.sin(v) * flute;
+          const c = j > 10 ? mantle : shell.clone().multiplyScalar(0.8 + 0.2 * Math.abs(Math.sin(u * 5)));
+          half.vertex(x, y, z, 0, 1, 0, c);
+        }
+      }
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 12; j++) {
+        const a = half.count - 117 + i * 13 + j;
+        half.quad(a, a + 1, a + 14, a + 13);
+      }
+      mesh.append(half, new THREE.Matrix4().makeRotationX(side * 0.38));
+    }
+    // The mantle showing in the gap.
+    const lip = new MeshData();
+    lathe(lip, [[L * 0.44, 0], [L * 0.47, H * 0.4], [L * 0.44, H * 0.8], [L * 0.2, H * 0.95], [0.001, H * 0.9]], 16, (k) => (k % 4 < 2 ? mantle : mantle.clone().lerp(new THREE.Color(0.9, 1, 0.7), 0.35)),
+      (a) => 1 + 0.08 * Math.sin(a * 9));
+    mesh.append(lip, new THREE.Matrix4().makeScale(1, 1, 0.5));
+  }
+
+  /** A rock pillar: a leaning stack of rough stones, taller than a diver. */
+  SL.pillarSize = (seed, scale) => ({ r: SL.lerp(0.8, 1.4, hash(seed, 1, 97)) * scale, h: SL.lerp(3, 7, hash(seed, 2, 97)) * scale });
+  function rockPillar(mesh, seed, scale) {
+    const { r, h } = SL.pillarSize(seed, scale);
+    const stones = 4 + Math.floor(hash(seed, 3, 97) * 3);
+    let y = 0;
+    for (let i = 0; i < stones; i++) {
+      const k = 1 - i / stones * 0.45;
+      const sr = r * k * SL.lerp(0.85, 1.15, hash(seed, i + 10, 97));
+      const sh = h / stones * 1.25;
+      const rock = new MeshData();
+      Geo.sphere(rock, 0, 0, 0, 1, 7, new THREE.Color(0.32, 0.31, 0.30));
+      const off = (seed + i * 31) % 89;
+      for (let v = 0; v < rock.count; v++) {
+        const x = rock.pos[v * 3], yy = rock.pos[v * 3 + 1], z = rock.pos[v * 3 + 2];
+        const n = SL.fbm(x * 1.6 + off, z * 1.6 - off + yy, 2, 1, 2, 0.5, seed + i);
+        const s = 1 + n * 0.3;
+        rock.pos[v * 3] = x * s * sr; rock.pos[v * 3 + 1] = yy * s * sh * 0.55; rock.pos[v * 3 + 2] = z * s * sr;
+        const shade = 0.75 + n * 0.4 + (i % 2) * 0.08;
+        rock.col[v * 3] = 0.78 * shade; rock.col[v * 3 + 1] = 0.68 * shade; rock.col[v * 3 + 2] = 0.55 * shade;
+      }
+      const sway = (hash(seed, i + 20, 97) - 0.5) * r * 0.25;
+      mesh.append(rock, new THREE.Matrix4().makeTranslation(sway, y + sh * 0.4, sway * 0.5));
+      y += sh * 0.78;
+    }
+    // A little growth on top: a tuft of anemone or weed.
+    if (hash(seed, 7, 97) > 0.4) anemoneOn(mesh, seed, scale, y + h * 0.02);
+  }
+  function anemoneOn(mesh, seed, scale, y) {
+    const a = new MeshData();
+    anemone(a, seed + 7, scale * 1.2);
+    mesh.append(a, new THREE.Matrix4().makeTranslation(0, y, 0));
+  }
+
+  /** A rock arch: a rough stone bridge you can swim under. */
+  SL.archSize = (seed, scale) => ({ span: SL.lerp(4, 7, hash(seed, 1, 101)) * scale, r: SL.lerp(0.7, 1.1, hash(seed, 2, 101)) * scale });
+  function rockArch(mesh, seed, scale) {
+    const { span, r } = SL.archSize(seed, scale);
+    const spine = [], rads = [], cols = [];
+    const N = 14;
+    const grey = new THREE.Color(0.74, 0.65, 0.54);
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = t * Math.PI;
+      spine.push(V(-Math.cos(a) * span * 0.5, Math.sin(a) * span * 0.62 - r * 0.6, 0));
+      const thick = r * (1.3 - Math.sin(a) * 0.45);
+      rads.push(thick);
+      cols.push(grey.clone().multiplyScalar(0.85 + hash(seed, i, 103) * 0.3));
+    }
+    const arch = new MeshData();
+    Geo.loft(arch, spine, rads, rads.map((x) => x * 0.8), cols, 8, 2.4, grey, 0);
+    const off = seed % 71;
+    for (let v = 0; v < arch.count; v++) {
+      const x = arch.pos[v * 3], y = arch.pos[v * 3 + 1], z = arch.pos[v * 3 + 2];
+      const n = SL.fbm(x * 0.7 + off, y * 0.7 + z, 2, 1, 2, 0.5, seed);
+      arch.pos[v * 3] = x + n * r * 0.35; arch.pos[v * 3 + 1] = y + n * r * 0.2; arch.pos[v * 3 + 2] = z * (1 + n * 0.3);
+    }
+    mesh.append(arch, new THREE.Matrix4());
+    // Weed hanging off the top.
+    const weed = new THREE.Color(0.22, 0.40, 0.18);
+    for (let i = 0; i < 6; i++) {
+      const x = (hash(seed, i + 30, 103) - 0.5) * span * 0.5;
+      const top = Math.sin(Math.acos(SL.clamp(-x / (span * 0.5), -1, 1))) * span * 0.62 - r * 0.6;
+      blade(mesh, V(x, top - r * 0.6, (hash(seed, i + 40, 103) - 0.5) * r), V(0, -1, 0), V(1, 0, 0), V(0, 0, 0.3),
+        SL.lerp(0.6, 1.4, hash(seed, i + 50, 103)) * scale, 0.12 * scale, weed, weed.clone().multiplyScalar(1.4), 0.05, 3);
+    }
+  }
+
+  /** Shells and pebbles scattered on the sand: small, cheap, and everywhere. */
+  function pebbles(mesh, seed, scale) {
+    const n = 5 + Math.floor(hash(seed, 1, 107) * 6);
+    for (let i = 0; i < n; i++) {
+      const a = hash(seed, i, 109) * Math.PI * 2, d = Math.sqrt(hash(seed, i + 20, 109)) * 1.2 * scale;
+      const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      const kind = hash(seed, i + 40, 109);
+      if (kind < 0.5) {
+        const g = 0.6 + hash(seed, i + 60, 109) * 0.35;
+        const p = new MeshData();
+        Geo.sphere(p, 0, 0, 0, 1, 5, new THREE.Color(g, g * 0.96, g * 0.9));
+        const sz = SL.lerp(0.05, 0.14, hash(seed, i + 80, 109)) * scale;
+        mesh.append(p, new THREE.Matrix4().makeScale(sz * 1.3, sz * 0.6, sz).setPosition(x, sz * 0.3, z));
+      } else if (kind < 0.8) {
+        // A scallop: a ribbed fan lying flat.
+        const c = new THREE.Color(0.96, 0.70, 0.56).lerp(new THREE.Color(0.98, 0.92, 0.84), hash(seed, i + 70, 109));
+        const sz = SL.lerp(0.07, 0.13, hash(seed, i + 90, 109)) * scale;
+        const rot = hash(seed, i + 95, 109) * Math.PI * 2;
+        for (let k = 0; k < 7; k++) {
+          const a0 = rot + (k / 7 - 0.5) * 2.2, a1 = rot + ((k + 1) / 7 - 0.5) * 2.2;
+          Geo.fin(mesh, V(x, 0.02, z), V(x + Math.cos(a0) * sz, 0.03 + (k % 2) * 0.01, z + Math.sin(a0) * sz),
+            V(x + Math.cos(a1) * sz, 0.03 + ((k + 1) % 2) * 0.01, z + Math.sin(a1) * sz), k % 2 ? c : c.clone().multiplyScalar(0.85));
+        }
+      } else {
+        // A spiral snail shell.
+        const c = new THREE.Color(0.70, 0.50, 0.34);
+        const sz = SL.lerp(0.06, 0.12, hash(seed, i + 85, 109)) * scale;
+        Geo.cone(mesh, x, 0, z, sz * 0.6, sz * 1.6, 6, c, c.clone().lerp(new THREE.Color(1, 0.95, 0.85), 0.6));
+      }
+    }
+  }
+
+  /** Giant tube worms: white tubes with bright red feathery plumes, in clumps by the vents. */
+  function tubeWorms(mesh, seed, scale) {
+    const white = new THREE.Color(0.86, 0.84, 0.78), red = new THREE.Color(0.90, 0.10, 0.12);
+    const n = 4 + Math.floor(hash(seed, 1, 113) * 5);
+    for (let i = 0; i < n; i++) {
+      const a = hash(seed, i, 113) * Math.PI * 2, d = hash(seed, i + 20, 113) * 0.45 * scale;
+      const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      const h = SL.lerp(0.6, 1.8, hash(seed, i + 40, 113)) * scale;
+      const lean = (hash(seed, i + 60, 113) - 0.5) * 0.3;
+      const top = V(x + lean * h, h, z + lean * h * 0.5);
+      Geo.loft(mesh, [V(x, 0, z), V(x + lean * h * 0.4, h * 0.5, z + lean * h * 0.2), top],
+        [0.05 * scale, 0.045 * scale, 0.05 * scale], [0.05 * scale, 0.045 * scale, 0.05 * scale], [white, white, white], 6, 2, white, 0);
+      // The plume: a ring of short red feathers.
+      for (let k = 0; k < 5; k++) {
+        const b = (k / 5) * Math.PI * 2;
+        const tip = top.clone().add(V(Math.cos(b) * 0.12 * scale, 0.14 * scale, Math.sin(b) * 0.12 * scale));
+        Geo.fin(mesh, top.clone().add(V(Math.cos(b + 0.4) * 0.03 * scale, 0, Math.sin(b + 0.4) * 0.03 * scale)),
+          top.clone().add(V(Math.cos(b - 0.4) * 0.03 * scale, 0, Math.sin(b - 0.4) * 0.03 * scale)), tip, red);
+        Geo.fin(mesh, top.clone().add(V(Math.cos(b - 0.4) * 0.03 * scale, 0, Math.sin(b - 0.4) * 0.03 * scale)),
+          top.clone().add(V(Math.cos(b + 0.4) * 0.03 * scale, 0, Math.sin(b + 0.4) * 0.03 * scale)), tip, red);
+      }
+    }
+  }
+
+  /** Sea urchins: black spiny balls, a few together on a rock or the sand. */
+  function urchins(mesh, seed, scale) {
+    const purple = hash(seed, 1, 127) > 0.6;
+    const body = purple ? new THREE.Color(0.30, 0.10, 0.36) : new THREE.Color(0.06, 0.05, 0.08);
+    const spine = purple ? new THREE.Color(0.60, 0.30, 0.70) : new THREE.Color(0.14, 0.12, 0.18);
+    const n = 2 + Math.floor(hash(seed, 2, 127) * 4);
+    for (let i = 0; i < n; i++) {
+      const a = hash(seed, i, 131) * Math.PI * 2, d = hash(seed, i + 10, 131) * 0.6 * scale;
+      const r = SL.lerp(0.08, 0.16, hash(seed, i + 20, 131)) * scale;
+      const c = V(Math.cos(a) * d, r * 0.7, Math.sin(a) * d);
+      Geo.sphere(mesh, c.x, c.y, c.z, r, 6, body);
+      for (let k = 0; k < 14; k++) {
+        const phi = Math.acos(1 - 1.7 * ((k + 0.5) / 14)), th = k * 2.39996;
+        const dir = V(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
+        const side = V(-dir.z, 0, dir.x).normalize().multiplyScalar(r * 0.08);
+        if (side.lengthSq() < 1e-8) side.set(r * 0.08, 0, 0);
+        const base = c.clone().addScaledVector(dir, r * 0.9);
+        const tip = c.clone().addScaledVector(dir, r * 2.6);
+        Geo.fin(mesh, base.clone().add(side), base.clone().sub(side), tip, spine);
+        Geo.fin(mesh, base.clone().sub(side), base.clone().add(side), tip, spine);
+      }
+    }
+  }
+
+  /** An old ship's anchor, rusted and half sunk in the sand, grown over with weed. */
+  function anchor(mesh, seed, scale) {
+    const rust = new THREE.Color(0.40, 0.22, 0.12), dark = new THREE.Color(0.22, 0.14, 0.10);
+    const s = SL.lerp(0.9, 1.5, hash(seed, 1, 137)) * scale;
+    const tilt = (hash(seed, 2, 137) - 0.5) * 0.9;
+    const a = new MeshData();
+    // Shank, stock, ring, and two curved arms with flukes.
+    Geo.loft(a, [V(0, 0, 0), V(0, 1.1 * s, 0), V(0, 2.2 * s, 0)], [0.07 * s, 0.065 * s, 0.06 * s], [0.07 * s, 0.065 * s, 0.06 * s],
+      [rust, rust, rust], 6, 2, rust, 0);
+    Geo.loft(a, [V(-0.7 * s, 2.0 * s, 0), V(0, 2.0 * s, 0), V(0.7 * s, 2.0 * s, 0)], [0.05 * s, 0.06 * s, 0.05 * s],
+      [0.05 * s, 0.06 * s, 0.05 * s], [dark, dark, dark], 6, 2, dark, 0);
+    const ring = [];
+    for (let i = 0; i <= 10; i++) { const t = i / 10 * Math.PI * 2; ring.push(V(0, 2.42 * s + Math.cos(t) * 0.18 * s, Math.sin(t) * 0.18 * s)); }
+    Geo.loft(a, ring, ring.map(() => 0.03 * s), ring.map(() => 0.03 * s), ring.map(() => dark), 5, 2, dark, 0);
+    for (const side of [-1, 1]) {
+      const arm = [];
+      for (let i = 0; i <= 6; i++) { const t = i / 6 * Math.PI * 0.55; arm.push(V(side * Math.sin(t) * 0.8 * s, (1 - Math.cos(t)) * 0.8 * s, 0)); }
+      Geo.loft(a, arm, arm.map(() => 0.06 * s), arm.map(() => 0.06 * s), arm.map(() => rust), 6, 2, rust, 0);
+      const e = arm[arm.length - 1];
+      Geo.fin(a, e.clone().add(V(0, -0.05 * s, 0.14 * s)), e.clone().add(V(0, -0.05 * s, -0.14 * s)), e.clone().add(V(side * 0.22 * s, 0.35 * s, 0)), dark);
+      Geo.fin(a, e.clone().add(V(0, -0.05 * s, -0.14 * s)), e.clone().add(V(0, -0.05 * s, 0.14 * s)), e.clone().add(V(side * 0.22 * s, 0.35 * s, 0)), dark);
+    }
+    // Lying over, one arm buried.
+    mesh.append(a, new THREE.Matrix4().makeRotationZ(1.25 + tilt).setPosition(0, 0.15 * s, 0));
+    const weed = new THREE.Color(0.24, 0.42, 0.18);
+    for (let i = 0; i < 3; i++) {
+      blade(mesh, V((i - 1) * 0.5 * s, 0.1, 0.05), V(0.1, 1, 0).normalize(), V(1, 0, 0), V(0.3, 0, 0.2),
+        SL.lerp(0.5, 1.0, hash(seed, i + 5, 137)) * s, 0.1 * s, weed, weed.clone().multiplyScalar(1.4), 0.05, 3);
+    }
+  }
+
+  const BUILDERS = { kelp, seagrass, coralFan, coralTube, boulder, glowPod, brainCoral, staghorn,
+    tableCoral, anemone, barrelSponge, seaWhip, giantClam, rockPillar, rockArch, pebbles, tubeWorms, urchins, anchor };
 
   /**
    * Bakes a list of {type, x, y, z, yaw, scale, seed} into one Object3D.

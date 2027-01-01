@@ -318,7 +318,9 @@
    */
   const FLORA_HEIGHT = {
     kelp: 10.2, seagrass: 2.0, coralFan: 1.0, coralTube: 2.7, brainCoral: 0.55, staghorn: 0.8,
-    boulder: 4.4, glowPod: 3.2, crystal: 1.8
+    boulder: 4.4, glowPod: 3.2, crystal: 1.8,
+    tableCoral: 1.3, anemone: 0.7, barrelSponge: 1.6, seaWhip: 2.4, giantClam: 0.5, rockPillar: 7.2,
+    rockArch: 4.6, pebbles: 0.2, tubeWorms: 2.0, urchins: 0.5, anchor: 1.2
   };
 
   /** Keeps the tallest point of anything planted this far under the surface. */
@@ -392,6 +394,20 @@
                 x + column.x * cos + column.z * sin,
                 z - column.x * sin + column.z * cos,
                 column.r, floorY - 0.3, floorY + column.h);
+            }
+          }
+
+          // Pillars are a post; an arch is two legs and a roof you can swim under.
+          if (type === 'rockPillar' && SL.Solids && SL.pillarSize) {
+            const ps = SL.pillarSize(seed, scale);
+            SL.Solids.addColumn(x, z, ps.r * 0.9, floorY - 0.3, floorY + ps.h);
+          }
+          if (type === 'rockArch' && SL.Solids && SL.archSize) {
+            const as = SL.archSize(seed, scale);
+            const cos = Math.cos(yaw), sin = Math.sin(yaw);
+            for (const sx of [-1, 1]) {
+              const lx = sx * as.span * 0.45;
+              SL.Solids.addColumn(x + lx * cos, z - lx * sin, as.r * 1.1, floorY - 0.3, floorY + as.span * 0.45);
             }
           }
 
