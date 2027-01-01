@@ -90,6 +90,7 @@
     { id: 'full', name: 'Have 12 tanks', reward: 8000, test: (T) => T.state.tanks.length >= 12 },
     { id: 'floor2', name: 'Build a second floor', reward: 5000, test: (T) => (T.state.floors || 1) > 1 },
     { id: 'mega', name: 'Build a Mega Tank', reward: 3000, test: (T) => T.state.tanks.some((t) => t.size === 'giant') },
+    { id: 'show5', name: 'Put on 5 feeding shows', reward: 2500, test: (T) => (T.state.stats.shows || 0) >= 5 },
     { id: 'team', name: 'Hire all four kinds of staff', reward: 3000, test: (T) => STAFF.every((j) => T.hired(j.id)) },
     { id: 'rich', name: 'Have $100,000 in the bank', reward: 10000, test: (T) => !T.state.infinite && T.state.money >= 100000 }
   ];
@@ -1967,7 +1968,10 @@
         }
       }
       if (!say.length) return;
-      const text = say[Math.floor(Math.random() * say.length)];
+      this.say(v, say[Math.floor(Math.random() * say.length)]);
+    },
+
+    say(v, text, time) {
       const cv = document.createElement('canvas');
       cv.width = 512; cv.height = 112;
       const x = cv.getContext('2d');
@@ -1987,7 +1991,89 @@
       sp.renderOrder = 8;
       v.mesh.add(sp);
       v.bubble = sp;
-      v.bubbleT = 3.5;
+      v.bubbleT = time || 3.5;
+    },
+
+    /** A feeding show: the fish rush up for food, visitors crowd round and leave tips. Once a day per tank. */
+    startShow(t) {
+      const st = this.state;
+      const view = this.tankViews.get(t);
+      if (!view || !t.fish.length) { this.toast('Put some fish in first!'); return; }
+      if (t.showDay === st.day) { this.toast(t.name + ' already had its show today. Come back tomorrow!'); return; }
+      const need = t.fish.length;
+      if (!st.infinite && st.food < need) { this.toast('A show needs ' + need + ' fish food. Order more!'); return; }
+      if (!st.infinite) st.food -= need;
+      t.showDay = st.day;
+      for (const f of t.fish) f.food = 1;
+      const S = SIZES[t.size];
+      // Food pellets sprinkled on the water.
+      const pellets = new THREE.Group();
+      const pm = materials().plain(0xc0702a);
+      for (let i = 0; i < 40; i++) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.03 + Math.random() * 0.03, 6, 4), pm);
+        p.position.set((Math.random() - 0.5) * S.w * 0.6, PLINTH + S.h * (0.9 + Math.random() * 0.1), (Math.random() - 0.5) * S.d * 0.6);
+        p.userData.v = 0.05 + Math.random() * 0.12;
+        pellets.add(p);
+      }
+      view.root.add(pellets);
+      view.show = { t: 24, pellets, crowd: [] };
+      // Everyone nearby comes to watch.
+      const p0 = this.tankPos(t).setY(0);
+      const yaw = (t.rot || 0) * Math.PI / 2;
+      for (const v of this.visitors) {
+        if (v.staff || v.leaving || (v.upper ? 1 : 0) !== (t.floor || 0)) continue;
+        if (v.mesh.position.distanceTo(p0) > 40) continue;
+        const spot = new THREE.Vector3((Math.random() - 0.5) * S.w, 0, S.d / 2 + 1.2 + Math.random() * 2.5)
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(p0);
+        this.routeTo(v, spot, t.floor || 0);
+        v.wait = 0;
+        v.look = p0.clone();
+        v.atTank = t;
+        v.stops = Math.max(v.stops, 1);
+        v.watching = t;
+        view.show.crowd.push(v);
+      }
+      this.game.audio.click();
+      this.toast('🎤 Feeding show at ' + t.name + '! ' + view.show.crowd.length + ' visitors are coming to watch.');
+      this.refresh();
+    },
+
+    updateShows(dt) {
+      for (const [t, view] of this.tankViews) {
+        const sh = view.show;
+        if (!sh) continue;
+        sh.t -= dt;
+        const S = view.size;
+        for (const p of sh.pellets.children) {
+          p.position.y = Math.max(PLINTH + 0.1, p.position.y - p.userData.v * dt);
+          p.position.x += Math.sin(this.clock * 2 + p.id) * dt * 0.05;
+        }
+        // Cheers from the crowd.
+        sh.cheer = (sh.cheer || 0) - dt;
+        if (sh.cheer <= 0 && sh.crowd.length) {
+          sh.cheer = 0.6 + Math.random() * 0.8;
+          const v = sh.crowd[Math.floor(Math.random() * sh.crowd.length)];
+          if (this.visitors.indexOf(v) >= 0 && !v.bubble) {
+            const f = t.fish[Math.floor(Math.random() * t.fish.length)];
+            const k = f && SL.Species.list.find((x) => x.id === f.s);
+            const lines = ['Yay!', 'Wow!', 'Look at them eat!', 'Feeding time!', 'So fast!', '👏👏👏', k ? 'Go ' + k.name + '!' : 'Go fish!', 'Again, again!'];
+            this.say(v, lines[Math.floor(Math.random() * lines.length)], 2.2);
+            v.pointing = true;
+          }
+        }
+        if (sh.t <= 0) {
+          view.root.remove(sh.pellets);
+          view.show = null;
+          const here = sh.crowd.filter((v) => this.visitors.indexOf(v) >= 0).length;
+          const kinds = new Set(t.fish.map((f) => f.s)).size;
+          const tip = Math.round(here * (3 + kinds * 2) + t.fish.length * 5);
+          this.state.money += tip;
+          this.state.stats.earned += tip;
+          this.state.stats.shows = (this.state.stats.shows || 0) + 1;
+          this.toast('👏 The show at ' + t.name + ' is over: ' + here + ' visitors watched and left ' + money(tip) + ' in tips!');
+          this.refresh();
+        }
+      }
     },
 
     /** Something happens today: a school trip, an inspector, a celebrity, a gift from NASA. */
@@ -2051,6 +2137,12 @@
         if (d < 0.4) {
           if (v.nextUpper !== undefined) { v.upper = v.nextUpper; v.nextUpper = undefined; }
           if (v.path && v.path.length) { const n = v.path.shift(); v.goal = n.p.clone(); v.nextUpper = n.upper; continue; }
+          if (v.watching) {
+            // Stay and watch the feeding show until it ends.
+            const sv = this.tankViews.get(v.watching);
+            v.watching = null;
+            if (sv && sv.show) { v.wait = sv.show.t + 1; m.lookAt(v.look.x, 0, v.look.z); v.pointing = true; v.arrived = true; continue; }
+          }
           if (v.leaving && v.goal.z > this.door.z + 5) { this.people.remove(m); this.visitors = this.visitors.filter((x) => x !== v); continue; }
           if (v.leaving && !v.upper && v.goal.distanceTo(this.door) < 0.5) { v.goal = this.entrance.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, 6)); continue; }
           if (v.leaving) { this.routeTo(v, this.door, 0); continue; }
@@ -2076,7 +2168,7 @@
           continue;
         }
         to.normalize();
-        m.position.addScaledVector(to, Math.min(d, dt * (m.userData.kid ? 1.9 : 1.5)));
+        m.position.addScaledVector(to, Math.min(d, dt * (m.userData.kid ? 1.9 : 1.5) * (v.watching ? 2.2 : 1)));
         m.rotation.y = Math.atan2(to.x, to.z);
         m.position.y = this.visitorY(v);
         animatePerson(m, true, this.clock, false);
@@ -2097,13 +2189,22 @@
           if (v.wait > 0) v.wait -= dt;
           const to = v.goal.clone().sub(v.pos);
           const d = to.length();
-          if (d < 0.15) { this.pickGoal(v); v.wait = Math.random() < 0.3 ? Math.random() * 2 : 0; continue; }
+          if (d < 0.15 || (view.show && !v.showing)) {
+            if (view.show) {
+              // Feeding time: dart about just under the surface, then dive for the sinking food.
+              v.showing = true;
+              const high = Math.random() < 0.7;
+              v.goal.set((Math.random() - 0.5) * v.bounds.x * 1.4, high ? v.bounds.y1 : v.bounds.y0 + (v.bounds.y1 - v.bounds.y0) * Math.random(), (Math.random() - 0.5) * v.bounds.z * 1.4);
+              v.wait = 0;
+            } else { v.showing = false; this.pickGoal(v); v.wait = Math.random() < 0.3 ? Math.random() * 2 : 0; }
+            continue;
+          }
           const want = Math.atan2(to.x, to.z);
           let diff = want - v.heading;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           v.heading += SL.clamp(diff, -dt * 2, dt * 2);
-          const sp = v.wait > 0 ? 0 : v.speed * (f.health < 0.4 ? 0.4 : 1) * (Math.abs(diff) > 1.2 ? 0.3 : 1);
+          const sp = v.wait > 0 ? 0 : v.speed * (view.show ? 2.2 : 1) * (f.health < 0.4 ? 0.4 : 1) * (Math.abs(diff) > 1.2 ? 0.3 : 1);
           v.pos.x += Math.sin(v.heading) * sp * dt;
           v.pos.z += Math.cos(v.heading) * sp * dt;
           v.pos.y += SL.clamp(to.y, -1, 1) * sp * dt * 0.6;
@@ -2135,6 +2236,7 @@
       this.updateCamera(dt);
       this.applyFloorView();
       this.updateBags(dt);
+      this.updateShows(dt);
       // Sky through the day.
       const k = this.state.time / DAY;
       const sun = Math.max(0, Math.sin(Math.PI * (k - 0.2) / 0.7));
@@ -2627,6 +2729,7 @@
         + '<div class="ty-buttons">'
         + '<button class="ty-btn" data-act="order">🚀 Order fish</button>'
         + '<button class="ty-btn" data-act="feed">🍤 Feed (' + t.fish.length + ' food)</button>'
+        + '<button class="ty-btn' + (t.showDay === this.state.day ? '' : ' ty-btn--buy') + '" data-act="show"' + (t.showDay === this.state.day || !t.fish.length ? ' disabled' : '') + '>🎤 Feeding show' + (t.showDay === this.state.day ? ' (done today)' : '') + '</button>'
         + '<button class="ty-btn" data-act="clean">🧽 Clean ($25)</button>'
         + (t.feeder ? '' : '<button class="ty-btn" data-act="feeder">Auto-feeder ($600)</button>')
         + (t.filter ? '' : '<button class="ty-btn" data-act="filter">Filter ($900)</button>')
@@ -2669,6 +2772,7 @@
           if (a === 'bags') { for (const b of (this.state.bags || []).filter((x) => x.tank === t.id)) this.release(b, t); return; }
           if (a === 'order') this.openShop(t);
           if (a === 'feed') this.feed(t);
+          if (a === 'show') this.startShow(t);
           if (a === 'clean') this.clean(t);
           if (a === 'feeder' && this.spend(600)) { t.feeder = true; this.toast('Auto-feeder fitted: it feeds the tank by itself ($2 a meal).'); }
           if (a === 'filter' && this.spend(900)) { t.filter = true; this.toast('Filter fitted: the water stays much cleaner.'); }
