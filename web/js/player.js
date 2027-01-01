@@ -998,6 +998,7 @@
       if (SL.Earth && SL.Earth.seated) { SL.Earth.interact(this); return; }
       if (SL.Computer && SL.Computer.interact(this)) return;
       if (SL.Taxi && SL.Taxi.interact(this)) return;
+      if (SL.Treasure && SL.Treasure.interact(this)) return;
       if (SL.People && SL.People.interact(this)) return;
       if (SL.Earth && SL.Earth.interact(this)) return;
       if (SL.Mech && SL.Mech.interact(this)) return;

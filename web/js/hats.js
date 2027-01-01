@@ -266,10 +266,46 @@
     events: EVENTS,
     eventFor,
     /** The hat everyone wears today, or null. */
-    today() { return forced !== undefined ? (BUILDERS[forced] ? forced : null) : eventFor(new Date()); },
+    today() {
+      if (forced !== undefined) return BUILDERS[forced] ? forced : null;
+      const c = this.choice();
+      if (c === 'none') return null;
+      if (BUILDERS[c]) return c;
+      return eventFor(new Date());
+    },
+
+    /** The player's pick from the pause menu: 'auto' (holidays), a hat, or 'none'. */
+    choice() {
+      try { return localStorage.getItem('rustjaw.hat') || 'auto'; } catch (e) { return 'auto'; }
+    },
+    choiceName() {
+      const c = this.choice();
+      const names = { auto: 'Holidays', none: 'Off', newyear: 'Party', santa: 'Santa', valentine: 'Hearts',
+        leprechaun: 'Leprechaun', bunny: 'Bunny ears', pumpkin: 'Pumpkin' };
+      return names[c] || 'Holidays';
+    },
+    nextChoice() {
+      const order = ['auto', 'newyear', 'santa', 'valentine', 'leprechaun', 'bunny', 'pumpkin', 'none'];
+      const next = order[(order.indexOf(this.choice()) + 1) % order.length];
+      try { localStorage.setItem('rustjaw.hat', next); } catch (e) { /* not remembered */ }
+    },
+
+    /** Takes every hat off and puts today's on again, after the choice changes. */
+    redress(game) {
+      for (const c of Array.from(this.worn)) {
+        if (c.hatMesh && c.hatMesh.parent) c.hatMesh.parent.remove(c.hatMesh);
+        c.hatMesh = null;
+        this.worn.delete(c);
+        // Far-off fish are parked out of the scene, not gone: they get one too.
+        if (!c.dead) this.dress(c, game);
+      }
+    },
+    worn: new Set(),
 
     /** Puts today's hat on a creature, if there is a holiday on. */
     dress(creature, game) {
+      // Remembered even bare, so a hat can be put on later from the menu.
+      this.worn.add(creature);
       const id = this.today();
       if (!id || !creature.bodyMesh || creature.species.noHat) return;
       const spot = spotFor(creature);

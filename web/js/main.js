@@ -152,6 +152,19 @@
         });
       }
 
+      // Hats: the holiday's by default, or any one all year round, or none.
+      const hatButton = document.getElementById('hatButton');
+      if (hatButton && SL.Hats) {
+        const label = () => { hatButton.textContent = 'Hats: ' + SL.Hats.choiceName(); };
+        label();
+        hatButton.addEventListener('click', () => {
+          SL.Hats.nextChoice();
+          SL.Hats.redress(this);
+          label();
+          this.audio.click();
+        });
+      }
+
       // 'pointerlock' is the good path. Some embeddings (an iframe without the
       // pointer-lock permission, for one) refuse it, and without a fallback the
       // game would simply be unaimable - so 'drag' exists as a second mode.
@@ -314,6 +327,9 @@
       SL.World.buildWaterSurface(this);
       if (!this.sky) SL.World.buildSky(this);
       const plants = SL.World.scatterFlora(this);
+      if (SL.Treasure) SL.Treasure.build(this);
+      // The last sea's animals are gone; forget which of them wore hats.
+      if (SL.Hats) SL.Hats.worn.clear();
       // No scrap metal and no crystal on Earth: that is the alien sea's.
       if (!(SL.Planet && SL.Planet.onEarth)) {
         SL.World.scatterScrap(this);
@@ -416,7 +432,7 @@
       this.started = true;
       // A holiday greeting, once per visit.
       const hat = SL.Hats && SL.Hats.today();
-      if (hat && !this._hatGreeted) {
+      if (hat && !this._hatGreeted && SL.Hats.choice() === 'auto') {
         this._hatGreeted = true;
         const words = { newyear: 'Happy New Year!', santa: 'Merry Christmas!', valentine: "Happy Valentine's Day!",
           leprechaun: "Happy St Patrick's Day!", bunny: 'Happy Easter!', pumpkin: 'Happy Halloween!' };
@@ -992,6 +1008,7 @@
       if (!this.paused) {
         this.player.update(dt, this.input);
         if (SL.Taxi) SL.Taxi.update(this, dt);
+        if (SL.Treasure) SL.Treasure.update(this, dt);
         if (SL.Mech) SL.Mech.update(dt);
         if (SL.Rocket) SL.Rocket.update(dt);
         if (SL.Aquarium) SL.Aquarium.update(dt);
