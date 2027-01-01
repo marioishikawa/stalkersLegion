@@ -221,20 +221,180 @@
     return g;
   }
 
+  // --- Visitors ----------------------------------------------------------------
+
+  const PGEO = {};
+  function pgeo() {
+    if (PGEO.ready) return PGEO;
+    PGEO.limb = new THREE.CylinderGeometry(1, 0.85, 1, 10);
+    PGEO.limb.translate(0, -0.5, 0);          // hangs down from its joint
+    PGEO.ball = new THREE.SphereGeometry(1, 14, 10);
+    PGEO.ballLo = new THREE.SphereGeometry(1, 8, 6);
+    PGEO.cyl = new THREE.CylinderGeometry(1, 1, 1, 14);
+    PGEO.torso = new THREE.CylinderGeometry(0.19, 0.15, 0.55, 14);
+    PGEO.skirt = new THREE.CylinderGeometry(0.15, 0.3, 0.5, 16, 1, true);
+    PGEO.cap = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    PGEO.shoe = new THREE.BoxGeometry(0.11, 0.07, 0.22);
+    PGEO.box = new THREE.BoxGeometry(1, 1, 1);
+    PGEO.smile = new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI);
+    PGEO.ready = true;
+    return PGEO;
+  }
+  const PMAT = {};
+  function pmat(c) {
+    const k = typeof c === 'number' ? c : String(c);
+    return PMAT[k] || (PMAT[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+  }
+
+  /**
+   * A visitor: legs and arms on joints so they walk, a face, hair or a hat,
+   * and clothes picked from the seed. Some are kids, and some kids have a
+   * balloon.
+   */
   function personMesh(seed) {
+    const G = pgeo();
+    const h = (k) => SL.hash(seed, k, 5);
+    const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
+    const skins = [0xf6d2b5, 0xeec19c, 0xd9a47a, 0xb97f55, 0x8d5a3a, 0x5e3a24];
+    const hairs = [0x1b1410, 0x3b2516, 0x6a4224, 0xb07a3c, 0xe2c27a, 0x9a9a9a, 0xb8402a, 0x222222];
+    const shirts = [0xe0523f, 0x3f8fe0, 0xf0c03a, 0x55b867, 0xb45ad8, 0xf08a3a, 0xf4f4f4, 0x2e3a4a, 0xf27ea9, 0x2fb5b0];
+    const pants = [0x2f3550, 0x3b5a8a, 0x222222, 0x6b5a45, 0x8a8f96, 0x4a3b5a];
+    const skin = pmat(pick(skins, 1)), hair = pmat(pick(hairs, 2)), shirt = pmat(pick(shirts, 3)), pant = pmat(pick(pants, 4));
+    const kid = h(5) < 0.25;
+    const dress = h(6) < 0.3;
+    const style = Math.floor(h(7) * 6);        // 0 short, 1 long, 2 bun, 3 cap, 4 bald, 5 ponytail
+    const mesh = (geo, mat, x, y, z, sx, sy, sz) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
+      return m;
+    };
+
     const g = new THREE.Group();
-    const shirts = [0xe0523f, 0x3f8fe0, 0xf0c03a, 0x55b867, 0xb45ad8, 0xf08a3a, 0xeeeeee, 0x2e3a4a];
-    const skins = [0xf1c8a4, 0xd9a47a, 0xa86d45, 0x6e4327, 0xf5d7bd];
-    const h = SL.hash(seed, 1, 5);
-    const tall = 0.85 + SL.hash(seed, 2, 5) * 0.3;
-    const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.8, 10), materials().plain(shirts[Math.floor(h * shirts.length)]));
-    shirt.position.y = 1.05; g.add(shirt);
-    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 0.65, 10), materials().plain(0x2f3550));
-    legs.position.y = 0.33; g.add(legs);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), materials().plain(skins[Math.floor(SL.hash(seed, 3, 5) * skins.length)]));
-    head.position.y = 1.68; g.add(head);
-    g.scale.setScalar(tall * (SL.hash(seed, 4, 5) < 0.25 ? 0.7 : 1));
+    const body = new THREE.Group();
+    g.add(body);
+
+    // Legs, hinged at the hip.
+    const legs = [];
+    for (const side of [-1, 1]) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.09, 0.86, 0);
+      hip.add(mesh(G.limb, dress ? skin : pant, 0, 0, 0, 0.075, 0.44, 0.075));
+      const knee = new THREE.Group();
+      knee.position.y = -0.43;
+      knee.add(mesh(G.limb, dress ? skin : pant, 0, 0, 0, 0.065, 0.4, 0.065));
+      knee.add(mesh(G.shoe, pmat(h(8) < 0.5 ? 0x1a1a1a : 0xeeeeee), 0, -0.4, 0.04, 1));
+      hip.add(knee);
+      body.add(hip);
+      legs.push({ hip, knee });
+    }
+    // Hips and torso.
+    body.add(mesh(G.ball, dress ? shirt : pant, 0, 0.88, 0, 0.17, 0.1, 0.12));
+    const torso = mesh(G.torso, shirt, 0, 1.15, 0, 1);
+    torso.scale.z = 0.7;
+    body.add(torso);
+    if (dress) {
+      const sk = mesh(G.skirt, shirt, 0, 0.75, 0, 1, 1, 0.75);
+      sk.material = pmat(pick(shirts, 3));
+      body.add(sk);
+    }
+    body.add(mesh(G.ball, shirt, 0, 1.42, 0, 0.2, 0.07, 0.12));     // shoulders
+    // Arms, hinged at the shoulder.
+    const arms = [];
+    for (const side of [-1, 1]) {
+      const sh = new THREE.Group();
+      sh.position.set(side * 0.21, 1.41, 0);
+      sh.rotation.z = side * 0.08;
+      sh.add(mesh(G.limb, shirt, 0, 0, 0, 0.055, 0.3, 0.055));
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.29;
+      elbow.add(mesh(G.limb, skin, 0, 0, 0, 0.045, 0.26, 0.045));
+      elbow.add(mesh(G.ballLo, skin, 0, -0.28, 0, 0.05));
+      sh.add(elbow);
+      body.add(sh);
+      arms.push({ sh, elbow });
+    }
+    // Neck and head.
+    body.add(mesh(G.cyl, skin, 0, 1.5, 0, 0.055, 0.08, 0.055));
+    const head = new THREE.Group();
+    head.position.y = 1.64;
+    body.add(head);
+    head.add(mesh(G.ball, skin, 0, 0, 0, 0.115, 0.135, 0.12));
+    const dark = pmat(0x1a1410);
+    for (const side of [-1, 1]) {
+      head.add(mesh(G.ballLo, pmat(0xffffff), side * 0.042, 0.02, 0.1, 0.022));
+      head.add(mesh(G.ballLo, dark, side * 0.042, 0.02, 0.118, 0.012));
+      const brow = mesh(G.box, hair, side * 0.043, 0.058, 0.108, 0.04, 0.01, 0.01);
+      brow.rotation.z = -side * 0.12;
+      head.add(brow);
+      head.add(mesh(G.ballLo, skin, side * 0.118, 0, 0, 0.022, 0.035, 0.02));     // ears
+    }
+    head.add(mesh(G.ballLo, skin, 0, -0.01, 0.125, 0.018, 0.024, 0.02));         // nose
+    const smile = mesh(G.smile, pmat(0x8a3a30), 0, -0.05, 0.108, 1);
+    smile.rotation.z = Math.PI;
+    head.add(smile);
+    // Hair.
+    if (style !== 4 && style !== 3) head.add(mesh(G.cap, hair, 0, 0.005, -0.01, 0.125, 0.15, 0.13));
+    if (style === 1) head.add(mesh(G.box, hair, 0, -0.1, -0.06, 0.24, 0.26, 0.08));
+    if (style === 2) head.add(mesh(G.ball, hair, 0, 0.1, -0.09, 0.06));
+    if (style === 5) { const p = mesh(G.limb, hair, 0, 0.03, -0.13, 0.035, 0.2, 0.035); p.rotation.x = -0.5; head.add(p); }
+    if (style === 3) {
+      const capMat = pmat(pick(shirts, 9));
+      head.add(mesh(G.cap, capMat, 0, 0.02, -0.005, 0.127, 0.14, 0.133));
+      head.add(mesh(G.cyl, capMat, 0, 0.055, 0.12, 0.08, 0.012, 0.07));
+    }
+    if (style === 4) head.add(mesh(G.cap, hair, 0, -0.03, -0.02, 0.122, 0.08, 0.125));  // a fringe round the back
+    // Extras: a backpack, a camera, glasses.
+    if (!kid && h(10) < 0.25) body.add(mesh(G.box, pmat(pick(shirts, 11)), 0, 1.15, -0.16, 0.26, 0.32, 0.12));
+    if (!kid && h(12) < 0.2) body.add(mesh(G.box, pmat(0x222222), 0.05, 1.22, 0.15, 0.1, 0.07, 0.05));
+    if (h(13) < 0.2) {
+      for (const side of [-1, 1]) {
+        const lens = mesh(G.smile, dark, side * 0.042, 0.02, 0.122, 0.75);
+        lens.geometry = new THREE.TorusGeometry(0.03, 0.006, 6, 14);
+        head.add(lens);
+      }
+    }
+    // A kid, now and then with a balloon on a string.
+    let balloon = null;
+    if (kid) {
+      g.scale.setScalar(0.62);
+      head.scale.setScalar(1.25);
+      if (h(14) < 0.55) {
+        balloon = new THREE.Group();
+        const bColor = pick([0xff3a3a, 0x3aa0ff, 0xffd23a, 0x5dd37a, 0xd85aff], 15);
+        balloon.add(mesh(G.ball, new THREE.MeshStandardMaterial({ color: bColor, roughness: 0.25, metalness: 0.1 }), 0, 1.1, 0, 0.22, 0.27, 0.22));
+        balloon.add(mesh(G.cyl, pmat(0xdddddd), 0, 0.42, 0, 0.004, 0.84, 0.004));
+        balloon.position.y = -0.56;
+        arms[1].elbow.add(balloon);
+        arms[1].sh.rotation.x = -0.9;
+      }
+    } else {
+      g.scale.setScalar(0.92 + h(16) * 0.16);
+    }
+    g.userData = { legs, arms, head, kid, balloon, phase: h(17) * 6 };
     return g;
+  }
+
+  /** Walking, standing and pointing. */
+  function animatePerson(m, walking, t, pointing) {
+    const u = m.userData;
+    const ph = t * 7 + u.phase;
+    const swing = walking ? Math.sin(ph) * 0.55 : 0;
+    u.legs[0].hip.rotation.x = swing;
+    u.legs[1].hip.rotation.x = -swing;
+    u.legs[0].knee.rotation.x = walking ? Math.max(0, -Math.sin(ph)) * 0.7 : 0;
+    u.legs[1].knee.rotation.x = walking ? Math.max(0, Math.sin(ph)) * 0.7 : 0;
+    u.arms[0].sh.rotation.x = -swing * 0.8;
+    u.arms[0].elbow.rotation.x = -0.25;
+    if (!u.balloon) {
+      u.arms[1].sh.rotation.x = pointing ? -1.5 : swing * 0.8;
+      u.arms[1].elbow.rotation.x = pointing ? 0 : -0.25;
+    } else {
+      u.balloon.rotation.x = 0.9 + Math.sin(t * 1.3 + u.phase) * 0.08;
+      u.balloon.rotation.z = Math.sin(t * 1.7 + u.phase) * 0.1;
+    }
+    m.children[0].position.y = walking ? Math.abs(Math.cos(ph)) * 0.035 : 0;
+    u.head.rotation.y = walking ? 0 : Math.sin(t * 0.6 + u.phase) * 0.35;
   }
 
   // --- The simulator -------------------------------------------------------
@@ -979,6 +1139,7 @@
         if (v.wait > 0) {
           v.wait -= dt;
           m.position.y = 0;
+          animatePerson(m, false, this.clock, v.pointing);
           continue;
         }
         if (d < 0.4) {
@@ -992,16 +1153,21 @@
           const p = this.slotPos(t.slot[0], t.slot[1]);
           const side = Math.random() < 0.5 ? 1 : -1;
           v.goal = new THREE.Vector3(p.x + (Math.random() - 0.5) * S.w * 0.8, 0, p.z + side * (S.d / 2 + 1.2));
+          const prev = v.look;
           v.look = p.clone();
           v.stops--;
           if (v.arrived) v.wait = 2 + Math.random() * 5;
+          // Stand facing the tank they just walked up to.
+          if (v.wait > 0 && prev) m.lookAt(prev.x, 0, prev.z);
+          v.pointing = m.userData.kid ? Math.random() < 0.7 : Math.random() < 0.2;
           v.arrived = true;
           continue;
         }
         to.normalize();
-        m.position.addScaledVector(to, Math.min(d, dt * 2.2));
+        m.position.addScaledVector(to, Math.min(d, dt * (m.userData.kid ? 1.9 : 1.5)));
         m.rotation.y = Math.atan2(to.x, to.z);
-        m.position.y = Math.abs(Math.sin(this.clock * 9 + v.seed)) * 0.06;
+        m.position.y = 0;
+        animatePerson(m, true, this.clock, false);
         if (d < 0.5 && v.look) m.lookAt(v.look.x, 0, v.look.z);
       }
     },
