@@ -404,7 +404,7 @@
       const all = Array.from(T.el.tools.querySelectorAll('button')).concat(
         Array.from(T.ui.querySelectorAll('.ty-top > button')).filter((b) => b.style.display !== 'none'));
       for (const from of all) {
-        if (skip.test(from.textContent)) continue;
+        if (skip.test(SL.Lang.english(from))) continue;
         const b = el('button', 'ph-tile' + (from.classList.contains('is-on') ? ' is-on' : ''), from.innerHTML);
         b.type = 'button';
         b.addEventListener('click', () => { this.sheet(false); from.click(); });

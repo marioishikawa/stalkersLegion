@@ -18,7 +18,7 @@
 
   /** A typed name, reduced to the part worth comparing. */
   function key(text) {
-    return String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return String(text || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
   /**
@@ -58,7 +58,7 @@
   function placesIn(game, everything) {
     const places = [];
     const add = (name, hint, at, aliases) => places.push({
-      name, hint, at, keys: [key(name)].concat((aliases || []).map(key))
+      name, hint, at, keys: [key(name), key(SL.tr(name))].concat((aliases || []).map(key))
     });
 
     // --- The leviathans that are still out there ------------------------------

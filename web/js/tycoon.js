@@ -461,7 +461,7 @@
     fresh(world) {
       const start = { easy: 20000, medium: 6000, hard: 2500 }[world.difficulty || 'medium'] || 6000;
       return {
-        name: (world.name || 'My Aquarium'),
+        name: (world.name || SL.tr('My Aquarium')),
         money: start,
         food: 40,
         time: 0.3 * DAY,
@@ -1667,7 +1667,7 @@
       if (!this.spend(S.cost)) return;
       const st = this.state;
       const t = {
-        id: st.nextId++, pos: [x, z], rot, floor, size: this.buildSize, name: S.name + ' ' + (st.tanks.length + 1),
+        id: st.nextId++, pos: [x, z], rot, floor, size: this.buildSize, name: SL.tr(S.name) + ' ' + (st.tanks.length + 1),
         water: '#3fa8d8', sand: '#e3d3a8', light: '#eaf8ff', decor: [], fish: [], clean: 1, food: 1,
         feeder: false, filter: false
       };
@@ -3353,7 +3353,7 @@
       for (const b of box.querySelectorAll('#tyTabs .ty-chip')) b.classList.toggle('is-on', +b.dataset.p === sh.planet);
       const tank = this.state.tanks.find((t) => t.id === sh.tank);
       let list = catalogue().filter((s) => {
-        if (sh.q && s.name.toLowerCase().indexOf(sh.q) < 0) return false;
+        if (sh.q && s.name.toLowerCase().indexOf(sh.q) < 0 && SL.tr(s.name).toLowerCase().indexOf(sh.q) < 0) return false;
         if (sh.planet && !(SL.Planet && SL.Planet.livesOn(s, sh.planet))) return false;
         return true;
       });
@@ -3468,6 +3468,8 @@
         + '<label class="ty-check"><input type="checkbox" id="tyNoLim"' + (st.noLimit ? ' checked' : '') + '> No limits: tanks never fill and grow to fit, fish stay full size, huge hall, fish arrive at once</label>'
         + '<label>Every tank at once<span class="ty-buttons"><button class="ty-btn" data-all="feed">Feed all</button><button class="ty-btn" data-all="clean">Clean all</button></span></label>'
         + '</div>');
+      box.querySelector('.ty-form').prepend(SL.Lang.buttons());
+      SL.Lang.mark();
       box.querySelector('#tyCName').onchange = (e) => { st.name = e.target.value.trim() || st.name; this.rebuildHall(); this.refreshTop(); };
       const tk = box.querySelector('#tyTicket');
       tk.oninput = () => { st.ticket = +tk.value; box.querySelector('#tyTicketV').textContent = money(st.ticket); };

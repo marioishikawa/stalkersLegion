@@ -139,7 +139,7 @@
     create(name) {
       return {
         id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
-        name: (name || '').trim() || 'Untitled Reef',
+        name: (name || '').trim() || SL.tr('Untitled Reef'),
         seed: SL.newSeed(),
         createdAt: Date.now(),
         updatedAt: Date.now(),

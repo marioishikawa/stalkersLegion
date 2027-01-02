@@ -148,3 +148,10 @@
 
 .is-phone body:has(#menuScreen.is-visible) .hud { visibility: hidden; }
 .is-phone #pauseScreen .screen__objective { margin-bottom: 14px; }
+
+/* The tank sheet's sticky name stays inside the sheet, under any open menu. */
+.is-phone .ty-panel { isolation: isolate; }
+.is-phone .ty-modal select.ty-input { max-width: 62vw; }
+.is-phone .fabricator__panel > .index-tabs { flex: 0 0 auto; padding: 0 12px; align-items: flex-start; align-content: flex-start; }
+.is-phone .index-tab { flex: 0 0 auto; height: auto; }
+.is-phone #tyQ { flex: 1 0 100%; }

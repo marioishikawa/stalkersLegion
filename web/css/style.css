@@ -1346,3 +1346,22 @@ body.is-tycoon .ty-toasts { top: 88px; }
 .ty-pointer { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; width: 0; height: 0; display: none; }
 .ty-pointer::before { content: ''; position: absolute; left: -11px; top: -11px; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; background: #ff8a3a; opacity: 0.85; box-shadow: 0 0 0 2px #061018; }
 .ty-pointer::after { content: ''; position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #061018; }
+
+/* English / Português / Español */
+.lang { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 auto 16px; }
+.lang button {
+  min-height: 34px; padding: 6px 14px; border: 1px solid rgba(255,255,255,0.22); border-radius: 99px;
+  background: rgba(4, 18, 26, 0.55); color: inherit; font: 500 14px/1 'Barlow', sans-serif; cursor: pointer;
+}
+.lang button:hover { border-color: currentColor; }
+.lang button.is-on { background: #e9f4f2; color: #0a2530; border-color: #e9f4f2; }
+.is-phone .lang button { min-height: 44px; padding: 8px 16px; }
+#pauseScreen .lang { margin: 18px auto 0; }
+.ty-form .lang { margin: 0; justify-content: flex-start; }
+/* Longer words: the numbers keep to one line, a little closer together. */
+html:not([lang="en"]) .ty-top { gap: 11px; }
+html:not([lang="en"]) .ty-top .ty-btn { padding-left: 8px; padding-right: 8px; }
+html:not([lang="en"]) .entry__danger { white-space: normal; }
+.ty-stat { flex-shrink: 0; }
+.ty-stat span { white-space: nowrap; }
+.ty-name { min-width: 50px; }
