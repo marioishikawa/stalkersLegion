@@ -240,21 +240,45 @@
       }
     },
 
-    /** Paper-thin triangle, wound both ways so it is visible from either side. */
+    /**
+     * A fin with a little body to it: thin at the rim and swelling gently in
+     * the middle on both sides, like a real fin over its rays, instead of a
+     * sheet of paper. From far off it reads the same; up close it has depth.
+     */
     fin(mesh, a, b, c, color) {
       const e1 = new THREE.Vector3().subVectors(b, a);
       const e2 = new THREE.Vector3().subVectors(c, a);
-      const n = new THREE.Vector3().crossVectors(e1, e2).normalize();
-
-      const i0 = mesh.vertex(a.x, a.y, a.z, n.x, n.y, n.z, color);
-      const i1 = mesh.vertex(b.x, b.y, b.z, n.x, n.y, n.z, color);
-      const i2 = mesh.vertex(c.x, c.y, c.z, n.x, n.y, n.z, color);
-      mesh.tri(i0, i1, i2);
-
-      const j0 = mesh.vertex(a.x, a.y, a.z, -n.x, -n.y, -n.z, color);
-      const j1 = mesh.vertex(c.x, c.y, c.z, -n.x, -n.y, -n.z, color);
-      const j2 = mesh.vertex(b.x, b.y, b.z, -n.x, -n.y, -n.z, color);
-      mesh.tri(j0, j1, j2);
+      const n = new THREE.Vector3().crossVectors(e1, e2);
+      if (n.lengthSq() < 1e-16) return;
+      n.normalize();
+      const edge = Math.max(e1.length(), e2.length(), b.distanceTo(c));
+      const mid = new THREE.Vector3().add(a).add(b).add(c).multiplyScalar(1 / 3);
+      const belly = edge * 0.045, rim = belly * 0.18;
+      const dark = color.clone ? color.clone().multiplyScalar(0.86) : color;
+      const P = [a, b, c];
+      const face = (p, q, r) => new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(q, p), new THREE.Vector3().subVectors(r, p)).normalize();
+      for (const s of [1, -1]) {
+        const top = mid.clone().addScaledVector(n, s * belly);
+        const ring = P.map((p) => p.clone().addScaledVector(n, s * rim));
+        for (let i = 0; i < 3; i++) {
+          const p = ring[i], q = ring[(i + 1) % 3];
+          const f = s > 0 ? face(p, q, top) : face(q, p, top);
+          const i0 = mesh.vertex(p.x, p.y, p.z, f.x, f.y, f.z, dark);
+          const i1 = mesh.vertex(q.x, q.y, q.z, f.x, f.y, f.z, dark);
+          const i2 = mesh.vertex(top.x, top.y, top.z, f.x, f.y, f.z, color);
+          if (s > 0) mesh.tri(i0, i1, i2); else mesh.tri(i1, i0, i2);
+        }
+      }
+      // The rim between the two sides.
+      for (let i = 0; i < 3; i++) {
+        const p = P[i], q = P[(i + 1) % 3];
+        const out = new THREE.Vector3().subVectors(q, p).cross(n).normalize();
+        if (out.dot(new THREE.Vector3().subVectors(p, mid)) < 0) out.negate();
+        const v = [p.clone().addScaledVector(n, rim), q.clone().addScaledVector(n, rim), q.clone().addScaledVector(n, -rim), p.clone().addScaledVector(n, -rim)]
+          .map((w) => mesh.vertex(w.x, w.y, w.z, out.x, out.y, out.z, dark));
+        mesh.tri(v[0], v[1], v[2]); mesh.tri(v[0], v[2], v[3]);
+        mesh.tri(v[0], v[2], v[1]); mesh.tri(v[0], v[3], v[2]);
+      }
     },
 
     /** Flat quad, optionally two-sided. */

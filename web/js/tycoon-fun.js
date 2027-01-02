@@ -231,6 +231,46 @@
       base.updateVisitors.call(this, dt);
       this.walkRound(dt);
       this.keepApart(dt);
+      this.unstick(dt);
+    },
+
+    /**
+     * Someone who has been walking for a while without getting anywhere (going
+     * back and forth between a tank, a wall and the crowd) gives up on that spot
+     * and goes to look at something else; if they were leaving, they find
+     * another way out.
+     */
+    unstick(dt) {
+      for (const v of this.visitors) {
+        const p = v.mesh.position;
+        if (v.wait > 0 || (p.y > 0.3 && p.y < L.ROOF_H - 0.3)) { v._chk = null; continue; }
+        if (!v._chk) { v._chk = { x: p.x, z: p.z, t: 0, d: Math.hypot(v.goal.x - p.x, v.goal.z - p.z) }; continue; }
+        const c = v._chk;
+        c.t += dt;
+        if (c.t < 2.5) continue;
+        const moved = Math.hypot(p.x - c.x, p.z - c.z);
+        const d = Math.hypot(v.goal.x - p.x, v.goal.z - p.z);
+        const stuck = moved < 0.8 || d > c.d - 0.3 && moved < 2;
+        v._chk = { x: p.x, z: p.z, t: 0, d };
+        if (!stuck) { v._stuck = 0; continue; }
+        v._stuck = (v._stuck || 0) + 1;
+        v.path = [];
+        v._detour = null;
+        v.nextUpper = undefined;
+        if (v.leaving) {
+          if (v._stuck >= 3) {
+            // Hemmed in for good: slip out of the crowd and go home.
+            this.people.remove(v.mesh);
+            this.visitors = this.visitors.filter((x) => x !== v);
+            return;
+          }
+          this.routeTo(v, this.door, 0);
+        } else {
+          // Stand here and look at the nearest tank, then pick somewhere new.
+          v.goal.set(p.x, v.goal.y, p.z);
+          if (v._stuck >= 3) { v.stops = 0; }
+        }
+      }
     },
 
     /**
@@ -292,8 +332,11 @@
           if (d < bestT) { bestT = d; block = { t, f }; }
         }
         if (!block) continue;
-        // Go to the corner of the tank that makes the shortest way round.
         const { t, f } = block;
+        // Already on the way round this tank: keep to that corner rather than
+        // changing your mind every step, which had people pacing back and forth.
+        if (v._detour && v._detour.t === t && v.goal === v._detour.p) continue;
+        // Go to the corner of the tank that makes the shortest way round.
         const m = r + 0.35;
         const xs = [t.pos[0] - f.w / 2 - m, t.pos[0] + f.w / 2 + m], zs = [t.pos[1] - f.d / 2 - m, t.pos[1] + f.d / 2 + m];
         const bx0 = t.pos[0] - f.w / 2 - r + 0.25, bx1 = t.pos[0] + f.w / 2 + r - 0.25;
@@ -313,6 +356,7 @@
         v.path = v.path || [];
         v.path.unshift({ p: v.goal.clone(), upper: v.nextUpper !== undefined ? v.nextUpper : !!v.upper });
         v.goal = best;
+        v._detour = { t, p: best };
         v.nextUpper = !!v.upper;
       }
     },

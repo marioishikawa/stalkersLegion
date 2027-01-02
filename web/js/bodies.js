@@ -1309,27 +1309,62 @@
   const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fn = new THREE.Vector3();
   function finStrip(mesh, bases, tips, baseCol, tipCol, rays, flutter) {
     const n = Math.min(bases.length, tips.length);
+    if (n < 2) return;
     // The skin shader ripples a fin by the (negative) amount its vertices
     // carry in the scale channel: none at the root, the most at the edge.
     const keep = mesh.scale;
     const tipFlutter = flutter ? -flutter : 0;
     const shade = (c, i) => (rays && i % 2 ? c.clone().multiplyScalar(0.8) : c);
-    for (let i = 0; i < n - 1; i++) {
-      const a = bases[i], b = bases[i + 1], c = tips[i + 1], d = tips[i];
-      _fn.crossVectors(_fa.subVectors(b, a), _fb.subVectors(d, a));
-      if (_fn.lengthSq() < 1e-14) _fn.crossVectors(_fa.subVectors(c, a), _fb.subVectors(d, b));
-      _fn.normalize();
-      const ca = shade(baseCol, i), cb = shade(baseCol, i + 1), cc = shade(tipCol, i + 1), cd = shade(tipCol, i);
-      for (const s of [1, -1]) {
+    // A normal for each ray, shared by the quads either side, so the fin is
+    // one smooth sheet.
+    const norms = [];
+    for (let i = 0; i < n; i++) {
+      const acc = new THREE.Vector3();
+      for (const j of [i - 1, i]) {
+        if (j < 0 || j >= n - 1) continue;
+        const a = bases[j], b = bases[j + 1], c = tips[j + 1], d = tips[j];
+        _fn.crossVectors(_fa.subVectors(b, a), _fb.subVectors(d, a));
+        if (_fn.lengthSq() < 1e-14) _fn.crossVectors(_fa.subVectors(c, a), _fb.subVectors(d, b));
+        if (_fn.lengthSq() > 1e-14) acc.add(_fn.normalize());
+      }
+      if (acc.lengthSq() < 1e-10) acc.set(1, 0, 0);
+      norms.push(acc.normalize());
+    }
+    // Real fins have body: thick at the root and along each ray, thin at the
+    // edge. Half thickness, from how far the fin reaches.
+    let reach = 0;
+    for (let i = 0; i < n; i++) reach = Math.max(reach, bases[i].distanceTo(tips[i]));
+    const root = reach * 0.045;
+    const P = (p, nn, t, s) => new THREE.Vector3(p.x + nn.x * t * s, p.y + nn.y * t * s, p.z + nn.z * t * s);
+    const thickAt = (i, tip) => (tip ? root * 0.15 : root) * (rays && i % 2 === 0 ? 1.35 : 1);
+    for (const s of [1, -1]) {
+      for (let i = 0; i < n - 1; i++) {
+        const j = i + 1;
+        const a = P(bases[i], norms[i], thickAt(i, false), s), b = P(bases[j], norms[j], thickAt(j, false), s);
+        const c = P(tips[j], norms[j], thickAt(j, true), s), d = P(tips[i], norms[i], thickAt(i, true), s);
+        // Lean the normals out a touch at the rays, so light rolls over them.
+        const na = norms[i].clone().multiplyScalar(s), nb = norms[j].clone().multiplyScalar(s);
+        const ca = shade(baseCol, i), cb = shade(baseCol, j), cc = shade(tipCol, j), cd = shade(tipCol, i);
         mesh.scale = 0;
-        const v0 = mesh.vertex(a.x, a.y, a.z, _fn.x * s, _fn.y * s, _fn.z * s, ca);
-        const v1 = mesh.vertex(b.x, b.y, b.z, _fn.x * s, _fn.y * s, _fn.z * s, cb);
+        const v0 = mesh.vertex(a.x, a.y, a.z, na.x, na.y, na.z, ca);
+        const v1 = mesh.vertex(b.x, b.y, b.z, nb.x, nb.y, nb.z, cb);
         mesh.scale = tipFlutter;
-        const v2 = mesh.vertex(c.x, c.y, c.z, _fn.x * s, _fn.y * s, _fn.z * s, cc);
-        const v3 = mesh.vertex(d.x, d.y, d.z, _fn.x * s, _fn.y * s, _fn.z * s, cd);
+        const v2 = mesh.vertex(c.x, c.y, c.z, nb.x, nb.y, nb.z, cc);
+        const v3 = mesh.vertex(d.x, d.y, d.z, na.x, na.y, na.z, cd);
         if (s > 0) { mesh.tri(v0, v1, v2); mesh.tri(v0, v2, v3); } else { mesh.tri(v0, v2, v1); mesh.tri(v0, v3, v2); }
       }
     }
+    // The outer edge and the two ends, closing the sheet.
+    const wall = (p, q, np, nq, tp, tq, fp, fq, col) => {
+      const w = [P(p, np, tp, 1), P(q, nq, tq, 1), P(q, nq, tq, -1), P(p, np, tp, -1)];
+      const out = new THREE.Vector3().subVectors(q, p).cross(np).normalize();
+      const ids = w.map((x, k) => { mesh.scale = (k === 0 || k === 3) ? fp : fq; return mesh.vertex(x.x, x.y, x.z, out.x, out.y, out.z, col); });
+      mesh.tri(ids[0], ids[1], ids[2]); mesh.tri(ids[0], ids[2], ids[3]);
+      mesh.tri(ids[0], ids[2], ids[1]); mesh.tri(ids[0], ids[3], ids[2]);
+    };
+    for (let i = 0; i < n - 1; i++) wall(tips[i], tips[i + 1], norms[i], norms[i + 1], thickAt(i, true), thickAt(i + 1, true), tipFlutter, tipFlutter, shade(tipCol, i));
+    wall(bases[0], tips[0], norms[0], norms[0], thickAt(0, false), thickAt(0, true), 0, tipFlutter, shade(baseCol, 0));
+    wall(bases[n - 1], tips[n - 1], norms[n - 1], norms[n - 1], thickAt(n - 1, false), thickAt(n - 1, true), 0, tipFlutter, shade(baseCol, n - 1));
     mesh.scale = keep;
   }
 
