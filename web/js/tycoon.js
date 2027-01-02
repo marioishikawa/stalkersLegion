@@ -370,16 +370,18 @@
     smile.rotation.z = Math.PI;
     head.add(smile);
     // Hair.
-    if (style !== 4 && style !== 3) head.add(mesh(G.cap, hair, 0, 0.005, -0.01, 0.125, 0.15, 0.13));
+    // Tilted back, so the front sits above the eyebrows and the back comes down behind.
+    const hairCap = (y, ry, tilt) => { const c = mesh(G.cap, hair, 0, y, -0.012, 0.126, ry, 0.131); c.rotation.x = tilt; head.add(c); };
+    if (style !== 4 && style !== 3) hairCap(0.03, 0.15, -0.5);
     if (style === 1) head.add(mesh(G.box, hair, 0, -0.1, -0.06, 0.24, 0.26, 0.08));
     if (style === 2) head.add(mesh(G.ball, hair, 0, 0.1, -0.09, 0.06));
     if (style === 5) { const p = mesh(G.limb, hair, 0, 0.03, -0.13, 0.035, 0.2, 0.035); p.rotation.x = -0.5; head.add(p); }
     if (style === 3) {
       const capMat = pmat(pick(shirts, 9));
-      head.add(mesh(G.cap, capMat, 0, 0.02, -0.005, 0.127, 0.14, 0.133));
+      const hat = mesh(G.cap, capMat, 0, 0.035, -0.005, 0.128, 0.14, 0.134); hat.rotation.x = -0.35; head.add(hat);
       head.add(mesh(G.cyl, capMat, 0, 0.055, 0.12, 0.08, 0.012, 0.07));
     }
-    if (style === 4) head.add(mesh(G.cap, hair, 0, -0.03, -0.02, 0.122, 0.08, 0.125));  // a fringe round the back
+    if (style === 4) hairCap(0.0, 0.1, -0.9);  // short hair, mostly round the back
     // Extras: a backpack, a camera, glasses.
     if (!kid && h(10) < 0.25) body.add(mesh(G.box, pmat(pick(shirts, 11)), 0, 1.15, -0.16, 0.26, 0.32, 0.12));
     if (!kid && h(12) < 0.2) body.add(mesh(G.box, pmat(0x222222), 0.05, 1.22, 0.15, 0.1, 0.07, 0.05));
