@@ -2574,17 +2574,25 @@
     if (S.fur > 0) {
       const furCols = [species.backColor, species.bellyColor, species.backColor.clone().lerp(species.bellyColor, 0.5)];
       const dir = new THREE.Vector3();
-      for (let i = 0; i < S.fur; i++) {
-        const along = SL.lerp(0.1, 0.94, (i * 0.6180339887) % 1);
-        const r = SL.clamp(ringAt(along), 1, rings - 1);
-        const a = ((i * 0.7548776662) % 1) * Math.PI * 2;
+      // A thin coat looks bald and tight: every furry fish gets a full one.
+      // Fish that swim in big schools get fewer, fatter tufts, to stay quick to draw.
+      const big = (species.schoolSize || 1) >= 6;
+      const nFur = Math.max(S.fur, big ? 520 : 900);
+      for (let i = 0; i < nFur; i++) {
+        // Scattered a little, so the tufts don't line up in rows.
+        const h1 = Math.sin(i * 91.7) * 43758.5453, h2 = Math.sin(i * 17.3 + 4.1) * 24634.6345;
+        const along = SL.lerp(0.1, 0.94, ((i * 0.6180339887) + (h1 - Math.floor(h1) - 0.5) * 0.02 + 1) % 1);
+        // Between two rings, not snapped to one, or the fur grows in rows.
+        const rf = SL.clamp(along * (rings - 1), 1, rings - 1.001), r = Math.floor(rf), u = rf - r;
+        const a = ((i * 0.7548776662) % 1) * Math.PI * 2 + (h2 - Math.floor(h2) - 0.5) * 0.5;
         const ox = Math.sin(a), oy = Math.cos(a);
-        const root = V(ox * halfWidths[r] * 0.93, oy * halfHeights[r] * 0.93, spine[r].z);
+        const hw = SL.lerp(halfWidths[r], halfWidths[r + 1], u), hh = SL.lerp(halfHeights[r], halfHeights[r + 1], u);
+        const root = V(ox * hw * 0.99, oy * hh * 0.99, SL.lerp(spine[r].z, spine[r + 1].z, u));
         // Out from the skin and back along the body (+z is towards the tail here).
         dir.set(ox, oy, 0).normalize();
-        const len = length * (S.furLength || 0.06) * (0.7 + ((i * 0.37) % 1) * 0.6);
-        Geo.furTuft(pieceFor(root.z).mesh, root, dir, _furBack.set(0, 0, 1), len, length * (S.furThick || 0.012) * 0.4,
-          furCols[i % 3], furCols[(i + 1) % 3], i, S.fur > 600 ? 2 : 3);
+        const len = length * Math.max(S.furLength || 0.06, 0.06) * (0.7 + ((i * 0.37) % 1) * 0.6);
+        Geo.furTuft(pieceFor(root.z).mesh, root, dir, _furBack.set(0, 0, 1), len, length * Math.max(S.furThick || 0.012, 0.012) * (big ? 0.55 : 0.45),
+          furCols[i % 3], furCols[(i + 1) % 3], i, 3);
       }
     }
 

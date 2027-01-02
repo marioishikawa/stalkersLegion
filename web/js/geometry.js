@@ -12,7 +12,7 @@
   const _n = new THREE.Vector3();
   const _furSide = new THREE.Vector3(), _furA = new THREE.Vector3(), _furB = new THREE.Vector3();
   const _furC = new THREE.Vector3(), _furD = new THREE.Vector3(), _furE = new THREE.Vector3();
-  const _furU = new THREE.Vector3(), _furWhite = new THREE.Color(1, 1, 1);
+  const _furU = new THREE.Vector3(), _furWhite = new THREE.Color(1, 1, 1), _furN = new THREE.Vector3(), _furCol = new THREE.Color();
 
   class MeshData {
     constructor() {
@@ -189,21 +189,22 @@
       side.normalize();
       const shade = rootColor.clone().multiplyScalar(0.84);
       const mid = rootColor.clone().lerp(tipColor, 0.55);
-      const tip = tipColor.clone().lerp(_furWhite, 0.12);
+      const tip = tipColor.clone().lerp(_furWhite, 0.3);
       for (let k = 0; k < n; k++) {
         const h = Math.sin((seed + 1) * 12.9898 + k * 78.233) * 43758.5453;
         const r1 = h - Math.floor(h), r2 = (h * 7.13) - Math.floor(h * 7.13);
-        const fan = (k - (n - 1) / 2) * 0.55 + (r1 - 0.5) * 0.3;
+        const fan = (k - (n - 1) / 2) * 0.8 + (r1 - 0.5) * 0.5;
         const l = len * (0.75 + r2 * 0.5);
         // Root, a little apart from its neighbours.
-        _furA.copy(root).addScaledVector(side, fan * thick * 1.6);
-        // First half: up and out of the skin, already leaning back.
-        _furD.copy(out).multiplyScalar(0.8).addScaledVector(back, 0.6).addScaledVector(side, fan * 0.35).normalize();
-        _furB.copy(_furA).addScaledVector(_furD, l * 0.5);
-        // Second half: over and down, lying along the body.
-        _furD.copy(out).multiplyScalar(0.22).addScaledVector(back, 1).addScaledVector(side, fan * 0.5).normalize();
-        _furC.copy(_furB).addScaledVector(_furD, l * 0.55);
-        this._strand(mesh, _furA, _furB, _furC, thick, out, shade, mid, tip);
+        _furA.copy(root).addScaledVector(side, fan * thick * 1.6).addScaledVector(out, -thick);
+        // First half: well up and out of the skin, so the coat stands full.
+        _furD.copy(out).multiplyScalar(1.0).addScaledVector(back, 0.45).addScaledVector(side, fan * 0.4).normalize();
+        _furB.copy(_furA).addScaledVector(_furD, l * 0.55);
+        // Second half: curling over towards the tail, still off the body.
+        _furD.copy(out).multiplyScalar(0.5).addScaledVector(back, 1).addScaledVector(side, fan * 0.6).normalize();
+        _furC.copy(_furB).addScaledVector(_furD, l * 0.5);
+        // Fat, soft strands with round tips: a tuft, not a needle.
+        this._strand(mesh, _furA, _furB, _furC, thick * 1.9, out, shade, mid, tip);
       }
     },
 
@@ -215,8 +216,14 @@
       _furE.crossVectors(_furD, _furU).normalize();
       _furU.crossVectors(_furE, _furD).normalize();
       const base = mesh.count;
-      for (let ring = 0; ring < 2; ring++) {
-        const p = ring === 0 ? a : b, r = ring === 0 ? thick : thick * 0.55, col = ring === 0 ? ca : cb;
+      // Three rings, the last near the tip and still wide, so the end is round
+      // and soft rather than a needle point.
+      const near = _furN.copy(b).lerp(c, 0.7);
+      const tipMix = _furCol.copy(cb).lerp(cc, 0.6);
+      for (let ring = 0; ring < 3; ring++) {
+        const p = ring === 0 ? a : ring === 1 ? b : near;
+        const r = ring === 0 ? thick : ring === 1 ? thick * 0.85 : thick * 0.55;
+        const col = ring === 0 ? ca : ring === 1 ? cb : tipMix;
         for (let i = 0; i < 3; i++) {
           const t = (i / 3) * Math.PI * 2;
           const cx = Math.cos(t) * r, cy = Math.sin(t) * r;
@@ -228,7 +235,8 @@
       for (let i = 0; i < 3; i++) {
         const j = (i + 1) % 3;
         mesh.quad(base + i, base + 3 + i, base + 3 + j, base + j);
-        mesh.tri(base + 3 + j, base + 3 + i, apex);
+        mesh.quad(base + 3 + i, base + 6 + i, base + 6 + j, base + 3 + j);
+        mesh.tri(base + 6 + j, base + 6 + i, apex);
       }
     },
 
