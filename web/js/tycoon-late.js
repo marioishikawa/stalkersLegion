@@ -429,4 +429,163 @@
       }
     }
   });
+
+  // --- Weekly themes ------------------------------------------------------------
+  //
+  // Every week has a theme that changes what pays: it gives you a reason to
+  // rearrange, breed, or go shopping on another planet.
+
+  const THEMES = [
+    { id: 'shark', icon: '🦈', name: 'Shark Week', blurb: 'Hunters draw huge crowds this week: every hunter counts triple for your rating.' },
+    { id: 'glow', icon: '🌟', name: 'Glow Week', blurb: 'Everyone wants to see glowing animals: glowing fish count triple.' },
+    { id: 'babies', icon: '🐣', name: 'Baby Boom', blurb: 'Fish have babies twice as often, and golden babies are twice as likely.' },
+    { id: 'sale', icon: '🏷️', name: 'NASA Sale', blurb: 'Every fish from NASA is 30% off this week.' },
+    { id: 'planet', icon: '🪐', name: 'Planet Week', blurb: '' },
+    { id: 'holiday', icon: '🎉', name: 'School Holidays', blurb: 'Families everywhere: 40% more visitors come.' },
+    { id: 'giants', icon: '🐋', name: 'Giants Week', blurb: 'Big animals are the star: every animal over 3 m long counts double.' }
+  ];
+
+  const base2 = { start: T.start, appeal: T.appeal, breed: T.breed, order: T.order, awards: T.awards, openAwards: T.openAwards, refreshTop: T.refreshTop, rebuildHall: T.rebuildHall };
+
+  Object.assign(T, {
+    start(game, world) {
+      base2.start.call(this, game, world);
+      if (!this.state.theme) this.newTheme(true);
+      this.themeBanner();
+    },
+
+    newTheme(quiet) {
+      const st = this.state;
+      const choices = THEMES.filter((x) => !st.theme || x.id !== st.theme.id);
+      const th = pick(choices);
+      st.theme = { id: th.id };
+      if (th.id === 'planet') {
+        const p = pick(PLANETS.filter((x) => x.n !== 3 && catalogue().some((s) => facts(s).home.n === x.n)));
+        st.theme.planet = p.n;
+      }
+      if (!quiet) this.toast('📅 New week! ' + this.themeText());
+      this.themeBanner();
+    },
+
+    theme() { const th = this.state && this.state.theme; return th ? Object.assign({}, THEMES.find((x) => x.id === th.id), th) : null; },
+
+    themeText() {
+      const th = this.theme();
+      if (!th) return '';
+      if (th.id === 'planet') {
+        const p = PLANETS.find((x) => x.n === th.planet) || PLANETS[0];
+        return th.icon + ' ' + p.name + ' Week: animals from ' + p.name + ' count double, and their rockets are 30% off.';
+      }
+      return th.icon + ' ' + th.name + ': ' + th.blurb;
+    },
+
+    themeBanner() {
+      if (!this.ui) return;
+      let b = this.ui.querySelector('.ty-theme');
+      if (!b) { b = document.createElement('div'); b.className = 'ty-theme'; this.ui.appendChild(b); b.onclick = () => this.openAwards(); }
+      b.textContent = this.themeText();
+    },
+
+    appeal() {
+      const a = base2.appeal.call(this);
+      const th = this.theme();
+      if (!th) return a;
+      let extra = 0;
+      for (const t of this.state.tanks) for (const f of t.fish) {
+        const s = find(f.s);
+        if (!s) continue;
+        const fa = facts(s);
+        const worth = 4 + Math.sqrt(fa.price) * 0.7;
+        if (th.id === 'shark' && fa.fierce) extra += worth * 2;
+        if (th.id === 'glow' && s.glow > 0.35) extra += worth * 2;
+        if (th.id === 'giants' && fa.L > 3) extra += worth;
+        if (th.id === 'planet' && fa.home.n === th.planet) extra += worth + 6;
+      }
+      if (th.id === 'holiday') extra += a.appeal * 0.4;
+      if (extra) {
+        const before = a.appeal;
+        a.appeal += extra;
+        a.rating = Math.min(5, a.rating + Math.log10(a.appeal / Math.max(1, before)) * 2.2);
+      }
+      return a;
+    },
+
+    breed() {
+      base2.breed.call(this);
+      const th = this.theme();
+      if (th && th.id === 'babies') base2.breed.call(this);
+    },
+
+    order(s, t) {
+      const had = this.state.money, n = this.state.orders.length;
+      base2.order.call(this, s, t);
+      const th = this.theme();
+      if (!th || this.state.orders.length === n || this.state.infinite) return;
+      if (th.id === 'sale' || (th.id === 'planet' && facts(s).home.n === th.planet)) {
+        const back = Math.round((had - this.state.money) * 0.3);
+        this.state.money += back;
+        this.toast('🏷️ ' + th.name.replace('Planet Week', 'Planet Week sale') + ': you saved ' + money(back) + '!');
+        this.refresh();
+      }
+    },
+
+    awards() {
+      base2.awards.call(this);
+      this.newTheme();
+      this.rebuildHall();
+    },
+
+    openAwards(head, table) {
+      base2.openAwards.call(this, head, table);
+      const box = this.el && this.el.modalbox;
+      if (box && this.state.theme) {
+        const p = document.createElement('p');
+        p.className = 'ty-themebox';
+        p.textContent = 'This week: ' + this.themeText();
+        box.insertBefore(p, box.children[1] || null);
+      }
+    },
+
+    // --- The trophy case, outside by the entrance ---------------------------------
+
+    rebuildHall() {
+      base2.rebuildHall.call(this);
+      const half = this.halfSize();
+      const g = new THREE.Group();
+      const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o || {}));
+      const wood = M(0x5a3a22), glass = new THREE.MeshStandardMaterial({ color: 0xd8f2ff, transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false });
+      const W = 4.2, D = 1.1;
+      const baseBox = new THREE.Mesh(new THREE.BoxGeometry(W, 1, D), wood); baseBox.position.y = 0.5; g.add(baseBox);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), wood); top.position.y = 2.66; g.add(top);
+      const shell = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, 1.6, D - 0.1), glass); shell.position.y = 1.8; g.add(shell);
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, D - 0.2), M(0xeeeeee)); shelf.position.y = 1.85; g.add(shelf);
+      const colors = [0, 0xffc93c, 0xd7dde4, 0xcd7f32, 0x3a9ad9, 0x3a9ad9];
+      const cups = (this.state.trophies || []).slice(-12);
+      cups.forEach((tr, i) => {
+        const c = new THREE.Group();
+        const mat = M(colors[tr.place] || 0x3a9ad9, { metalness: 0.8, roughness: 0.25, emissive: colors[tr.place] || 0, emissiveIntensity: 0.15 });
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.06, 12), mat); c.add(foot);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 8), mat); stem.position.y = 0.1; c.add(stem);
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.05, 0.18, 14, 1, true), mat); bowl.position.y = 0.26; c.add(bowl);
+        for (const side of [1, -1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12), mat); h.position.set(side * 0.14, 0.27, 0); h.rotation.y = Math.PI / 2; c.add(h); }
+        const s = tr.place === 1 ? 1.5 : tr.place <= 3 ? 1.15 : 0.85;
+        c.scale.setScalar(s);
+        const row = i < 6 ? 0 : 1;
+        c.position.set(-W / 2 + 0.4 + (i % 6) * 0.68, row ? 1.9 : 1.03, 0);
+        g.add(c);
+      });
+      // A sign on top.
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 48;
+      const x = cv.getContext('2d'); x.fillStyle = '#1b2a3a'; x.fillRect(0, 0, 256, 48); x.fillStyle = '#ffd34d'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('🏆 Trophies: ' + cups.length, 128, 25);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+      sign.position.set(0, 3.0, 0);
+      g.add(sign);
+      const back = sign.clone(); back.rotation.y = Math.PI; g.add(back);
+      g.position.set(5.5, 0, half.z + 4);
+      g.rotation.y = -0.35;
+      this.hall.add(g);
+      this.trophyCase = g;
+    }
+  });
 })(window.SL);

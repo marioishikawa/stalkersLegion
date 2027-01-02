@@ -1313,3 +1313,6 @@ body.is-split .hint { display: none; }
 .ty-award__cup { font-size: 56px; line-height: 1.1; }
 .ty-award b, .ty-award span { display: block; }
 .ty-trophies { font-size: 30px; letter-spacing: 4px; }
+.ty-theme { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); pointer-events: auto; cursor: pointer; background: rgba(20,36,52,0.88); border: 1px solid rgba(255,211,77,0.5); color: #ffe9a8; padding: 4px 14px; border-radius: 0 0 10px 10px; font-size: 13px; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+.ty-themebox { background: rgba(255,211,77,0.12); border-left: 3px solid #ffd34d; padding: 6px 10px; border-radius: 6px; }
+body.is-tycoon .ty-toasts { top: 88px; }
