@@ -3184,6 +3184,6 @@
   };
 
   // Shared with tycoon-fun.js (walking about, cheers and levels).
-  Tycoon._lib = { personMesh, animatePerson, SIZES, ROOF_H, PLINTH, facts, money, materials };
+  Tycoon._lib = { personMesh, animatePerson, SIZES, ROOF_H, PLINTH, facts, money, materials, PLANETS, DAY, catalogue };
   SL.Tycoon = Tycoon;
 })(window.SL);

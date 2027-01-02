@@ -1291,3 +1291,25 @@ body.is-split .hint { display: none; }
 .ty-bagrow { display: flex; align-items: center; gap: 8px; background: #12303e; border: 1px solid #2d5a6e; border-radius: 8px; padding: 8px 10px; cursor: pointer; color: #e8f2f5; }
 .ty-bagrow input { width: 18px; height: 18px; accent-color: #5dd37a; }
 .ty-bagrow span { color: #8fb4c4; font-size: 12px; margin-left: auto; }
+
+/* Aquarium: the long game (requests, Fishdex, awards) */
+.ty-tools { max-height: calc(100vh - 200px); overflow-y: auto; scrollbar-width: thin; gap: 4px; }
+.ty-tool { padding: 6px 10px; }
+.ty-tool span { font-size: 17px; }
+.ty-dot { font-style: normal; background: #e0483e; color: #fff; border-radius: 9px; padding: 0 6px; margin-left: 6px; font-size: 12px; }
+.ty-reqs { display: grid; gap: 8px; margin: 10px 0; }
+.ty-req { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; }
+.ty-req b { display: block; font-weight: 600; }
+.ty-req small { display: block; opacity: 0.75; margin-top: 3px; }
+.ty-req .ty-buttons { flex-shrink: 0; margin: 0; }
+.ty-reqprog { font-weight: 700; color: #8fd6ff; white-space: nowrap; }
+.ty-dexplanet { margin: 10px 0 14px; }
+.ty-dexplanet h4 { margin: 0 0 4px; }
+.ty-dexplanet h4 small { font-weight: 400; opacity: 0.7; }
+.ty-dexgrid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ty-dexgrid span { font-size: 11px; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.35); }
+.ty-dexgrid span.is-have { background: rgba(80,200,140,0.22); color: #c9f5dd; }
+.ty-award { text-align: center; padding: 10px; margin: 6px 0 10px; border-radius: 10px; background: linear-gradient(180deg, rgba(255,210,80,0.18), rgba(255,210,80,0.04)); }
+.ty-award__cup { font-size: 56px; line-height: 1.1; }
+.ty-award b, .ty-award span { display: block; }
+.ty-trophies { font-size: 30px; letter-spacing: 4px; }
