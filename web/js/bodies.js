@@ -2041,7 +2041,18 @@
     // swinging about as a plank. Neighbouring pieces share their boundary ring
     // and the loft caps both ends of each, so the joints stay closed however
     // far they bend.
-    const pieceCount = SL.clamp(Math.round(S.bodySegments || 1), 1, 16);
+    // Long swimmers (rustjaws, sharks, whales, seals, lizards...) bend too: a
+    // few joints with a small swing each, so they swim in a gentle S instead
+    // of as a stiff plank. Their looks do not change at all.
+    const FLEX = { rustjaw: [4, 0.13], shark: [4, 0.12], whale: [4, 0.09], orca: [4, 0.1], porpoise: [3, 0.12],
+      seal: [3, 0.16], otter: [3, 0.18], lizard: [4, 0.16], torpedo: [3, 0.1] };
+    const flex = FLEX[species.profile];
+    let wantPieces = S.bodySegments || 1;
+    if (wantPieces <= 1 && flex && !S.rigid && (species.profile !== 'torpedo' || length >= 1.2)) {
+      wantPieces = flex[0];
+      if (!S.bodySwing || S.bodySwing === 0.24) S.bodySwing = flex[1];
+    }
+    const pieceCount = SL.clamp(Math.round(wantPieces), 1, 16);
     const radial = SL.clamp(Math.round((S.radialSegments || 10) * 1.4), 16, 24);
     const pieces = [];
 
@@ -2828,11 +2839,67 @@
 
   // A school of ten shares one shape, so build each species once.
   const cache = {};
+  /**
+   * Hand-built long swimmers (rustjaws, orcas, sharks...) come out in one
+   * stiff piece. Cut the back half into a few links, so a gentle wave can run
+   * down it: the head stays steady, the rear bends. The looks do not change.
+   */
+  const SPLIT = { rustjaw: 4, shark: 4, orca: 4, whale: 4, porpoise: 3, seal: 3, otter: 3, lizard: 4 };
+  function splitStiff(built, species) {
+    const n = SPLIT[species.profile];
+    if (!n || built.segments.length !== 1 || species.shape.rigid || !built.tail) return built;
+    let g = built.segments[0].geometry;
+    if (g.index) g = g.toNonIndexed();
+    const pos = g.attributes.position;
+    if (!pos || pos.count < 30) return built;
+    g.computeBoundingBox();
+    const zMax = g.boundingBox.max.z, zMin = g.boundingBox.min.z, len = zMax - zMin;
+    // Joints from just behind the middle back toward the tail.
+    const joints = [];
+    for (let k = 1; k < n; k++) joints.push(zMax - len * (0.5 + 0.36 * k / n));
+    const origin = [0].concat(joints);
+    const names = Object.keys(g.attributes);
+    const out = origin.map(() => { const o = {}; for (const nm of names) o[nm] = []; return o; });
+    const tri = pos.count / 3;
+    for (let t = 0; t < tri; t++) {
+      const cz = (pos.getZ(t * 3) + pos.getZ(t * 3 + 1) + pos.getZ(t * 3 + 2)) / 3;
+      let piece = 0;
+      while (piece < joints.length && cz < joints[piece]) piece++;
+      for (const nm of names) {
+        const at = g.attributes[nm], size = at.itemSize;
+        for (let v = 0; v < 3; v++) for (let c = 0; c < size; c++) {
+          let val = at.array[(t * 3 + v) * size + c];
+          if (nm === 'position' && c === 2) val -= origin[piece];
+          out[piece][nm].push(val);
+        }
+      }
+    }
+    if (out.some((o) => !o.position.length)) return built;
+    const segments = out.map((o, i) => {
+      const geo = new THREE.BufferGeometry();
+      for (const nm of names) geo.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(o[nm]), g.attributes[nm].itemSize));
+      return { geometry: geo, span: i < origin.length - 1 ? origin[i] - origin[i + 1] : 0 };
+    });
+    const last = origin[origin.length - 1];
+    return Object.assign({}, built, {
+      segments,
+      body: segments[0].geometry,
+      tailSegment: segments.length - 1,
+      jawSegment: 0,
+      tailPivot: built.tailPivot.clone().sub(new THREE.Vector3(0, 0, last))
+    });
+  }
+
   SL.buildBody = function (species) {
     // A species that changes coat from planet to planet is built once per coat.
     const key = species.id + (species.variant ? '|' + species.variant : '');
     if (!cache[key]) {
-      const built = build(species);
+      let built = build(species);
+      built = splitStiff(built, species);
+      if (built.segments.length > 1 && SPLIT[species.profile] && !species.shape._flexSwing) {
+        species.shape._flexSwing = true;
+        if (!species.shape.bodySwing || species.shape.bodySwing === 0.24) species.shape.bodySwing = 0.12;
+      }
       // Shared across every individual of the species and across worlds, so
       // world teardown must not dispose these.
       for (const geometry of [built.tail, built.jaw, built.teeth, built.lure, built.glass].concat(built.segments.map((s) => s.geometry), (built.wings || []).map((w) => w.geometry))) {

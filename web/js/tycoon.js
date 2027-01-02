@@ -1557,7 +1557,33 @@
         // Look at it from the front, where the name plate is.
         const yaw = (t.rot || 0) * Math.PI / 2;
         if (this.ghostOn && (!cam || cam === this.cam)) { this.refreshPanel(); return; }
-        (cam || this.cam).goal = { target: new THREE.Vector3(p.x, p.y + PLINTH + S.h * 0.5, p.z), dist: Math.max(7, S.w * 1.5), pitch: 0.18, yaw };
+        // Keep the camera inside the hall: try the front, then the back, then the sides,
+        // and come in closer (or look down from higher) if a wall is in the way.
+        const want = Math.max(7, S.w * 1.5);
+        const half = this.halfSize();
+        const room = (yw, pitch) => {
+          const dx = Math.sin(yw) * Math.cos(pitch), dz = Math.cos(yw) * Math.cos(pitch);
+          let d = want;
+          if (dx > 1e-3) d = Math.min(d, (half.x - 0.8 - p.x) / dx);
+          if (dx < -1e-3) d = Math.min(d, (-half.x + 0.8 - p.x) / dx);
+          if (dz > 1e-3) d = Math.min(d, (half.z - 0.8 - p.z) / dz);
+          if (dz < -1e-3) d = Math.min(d, (-half.z + 0.8 - p.z) / dz);
+          return d;
+        };
+        let best = { yaw, dist: room(yaw, 0.18), pitch: 0.18 };
+        for (const yw of [yaw, yaw + Math.PI, yaw + Math.PI / 2, yaw - Math.PI / 2]) {
+          const d = room(yw, 0.18);
+          if (d >= want - 0.01) { best = { yaw: yw, dist: want, pitch: 0.18 }; break; }
+          if (d > best.dist) best = { yaw: yw, dist: d, pitch: 0.18 };
+        }
+        if (best.dist < Math.min(want, 5)) {
+          // Too tight everywhere: look down on it from above instead.
+          const pitch = 1.0;
+          best = { yaw: best.yaw, pitch, dist: Math.max(best.dist, room(best.yaw, pitch), 5) };
+          const ceil = (this.state.floors || 1) > 1 && (t.floor || 0) === 0 && !SIZES[t.size].floors ? ROOF_H - 0.6 - (p.y + PLINTH + S.h * 0.5) : Infinity;
+          best.dist = Math.min(best.dist, Math.max(3, ceil / Math.sin(pitch)));
+        }
+        (cam || this.cam).goal = { target: new THREE.Vector3(p.x, p.y + PLINTH + S.h * 0.5, p.z), dist: best.dist, pitch: best.pitch, yaw: best.yaw };
       }
       this.refreshPanel();
     },
