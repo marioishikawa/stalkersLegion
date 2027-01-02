@@ -456,7 +456,8 @@
     start(game, world) {
       this.game = game;
       this.world = world;
-      this.state = Object.assign(this.fresh(world), world.tycoon || {});
+      // A fresh copy: saved data can come back frozen, and the game edits it in place.
+      this.state = Object.assign(this.fresh(world), JSON.parse(JSON.stringify(world.tycoon || {})));
       const st = this.state;
       st.colors = Object.assign(this.fresh(world).colors, st.colors || {});
       st.stats = Object.assign(this.fresh(world).stats, st.stats || {});
@@ -1176,8 +1177,12 @@
       if (!view || !s) return;
       const S = view.size;
       const body = fishMesh(s);
-      const fitLen = S.w * 0.55 / Math.max(0.05, body.length);
-      const fitH = S.h * 0.35 / Math.max(0.02, body.radius * 2);
+      // Measure the real animal (tentacles and all) and let it fill most of the tank.
+      const box = new THREE.Box3().setFromObject(body.root);
+      const ext = box.getSize(new THREE.Vector3());
+      const across = Math.max(ext.x, ext.z, body.length);
+      const fitLen = Math.min(S.w * 0.8, S.d * 1.4) / Math.max(0.05, across);
+      const fitH = S.h * 0.8 / Math.max(0.02, ext.y || body.radius * 2);
       // Little fish are shown bigger than life, so they can be seen across
       // the hall; big ones are shrunk to fit the glass.
       const show = Math.max(1, Math.min(S.w * 0.11, 1.2) / Math.max(0.05, body.length));
@@ -1188,6 +1193,7 @@
       const bz = S.d / 2 - Math.min(S.d * 0.35, body.length * scale * 0.3 + 0.15);
       const floorY = s.grounded ? 0.3 : 0.45;
       const bounds = { x: Math.max(0.1, bx), z: Math.max(0.1, bz), y0: floorY, y1: Math.max(floorY + 0.05, S.h * 0.85 - body.radius * scale) };
+      f.shownAt = scale;
       const v = {
         mesh: body, s, bounds, scale,
         pos: new THREE.Vector3((Math.random() - 0.5) * bounds.x, SL.lerp(bounds.y0, bounds.y1, s.grounded ? 0 : Math.random()), (Math.random() - 0.5) * bounds.z),
@@ -1202,7 +1208,13 @@
 
     pickGoal(v) {
       const b = v.bounds;
-      v.goal.set((Math.random() * 2 - 1) * b.x, v.s.grounded ? b.y0 : SL.lerp(b.y0, b.y1, Math.random()), (Math.random() * 2 - 1) * b.z);
+      v.goT = 0;
+      // Somewhere worth swimming to: not right on top of where it already is, so it swims instead of spinning.
+      const far = Math.min(1.5, Math.max(b.x, b.z));
+      for (let i = 0; i < 8; i++) {
+        v.goal.set((Math.random() * 2 - 1) * b.x, v.s.grounded ? b.y0 : SL.lerp(b.y0, b.y1, Math.random()), (Math.random() * 2 - 1) * b.z);
+        if (Math.hypot(v.goal.x - v.pos.x, v.goal.z - v.pos.z) >= far) return;
+      }
     },
 
     removeFishView(t, f) {
@@ -1285,7 +1297,27 @@
       this.ghost.visible = true;
       this.ghost.userData.mat.color.set(why ? 0xff5a4a : 0x5dff8a);
       this.placeAt = { x, z, why };
-      if (this.el && this.el.help) this.el.help.textContent = why ? '✖ ' + why : 'Click to put it here · T turns it · Esc cancels';
+      if (this.el && this.el.help) this.el.help.textContent = why ? '✖ ' + why : 'Click to put it here · T or right-click turns it · Esc cancels';
+    },
+
+    turnGhost() {
+      this.placeRot = (this.placeRot + 1) % 4;
+      if (this.ghost) this.ghost.rotation.y = this.placeRot * Math.PI / 2;
+      if (this._lastMouse) this.hover(this._lastMouse);
+      this.game.audio.click();
+    },
+
+    /** Turn a built tank a quarter turn where it stands, if it still fits. */
+    turnTank(t) {
+      const rot = ((t.rot || 0) + 1) % 4;
+      const why = this.whyNot(t.pos[0], t.pos[1], t.size, rot, t, t.floor || 0);
+      if (why) { this.toast('It can\'t turn here: ' + why.toLowerCase() + '. Use Move tank to put it somewhere with more room.'); return; }
+      t.rot = rot;
+      this.rebuildTank(t);
+      if (this.placeBags) this.placeBags();
+      this.game.audio.click();
+      this.select(t);
+      this.refresh();
     },
 
     startPlacing(mode, tank) {
@@ -1845,21 +1877,27 @@
         + '</table>');
     },
 
+    /**
+     * A hungry hunter may catch a small fish. Hunters get along with each other and
+     * never eat another hunter; a well fed hunter leaves everyone alone; and plants,
+     * rocks and caves give little fish places to hide.
+     */
     hunt(t) {
+      const hide = Math.min(0.75, t.decor.length * 0.08);
       for (const f of t.fish) {
         const s = SL.Species.list.find((x) => x.id === f.s);
-        if (!s || !facts(s).fierce || f.food > 0.6) continue;
+        if (!s || !facts(s).fierce || f.food > 0.3) continue;
         const L = facts(s).L;
         const prey = t.fish.find((g) => {
-          if (g === f) return false;
+          if (g === f || g.s === f.s) return false;
           const gs = SL.Species.list.find((x) => x.id === g.s);
-          return gs && facts(gs).L < L * 0.4;
+          return gs && !facts(gs).fierce && facts(gs).L < L * 0.4;
         });
-        if (prey && Math.random() < 0.5) {
+        if (prey && Math.random() < 0.5 && Math.random() > hide) {
           t.fish = t.fish.filter((x) => x !== prey);
           this.removeFishView(t, prey);
           f.food = 1;
-          this.toast('😱 ' + f.name + ' ate ' + prey.name + ' in ' + t.name + '! Keep hunters fed, or apart from small fish.');
+          this.toast('😱 ' + f.name + ' was starving and ate ' + prey.name + ' in ' + t.name + '! Fed hunters leave small fish alone, and plants and rocks give them places to hide.');
           this.refreshPanel();
           return;
         }
@@ -2169,10 +2207,13 @@
         }
         to.normalize();
         m.position.addScaledVector(to, Math.min(d, dt * (m.userData.kid ? 1.9 : 1.5) * (v.watching ? 2.2 : 1)));
-        m.rotation.y = Math.atan2(to.x, to.z);
+        // Always face the way you walk (no moonwalking); turn smoothly, quick enough to never walk backwards.
+        let dd = Math.atan2(to.x, to.z) - m.rotation.y;
+        while (dd > Math.PI) dd -= Math.PI * 2;
+        while (dd < -Math.PI) dd += Math.PI * 2;
+        m.rotation.y += Math.abs(dd) > 1.6 ? dd : dd * Math.min(1, dt * 12);
         m.position.y = this.visitorY(v);
         animatePerson(m, true, this.clock, false);
-        if (d < 0.5 && v.look) m.lookAt(v.look.x, 0, v.look.z);
       }
     },
 
@@ -2189,13 +2230,16 @@
           if (v.wait > 0) v.wait -= dt;
           const to = v.goal.clone().sub(v.pos);
           const d = to.length();
-          if (d < 0.15 || (view.show && !v.showing)) {
+          const dh = Math.hypot(to.x, to.z);
+          v.goT = (v.goT || 0) + dt;
+          if (d < 0.15 || dh < 0.25 && Math.abs(to.y) < 0.3 || v.goT > 9 || (view.show && !v.showing)) {
             if (view.show) {
               // Feeding time: dart about just under the surface, then dive for the sinking food.
               v.showing = true;
               const high = Math.random() < 0.7;
               v.goal.set((Math.random() - 0.5) * v.bounds.x * 1.4, high ? v.bounds.y1 : v.bounds.y0 + (v.bounds.y1 - v.bounds.y0) * Math.random(), (Math.random() - 0.5) * v.bounds.z * 1.4);
               v.wait = 0;
+              v.goT = 0;
             } else { v.showing = false; this.pickGoal(v); v.wait = Math.random() < 0.3 ? Math.random() * 2 : 0; }
             continue;
           }
@@ -2203,11 +2247,16 @@
           let diff = want - v.heading;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          v.heading += SL.clamp(diff, -dt * 2, dt * 2);
-          const sp = v.wait > 0 ? 0 : v.speed * (view.show ? 2.2 : 1) * (f.health < 0.4 ? 0.4 : 1) * (Math.abs(diff) > 1.2 ? 0.3 : 1);
-          v.pos.x += Math.sin(v.heading) * sp * dt;
-          v.pos.z += Math.cos(v.heading) * sp * dt;
-          v.pos.y += SL.clamp(to.y, -1, 1) * sp * dt * 0.6;
+          // Slow down to turn, and near the goal, so it never circles round and round it.
+          const turnSlow = SL.clamp(Math.cos(diff), 0.15, 1);
+          const nearSlow = SL.clamp(dh / 1.2, 0.3, 1);
+          if (dh > 0.2) v.heading += SL.clamp(diff, -dt * (2 + 3 * (1 - turnSlow * nearSlow)), dt * (2 + 3 * (1 - turnSlow * nearSlow)));
+          const sp = v.wait > 0 ? 0 : v.speed * (view.show ? 2.2 : 1) * (f.health < 0.4 ? 0.4 : 1) * (dh > 0.2 ? turnSlow * nearSlow : 0.5);
+          if (dh > 0.2) {
+            v.pos.x += Math.sin(v.heading) * sp * dt;
+            v.pos.z += Math.cos(v.heading) * sp * dt;
+          }
+          v.pos.y += SL.clamp(to.y, -1, 1) * Math.max(sp, v.speed * 0.4) * dt * 0.6;
           v.pos.x = SL.clamp(v.pos.x, -v.bounds.x, v.bounds.x);
           v.pos.z = SL.clamp(v.pos.z, -v.bounds.z, v.bounds.z);
           v.pos.y = SL.clamp(v.pos.y, v.bounds.y0, v.bounds.y1);
@@ -2419,6 +2468,8 @@
           const d = down;
           down = null;
           if (d.moved < 6 && d.b === 0 && e.target === canvas) this.click(e);
+          // Right-click while placing a tank turns it.
+          if (d.moved < 6 && d.b === 2 && e.target === canvas && (this.mode === 'build' || this.mode === 'move')) this.turnGhost();
         },
         wheel: (e) => {
           if (!this.active) return;
@@ -2442,11 +2493,7 @@
           if (e.code === 'Escape') { this.closeModal(); if (this.mode === 'build' || this.mode === 'move') this.stopPlacing(); else { this.mode = null; this.refreshTools(); } }
           if (e.code === 'KeyG') this.toggleGhost();
           if (e.code === 'Escape' && this.ghostOn && !(this.mode === 'build' || this.mode === 'move')) this.toggleGhost();
-          if (e.code === 'KeyT' && (this.mode === 'build' || this.mode === 'move')) {
-            this.placeRot = (this.placeRot + 1) % 4;
-            if (this.ghost) this.ghost.rotation.y = this.placeRot * Math.PI / 2;
-            if (this._lastMouse) this.hover(this._lastMouse);
-          }
+          if (e.code === 'KeyT' && (this.mode === 'build' || this.mode === 'move')) this.turnGhost();
           if (e.code === 'Space') { this.speed = this.speed ? 0 : 1; this.refreshTop(); e.preventDefault(); }
           if (this.split && /^Arrow|^Page/.test(e.code)) e.preventDefault();
           // Player two looks into the tank nearest the middle of their view.
@@ -2674,6 +2721,7 @@
         box.appendChild(b);
       };
       tool('🏗️', 'Build tank', () => (this.mode === 'build' ? this.stopPlacing() : this.openBuild()), this.mode === 'build');
+      if (this.mode === 'build' || this.mode === 'move') tool('⟳', 'Turn it (T / right-click)', () => this.turnGhost(), false);
       tool('🚀', 'Order from NASA', () => this.openShop());
       tool('🍤', 'Order food', () => this.openFood());
       tool('🌿', 'Decorate', () => {
@@ -2735,6 +2783,7 @@
         + (t.filter ? '' : '<button class="ty-btn" data-act="filter">Filter ($900)</button>')
         + '<button class="ty-btn" data-act="decor">' + (this.mode === 'decor' ? '✔ Done decorating' : '🌿 Decorate') + '</button>'
         + '<button class="ty-btn" data-act="move">↔ Move tank</button>'
+        + '<button class="ty-btn" data-act="turn">⟳ Turn</button>'
         + '</div>'
         + '<div class="ty-colors">'
         + '<label>Water<input type="color" data-col="water" value="' + t.water + '"></label>'
@@ -2754,7 +2803,7 @@
       for (const f of t.fish) {
         const s = SL.Species.list.find((x) => x.id === f.s);
         html += '<div class="ty-fishrow" data-fish="' + f.id + '">'
-          + '<div class="ty-fishrow__name"><input class="ty-input ty-input--small" data-rename="' + f.id + '" value="' + esc(f.name) + '" maxlength="24"><small>' + esc(s ? s.name : '?') + '</small></div>'
+          + '<div class="ty-fishrow__name"><input class="ty-input ty-input--small" data-rename="' + f.id + '" value="' + esc(f.name) + '" maxlength="24"><small>' + esc(s ? s.name : '?') + (f.shownAt && f.shownAt < 0.9 ? ' · adult, shown at ' + Math.max(1, Math.round(f.shownAt * 100)) + '% size to fit' : '') + '</small></div>'
           + '<div class="ty-fishrow__bars"><span>Food</span>' + this.bar(f.food) + '<span>Health</span>' + this.bar(f.health, 'is-health') + '</div>'
           + '<div class="ty-fishrow__acts">'
           + (others.length ? '<select class="ty-input ty-input--small" data-move="' + f.id + '"><option value="">Move to…</option>' + others.map((o) => '<option value="' + o.id + '">' + esc(o.name) + '</option>').join('') + '</select>' : '')
@@ -2769,6 +2818,7 @@
         b.onclick = () => {
           const a = b.dataset.act;
           if (a === 'move') { this.toast('Choose a new spot for ' + t.name + ': T turns it, click to put it down, Esc leaves it where it was.' + ((this.state.floors || 1) > 1 ? ' Switch floors to move it up or down.' : '')); this.startPlacing('move', t); return; }
+          if (a === 'turn') { this.turnTank(t); return; }
           if (a === 'bags') { for (const b of (this.state.bags || []).filter((x) => x.tank === t.id)) this.release(b, t); return; }
           if (a === 'order') this.openShop(t);
           if (a === 'feed') this.feed(t);
@@ -2899,7 +2949,7 @@
         else { try { SL.Index.drawFish(cv.getContext('2d'), s, true); } catch (e) { /* no picture */ } }
         card.appendChild($('div', 'ty-card__info',
           '<b>' + esc(s.name) + '</b><span>' + f.home.name + ' · ' + (f.L < 1 ? Math.round(f.L * 100) + ' cm' : f.L.toFixed(1) + ' m')
-          + (f.fierce ? ' · <i>hunter</i>' : '') + '</span>'
+          + (f.fierce ? ' · <i title="Gets along with other hunters. Only eats smaller fish when it is starving.">🦈 hunter</i>' : '') + '</span>'
           + '<span>' + (fits ? 'Lands in ' + f.home.trip + ' s · space ' + f.units : 'Needs a ' + SIZES[f.size].name) + '</span>'));
         const b = $('button', 'ty-btn ty-btn--buy', money(f.price));
         b.disabled = !fits;
@@ -2994,5 +3044,7 @@
     }
   };
 
+  // Shared with tycoon-fun.js (walking about, cheers and levels).
+  Tycoon._lib = { personMesh, animatePerson, SIZES, ROOF_H, PLINTH, facts, money, materials };
   SL.Tycoon = Tycoon;
 })(window.SL);
