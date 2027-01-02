@@ -1603,6 +1603,51 @@
       return true;
     },
 
+    /** Every bag at once: tick the ones you want, pick one tank, and put them all in. */
+    openBags(pick) {
+      const st = this.state;
+      const bags = st.bags || [];
+      if (!bags.length) { this.closeModal(); return; }
+      const chosen = pick || new Set(bags);
+      const tankId = this._bagTank && st.tanks.some((t) => t.id === this._bagTank) ? this._bagTank : (st.tanks[0] && st.tanks[0].id);
+      const name = (b) => { const s = SL.Species.list.find((x) => x.id === b.s); return s ? s.name : 'Fish'; };
+      const home = (b) => { const t = st.tanks.find((x) => x.id === b.tank); return t ? t.name : '?'; };
+      const box = this.openModal('<h2>🛍️ Fish in bags (' + bags.length + ')</h2><p class="ty-sub">Tick the fish you want, choose a tank, and put them all in at once. Fish that don\'t fit stay in their bags.</p>'
+        + '<div class="ty-buttons"><button class="ty-btn" data-sel="all">☑ Select all</button><button class="ty-btn" data-sel="none">☐ Select none</button>'
+        + '<select class="ty-input" id="tyBagTank">' + st.tanks.map((t) => '<option value="' + t.id + '"' + (t.id === tankId ? ' selected' : '') + '>' + esc(t.name) + ' (' + this.used(t) + '/' + SIZES[t.size].cap + ')</option>').join('')
+        + '<option value="own"' + (this._bagTank === 'own' ? ' selected' : '') + '>Each into the tank it was ordered for</option></select></div>'
+        + '<div class="ty-baglist">' + bags.map((b, i) => '<label class="ty-bagrow"><input type="checkbox" data-bag="' + i + '"' + (chosen.has(b) ? ' checked' : '') + '> <b>' + esc(name(b)) + '</b> <span>for ' + esc(home(b)) + '</span></label>').join('') + '</div>'
+        + '<div class="ty-buttons"><button class="ty-btn ty-btn--buy" data-put="1">🐟 Put the ticked fish in</button></div>');
+      const sel = box.querySelector('#tyBagTank');
+      sel.onchange = () => { this._bagTank = sel.value === 'own' ? 'own' : +sel.value; };
+      const boxes = [...box.querySelectorAll('[data-bag]')];
+      box.querySelector('[data-sel=all]').onclick = () => boxes.forEach((c) => { c.checked = true; });
+      box.querySelector('[data-sel=none]').onclick = () => boxes.forEach((c) => { c.checked = false; });
+      box.querySelector('[data-put]').onclick = () => {
+        const want = boxes.filter((c) => c.checked).map((c) => bags[+c.dataset.bag]);
+        if (!want.length) { this.toast('Tick some fish first.'); return; }
+        const own = sel.value === 'own';
+        const target = own ? null : st.tanks.find((t) => t.id === +sel.value);
+        let put = 0;
+        const why = {};
+        const toast = this.toast;
+        this.toast = () => {};          // one message at the end, not one per fish
+        for (const b of want) {
+          const t = own ? st.tanks.find((x) => x.id === b.tank) : target;
+          const no = this.cannotAdd(t, b.s);
+          if (no) { why[no] = (why[no] || 0) + 1; continue; }
+          if (this.release(b, t)) put++;
+        }
+        this.toast = toast;
+        const left = Object.keys(why).map((k) => why[k] + ' not put in: ' + k.toLowerCase()).join(', ');
+        this.toast('🐟 ' + put + ' fish went in' + (own ? ' their own tanks' : ' ' + (target ? target.name : '')) + '!' + (left ? ' ' + left + '.' : ''));
+        if (put && this.sparkle && target) this.sparkle(this.tankPos(target).add(new THREE.Vector3(0, PLINTH + SIZES[target.size].h, 0)), 0xffe066, 80);
+        if ((st.bags || []).length) this.openBags(new Set(want.filter((b) => st.bags.indexOf(b) >= 0)));
+        else this.closeModal();
+        this.refresh();
+      };
+    },
+
     openBag(bag) {
       const s = SL.Species.list.find((x) => x.id === bag.s);
       const box = this.openModal('<h2>🛍️ ' + esc(s ? s.name : 'Fish') + ' in a bag</h2><p class="ty-sub">Which tank should it go in? It was ordered for the one marked ★.</p><div class="ty-sizes">'
@@ -1610,7 +1655,10 @@
           const why = this.cannotAdd(t, bag.s);
           return '<button class="ty-size" data-into="' + t.id + '"' + (why ? ' disabled' : '') + '><b>' + (t.id === bag.tank ? '★ ' : '') + esc(t.name) + '</b><span>' + SIZES[t.size].name
             + ((this.state.floors || 1) > 1 ? ' · floor ' + ((t.floor || 0) + 1) : '') + ' · ' + this.used(t) + '/' + SIZES[t.size].cap + ' space</span><em>' + (why ? '✖ ' + esc(why) : 'Put it in here') + '</em></button>';
-        }).join('') + '</div><div class="ty-buttons"><button class="ty-btn ty-btn--danger" data-sellbag="1">Send it back to NASA (half price back)</button></div>');
+        }).join('') + '</div><div class="ty-buttons"><button class="ty-btn ty-btn--danger" data-sellbag="1">Send it back to NASA (half price back)</button>'
+          + ((this.state.bags || []).length > 1 ? '<button class="ty-btn" data-allbags="1">🛍️ All ' + this.state.bags.length + ' bags…</button>' : '') + '</div>');
+      const all = box.querySelector('[data-allbags]');
+      if (all) all.onclick = () => this.openBags();
       for (const b of box.querySelectorAll('[data-into]')) {
         b.onclick = () => { const t = this.state.tanks.find((x) => x.id === +b.dataset.into); if (this.release(bag, t)) this.closeModal(); };
       }
@@ -2731,6 +2779,7 @@
       }, this.mode === 'decor');
       tool('📐', 'Expand', () => this.openExpand());
       tool('🎨', 'Customize', () => this.openCustomize());
+      if ((this.state.bags || []).length) tool('🛍️', 'Bags (' + this.state.bags.length + ')', () => this.openBags());
       tool('📊', 'Stats', () => this.openStats());
       tool('👷', 'Staff', () => this.openStaff());
       tool('🏆', 'Goals', () => this.openGoals());

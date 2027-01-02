@@ -1287,3 +1287,7 @@ body.is-split .hint { display: none; }
   font: 800 13px/20px system-ui, sans-serif; box-shadow: 0 2px 0 #a07a00; }
 .ty-btn--walk { background: #2f8a3a; border-color: #5dd37a; }
 .ty-btn--walk.is-on { background: #5dd37a; color: #0a2a10; }
+.ty-baglist { max-height: 46vh; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin: 10px 0; }
+.ty-bagrow { display: flex; align-items: center; gap: 8px; background: #12303e; border: 1px solid #2d5a6e; border-radius: 8px; padding: 8px 10px; cursor: pointer; color: #e8f2f5; }
+.ty-bagrow input { width: 18px; height: 18px; accent-color: #5dd37a; }
+.ty-bagrow span { color: #8fb4c4; font-size: 12px; margin-left: auto; }
