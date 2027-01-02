@@ -1333,3 +1333,11 @@ body.is-tycoon .ty-toasts { top: 88px; }
 .ty-perk b small { font-weight: 400; opacity: 0.7; }
 .ty-perk span { font-size: 12px; opacity: 0.8; grid-column: 1; }
 .ty-perk .ty-btn { grid-row: 1 / span 2; grid-column: 2; }
+/* Shop: toasts show above the shop, and buttons say what happened */
+.ty-toasts { z-index: 30; pointer-events: none; }
+.ty-card.is-full { opacity: 0.55; }
+.ty-card.is-full .ty-btn--buy { background: #3a4650; }
+.ty-btn.is-ok { background: #2f9e5a !important; animation: ty-okpop 0.3s; }
+.ty-btn.is-no { background: #b8443a !important; animation: ty-shake 0.35s; }
+@keyframes ty-okpop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes ty-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }

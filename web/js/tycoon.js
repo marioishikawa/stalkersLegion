@@ -1538,14 +1538,20 @@
       if (f.L > S.maxLen) { this.toast(s.name + ' is too big for a ' + S.name + ' - it needs a ' + SIZES[f.size].name + '.'); return; }
       const pending = this.state.orders.concat(this.holding || [], this.state.bags || []).filter((o) => o.tank === t.id);
       const used = this.used(t) + pending.reduce((a, o) => a + facts(SL.Species.list.find((x) => x.id === o.s)).units, 0);
-      if (used + f.units > S.cap) { this.toast(t.name + ' is full - build a bigger tank or move some fish out.'); return; }
+      if (used + f.units > S.cap) { this.toast(t.name + ' is full'); return; }
       const no = forbidden(t.fish.map((x) => x.s).concat(pending.map((o) => o.s), [s.id]));
       if (no) { this.toast('NASA says no: ' + no); return; }
       if (!this.spend(f.price)) return;
       this.state.orders.push({ s: s.id, tank: t.id, eta: f.home.trip, from: f.home.name });
       this.game.audio.click();
-      this.toast('NASA: order confirmed. ' + s.name + ' launching from ' + f.home.name + ', landing in ' + f.home.trip + ' s.');
+      this.toast('🚀 ' + s.name + ' ordered · ' + f.home.trip + ' s');
       this.refresh();
+    },
+
+    /** Space left in a tank, counting fish on their way and in bags. */
+    spaceLeft(t) {
+      const pending = this.state.orders.concat(this.holding || [], this.state.bags || []).filter((o) => o.tank === t.id);
+      return SIZES[t.size].cap - this.used(t) - pending.reduce((a, o) => { const sp = SL.Species.list.find((x) => x.id === o.s); return a + (sp ? facts(sp).units : 0); }, 0);
     },
 
     used(t) {
@@ -3090,9 +3096,31 @@
           '<b>' + esc(s.name) + '</b><span>' + f.home.name + ' · ' + (f.L < 1 ? Math.round(f.L * 100) + ' cm' : f.L.toFixed(1) + ' m')
           + (f.fierce ? ' · <i title="Gets along with other hunters. Only eats smaller fish when it is starving.">🦈 hunter</i>' : '') + '</span>'
           + '<span>' + (fits ? 'Lands in ' + f.home.trip + ' s · space ' + f.units : 'Needs a ' + SIZES[f.size].name) + '</span>'));
+        const room = tank ? this.spaceLeft(tank) >= f.units : true;
         const b = $('button', 'ty-btn ty-btn--buy', money(f.price));
         b.disabled = !fits;
-        b.onclick = () => { this.order(s, this.state.tanks.find((t) => t.id === sh.tank)); this.refreshTop(); };
+        if (fits && !room) { card.classList.add('is-full'); b.title = 'Tank full'; }
+        b.onclick = () => {
+          const n = this.state.orders.length;
+          this.order(s, this.state.tanks.find((t) => t.id === sh.tank));
+          this.refreshTop();
+          // Say what happened right on the button.
+          const ok = this.state.orders.length > n;
+          const why = ok ? '' : (this.el.toasts.firstElementChild ? this.el.toasts.firstElementChild.textContent : 'Can\'t order');
+          b.classList.remove('is-ok', 'is-no'); void b.offsetWidth;
+          b.classList.add(ok ? 'is-ok' : 'is-no');
+          b.textContent = ok ? '✓ Ordered' : '✗ ' + (/full/i.test(why) ? 'Full' : /money|need \$/i.test(why) ? 'No cash' : /NASA says no/.test(why) ? 'Not allowed' : /too big/i.test(why) ? 'Too big' : 'No');
+          b.title = why;
+          clearTimeout(b._t);
+          b._t = setTimeout(() => { b.textContent = money(f.price); b.classList.remove('is-ok', 'is-no'); }, 1400);
+          // The tank may be full now: grey out what no longer fits.
+          const tk = this.state.tanks.find((t) => t.id === sh.tank);
+          if (ok && tk) {
+            const left = this.spaceLeft(tk);
+            for (const c of cards.children) { const cs = c._species; if (cs) c.classList.toggle('is-full', facts(cs).L <= SIZES[tk.size].maxLen && left < facts(cs).units); }
+          }
+        };
+        card._species = s;
         card.appendChild(b);
         cards.appendChild(card);
       }
