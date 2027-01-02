@@ -222,10 +222,11 @@
       const v = this.visitors[this.visitors.length - 1];
       const pay = Math.round(this.state.ticket * (kid ? 0.5 : 1) * (this.care ? this.care().pay : 1));
       this._paidByVisitors = (this._paidByVisitors || 0) + pay + (kid ? 0 : Math.round(((this.has('giftshop') ? 3 : 0) + (this.has('cafe') ? 4 : 0)) * (this.care ? this.care().pay : 1)));
+      // Saved up and shown together, so fast speeds don't flood the screen with pop-ups.
       if (pay > 0 && !this.state.infinite) {
-        this.pop(v.mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0)), '+' + L.money(pay), 'is-money');
-        this.coin();
-        this.bump();
+        this._popSum = (this._popSum || 0) + pay;
+        this._popN = (this._popN || 0) + 1;
+        this._popAt = v.mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0));
       }
     },
 
@@ -647,9 +648,23 @@
       base.unbindInput.call(this);
     },
 
+    /** One money pop-up at a time: the visitors who paid since the last one, added up. */
+    flushPays(dt) {
+      this._popT = (this._popT || 0) - dt;
+      if (this._popT > 0 || !this._popSum) return;
+      this._popT = 0.7;
+      const n = this._popN;
+      this.pop(this._popAt, '+' + L.money(this._popSum) + (n > 1 ? ' · ' + n + ' visitors' : ''), 'is-money');
+      this.coin(n > 4);
+      this.bump();
+      this._popSum = 0;
+      this._popN = 0;
+    },
+
     frame(dt) {
       base.frame.call(this, dt);
       if (!this.active) return;
+      this.flushPays(dt);
       this.watchForCheer();
       this.updatePops(dt);
       this.updateSparks(dt);
