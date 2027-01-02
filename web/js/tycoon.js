@@ -101,10 +101,11 @@
   /** Staff you can hire: each is paid once a month (every MONTH days) and can be let go any time. */
   const MONTH = 10;
   const STAFF = [
-    { id: 'keeper', name: 'Fish Keeper', pay: 1200, vest: 0x3cb4d8, blurb: 'Feeds every hungry fish in every tank, and orders more fish food from NASA before it runs out.' },
-    { id: 'cleaner', name: 'Tank Cleaner', pay: 1000, vest: 0x5dd37a, blurb: 'Scrubs the glass and changes the water: every tank stays clean.' },
-    { id: 'doctor', name: 'Fish Doctor', pay: 1500, vest: 0xf4f4f4, blurb: 'Sick fish get better fast, and no fish dies while the doctor is here.' },
-    { id: 'handler', name: 'Delivery Handler', pay: 800, vest: 0xffa030, blurb: 'Takes fish out of their delivery bags and puts them in their tanks for you.' }
+    { id: 'keeper', name: 'Fish Keeper', pay: 1200, vest: 0x3cb4d8, blurb: 'Feeds every fish. Orders food when low.' },
+    { id: 'cleaner', name: 'Tank Cleaner', pay: 1000, vest: 0x5dd37a, blurb: 'Keeps every tank clean.' },
+    { id: 'doctor', name: 'Fish Doctor', pay: 1500, vest: 0xf4f4f4, blurb: 'Sick fish get better fast.' },
+    { id: 'handler', name: 'Delivery Handler', pay: 800, vest: 0xffa030, blurb: 'Puts bagged fish in their tanks.' },
+    { id: 'guide', name: 'Tour Guide', pay: 1400, vest: 0xe0508f, blurb: 'Tickets +30%. Crowds tip.' }
   ];
 
   const $ = (tag, cls, html) => {
@@ -825,6 +826,13 @@
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), materials().plain(j.vest));
       cap.position.y = 0.02;
       mesh.userData.head.add(cap);
+      if (id === 'guide') {
+        // A little flag on a stick, so the crowd can find the guide.
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.1, 6), materials().plain(0x333333));
+        pole.position.set(0.28, 1.75, 0); mesh.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.22), new THREE.MeshBasicMaterial({ color: j.vest, side: THREE.DoubleSide }));
+        flag.position.set(0.45, 2.18, 0); mesh.add(flag);
+      }
       mesh.position.copy(this.door).add(new THREE.Vector3(0, 0, -2));
       this.people.add(mesh);
       this.visitors.push({ mesh, seed: 1000, stops: 1e9, wait: 0, goal: mesh.position.clone(), leaving: false, staff: id });
@@ -845,6 +853,29 @@
         st.money -= 80;
         st.orders.push({ food: 60, eta: 6, from: 'Earth' });
         this.toast('🍤 The Fish Keeper ordered 60 portions of fish food ($80).');
+      }
+      if (this.hired('guide')) {
+        // At a tank, the guide tells the crowd about the fish, and they tip.
+        this._guide = (this._guide || 0) - dt;
+        const g = this.visitors.find((v) => v.staff === 'guide');
+        if (g && this._guide <= 0 && g.wait > 0 && g.atTank && g.atTank.fish.length) {
+          this._guide = 7;
+          const gp = g.mesh.position;
+          const crowd = this.visitors.filter((v) => !v.staff && !v.leaving && v.mesh.position.distanceTo(gp) < 5 && Math.abs(v.mesh.position.y - gp.y) < 1);
+          const f = g.atTank.fish[Math.floor(Math.random() * g.atTank.fish.length)];
+          const sp = SL.Species.list.find((x) => x.id === f.s);
+          if (sp) {
+            const fa = facts(sp);
+            const lines = ['This ' + sp.name + ' is from ' + fa.home.name + '!', sp.name + ': ' + (fa.L < 1 ? Math.round(fa.L * 100) + ' cm' : fa.L.toFixed(1) + ' m') + ' long!', fa.fierce ? 'Careful, a hunter!' : 'Say hi to ' + f.name + '!'];
+            this.say(g, lines[Math.floor(Math.random() * lines.length)], 3.5);
+          }
+          if (crowd.length) {
+            const tip = crowd.length * 4;
+            st.money += tip;
+            st.stats.earned += tip;
+            for (const v of crowd.slice(0, 6)) { v.wait = Math.max(v.wait, 3); v.look = gp.clone(); }
+          }
+        }
       }
       if (this.hired('handler') && (st.bags || []).length) {
         this._handle = (this._handle || 0) - dt;
@@ -1964,7 +1995,7 @@
       while (this.spawnAcc >= 1) {
         this.spawnAcc -= 1;
         const spend = Math.round(((this.has('giftshop') ? 3 : 0) + (this.has('cafe') ? 4 : 0)) * care.pay);
-        const pay = Math.round(st.ticket * care.pay);
+        const pay = Math.round(st.ticket * care.pay * (this.hired('guide') ? 1.3 : 1));
         st.money += pay + spend;
         st.stats.earned += spend;
         st.stats.visitors++;
