@@ -403,6 +403,11 @@
   }
 
   /** Walking, standing and pointing. */
+  /** Turn someone to face a point, staying upright (only ever turning round, never tipping over). */
+  function faceTo(m, p) {
+    m.rotation.set(0, Math.atan2(p.x - m.position.x, p.z - m.position.z), 0);
+  }
+
   function animatePerson(m, walking, t, pointing) {
     const u = m.userData;
     const ph = t * 7 + u.phase;
@@ -2227,7 +2232,7 @@
             // Stay and watch the feeding show until it ends.
             const sv = this.tankViews.get(v.watching);
             v.watching = null;
-            if (sv && sv.show) { v.wait = sv.show.t + 1; m.lookAt(v.look.x, 0, v.look.z); v.pointing = true; v.arrived = true; continue; }
+            if (sv && sv.show) { v.wait = sv.show.t + 1; faceTo(m, v.look); v.pointing = true; v.arrived = true; continue; }
           }
           if (v.leaving && v.goal.z > this.door.z + 5) { this.people.remove(m); this.visitors = this.visitors.filter((x) => x !== v); continue; }
           if (v.leaving && !v.upper && v.goal.distanceTo(this.door) < 0.5) { v.goal = this.entrance.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, 6)); continue; }
@@ -2248,7 +2253,7 @@
           v.stops--;
           if (v.arrived) v.wait = 2 + Math.random() * 5;
           // Stand facing the tank they just walked up to.
-          if (v.wait > 0 && prev) m.lookAt(prev.x, 0, prev.z);
+          if (v.wait > 0 && prev) faceTo(m, prev);
           v.pointing = m.userData.kid ? Math.random() < 0.7 : Math.random() < 0.2;
           v.arrived = true;
           continue;
@@ -2260,6 +2265,8 @@
         while (dd > Math.PI) dd -= Math.PI * 2;
         while (dd < -Math.PI) dd += Math.PI * 2;
         m.rotation.y += Math.abs(dd) > 1.6 ? dd : dd * Math.min(1, dt * 12);
+        m.rotation.x = 0;
+        m.rotation.z = 0;
         m.position.y = this.visitorY(v);
         animatePerson(m, true, this.clock, false);
       }
