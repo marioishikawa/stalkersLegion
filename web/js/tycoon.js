@@ -16,7 +16,7 @@
 (function (SL) {
   'use strict';
 
-  const SIZES = {
+  const SIZES = new Proxy({
     small: { name: 'Nano Tank', w: 3, h: 1.8, d: 1.6, cap: 8, cost: 300, maxLen: 0.6 },
     medium: { name: 'Reef Tank', w: 5, h: 2.4, d: 2.6, cap: 20, cost: 1200, maxLen: 1.6 },
     large: { name: 'Big Tank', w: 8, h: 3.4, d: 4, cap: 45, cost: 4000, maxLen: 5 },
@@ -24,7 +24,19 @@
     titan: { name: 'Titan Tank', w: 22, h: 6, d: 11, cap: 260, cost: 60000, maxLen: Infinity },
     // Goes up through both floors: needs the second floor, and stands on the ground floor.
     tower: { name: 'Tower Tank', w: 16, h: 13.4, d: 10, cap: 360, cost: 140000, maxLen: Infinity, floors: 2 }
-  };
+  }, {
+    // No Limits tanks grow to any size: 'x30x12x24' is 30 wide, 12 high, 24 deep.
+    get(all, key) {
+      if (key in all || typeof key !== 'string') return all[key];
+      const m = /^x(\d+)x(\d+)x(\d+)$/.exec(key);
+      if (!m) return undefined;
+      const w = +m[1], h = +m[2], d = +m[3];
+      all[key] = { name: 'Ocean Tank', w, h, d, cap: Math.round(w * d), cost: 0, maxLen: Infinity, grown: true };
+      // Too tall for one storey: it goes up through the floor above.
+      if (h + 0.9 > 7.5 - 0.6) all[key].floors = 2;
+      return all[key];
+    }
+  });
   const SIZE_ORDER = ['small', 'medium', 'large', 'giant', 'titan', 'tower'];
   const CELL_W = 17, CELL_D = 12, PLINTH = 0.9;
   const ROOF_H = 7.5;        // the walls: tall enough for a Mega Tank on its stand
@@ -1275,6 +1287,7 @@
       const view = this.tankViews.get(t);
       const s = SL.Species.list.find((x) => x.id === f.s);
       if (!view || !s) return;
+      if (this.state.noLimit) this._growDue = true;      // the tank may have to grow for it
       const S = view.size;
       const body = fishMesh(s);
       // Measure the real animal (tentacles and all) and let it fill most of the tank.
@@ -1293,6 +1306,11 @@
       const bz = S.d / 2 - Math.min(S.d * 0.35, body.length * scale * 0.3 + 0.15);
       const floorY = s.grounded ? 0.3 : 0.45;
       const bounds = { x: Math.max(0.1, bx), z: Math.max(0.1, bz), y0: floorY, y1: Math.max(floorY + 0.05, S.h * 0.85 - body.radius * scale) };
+      if (!s.grounded) {
+        // Long arms and tall fins stay off the sand and under the surface too.
+        bounds.y0 = Math.max(bounds.y0, 0.3 - box.min.y * scale);
+        bounds.y1 = Math.max(bounds.y0 + 0.02, Math.min(bounds.y1, S.h * 0.95 - box.max.y * scale));
+      }
       f.shownAt = scale;
       const v = {
         mesh: body, s, bounds, scale,
@@ -1336,7 +1354,101 @@
 
     tankPos(t) { return new THREE.Vector3(t.pos[0], (t.floor || 0) * ROOF_H, t.pos[1]); },
 
-    wallH() { return ROOF_H * (this.state.floors || 1); },
+    wallH() {
+      let h = ROOF_H * (this.state.floors || 1);
+      // The roof goes up over a tank that outgrew the hall.
+      for (const t of this.state.tanks) {
+        const S = SIZES[t.size];
+        if (S.grown) h = Math.max(h, (t.floor || 0) * ROOF_H + PLINTH + S.h + 1.5);
+      }
+      return h;
+    },
+
+    /** An animal's real size, measured once: length, height, and how thick it is. */
+    realSize(s) {
+      const all = this._real || (this._real = {});
+      if (!all[s.id]) {
+        const body = fishMesh(s);
+        const e = new THREE.Box3().setFromObject(body.root).getSize(new THREE.Vector3());
+        all[s.id] = { len: Math.max(e.x, e.z, body.length), h: e.y || body.radius * 2, thick: Math.min(e.x, e.y) };
+      }
+      return all[s.id];
+    },
+
+    /** The size a tank must be to show everything in it full size, or null if it is big enough. */
+    sizeNeeded(t) {
+      const S = SIZES[t.size];
+      let w = S.w, h = S.h, d = S.d, area = 0;
+      for (const f of t.fish) {
+        const s = SL.Species.list.find((x) => x.id === f.s);
+        if (!s) continue;
+        const r = this.realSize(s);
+        // Long enough to swim in, deep enough to turn round in.
+        w = Math.max(w, r.len * 1.4);
+        d = Math.max(d, r.len + r.thick + 0.3);
+        h = Math.max(h, r.h / 0.8);
+        if (r.len > 0.6) area += r.len * (r.thick + 0.3) * 3;
+      }
+      const k = Math.sqrt(Math.max(1, area / (w * d)));
+      w *= k; d *= k;
+      if (w <= S.w + 0.01 && d <= S.d + 0.01 && h <= S.h + 0.01) return null;
+      return 'x' + Math.ceil(w - 0.01) + 'x' + Math.ceil(h - 0.01) + 'x' + Math.ceil(d - 0.01);
+    },
+
+    /**
+     * No Limits: animals stay their real size and the tank grows around them,
+     * moving over (and making the hall bigger) if there is no room where it is.
+     */
+    growTanks() {
+      this._growDue = false;
+      const st = this.state;
+      if (!st.noLimit) return;
+      let grew = null, reframe = false;
+      for (const t of st.tanks) {
+        const size = this.sizeNeeded(t);
+        if (!size) continue;
+        const floor = SIZES[size].floors ? 0 : t.floor || 0;
+        const spot = this.roomFor(t, size, floor);
+        if (!spot) continue;                  // no room even in the biggest hall: shown smaller
+        t.size = size; t.pos = [spot.x, spot.z]; t.rot = spot.rot; t.floor = floor;
+        grew = t;
+        if (t === this.selected) reframe = true;
+      }
+      if (!grew) return;
+      this.rebuildHall();
+      this.rebuildTanks();
+      const S = SIZES[grew.size];
+      this.toast('📐 ' + grew.name + ' grew to ' + S.w + ' × ' + S.d + ' m');
+      if (reframe) this.select(this.selected);
+      this.refresh();
+    },
+
+    /** The nearest place a tank of this size can stand, widening the hall until there is one. */
+    roomFor(t, size, floor) {
+      const st = this.state;
+      const cols = st.cols, rows = st.rows;
+      const stairs = this.stairs && Object.assign({}, this.stairs);
+      for (;;) {
+        const half = this.halfSize();
+        let best = null, bd = Infinity;
+        for (const rot of [t.rot || 0, ((t.rot || 0) + 1) % 4]) {
+          const look = (x, z) => {
+            const dist = Math.hypot(x - t.pos[0], z - t.pos[1]);
+            if (dist < bd && !this.whyNot(x, z, size, rot, t, floor)) { bd = dist; best = { x, z, rot }; }
+          };
+          look(t.pos[0], t.pos[1]);
+          for (let x = -Math.floor(half.x); x <= half.x; x += 2) for (let z = -Math.floor(half.z); z <= half.z; z += 2) look(x, z);
+          if (best) return best;
+        }
+        const wide = st.cols < BIG_COLS, deep = st.rows < BIG_ROWS;
+        if (!wide && !deep) break;
+        if (deep && (!wide || half.z <= half.x)) { st.rows++; if (this.stairs) { this.stairs.zTop -= CELL_D / 2; this.stairs.zBot -= CELL_D / 2; } }
+        else { st.cols++; if (this.stairs) { this.stairs.x0 -= CELL_W / 2; this.stairs.x1 -= CELL_W / 2; } }
+      }
+      st.cols = cols; st.rows = rows;
+      if (stairs) Object.assign(this.stairs, stairs);
+      return null;
+    },
 
     footprint(size, rot) {
       const S = SIZES[size];
@@ -1349,7 +1461,7 @@
       const half = this.halfSize();
       floor = floor || 0;
       const tall = !!SIZES[size].floors;
-      if (tall && (this.state.floors || 1) < 2) return 'A Tower Tank needs the second floor - build it in Expand';
+      if (tall && !SIZES[size].grown && (this.state.floors || 1) < 2) return 'A Tower Tank needs the second floor - build it in Expand';
       if (tall && floor !== 0) return 'A Tower Tank stands on the ground floor - switch to Floor 1';
       if (Math.abs(x) + f.w / 2 > half.x - 0.9 || Math.abs(z) + f.d / 2 > half.z - 0.9) return 'Too close to the wall';
       if (floor === 0 && Math.abs(x) - f.w / 2 < 3.5 && z + f.d / 2 > half.z - 5) return 'Keep the door clear';
@@ -1583,7 +1695,10 @@
           if (d >= want - 0.01) { best = { yaw: yw, dist: want, pitch: 0.18 }; break; }
           if (d > best.dist) best = { yaw: yw, dist: d, pitch: 0.18 };
         }
-        if (best.dist < Math.min(want, 5)) {
+        if (S.grown && best.dist < (Math.abs(Math.cos(best.yaw - (t.rot || 0) * Math.PI / 2)) > 0.7 ? S.d : S.w) / 2 + Math.max(4, S.h * 0.6)) {
+          // A giant tank fills the hall: look in from above instead.
+          best = { yaw, pitch: 0.95, dist: Math.max(want, (PLINTH + S.h) * 1.5) };
+        } else if (best.dist < Math.min(want, 5)) {
           // Too tight everywhere: look down on it from above instead.
           const pitch = 1.0;
           best = { yaw: best.yaw, pitch, dist: Math.max(best.dist, room(best.yaw, pitch), 5) };
@@ -2432,6 +2547,7 @@
     },
 
     updateFish(dt) {
+      if (this._growDue) this.growTanks();
       for (const [t, view] of this.tankViews) {
         const S = view.size;
         for (const b of view.bubbles) {
@@ -3333,7 +3449,7 @@
         + '<label>Sky<input type="color" data-c="sky" value="' + st.colors.sky + '"></label>'
         + '<label>Roof<input type="color" data-c="roof" value="' + st.colors.roof + '"></label>'
         + '<label class="ty-check"><input type="checkbox" id="tyInf"' + (st.infinite ? ' checked' : '') + '> Sandbox: unlimited money and food</label>'
-        + '<label class="ty-check"><input type="checkbox" id="tyNoLim"' + (st.noLimit ? ' checked' : '') + '> No limits: tanks never fill, any animal fits, huge hall, fish arrive at once</label>'
+        + '<label class="ty-check"><input type="checkbox" id="tyNoLim"' + (st.noLimit ? ' checked' : '') + '> No limits: tanks never fill and grow to fit, fish stay full size, huge hall, fish arrive at once</label>'
         + '<label>Every tank at once<span class="ty-buttons"><button class="ty-btn" data-all="feed">Feed all</button><button class="ty-btn" data-all="clean">Clean all</button></span></label>'
         + '</div>');
       box.querySelector('#tyCName').onchange = (e) => { st.name = e.target.value.trim() || st.name; this.rebuildHall(); this.refreshTop(); };
@@ -3345,7 +3461,7 @@
       box.querySelector('#tyInf').onchange = (e) => { st.infinite = e.target.checked; this.refreshTop(); };
       box.querySelector('#tyNoLim').onchange = (e) => {
         st.noLimit = e.target.checked;
-        if (st.noLimit) st.infinite = true;
+        if (st.noLimit) { st.infinite = true; this._growDue = true; }
         this.openCustomize();
         this.refresh();
       };
