@@ -1,0 +1,150 @@
+/*
+ * Phone mode. Every rule starts at .is-phone, which js/phone.js only puts on
+ * the page of a phone or tablet: nothing here can reach a computer.
+ */
+.ph { display: none; }
+.ph-switch { margin-top: 18px; }
+
+.is-phone, .is-phone body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+.is-phone body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.is-phone #scene { touch-action: none; }
+.is-phone input, .is-phone select { font-size: 16px !important; -webkit-user-select: text; user-select: text; }
+.is-phone button { touch-action: manipulation; }
+
+/* ---- Sticks and buttons ---- */
+.is-phone .ph { display: block; position: fixed; inset: 0; z-index: 45; pointer-events: none;
+  --l: max(14px, env(safe-area-inset-left)); --r: max(14px, env(safe-area-inset-right));
+  --t: max(10px, env(safe-area-inset-top)); --b: max(18px, env(safe-area-inset-bottom)); }
+.ph-pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
+.ph[data-at=sea] .ph-pad, .ph[data-at=walk] .ph-pad, .ph[data-at=ghost] .ph-pad { pointer-events: auto; }
+.ph-sea, .ph-walk { display: none; }
+.ph[data-at=sea] .ph-sea, .ph[data-at=walk] .ph-walk, .ph[data-at=ghost] .ph-walk { display: block; }
+.ph-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+.ph-stick.is-on { opacity: 1; }
+.ph-stick::before { content: ''; position: absolute; left: -58px; top: -58px; width: 116px; height: 116px; border-radius: 50%; border: 2px solid #e8efe655; background: #04141b55; }
+.ph-stick.is-fast::before { border-color: #67e8d8; }
+.ph-stick i { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: #67e8d8bb; }
+.ph-btn { position: absolute; width: 58px; height: 58px; border-radius: 50%; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #0a212bbb; color: #e8efe6; border: 2px solid #e8efe644; font: 600 20px/1 system-ui, sans-serif; pointer-events: auto; touch-action: none !important; }
+.ph-btn[hidden] { display: none !important; }
+.ph-btn small { font-size: 10px; font-weight: 500; margin-top: 3px; }
+.ph-btn.is-down { background: #67e8d8cc; color: #04141b; }
+.ph-acts { position: absolute; right: var(--r); bottom: var(--b); width: 220px; height: 145px; }
+.ph-btn--hit { right: 0; bottom: 0; width: 80px; height: 80px; font-size: 32px; }
+.ph-btn--use { right: 92px; bottom: 4px; font-size: 15px; }
+.ph-btn--use.is-lit { background: #c4551f; border-color: #ffb08a; }
+.ph-btn--scan { right: 62px; bottom: 84px; }
+.ph-btn--up { right: 130px; bottom: 74px; }
+.ph-btn--down { right: 160px; bottom: 4px; }
+.ph-top { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.ph-top .ph-btn { position: static; width: 42px; height: 42px; font-size: 16px; border-radius: 12px; }
+.ph-bag { display: none; position: absolute; top: calc(var(--t) + 52px); left: 50%; transform: translateX(-50%); grid-template-columns: repeat(5, 58px); gap: 8px; padding: 10px; border-radius: 14px; background: #04141bdd; pointer-events: auto; }
+.ph-sea.is-bag .ph-bag { display: grid; }
+.ph-btn--item { position: static; border-radius: 12px; }
+
+/* ---- The diver's instruments, moved out from under the thumbs ---- */
+.is-phone .hint, .is-phone .look-mode, .is-phone #splitButton, .is-phone .screen__meta:not(#homeStats):not(#homeFish):not(:has(button)), .is-phone .chart__legend, .is-phone .depth__unit, .is-phone .fps, .is-phone .world-name { display: none !important; }
+.is-phone .instruments { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); width: 128px; min-width: 0; gap: 5px; }
+.is-phone .gauge { gap: 2px 6px; }
+.is-phone .gauge__value { font-size: 12px; }
+.is-phone .resources { flex-wrap: wrap; gap: 4px 9px; font-size: 12px; }
+.is-phone .chart { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+.is-phone .chart canvas { width: 92px; height: 92px; }
+.is-phone .depth { position: fixed; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 100px); text-align: right; justify-items: end; }
+.is-phone .depth__value { font-size: 20px; }
+.is-phone .depth__biome { font-size: 11px; letter-spacing: 0.1em; }
+.is-phone .warning { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 56px); transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
+.is-phone .hud .toasts { position: fixed; top: 27%; bottom: auto; width: 62vw; text-align: center; }
+.is-phone .toast { white-space: normal; letter-spacing: 0.06em; }
+.is-phone .carry-note { position: fixed; bottom: auto !important; top: calc(50% + 62px); white-space: normal !important; width: 60vw; text-align: center; letter-spacing: 0.06em; text-shadow: 0 1px 4px #000; }
+
+/* ---- Screens: one column, big enough to hit ---- */
+.is-phone .screen { padding: 18px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); -webkit-overflow-scrolling: touch; }
+.is-phone .screen__title { font-size: 42px; }
+.is-phone .screen__rule { margin: 10px 0; }
+.is-phone #menuScreen .screen__sub { display: none; }
+.is-phone .menu { width: min(100%, 460px); min-width: 0; }
+.is-phone .menu__new { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.is-phone .menu__new > * { flex: none; width: 100%; min-width: 0; min-height: 46px; }
+.is-phone .menu__new > label { min-height: 0; }
+.is-phone .menu__actions { display: flex; flex-direction: column; gap: 10px; align-items: stretch; width: min(320px, 84vw); }
+.is-phone .screen__cta { min-height: 46px; }
+.is-phone .fabricator { padding: 0; }
+.is-phone .fabricator__panel { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; display: flex; flex-direction: column; border: 0; }
+.is-phone .fabricator__panel > :not(header):not(footer) { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+.is-phone .fabricator__head { padding: 12px 16px; }
+.is-phone .fabricator__foot { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+.is-phone .ph-close { width: 100%; margin: 6px 0 0; }
+
+/* ---- The aquarium ---- */
+.is-phone .ty { font-size: 14px; --t: env(safe-area-inset-top); --b: env(safe-area-inset-bottom); }
+.is-phone .ty-top, .is-phone .ty-tools, .is-phone .ty-help, .is-phone .ty-divider { display: none !important; }
+.ph-strip { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: calc(6px + var(--t)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); background: #0a1c27ee; border-bottom: 1px solid #2d5a6e; pointer-events: auto; white-space: nowrap; }
+.ph-strip b { font-size: 18px; color: #7dff8a; }
+.ph-strip i { flex: 1; }
+.ph-strip .ty-btn { min-width: 48px; min-height: 38px; font-weight: 700; }
+.ph-nav { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #0a1c27f2; border-top: 1px solid #2d5a6e; padding-bottom: var(--b); pointer-events: auto; }
+.ph-tab { flex: 1; max-width: 130px; height: 56px; background: none; border: 0; color: #e8f2f5; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.ph-tab span { font-size: 22px; line-height: 1; }
+.ph-tab:active { background: #26617a; }
+.ph-more { display: none; position: absolute; left: 0; right: 0; bottom: calc(57px + var(--b)); max-height: 62vh; overflow-y: auto; padding: 12px; background: #0b2230; border-top: 1px solid #3c8aa8; border-radius: 16px 16px 0 0; pointer-events: auto; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ph-more.is-open { display: grid; }
+.ph-tile { min-height: 64px; padding: 6px; border-radius: 10px; border: 1px solid #2d5a6e; background: #12303e; color: #e8f2f5; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.ph-tile span { font-size: 22px; }
+.ph-tile.is-on { background: #1f6a3a; }
+.ph-leave { position: absolute; pointer-events: auto; background: #5e2a1c; color: #e8f6fa; border: 1px solid #a8553c; border-radius: 8px; padding: 6px 14px; font-size: 15px; }
+.ph-place { display: none !important; position: absolute; pointer-events: auto; }
+.ph-place { left: 0; right: 0; bottom: 0; gap: 8px; padding: 10px 12px calc(10px + var(--b)); background: #0a1c27f2; }
+.ph-place .ty-btn { flex: 1; min-height: 48px; font-size: 16px; }
+.ty.is-placing .ph-place { display: flex !important; }
+.ty.is-placing .ph-nav, .ty.is-roaming .ph-nav, .ty.is-looking .ph-nav { display: none; }
+.ph-leave { right: max(12px, env(safe-area-inset-right)); top: calc(var(--t) + 140px); min-height: 42px; }
+.ph-btn--jump, .ph-btn--rise, .ph-btn--sink { right: var(--r); }
+.ph-btn--jump { bottom: var(--b); width: 72px; height: 72px; font-size: 30px; }
+.ph-btn--rise { bottom: calc(var(--b) + 68px); } .ph-btn--sink { bottom: var(--b); }
+.ph-walk[data-as=walk] .ph-btn--rise, .ph-walk[data-as=walk] .ph-btn--sink, .ph-walk[data-as=ghost] .ph-btn--jump, .ph-walk[data-as=ghost] .ph-btn--item { display: none; }
+.ph-walk .ph-btn--item { position: absolute; right: calc(var(--r) + 84px); bottom: var(--b); }
+.ph-walk .ph-btn--item:nth-child(2) { right: calc(var(--r) + 148px); }
+.ph-walk .ph-btn--item:nth-child(3) { right: calc(var(--r) + 84px); bottom: calc(var(--b) + 64px); }
+.ph-walk .ph-btn--item:nth-child(4) { right: calc(var(--r) + 148px); bottom: calc(var(--b) + 64px); }
+.is-phone .ty-walkprompt { bottom: auto; top: calc(60px + var(--t)); left: 12px; transform: none; font-size: 0; max-width: 60vw; }
+.is-phone .ty-walkprompt b { font-size: 15px; }
+.is-phone .ty-walkprompt kbd { display: none; }
+
+/* A tank's page comes up from the bottom; sideways, in from the right. */
+.is-phone .ty-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 50vh; border-radius: 16px 16px 0 0; padding: 12px 14px calc(14px + var(--b)); -webkit-overflow-scrolling: touch; }
+.is-phone .ty-panel__head { position: sticky; top: -12px; margin: -12px -14px 6px; padding: 10px 14px; background: #0a1c27; z-index: 1; }
+.is-phone .ty .ty-btn { min-height: 42px; }
+.is-phone .ty .ty-btn--small { min-width: 44px; font-size: 15px; }
+.is-phone .ty-chip { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.is-phone .ty-toasts { top: calc(56px + var(--t)); width: 92vw; }
+.is-phone .ty-toast { font-size: 13px; padding: 6px 12px; }
+.is-phone .ty-toast:nth-child(n+3) { display: none; }
+.is-phone .ty-orders { left: 8px; bottom: calc(64px + var(--b)); max-width: 56vw; font-size: 11px; }
+.is-phone .ty.is-looking .ty-orders, .is-phone .ty.is-placing .ty-orders, .is-phone .ty.is-roaming .ty-orders { display: none; }
+.is-phone .ty-theme { top: calc(52px + var(--t)); max-width: 80vw; font-size: 12px; }
+.is-phone .ty.is-looking .ty-theme, .is-phone .ty.is-roaming .ty-theme { display: none; }
+.is-phone .ty-modal { align-items: stretch; }
+.is-phone .ty-modal__box, .is-phone .ty-modal__box.is-wide { width: 100%; max-height: none; border: 0; border-radius: 0; padding: calc(14px + var(--t)) max(14px, env(safe-area-inset-right)) calc(20px + var(--b)) max(14px, env(safe-area-inset-left)); -webkit-overflow-scrolling: touch; }
+.is-phone .ty-modal__box h2 { padding-right: 60px; font-size: 22px; }
+.is-phone .ty-modal__x { position: fixed; top: calc(10px + var(--t)); right: max(12px, env(safe-area-inset-right)); z-index: 3; }
+.is-phone .ty-cards { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
+.is-phone .ty-check input { width: 24px; height: 24px; }
+
+@media (orientation: portrait) {
+  .is-phone .ty-sizes { grid-template-columns: 1fr; }
+  .is-phone .ph-top { top: auto; bottom: calc(var(--b) + 170px); left: var(--l); transform: none; flex-direction: column; }
+  .is-phone .ph-bag { top: 34%; grid-template-columns: repeat(4, 58px); }
+}
+@media (orientation: landscape) {
+  .is-phone .ty-panel { left: auto; top: calc(51px + var(--t)); width: 44vw; height: auto; border-radius: 0; }
+  .is-phone .fabricator__head { padding: 8px 16px; }
+  .is-phone .fabricator__hint:not(.fabricator__hint--warn) { display: none; }
+  .is-phone .fabricator__foot .ph-close { min-height: 38px; padding: 4px; margin: 0; }
+  .is-phone .ph-tab { height: 46px; flex-direction: row; gap: 7px; }
+  .is-phone .ph-more { bottom: calc(47px + var(--b)); }
+  .is-phone .ty-orders { bottom: calc(52px + var(--b)); }
+}
+
+.is-phone body:has(#menuScreen.is-visible) .hud { visibility: hidden; }
+.is-phone #pauseScreen .screen__objective { margin-bottom: 14px; }

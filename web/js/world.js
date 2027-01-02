@@ -371,7 +371,10 @@
           if (SL.LobsterCave && SL.LobsterCave.covers(x, z, 1.2)) continue;
           if (SL.Hollows && SL.Hollows.covers(x, z, 1.5)) continue;
 
-          instances.push({
+          // A phone grows a thinner garden. Anything you could bump into stays,
+          // or there would be walls nobody can see.
+          const thin = SL.Phone && SL.Phone.on && !/^(coral|rock|boulder)/.test(type) && (seed % 100) >= SL.Phone.plants * 100;
+          if (!thin) instances.push({
             type,
             // Patch-local, with each plant's foot on the sea floor.
             x: x - center.x,
@@ -979,7 +982,7 @@
       // not swim for ages between fish.
       // Three planets' fish in one sea: fewer schools of each, or it would be
       // three times as crowded as anywhere else.
-      const density = POPULATION * areaFactorOf(biome) * (frost ? 1.5 : last ? 0.45 : 1);
+      const density = (SL.Phone && SL.Phone.on ? SL.Phone.fish : 1) * POPULATION * areaFactorOf(biome) * (frost ? 1.5 : last ? 0.45 : 1);
 
       // --- Fish -------------------------------------------------------------
       for (const species of SL.Species.ofBiome(biome.id)) {

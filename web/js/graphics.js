@@ -192,7 +192,8 @@
   `;
 
   const Graphics = {
-    level: stored() === 'low' ? 'low' : 'high',
+    // A phone starts on Low; the pause screen can still turn it up.
+    level: (stored() || (SL.Phone && SL.Phone.on ? 'low' : 'high')) === 'low' ? 'low' : 'high',
     get high() { return this.level === 'high'; },
     rim,
 
