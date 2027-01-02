@@ -65,7 +65,7 @@
           if (Math.random() < lucky) {
             f.gold = true;
             f.name = 'Golden ' + f.name.replace(/^Baby /, 'baby ');
-            this.toast('✨ A GOLDEN baby was born in ' + t.name + '! It is worth five times as much, and visitors love it.');
+            this.toast('✨ GOLDEN BABY in ' + t.name + '! Worth 5x!');
             this.removeFishView(t, f);
             this.addFishView(t, f);
             if (this.confetti) this.confetti();
@@ -128,7 +128,7 @@
         f.grow = Math.min(1, f.grow + dt * 0.6 / (DAY * 2));
         if (f.grow >= 1) {
           f.name = f.name.replace(/^Baby /, '').replace(/^Golden baby /, 'Golden ');
-          this.toast('🐟 ' + f.name + ' in ' + t.name + ' is all grown up!');
+          this.toast('🐟 ' + f.name + ' grew up!');
           if (this.addXP) this.addXP(10);
         }
       }
@@ -143,7 +143,7 @@
         for (const r of st.requests) r.days--;
         const gone = st.requests.filter((r) => r.days <= 0);
         st.requests = st.requests.filter((r) => r.days > 0);
-        if (gone.length) this.toast('📋 ' + gone.length + ' request' + (gone.length > 1 ? 's' : '') + ' ran out of time. New ones are on the board.');
+        if (gone.length) this.toast('📋 ' + gone.length + ' request' + (gone.length > 1 ? 's' : '') + ' expired');
         this.fillRequests();
         if (st.day - st.week.start >= 7) this.awards();
         this.refreshTools();
@@ -172,7 +172,7 @@
           st.dexPaid[d.p.n] = i + 1;
           const prize = Math.round(d.list.length * 150 * (i + 1) * d.p.mark / 50) * 50;
           st.money += prize;
-          this.toast('📖 Fishdex: ' + Math.round(TIERS[i] * 100) + '% of ' + d.p.name + ' collected! +' + money(prize));
+          this.toast('📖 ' + d.p.name + ' ' + Math.round(TIERS[i] * 100) + '%! +' + money(prize));
           if (this.addXP) this.addXP(50 * (i + 1));
           if (i === 3 && this.confetti) this.confetti();
         }
@@ -184,11 +184,11 @@
       const st = this.state;
       const rows = this.dexPlanets();
       const total = rows.reduce((a, d) => a + d.list.length, 0), have = rows.reduce((a, d) => a + d.have, 0);
-      let html = '<h2>📖 Fishdex</h2><p class="ty-sub">Every kind of animal you have ever kept: ' + have + ' of ' + total + '. Collect 25%, 50%, 75% and all of a planet for a prize.</p>';
+      let html = '<h2>📖 Fishdex <small>' + have + ' / ' + total + '</small></h2><p class="ty-sub">Prizes at 25, 50, 75 and 100% of each planet.</p>';
       for (const d of rows) {
         const pct = d.have / d.list.length;
         const next = TIERS.find((k, i) => i >= (st.dexPaid[d.p.n] || 0));
-        html += '<div class="ty-dexplanet"><h4>' + esc(d.p.name) + ' <small>' + d.have + ' / ' + d.list.length + (next ? ' · next prize at ' + Math.round(next * 100) + '%' : ' · ✅ complete!') + '</small></h4>'
+        html += '<div class="ty-dexplanet"><h4>' + esc(d.p.name) + ' <small>' + d.have + ' / ' + d.list.length + (next ? ' · next: ' + Math.round(next * 100) + '%' : ' · ✅ done') + '</small></h4>'
           + '<div class="ty-bar"><i style="width:' + Math.round(pct * 100) + '%"></i></div><div class="ty-dexgrid">'
           + d.list.slice().sort((a, b) => facts(a).price - facts(b).price).map((s) => st.dex[s.id]
             ? '<span class="is-have" title="' + esc(s.name) + '">' + esc(s.name) + '</span>'
@@ -217,43 +217,43 @@
         r.s = sp.id; r.n = facts(sp).price > 600 ? 1 : 1 + Math.floor(Math.random() * 3);
         r.buyer = pick(BUYERS);
         r.reward = Math.round(facts(sp).price * r.n * 2.5 / 10) * 10 + 100;
-        r.text = r.buyer + ' wants ' + (r.n > 1 ? r.n + ' ' : 'a ') + sp.name + (r.n > 1 ? 's' : '') + '. They pay well: more than twice the NASA price!';
+        r.text = r.buyer + ' wants ' + (r.n > 1 ? r.n + 'x ' : '') + sp.name; r.title = 'Sold to ' + r.buyer;
       } else if (kind === 'babies') {
         r.n = 1 + Math.floor(Math.random() * 2 + lv / 4);
         r.from = st.stats.babies || 0;
         r.reward = Math.round(400 * r.n * scale / 10) * 10;
         r.days = 4;
-        r.text = 'Professor Finn wants to study babies: have ' + r.n + ' new bab' + (r.n > 1 ? 'ies' : 'y') + ' born. (Two healthy, fed fish of a kind in one tank have babies overnight.)';
+        r.text = 'Breed ' + r.n + ' bab' + (r.n > 1 ? 'ies' : 'y'); r.title = 'Baby boom';
       } else if (kind === 'theme') {
         const p = pick(PLANETS.filter((x) => catalogue().some((s) => facts(s).home.n === x.n)));
         r.planet = p.n; r.n = 3 + Math.floor(Math.random() * 2 + lv / 5);
         r.reward = Math.round(700 * r.n * p.mark * scale / 10) * 10;
-        r.text = 'Make a ' + p.name + ' tank: one tank with ' + r.n + ' different kinds of animal from ' + p.name + '.';
+        r.text = p.name + ' tank: ' + r.n + ' kinds from ' + p.name + ' in one tank'; r.title = p.name + ' tank';
       } else if (kind === 'visitors') {
         r.n = Math.round((20 + lv * 6 + st.day * 1.5) / 5) * 5;
         r.reward = Math.round(r.n * 30 * scale / 10) * 10;
-        r.text = 'Busy day! Get ' + r.n + ' visitors in one day.';
+        r.text = r.n + ' visitors in one day'; r.title = 'Busy day';
       } else if (kind === 'shows') {
         r.n = 1 + Math.floor(Math.random() * 2);
         r.from = st.stats.shows || 0;
         r.reward = Math.round(600 * r.n * scale / 10) * 10;
-        r.text = 'The local TV wants to film ' + r.n + ' feeding show' + (r.n > 1 ? 's' : '') + '. (Click a tank, then 🎤 Feeding show.)';
+        r.text = 'TV crew: do ' + r.n + ' feeding show' + (r.n > 1 ? 's' : ''); r.title = 'On TV';
       } else if (kind === 'rating') {
         const now = this.appeal().rating;
         r.n = Math.min(5, Math.round((now + 0.5) * 2) / 2);
         r.reward = Math.round(1500 * r.n * scale / 10) * 10;
-        r.text = 'The Aquarium Guide is visiting: reach a ' + r.n + ' star rating.';
+        r.text = 'Hit ' + r.n + ' ★'; r.title = r.n + ' stars';
       } else if (kind === 'species') {
         r.n = this.appeal().species + 2 + Math.floor(lv / 4);
         r.reward = Math.round(500 * r.n * scale / 10) * 10;
-        r.text = 'A nature magazine wants variety: have ' + r.n + ' different kinds of animal at once.';
+        r.text = 'Show ' + r.n + ' kinds of animal'; r.title = 'Variety';
       } else if (kind === 'gold') {
         const gold = [];
         for (const t of st.tanks) for (const f of t.fish) if (f.gold) gold.push(f);
         const f = pick(gold);
         r.s = f.s; r.n = 1; r.gold = true; r.buyer = 'A rich collector';
         r.reward = Math.round(facts(find(f.s)).price * 12 / 10) * 10 + 2000;
-        r.text = 'A rich collector would pay a fortune for a ✨ golden ' + find(f.s).name + '.';
+        r.text = 'Collector wants a ✨ golden ' + find(f.s).name; r.title = 'Golden sale';
       }
       return r;
     },
@@ -291,7 +291,7 @@
       st.requests = st.requests.filter((x) => x !== r);
       st.money += r.reward;
       st.stats.requests = (st.stats.requests || 0) + 1;
-      this.toast('📋 Request done: ' + r.text.split(':')[0].split('.')[0] + '!  +' + money(r.reward));
+      this.toast('📋 ' + (r.title || 'Done') + '! +' + money(r.reward));
       if (this.addXP) this.addXP(r.xp);
       if (this.coin) this.coin();
       if (this.pop && this.walk) this.pop(this.walk.pos.clone().setY(this.walk.pos.y + 2.2), '+' + money(r.reward), 'is-big');
@@ -305,7 +305,7 @@
 
     sendRequest(r) {
       const have = this.forSale(r);
-      if (have.length < r.n) { this.toast('You need ' + r.n + ' ' + find(r.s).name + (r.gold ? ' (golden)' : '') + ' - you have ' + have.length + '. Order from NASA or breed them.'); return; }
+      if (have.length < r.n) { this.toast('Need ' + r.n + ', have ' + have.length); return; }
       for (const [t, f] of have.slice(0, r.n)) { t.fish = t.fish.filter((x) => x !== f); this.removeFishView(t, f); }
       this.payRequest(r);
       this.refreshPanel();
@@ -315,7 +315,7 @@
     openRequests() {
       const st = this.state;
       this.fillRequests();
-      let html = '<h2>📋 Requests</h2><p class="ty-sub">Jobs from other aquariums, scientists and TV. New ones come every day. Done: ' + (st.stats.requests || 0) + '.</p><div class="ty-reqs">';
+      let html = '<h2>📋 Requests <small>' + (st.stats.requests || 0) + ' done</small></h2><div class="ty-reqs">';
       for (const r of st.requests) {
         let extra = '';
         if (r.kind === 'sell' || r.kind === 'gold') {
@@ -331,7 +331,7 @@
           if (r.kind === 'rating' && this.rating) prog = this.rating.rating.toFixed(1) + ' / ' + r.n + ' ★';
           if (prog) extra = '<span class="ty-reqprog">' + prog + '</span>';
         }
-        html += '<div class="ty-req"><div><b>' + esc(r.text) + '</b><small>⏳ ' + r.days + ' day' + (r.days > 1 ? 's' : '') + ' left · reward ' + money(r.reward) + ' + ' + r.xp + ' XP</small></div><div class="ty-buttons">' + extra + '</div></div>';
+        html += '<div class="ty-req"><div><b>' + esc(r.text) + '</b><small>⏳ ' + r.days + 'd · ' + money(r.reward) + ' · ' + r.xp + ' XP</small></div><div class="ty-buttons">' + extra + '</div></div>';
       }
       html += '</div><div class="ty-buttons"><button class="ty-btn" id="tyReroll">🔄 New requests ($500)</button></div>';
       const box = this.openModal(html);
@@ -387,10 +387,9 @@
       const next = 7 - (st.day - st.week.start);
       const cups = st.trophies.map((t) => ['', '🥇', '🥈', '🥉', '🎗️', '🎗️'][t.place]).join(' ');
       let html = '<h2>🏅 Galactic Aquarium Awards</h2>' + (head || '')
-        + '<p class="ty-sub">Every 7 days the judges score every aquarium in the galaxy. The rivals get better every week, so keep growing! Next awards in ' + Math.max(1, next) + ' day' + (next === 1 ? '' : 's') + '.</p>'
+        + '<p class="ty-sub">Next awards in ' + Math.max(1, next) + ' day' + (next === 1 ? '' : 's') + '. Rivals get stronger every week.</p>'
         + '<table class="ty-table">' + table.map((x, i) => '<tr class="' + (x.me ? 'is-done' : '') + '"><td>' + (i + 1) + '. ' + esc(x.name) + (x.me ? ' (you)' : '') + '</td><td>' + x.score + ' pts</td></tr>').join('') + '</table>'
-        + '<p class="ty-sub">Points come from your star rating, how many kinds and planets you show, golden fish, babies and feeding shows this week, your level and your Fishdex.</p>'
-        + '<h4>Your trophies</h4><div class="ty-trophies">' + (cups || '<span class="ty-sub">None yet - win one!</span>') + '</div>';
+        + '<h4>Your trophies</h4><div class="ty-trophies">' + (cups || '<span class="ty-sub">None yet</span>') + '</div>';
       this.openModal(html);
     },
 
@@ -436,13 +435,13 @@
   // rearrange, breed, or go shopping on another planet.
 
   const THEMES = [
-    { id: 'shark', icon: '🦈', name: 'Shark Week', blurb: 'Hunters draw huge crowds this week: every hunter counts triple for your rating.' },
-    { id: 'glow', icon: '🌟', name: 'Glow Week', blurb: 'Everyone wants to see glowing animals: glowing fish count triple.' },
-    { id: 'babies', icon: '🐣', name: 'Baby Boom', blurb: 'Fish have babies twice as often, and golden babies are twice as likely.' },
-    { id: 'sale', icon: '🏷️', name: 'NASA Sale', blurb: 'Every fish from NASA is 30% off this week.' },
+    { id: 'shark', icon: '🦈', name: 'Shark Week', blurb: 'hunters x3' },
+    { id: 'glow', icon: '🌟', name: 'Glow Week', blurb: 'glowing fish x3' },
+    { id: 'babies', icon: '🐣', name: 'Baby Boom', blurb: '2x babies, 2x golden' },
+    { id: 'sale', icon: '🏷️', name: 'NASA Sale', blurb: 'NASA -30%' },
     { id: 'planet', icon: '🪐', name: 'Planet Week', blurb: '' },
-    { id: 'holiday', icon: '🎉', name: 'School Holidays', blurb: 'Families everywhere: 40% more visitors come.' },
-    { id: 'giants', icon: '🐋', name: 'Giants Week', blurb: 'Big animals are the star: every animal over 3 m long counts double.' }
+    { id: 'holiday', icon: '🎉', name: 'School Holidays', blurb: '+40% visitors' },
+    { id: 'giants', icon: '🐋', name: 'Giants Week', blurb: 'animals over 3 m x2' }
   ];
 
   const base2 = { start: T.start, appeal: T.appeal, breed: T.breed, order: T.order, awards: T.awards, openAwards: T.openAwards, refreshTop: T.refreshTop, rebuildHall: T.rebuildHall };
@@ -474,7 +473,7 @@
       if (!th) return '';
       if (th.id === 'planet') {
         const p = PLANETS.find((x) => x.n === th.planet) || PLANETS[0];
-        return th.icon + ' ' + p.name + ' Week: animals from ' + p.name + ' count double, and their rockets are 30% off.';
+        return th.icon + ' ' + p.name + ' Week: ' + p.name + ' fish x2, -30%';
       }
       return th.icon + ' ' + th.name + ': ' + th.blurb;
     },
@@ -524,7 +523,7 @@
       if (th.id === 'sale' || (th.id === 'planet' && facts(s).home.n === th.planet)) {
         const back = Math.round((had - this.state.money) * 0.3);
         this.state.money += back;
-        this.toast('🏷️ ' + th.name.replace('Planet Week', 'Planet Week sale') + ': you saved ' + money(back) + '!');
+        this.toast('🏷️ Saved ' + money(back));
         this.refresh();
       }
     },

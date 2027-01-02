@@ -860,7 +860,7 @@
 
     openStaff() {
       const st = this.state;
-      const box = this.openModal('<h2>👷 Staff</h2><p class="ty-sub">Optional workers. Each is paid once a month (every ' + MONTH + ' days), starting the day you hire them. Let them go any time.</p><div class="ty-sizes">'
+      const box = this.openModal('<h2>👷 Staff</h2><p class="ty-sub">Paid every ' + MONTH + ' days.</p><div class="ty-sizes">'
         + STAFF.map((j) => {
           const h = st.staff && st.staff[j.id];
           const next = h ? MONTH - ((st.day - h.since) % MONTH) : 0;
@@ -1382,7 +1382,7 @@
     turnTank(t) {
       const rot = ((t.rot || 0) + 1) % 4;
       const why = this.whyNot(t.pos[0], t.pos[1], t.size, rot, t, t.floor || 0);
-      if (why) { this.toast('It can\'t turn here: ' + why.toLowerCase() + '. Use Move tank to put it somewhere with more room.'); return; }
+      if (why) { this.toast('No room to turn'); return; }
       t.rot = rot;
       this.rebuildTank(t);
       this.rebuildHall();
@@ -1686,7 +1686,7 @@
       const tankId = this._bagTank && st.tanks.some((t) => t.id === this._bagTank) ? this._bagTank : (st.tanks[0] && st.tanks[0].id);
       const name = (b) => { const s = SL.Species.list.find((x) => x.id === b.s); return s ? s.name : 'Fish'; };
       const home = (b) => { const t = st.tanks.find((x) => x.id === b.tank); return t ? t.name : '?'; };
-      const box = this.openModal('<h2>🛍️ Fish in bags (' + bags.length + ')</h2><p class="ty-sub">Tick the fish you want, choose a tank, and put them all in at once. Fish that don\'t fit stay in their bags.</p>'
+      const box = this.openModal('<h2>🛍️ Fish in bags (' + bags.length + ')</h2>'
         + '<div class="ty-buttons"><button class="ty-btn" data-sel="all">☑ Select all</button><button class="ty-btn" data-sel="none">☐ Select none</button>'
         + '<select class="ty-input" id="tyBagTank">' + st.tanks.map((t) => '<option value="' + t.id + '"' + (t.id === tankId ? ' selected' : '') + '>' + esc(t.name) + ' (' + this.used(t) + '/' + SIZES[t.size].cap + ')</option>').join('')
         + '<option value="own"' + (this._bagTank === 'own' ? ' selected' : '') + '>Each into the tank it was ordered for</option></select></div>'
@@ -1714,7 +1714,7 @@
         }
         this.toast = toast;
         const left = Object.keys(why).map((k) => why[k] + ' not put in: ' + k.toLowerCase()).join(', ');
-        this.toast('🐟 ' + put + ' fish went in' + (own ? ' their own tanks' : ' ' + (target ? target.name : '')) + '!' + (left ? ' ' + left + '.' : ''));
+        this.toast('🐟 ' + put + ' fish in' + (own ? '!' : ' ' + (target ? target.name : '') + '!') + (left ? ' ' + left : ''));
         if (put && this.sparkle && target) this.sparkle(this.tankPos(target).add(new THREE.Vector3(0, PLINTH + SIZES[target.size].h, 0)), 0xffe066, 80);
         if ((st.bags || []).length) this.openBags(new Set(want.filter((b) => st.bags.indexOf(b) >= 0)));
         else this.closeModal();
@@ -1724,7 +1724,7 @@
 
     openBag(bag) {
       const s = SL.Species.list.find((x) => x.id === bag.s);
-      const box = this.openModal('<h2>🛍️ ' + esc(s ? s.name : 'Fish') + ' in a bag</h2><p class="ty-sub">Which tank should it go in? It was ordered for the one marked ★.</p><div class="ty-sizes">'
+      const box = this.openModal('<h2>🛍️ ' + esc(s ? s.name : 'Fish') + ' in a bag</h2><div class="ty-sizes">'
         + this.state.tanks.map((t) => {
           const why = this.cannotAdd(t, bag.s);
           return '<button class="ty-size" data-into="' + t.id + '"' + (why ? ' disabled' : '') + '><b>' + (t.id === bag.tank ? '★ ' : '') + esc(t.name) + '</b><span>' + SIZES[t.size].name
@@ -1753,7 +1753,7 @@
       if (!t.fish.length) return;
       const need = t.fish.length;
       if (!this.state.infinite) {
-        if (this.state.food < need) { this.toast('Not enough fish food (' + this.state.food + ' left, ' + need + ' needed). Order food from NASA!'); return; }
+        if (this.state.food < need) { this.toast('Not enough food (' + this.state.food + '/' + need + ')'); return; }
         this.state.food -= need;
       }
       t.food = 1;
@@ -1948,7 +1948,7 @@
       this._careWarn = (this._careWarn || 0) - dt;
       if (care.pay < 0.85 && this._careWarn <= 0 && st.tanks.length) {
         this._careWarn = 40;
-        this.toast('😟 Visitors are paying only ' + Math.round(care.pay * 100) + '% - ' + care.why + '. Staff can look after the tanks for you.');
+        this.toast('😟 Visitors pay ' + Math.round(care.pay * 100) + '% · ' + care.why);
       }
       const fair = 4 + ap.appeal / 25;
       const open = st.time > DAY * 0.25 && st.time < DAY * 0.85 && st.tanks.length > 0;
@@ -1995,7 +1995,7 @@
 
     openGoals() {
       const done = this.state.goals || [];
-      this.openModal('<h2>🏆 Goals</h2><p class="ty-sub">' + done.length + ' of ' + GOALS.length + ' done. Each one pays a bonus the first time you reach it.</p><table class="ty-table">'
+      this.openModal('<h2>🏆 Goals</h2><p class="ty-sub">' + done.length + ' / ' + GOALS.length + '</p><table class="ty-table">'
         + GOALS.map((g) => '<tr class="' + (done.indexOf(g.id) >= 0 ? 'is-done' : '') + '"><td>' + (done.indexOf(g.id) >= 0 ? '✅ ' : '⬜ ') + g.name + '</td><td>' + money(g.reward) + '</td></tr>').join('')
         + '</table>');
     },
@@ -2020,7 +2020,7 @@
           t.fish = t.fish.filter((x) => x !== prey);
           this.removeFishView(t, prey);
           f.food = 1;
-          this.toast('😱 ' + f.name + ' was starving and ate ' + prey.name + ' in ' + t.name + '! Fed hunters leave small fish alone, and plants and rocks give them places to hide.');
+          this.toast('😱 ' + f.name + ' ate ' + prey.name + '! Feed your hunters');
           this.refreshPanel();
           return;
         }
@@ -2260,7 +2260,7 @@
           st.money += prize;
           this.toast('🕵️ The aquarium inspector came by and loved it (' + r.toFixed(1) + ' stars)! Award: ' + money(prize) + '.');
         } else {
-          this.toast('🕵️ The aquarium inspector came by: only ' + r.toFixed(1) + ' stars. Reach 3 stars to win an award next time.');
+          this.toast('🕵️ Inspector: ' + r.toFixed(1) + ' ★. Need 3 ★');
         }
       } else if (pick === 'celebrity') {
         this.celebrity = 40;
@@ -2714,7 +2714,7 @@
       this.split = !this.split;
       if (this.split) { this.cam2.target.copy(this.cam.target); this.cam2.dist = this.cam.dist; this.cam2.pitch = this.cam.pitch; this.cam2.yaw = this.cam.yaw + 1.2; }
       this.ui.classList.toggle('is-split', this.split);
-      this.toast(this.split ? 'Split screen on: player two uses the arrow keys to move, , and . to turn, + and - to zoom, Enter to look into a tank. The mouse works in both halves.' : 'Split screen off.');
+      this.toast(this.split ? '👥 Split screen · P2: arrows , . + - Enter' : 'Split screen off.');
       this.refresh();
     },
 
@@ -2776,7 +2776,7 @@
         this.state.roof = order[(order.indexOf(this.state.roof || 'auto') + 1) % 3];
         this.game.audio.click();
         e.currentTarget.blur();
-        this.toast({ auto: 'Roof: automatic - it shows from outside and inside, and fades when you look down into the hall.', on: 'Roof: always on.', off: 'Roof: off.' }[this.state.roof]);
+        this.toast({ auto: 'Roof: auto', on: 'Roof: always on.', off: 'Roof: off.' }[this.state.roof]);
         this.refreshTop();
       });
       for (const sp of [0, 1, 2, 4, 8]) {
@@ -2928,14 +2928,14 @@
         + '<label>Light<input type="color" data-col="light" value="' + t.light + '"></label>'
         + '</div>';
       if (this.mode === 'decor') {
-        html += '<div class="ty-sub">Pick a piece, then click the sand inside the tank to place it.</div><div class="ty-decor">'
+        html += '<div class="ty-sub">Pick one, click the sand.</div><div class="ty-decor">'
           + DECOR.map((d) => '<button class="ty-chip' + (d.type === this.decorType ? ' is-on' : '') + '" data-decor="' + d.type + '">' + d.name + ' <b>$' + d.cost + '</b></button>').join('')
           + '</div><div class="ty-buttons"><button class="ty-btn" data-act="undo">Remove last piece</button><button class="ty-btn" data-act="cleardecor">Clear all</button></div>';
       }
       const waiting = (this.state.bags || []).filter((b) => b.tank === t.id);
       if (waiting.length) html += '<div class="ty-buttons"><button class="ty-btn ty-btn--buy" data-act="bags">🛍️ Put in ' + waiting.length + ' bagged fish</button></div>';
       html += '<h4>Animals (' + t.fish.length + ')</h4><div class="ty-fish">';
-      if (!t.fish.length) html += '<div class="ty-sub">Empty. Order some fish from NASA!</div>';
+      if (!t.fish.length) html += '<div class="ty-sub">Empty</div>';
       const others = this.state.tanks.filter((x) => x !== t);
       for (const f of t.fish) {
         const s = SL.Species.list.find((x) => x.id === f.s);
@@ -2954,14 +2954,14 @@
       for (const b of p.querySelectorAll('[data-act]')) {
         b.onclick = () => {
           const a = b.dataset.act;
-          if (a === 'move') { this.toast('Choose a new spot for ' + t.name + ': T turns it, click to put it down, Esc leaves it where it was.' + ((this.state.floors || 1) > 1 ? ' Switch floors to move it up or down.' : '')); this.startPlacing('move', t); return; }
+          if (a === 'move') { this.toast('Move ' + t.name + ' · T turn · Esc cancel'); this.startPlacing('move', t); return; }
           if (a === 'turn') { this.turnTank(t); return; }
           if (a === 'bags') { for (const b of (this.state.bags || []).filter((x) => x.tank === t.id)) this.release(b, t); return; }
           if (a === 'order') this.openShop(t);
           if (a === 'feed') this.feed(t);
           if (a === 'show') this.startShow(t);
           if (a === 'clean') this.clean(t);
-          if (a === 'feeder' && this.spend(600)) { t.feeder = true; this.toast('Auto-feeder fitted: it feeds the tank by itself ($2 a meal).'); }
+          if (a === 'feeder' && this.spend(600)) { t.feeder = true; this.toast('Auto-feeder on'); }
           if (a === 'filter' && this.spend(900)) { t.filter = true; this.toast('Filter fitted: the water stays much cleaner.'); }
           if (a === 'decor') this.mode = this.mode === 'decor' ? null : 'decor';
           if (a === 'undo' && t.decor.length) { t.decor.pop(); this.rebuildTank(t); }
@@ -3007,7 +3007,7 @@
     closeModal() { if (this.el) this.el.modal.classList.remove('is-visible'); },
 
     openBuild() {
-      const box = this.openModal('<h2>🏗️ Build a tank</h2><p class="ty-sub">Pick a size, then put it anywhere in the hall: it shows green where it fits and red where it does not.</p><div class="ty-sizes">'
+      const box = this.openModal('<h2>🏗️ Build a tank</h2><div class="ty-sizes">'
         + SIZE_ORDER.map((k) => {
           const S = SIZES[k];
           return '<button class="ty-size" data-size="' + k + '"><b>' + S.name + '</b><span>' + S.w + ' × ' + S.d + ' m · holds ' + S.cap + ' space</span>'
@@ -3020,7 +3020,7 @@
           this.buildSize = b.dataset.size;
           this.closeModal();
           this.cam.goal = { target: new THREE.Vector3(0, this.viewFloor * ROOF_H + 1, 0), dist: 30 + this.state.cols * 6, pitch: 0.95 };
-          this.toast('Choose where your ' + SIZES[this.buildSize].name + ' goes' + ((this.state.floors || 1) > 1 ? ' (on floor ' + (this.viewFloor + 1) + ')' : '') + ': move the mouse, T turns it, click to build.');
+          this.toast('Place your ' + SIZES[this.buildSize].name + ' · T turn');
           this.startPlacing('build');
         };
       }
@@ -3031,7 +3031,7 @@
       if (!st.tanks.length) { this.toast('Build a tank first - the fish need somewhere to live!'); this.openBuild(); return; }
       this.shop = { planet: 0, q: '', tank: (forTank || this.selected || st.tanks[0]).id, page: 0 };
       const box = this.openModal('<h2>🚀 NASA Deep Space Fish Delivery</h2>'
-        + '<p class="ty-sub">Every fish from every planet. NASA catches it, puts it in a tank on a rocket, and lands it on your pad. Farther planets cost more and take longer.</p>'
+        + ''
         + '<div class="ty-shopbar"><div class="ty-tabs" id="tyTabs"></div>'
         + '<input class="ty-input" id="tyQ" placeholder="Search fish…">'
         + '<label>Deliver to <select class="ty-input" id="tyTo">' + st.tanks.map((t) => '<option value="' + t.id + '">' + esc(t.name) + ' (' + SIZES[t.size].name + ')</option>').join('') + '</select></label></div>'
@@ -3102,7 +3102,7 @@
 
     openFood() {
       const packs = [[20, 30], [60, 80], [200, 240], [1000, 1000]];
-      const box = this.openModal('<h2>🍤 Order fish food</h2><p class="ty-sub">Every fish eats one portion a meal, whether you feed the tank by hand or an auto-feeder does. You have <b>'
+      const box = this.openModal('<h2>🍤 Order fish food</h2><p class="ty-sub">1 portion per fish per meal. You have <b>'
         + this.state.food + '</b> portions. NASA flies it in from Earth in 6 seconds.</p><div class="ty-sizes">'
         + packs.map((p) => '<button class="ty-size" data-n="' + p[0] + '"><b>' + p[0] + ' portions</b><span>' + (p[0] >= 200 ? 'Bulk - cheaper per portion' : 'A small tub') + '</span><em>' + money(p[1]) + '</em></button>').join('')
         + '</div>');
@@ -3140,7 +3140,7 @@
         + '<div class="ty-form">'
         + '<label>Aquarium name<input class="ty-input" id="tyCName" maxlength="22" value="' + esc(st.name) + '"></label>'
         + '<label>Ticket price <b id="tyTicketV">' + money(st.ticket) + '</b><input type="range" id="tyTicket" min="0" max="120" value="' + st.ticket + '"></label>'
-        + '<p class="ty-sub">Too expensive and fewer people come; too cheap and you earn little. A better aquarium can charge more.</p>'
+        + ''
         + '<label>Walls<input type="color" data-c="wall" value="' + st.colors.wall + '"></label>'
         + '<label>Floor<input type="color" data-c="floor" value="' + st.colors.floor + '"></label>'
         + '<label>Lamps<input type="color" data-c="lamp" value="' + st.colors.lamp + '"></label>'
@@ -3179,7 +3179,7 @@
         ['Visitors pay (fed & clean fish)', Math.round(this.care().pay * 100) + '%']
       ];
       this.openModal('<h2>📊 ' + esc(st.name) + '</h2><table class="ty-table">' + rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'
-        + '<p class="ty-sub">Tips: fish food runs out, so keep some in stock. More different species and decorations bring more people. Hungry or sick fish and dirty water put them off. Hunters eat small fish when they are hungry. Two healthy fish of the same kind may have a baby overnight.</p>');
+        + '');
     }
   };
 

@@ -392,7 +392,7 @@
       this.cam.pitch = 0.32;
       this.cam.yaw = 0;
       this.selected = null;
-      this.toast('🚶 Walk mode! W A S D walk, Shift run, Space jump, drag to look. Walk up to a tank: E feed, C clean, F show, R look inside. V to stop.');
+      this.toast('🚶 Walk mode · WASD · Space jump · V exit');
       this.refresh();
     },
 

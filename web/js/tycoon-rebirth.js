@@ -16,12 +16,12 @@
   const { money } = T._lib;
 
   const PERKS = [
-    { id: 'rich', icon: '💰', name: 'Rich start', max: 5, cost: 1, text: (n) => 'Start every new life with ' + money(10000 * n) + ' more.' },
-    { id: 'fame', icon: '🎟️', name: 'Famous', max: 10, cost: 1, text: (n) => 'All income +' + (10 * n) + '% more, on top of rebirths.' },
-    { id: 'rockets', icon: '🚀', name: 'Fast rockets', max: 3, cost: 1, text: (n) => 'NASA deliveries ' + (25 * n) + '% faster.' },
-    { id: 'lucky', icon: '✨', name: 'Lucky eggs', max: 3, cost: 2, text: (n) => 'Golden babies +' + (3 * n) + '% more likely.' },
-    { id: 'wise', icon: '🧠', name: 'Quick learner', max: 4, cost: 1, text: (n) => '+' + (25 * n) + '% XP.' },
-    { id: 'builder', icon: '📐', name: 'Big start', max: 3, cost: 2, text: (n) => 'Start every life with a hall ' + n + ' size' + (n > 1 ? 's' : '') + ' bigger.' }
+    { id: 'rich', icon: '💰', name: 'Rich start', max: 5, cost: 1, text: (n) => '+' + money(10000 * n) + ' start cash' },
+    { id: 'fame', icon: '🎟️', name: 'Famous', max: 10, cost: 1, text: (n) => '+' + (10 * n) + '% income' },
+    { id: 'rockets', icon: '🚀', name: 'Fast rockets', max: 3, cost: 1, text: (n) => (25 * n) + '% faster rockets' },
+    { id: 'lucky', icon: '✨', name: 'Lucky eggs', max: 3, cost: 2, text: (n) => '+' + (3 * n) + '% golden' },
+    { id: 'wise', icon: '🧠', name: 'Quick learner', max: 4, cost: 1, text: (n) => '+' + (25 * n) + '% XP' },
+    { id: 'builder', icon: '📐', name: 'Big start', max: 3, cost: 2, text: (n) => '+' + n + ' hall size' }
   ];
 
   const need = (n) => ({ earned: 250000 * Math.pow(2.5, n), level: 12 + n * 4 });
@@ -98,16 +98,15 @@
       const nextBoost = (1 + 0.5 * (r.n + 1)) * (1 + 0.1 * this.perk('fame'));
       const stars = 1 + Math.floor(Math.max(0, st.stats.earned - R.q.earned) / R.q.earned);
       let html = '<h2>🔁 Rebirth</h2>'
-        + '<p class="ty-sub">Start again from an empty hall - but stronger, for ever. It takes a long time, so it is worth a lot.</p>'
         + '<div class="ty-rbinfo"><div><b>Rebirths:</b> ' + r.n + ' · <b>Income:</b> x' + this.incomeBoost().toFixed(1) + ' · <b>Rebirth Stars:</b> ⭐' + r.stars + '</div></div>'
-        + '<h4>To be reborn (rebirth ' + (r.n + 1) + ')</h4>'
-        + '<div class="ty-rbneed"><span>💵 Earn ' + money(R.q.earned) + ' in this life</span><small>' + money(R.earned) + '</small>' + bar(R.earned, R.q.earned) + '</div>'
-        + '<div class="ty-rbneed"><span>⭐ Reach level ' + R.q.level + '</span><small>level ' + R.level + '</small>' + bar(R.level, R.q.level) + '</div>'
-        + '<div class="ty-rbgrid"><div><h4>You get</h4><ul><li>Income x' + nextBoost.toFixed(1) + ' for ever</li><li>⭐' + stars + ' Rebirth Star' + (stars > 1 ? 's' : '') + ' (more if you earn extra)</li><li>A fresh start with your perks</li></ul></div>'
-        + '<div><h4>You keep</h4><ul><li>Name and colours</li><li>📖 Fishdex</li><li>🏆 Trophies</li><li>Rebirths and perks</li></ul></div>'
-        + '<div><h4>You lose</h4><ul><li>Money, tanks and fish</li><li>Floors, expansions, buildings</li><li>Staff, goals, level</li></ul></div></div>'
-        + '<div class="ty-buttons"><button class="ty-btn' + (R.ok ? ' ty-btn--buy' : '') + '" id="tyRebirth"' + (R.ok ? '' : ' disabled') + '>' + (R.ok ? '🔁 Rebirth now!' : '🔒 Not yet') + '</button></div>'
-        + '<h4>Perks <small>(spend Rebirth Stars - they last for ever)</small></h4><div class="ty-perks">'
+        + '<h4>Rebirth ' + (r.n + 1) + '</h4>'
+        + '<div class="ty-rbneed"><span>💵 Earn ' + money(R.q.earned) + '</span><small>' + money(R.earned) + '</small>' + bar(R.earned, R.q.earned) + '</div>'
+        + '<div class="ty-rbneed"><span>⭐ Level ' + R.q.level + '</span><small>level ' + R.level + '</small>' + bar(R.level, R.q.level) + '</div>'
+        + '<div class="ty-rbgrid"><div><h4>You get</h4><ul><li>x' + nextBoost.toFixed(1) + ' income</li><li>⭐' + stars + ' star' + (stars > 1 ? 's' : '') + '</li></ul></div>'
+        + '<div><h4>You keep</h4><ul><li>📖 Fishdex</li><li>🏆 Trophies</li><li>Perks</li></ul></div>'
+        + '<div><h4>You lose</h4><ul><li>Money</li><li>Tanks & fish</li><li>Building & staff</li><li>Level</li></ul></div></div>'
+        + '<div class="ty-buttons"><button class="ty-btn' + (R.ok ? ' ty-btn--buy' : '') + '" id="tyRebirth"' + (R.ok ? '' : ' disabled') + '>' + (R.ok ? '🔁 REBIRTH' : '🔒 Locked') + '</button></div>'
+        + '<h4>Perks</h4><div class="ty-perks">'
         + PERKS.map((p) => {
           const n = this.perk(p.id), full = n >= p.max;
           return '<div class="ty-perk"><b>' + p.icon + ' ' + p.name + ' <small>' + n + ' / ' + p.max + '</small></b><span>' + p.text(Math.max(1, n + (full ? 0 : 1))) + '</span>'
@@ -117,7 +116,7 @@
       for (const b of box.querySelectorAll('[data-perk]')) b.onclick = () => this.buyPerk(b.dataset.perk);
       const go = box.querySelector('#tyRebirth');
       if (R.ok) go.onclick = () => {
-        if (!go.dataset.sure) { go.dataset.sure = 1; go.textContent = '⚠️ Sure? Click again to rebirth'; return; }
+        if (!go.dataset.sure) { go.dataset.sure = 1; go.textContent = '⚠️ Sure?'; return; }
         this.rebirth(stars);
       };
     },
@@ -152,7 +151,7 @@
       this.stop();
       world.tycoon = JSON.parse(JSON.stringify(st));
       this.start(game, world);
-      this.toast('🔁 REBORN! Rebirth ' + r.n + ': all income is now x' + this.incomeBoost().toFixed(1) + '. You have ⭐' + r.stars + ' to spend on perks.');
+      this.toast('🔁 REBIRTH ' + r.n + '! x' + this.incomeBoost().toFixed(1) + ' income');
       if (this.confetti) this.confetti();
       if (this.fanfare) this.fanfare();
       this.save();
