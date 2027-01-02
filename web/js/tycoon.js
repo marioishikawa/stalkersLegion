@@ -20,9 +20,12 @@
     small: { name: 'Nano Tank', w: 3, h: 1.8, d: 1.6, cap: 8, cost: 300, maxLen: 0.6 },
     medium: { name: 'Reef Tank', w: 5, h: 2.4, d: 2.6, cap: 20, cost: 1200, maxLen: 1.6 },
     large: { name: 'Big Tank', w: 8, h: 3.4, d: 4, cap: 45, cost: 4000, maxLen: 5 },
-    giant: { name: 'Mega Tank', w: 13, h: 5, d: 7, cap: 120, cost: 15000, maxLen: Infinity }
+    giant: { name: 'Mega Tank', w: 13, h: 5, d: 7, cap: 120, cost: 15000, maxLen: Infinity },
+    titan: { name: 'Titan Tank', w: 22, h: 6, d: 11, cap: 260, cost: 60000, maxLen: Infinity },
+    // Goes up through both floors: needs the second floor, and stands on the ground floor.
+    tower: { name: 'Tower Tank', w: 16, h: 13.4, d: 10, cap: 360, cost: 140000, maxLen: Infinity, floors: 2 }
   };
-  const SIZE_ORDER = ['small', 'medium', 'large', 'giant'];
+  const SIZE_ORDER = ['small', 'medium', 'large', 'giant', 'titan', 'tower'];
   const CELL_W = 17, CELL_D = 12, PLINTH = 0.9;
   const ROOF_H = 7.5;        // the walls: tall enough for a Mega Tank on its stand
   const DAY = 150;           // real seconds in a day at 1x
@@ -620,12 +623,21 @@
       sign.position.set(0, DOOR + 1.5, half.z + T / 2 + 0.02);
       g.add(sign);
 
-      // Lamps on posts along the walls.
+      // Lamps fixed to the back wall on brackets, a row on every floor.
       const lampMat = new THREE.MeshBasicMaterial({ color: st.colors.lamp });
-      for (let x = -half.x + 4; x < half.x - 1; x += 8) {
-        for (const z of [-half.z + 0.6]) {
-          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), lampMat);
-          lamp.position.set(x, H - 0.5, z); g.add(lamp);
+      const bracketMat = materials().plain(0x3a4048);
+      for (let fl = 0; fl < (st.floors || 1); fl++) {
+        const y = fl * ROOF_H + ROOF_H - 2.2;
+        for (let x = -half.x + 4; x < half.x - 1; x += 8) {
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.08), bracketMat);
+          plate.position.set(x, y + 0.1, -half.z + 0.04);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.45), bracketMat);
+          arm.position.set(x, y + 0.1, -half.z + 0.28);
+          const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 0.3, 14, 1, true), bracketMat);
+          shade.position.set(x, y + 0.05, -half.z + 0.55);
+          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), lampMat);
+          lamp.position.set(x, y - 0.12, -half.z + 0.55);
+          for (const m of [plate, arm, shade, lamp]) { m.userData.floor = fl; g.add(m); }
         }
       }
       this.buildUpper(half, wallMat);
@@ -711,6 +723,7 @@
       ridge.position.y = H + rise + 0.1;
       roof.add(ridge);
       // The ceiling, and lamps hanging from it on cords.
+      this.roofLamps = [];
       const c = new THREE.Mesh(new THREE.PlaneGeometry(half.x * 2, half.z * 2), ceil);
       c.rotation.x = Math.PI / 2;
       c.position.y = H - 0.02;
@@ -718,14 +731,21 @@
       const lampMat = fade(new THREE.MeshBasicMaterial({ color: st.colors.lamp }));
       const shadeMat = fade(new THREE.MeshStandardMaterial({ color: 0x2b3238, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
       const cordMat = fade(new THREE.MeshBasicMaterial({ color: 0x222222 }));
+      // No lamp hangs down into a tall tank.
+      const inTheWay = (x, z) => this.state.tanks.some((t) => {
+        const S = SIZES[t.size], f = this.footprint(t.size, t.rot);
+        return this.tankPos(t).y + PLINTH + S.h > H - 2.2 && Math.abs(x - t.pos[0]) < f.w / 2 + 0.7 && Math.abs(z - t.pos[1]) < f.d / 2 + 0.7;
+      });
       for (let x = -half.x + CELL_W / 2; x < half.x; x += CELL_W / 2) {
         for (let z = -half.z + CELL_D / 2; z < half.z; z += CELL_D) {
+          if (inTheWay(x, z)) continue;
           const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 4), cordMat);
           cord.position.set(x, H - 0.7, z); roof.add(cord);
           const shade = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.45, 16, 1, true), shadeMat);
           shade.position.set(x, H - 1.55, z); roof.add(shade);
           const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), lampMat);
           bulb.position.set(x, H - 1.75, z); roof.add(bulb);
+          this.roofLamps.push(cord, shade, bulb);
         }
       }
       // A chimney-vent or two for the pumps.
@@ -976,15 +996,31 @@
       const F = ROOF_H;
       const g = new THREE.Group();
       const floorMat = materials().plain(0xa8875f);      // a wooden floor upstairs
-      const slab = (x0, x1, z0, z1) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.4, z1 - z0), floorMat);
-        m.position.set((x0 + x1) / 2, F - 0.2, (z0 + z1) / 2);
-        g.add(m);
-      };
       const st = { x0: -half.x + 0.9, x1: -half.x + 4.4, zTop: -half.z + 3, zBot: -half.z + 15 };
-      slab(-half.x, half.x, -half.z, st.zTop);          // the landing and the back strip
-      slab(st.x1, half.x, st.zTop, half.z);              // most of the floor
-      slab(-half.x, st.x1, st.zBot, half.z);             // in front of the stairwell
+      // The floor: one slab, with openings for the stairs and for every Tower Tank.
+      const rect = (x0, x1, z0, z1) => { const p = new THREE.Path(); p.moveTo(x0, z0); p.lineTo(x0, z1); p.lineTo(x1, z1); p.lineTo(x1, z0); p.closePath(); return p; };
+      const shape = new THREE.Shape();
+      shape.moveTo(-half.x, -half.z); shape.lineTo(half.x, -half.z); shape.lineTo(half.x, half.z); shape.lineTo(-half.x, half.z); shape.closePath();
+      shape.holes.push(rect(-half.x + 0.05, st.x1, st.zTop, st.zBot));
+      const towers = this.state.tanks.filter((t) => SIZES[t.size].floors);
+      const openings = towers.map((t) => { const f = this.footprint(t.size, t.rot); return { x0: t.pos[0] - f.w / 2 - 0.5, x1: t.pos[0] + f.w / 2 + 0.5, z0: t.pos[1] - f.d / 2 - 0.5, z1: t.pos[1] + f.d / 2 + 0.5 }; });
+      for (const o of openings) shape.holes.push(rect(o.x0, o.x1, o.z0, o.z1));
+      const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.4, bevelEnabled: false });
+      const slabMesh = new THREE.Mesh(slabGeo, floorMat);
+      slabMesh.rotation.x = Math.PI / 2;
+      slabMesh.position.y = F;
+      g.add(slabMesh);
+      // A railing round each opening, so nobody falls into a Tower Tank.
+      const rMat = materials().plain(0x3a4048);
+      for (const o of openings) {
+        for (const [x, z, w, d] of [[(o.x0 + o.x1) / 2, o.z0, o.x1 - o.x0, 0.08], [(o.x0 + o.x1) / 2, o.z1, o.x1 - o.x0, 0.08], [o.x0, (o.z0 + o.z1) / 2, 0.08, o.z1 - o.z0], [o.x1, (o.z0 + o.z1) / 2, 0.08, o.z1 - o.z0]]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), rMat);
+          bar.position.set(x, F + 1, z); g.add(bar);
+          const glassRail = new THREE.Mesh(new THREE.BoxGeometry(Math.max(w, 0.03), 0.9, Math.max(d, 0.03)), new THREE.MeshStandardMaterial({ color: 0xcfefff, transparent: true, opacity: 0.25, roughness: 0.1 }));
+          glassRail.position.set(x, F + 0.5, z); g.add(glassRail);
+        }
+      }
+      this._openings = openings;
       // Stairs.
       const steps = 26, run = st.zBot - st.zTop;
       const stepMat = materials().plain(0xb9ada0);
@@ -1031,8 +1067,9 @@
       for (let x = -half.x + CELL_W / 2; x < half.x; x += CELL_W / 2) {
         for (let z = -half.z + CELL_D / 2; z < half.z; z += CELL_D) {
           if (x < st.x1 + 1 && z < st.zBot + 1) continue;
+          if (openings.some((o) => x > o.x0 - 0.6 && x < o.x1 + 0.6 && z > o.z0 - 0.6 && z < o.z1 + 0.6)) continue;
           const l = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 14), lampMat);
-          l.position.set(x, F - 0.45, z); this.hall.add(l);
+          l.position.set(x, F - 0.44, z); g.add(l);          // held by the floor above, and hidden with it
         }
       }
       this.hall.add(g);
@@ -1069,6 +1106,9 @@
       ud.roofA = ud.roofA === undefined || dt === 0 ? want : ud.roofA + (want - ud.roofA) * Math.min(1, dt * 6);
       const a = ud.roofA;
       this.roof.visible = a > 0.02;
+      // The hanging lamps go with the ceiling: never left floating when the roof fades away.
+      const lampsOn = a > 0.9 || camera.position.y < this.wallH();
+      for (const l of this.roofLamps || []) l.visible = lampsOn;
       for (const m of this.roofMats) {
         const max = m.userData.max || 1;
         m.opacity = a * max;
@@ -1233,6 +1273,9 @@
       // The fixed spaces are gone: tanks go wherever you put them.
     },
 
+    /** Is this tank on that floor? A Tower Tank stands on the ground floor and fills the floor above too. */
+    onFloor(t, floor) { return (t.floor || 0) === floor || (floor === 1 && !!SIZES[t.size].floors); },
+
     tankPos(t) { return new THREE.Vector3(t.pos[0], (t.floor || 0) * ROOF_H, t.pos[1]); },
 
     wallH() { return ROOF_H * (this.state.floors || 1); },
@@ -1247,12 +1290,15 @@
       const f = this.footprint(size, rot);
       const half = this.halfSize();
       floor = floor || 0;
+      const tall = !!SIZES[size].floors;
+      if (tall && (this.state.floors || 1) < 2) return 'A Tower Tank needs the second floor - build it in Expand';
+      if (tall && floor !== 0) return 'A Tower Tank stands on the ground floor - switch to Floor 1';
       if (Math.abs(x) + f.w / 2 > half.x - 0.9 || Math.abs(z) + f.d / 2 > half.z - 0.9) return 'Too close to the wall';
       if (floor === 0 && Math.abs(x) - f.w / 2 < 3.5 && z + f.d / 2 > half.z - 5) return 'Keep the door clear';
       const st = this.stairs;
       if (st && x - f.w / 2 < st.x1 + 1.5 && z - f.d / 2 < st.zBot + 1.5) return 'Keep the stairs clear';
       for (const t of this.state.tanks) {
-        if (t === ignore || (t.floor || 0) !== floor) continue;
+        if (t === ignore || !(this.onFloor(t, floor) || (tall && this.onFloor(t, 1)))) continue;
         const o = this.footprint(t.size, t.rot);
         if (Math.abs(x - t.pos[0]) < (f.w + o.w) / 2 + 1.4 && Math.abs(z - t.pos[1]) < (f.d + o.d) / 2 + 1.4) return 'Too close to another tank - leave room to walk';
       }
@@ -1319,6 +1365,7 @@
       if (why) { this.toast('It can\'t turn here: ' + why.toLowerCase() + '. Use Move tank to put it somewhere with more room.'); return; }
       t.rot = rot;
       this.rebuildTank(t);
+      this.rebuildHall();
       if (this.placeBags) this.placeBags();
       this.game.audio.click();
       this.select(t);
@@ -1355,6 +1402,7 @@
         t.floor = this.viewFloor;
         this.moving = null;
         this.rebuildTank(t);
+        this.rebuildHall();
         this.placeBags();
         this.mode = null;
         if (this.ghost) this.ghost.visible = false;
@@ -1444,6 +1492,7 @@
       this.toast('Built a ' + S.name + ' for ' + money(S.cost) + '.');
       this.mode = null;
       if (this.ghost) this.ghost.visible = false;
+      this.rebuildHall();        // openings in the floor above, and no lamps hanging into it
       this.select(t);
       this.refresh();
     },
@@ -1735,6 +1784,7 @@
       this.state.money += back;
       this.selected = null;
       this.rebuildTanks();
+      this.rebuildHall();
       this.toast('Tank sold for ' + money(back) + '.');
       this.refresh();
     },
@@ -2930,7 +2980,9 @@
         + SIZE_ORDER.map((k) => {
           const S = SIZES[k];
           return '<button class="ty-size" data-size="' + k + '"><b>' + S.name + '</b><span>' + S.w + ' × ' + S.d + ' m · holds ' + S.cap + ' space</span>'
-            + '<span>Animals up to ' + (isFinite(S.maxLen) ? S.maxLen + ' m long' : 'any size - even leviathans') + '</span><em>' + money(S.cost) + '</em></button>';
+            + '<span>Animals up to ' + (isFinite(S.maxLen) ? S.maxLen + ' m long' : 'any size - even leviathans') + ' · ' + S.h + ' m tall</span>'
+            + (S.floors ? '<span>🏢 Goes up through both floors' + ((this.state.floors || 1) < 2 ? ' - build the second floor first' : '') + '</span>' : '')
+            + '<em>' + money(S.cost) + '</em></button>';
         }).join('') + '</div>');
       for (const b of box.querySelectorAll('[data-size]')) {
         b.onclick = () => {

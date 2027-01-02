@@ -197,12 +197,14 @@
           this.addXP(8 * (now.fish[t.id] - was.fish[t.id]), p);
         }
       }
-      // Money that came in or went out in one go (tips, prizes, buying).
+      // All money in or out is added up and shown at most every 0.7 s (see flushPays),
+      // however fast the game runs. A big amount at once (a prize, tips) gets the big pop-up.
       if (!st.infinite) {
-        const d = st.money - (this._lastMoney === undefined ? st.money : this._lastMoney) - (this._paidByVisitors || 0);
-        this._paidByVisitors = 0;
-        if (d >= 20) { this.pop(null, '+' + L.money(d), 'is-big'); this.coin(true); this.bump(); }
-        else if (d <= -20) this.pop(null, '-' + L.money(-d), 'is-spend');
+        const d = st.money - (this._lastMoney === undefined ? st.money : this._lastMoney);
+        const paying = now.visitors - was.visitors;
+        if (d > 0 && (paying > 0 || d < 150)) { this._popSum = (this._popSum || 0) + d; this._popN = (this._popN || 0) + paying; }
+        else if (d >= 150) this._bigSum = (this._bigSum || 0) + d;
+        else if (d < 0) this._spendSum = (this._spendSum || 0) - d;
       }
       this._lastMoney = st.money;
     },
@@ -220,14 +222,8 @@
       base.spawnVisitor.call(this, kid);
       if (this.visitors.length <= n) return;
       const v = this.visitors[this.visitors.length - 1];
-      const pay = Math.round(this.state.ticket * (kid ? 0.5 : 1) * (this.care ? this.care().pay : 1));
-      this._paidByVisitors = (this._paidByVisitors || 0) + pay + (kid ? 0 : Math.round(((this.has('giftshop') ? 3 : 0) + (this.has('cafe') ? 4 : 0)) * (this.care ? this.care().pay : 1)));
-      // Saved up and shown together, so fast speeds don't flood the screen with pop-ups.
-      if (pay > 0 && !this.state.infinite) {
-        this._popSum = (this._popSum || 0) + pay;
-        this._popN = (this._popN || 0) + 1;
-        this._popAt = v.mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0));
-      }
+      // The money pop-up shows over the last visitor who walked in.
+      this._popAt = v.mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0));
     },
 
     // ---------- people keep their space ----------
@@ -287,7 +283,7 @@
         const r = (v.mesh.userData.kid ? 0.26 : 0.34) + 0.35;
         let block = null, bestT = Infinity;
         for (const t of this.state.tanks) {
-          if ((t.floor || 0) !== floor) continue;
+          if (!this.onFloor(t, floor)) continue;
           const f = this.footprint(t.size, t.rot);
           const x0 = t.pos[0] - f.w / 2 - r + 0.2, x1 = t.pos[0] + f.w / 2 + r - 0.2;
           const z0 = t.pos[1] - f.d / 2 - r + 0.2, z1 = t.pos[1] + f.d / 2 + r - 0.2;
@@ -354,7 +350,7 @@
         if (o.me) continue;
         const floor = o.p.y > L.ROOF_H * 0.6 ? 1 : 0;
         for (const t of this.state.tanks) {
-          if ((t.floor || 0) !== floor) continue;
+          if (!this.onFloor(t, floor)) continue;
           const f = this.footprint(t.size, t.rot);
           const hx = f.w / 2 + o.r, hz = f.d / 2 + o.r;
           const dx = o.p.x - t.pos[0], dz = o.p.z - t.pos[1];
@@ -440,7 +436,7 @@
       const floor = w.upper ? 1 : 0;
       // Tanks are solid.
       for (const t of this.state.tanks) {
-        if ((t.floor || 0) !== floor || w.onStairs) continue;
+        if (!this.onFloor(t, floor) || w.onStairs) continue;
         const f = this.footprint(t.size, t.rot);
         const hx = f.w / 2 + 0.3, hz = f.d / 2 + 0.3;
         const dx = next.x - t.pos[0], dz = next.z - t.pos[1];
@@ -497,7 +493,7 @@
       const floor = w.upper ? 1 : 0;
       let best = null, bd = 2.4;
       for (const t of this.state.tanks) {
-        if ((t.floor || 0) !== floor) continue;
+        if (!this.onFloor(t, floor)) continue;
         const f = this.footprint(t.size, t.rot);
         const dx = Math.max(0, Math.abs(w.pos.x - t.pos[0]) - f.w / 2);
         const dz = Math.max(0, Math.abs(w.pos.z - t.pos[1]) - f.d / 2);
@@ -651,14 +647,19 @@
     /** One money pop-up at a time: the visitors who paid since the last one, added up. */
     flushPays(dt) {
       this._popT = (this._popT || 0) - dt;
-      if (this._popT > 0 || !this._popSum) return;
+      if (this._popT > 0) return;
+      if (!this._popSum && !this._bigSum && !this._spendSum) return;
       this._popT = 0.7;
-      const n = this._popN;
-      this.pop(this._popAt, '+' + L.money(this._popSum) + (n > 1 ? ' · ' + n + ' visitors' : ''), 'is-money');
-      this.coin(n > 4);
-      this.bump();
-      this._popSum = 0;
-      this._popN = 0;
+      if (this._bigSum) { this.pop(null, '+' + L.money(this._bigSum), 'is-big'); this.coin(true); }
+      else if (this._popSum >= 1) {
+        const n = this._popN;
+        const at = this._popAt || this.entrance.clone().add(new THREE.Vector3(0, 2.5, 0));
+        this.pop(at, '+' + L.money(this._popSum) + (n > 1 ? ' · ' + n + ' visitors' : ''), 'is-money');
+        this.coin(n > 4);
+      }
+      if (this._spendSum >= 20) this.pop(null, '-' + L.money(this._spendSum), 'is-spend');
+      if (this._bigSum || this._popSum >= 1) this.bump();
+      this._popSum = 0; this._popN = 0; this._bigSum = 0; this._spendSum = 0;
     },
 
     frame(dt) {
