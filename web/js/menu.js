@@ -197,6 +197,8 @@
     async createWorld() {
       const world = SL.Saves.create(this.el.newWorldName.value);
       world.mode = this.el.newWorldMode ? this.el.newWorldMode.value : 'normal';
+      // No Limits is the aquarium with a flag on.
+      if (world.mode === 'aquariumx') { world.mode = 'aquarium'; world.noLimit = true; }
       world.difficulty = this.el.newWorldDifficulty ? this.el.newWorldDifficulty.value : 'medium';
       this.el.newWorldName.value = '';
       await SL.Saves.put(world);

@@ -139,7 +139,7 @@
       const st = this.fresh(world);
       Object.assign(st, {
         name: old.name, colors: old.colors, roof: old.roof, dex: old.dex, dexPaid: old.dexPaid, trophies: old.trophies,
-        rebirth: r, infinite: old.infinite
+        rebirth: r, infinite: old.infinite, noLimit: old.noLimit
       });
       st.money += 10000 * (r.perks.rich || 0);
       const grow = r.perks.builder || 0;

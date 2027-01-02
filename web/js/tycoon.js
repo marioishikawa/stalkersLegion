@@ -29,7 +29,7 @@
   const CELL_W = 17, CELL_D = 12, PLINTH = 0.9;
   const ROOF_H = 7.5;        // the walls: tall enough for a Mega Tank on its stand
   const DAY = 150;           // real seconds in a day at 1x
-  const MAX_COLS = 10, MAX_ROWS = 8;
+  const MAX_COLS = 10, MAX_ROWS = 8, BIG_COLS = 18, BIG_ROWS = 14;
 
   /** Buildings for the grounds, each bought once, each with a use. */
   const EXTRAS = [
@@ -454,14 +454,15 @@
         food: 40,
         time: 0.3 * DAY,
         day: 1,
-        cols: 2, rows: 2,
+        cols: world.noLimit ? 4 : 2, rows: world.noLimit ? 3 : 2,
         ticket: 12,
         colors: { wall: '#e9e2d4', floor: '#8a9aa6', lamp: '#fff2cc', sky: '#9fd4f0', roof: '#2f6f8f' },
         roof: 'auto',
         tanks: [],
         orders: [],
         stats: { visitors: 0, today: 0, earned: 0, bestRating: 0 },
-        infinite: false,
+        infinite: !!world.noLimit,
+        noLimit: !!world.noLimit,
         goals: [],
         staff: {},
         bags: [],
@@ -1598,24 +1599,30 @@
       const f = facts(s);
       if (!t) { this.toast('Pick a tank for it first.'); return; }
       const S = SIZES[t.size];
-      if (f.L > S.maxLen) { this.toast(s.name + ' is too big for a ' + S.name + ' - it needs a ' + SIZES[f.size].name + '.'); return; }
+      if (f.L > this.maxLenOf(t)) { this.toast(s.name + ' is too big for a ' + S.name + ' - it needs a ' + SIZES[f.size].name + '.'); return; }
       const pending = this.state.orders.concat(this.holding || [], this.state.bags || []).filter((o) => o.tank === t.id);
       const used = this.used(t) + pending.reduce((a, o) => a + facts(SL.Species.list.find((x) => x.id === o.s)).units, 0);
-      if (used + f.units > S.cap) { this.toast(t.name + ' is full'); return; }
-      const no = forbidden(t.fish.map((x) => x.s).concat(pending.map((o) => o.s), [s.id]));
+      if (used + f.units > this.capOf(t)) { this.toast(t.name + ' is full'); return; }
+      const no = this.state.noLimit ? null : forbidden(t.fish.map((x) => x.s).concat(pending.map((o) => o.s), [s.id]));
       if (no) { this.toast('NASA says no: ' + no); return; }
       if (!this.spend(f.price)) return;
-      this.state.orders.push({ s: s.id, tank: t.id, eta: f.home.trip, from: f.home.name });
+      const trip = this.state.noLimit ? 1 : f.home.trip;
+      this.state.orders.push({ s: s.id, tank: t.id, eta: trip, from: f.home.name });
       this.game.audio.click();
-      this.toast('🚀 ' + s.name + ' ordered · ' + f.home.trip + ' s');
+      this.toast('🚀 ' + s.name + ' ordered · ' + trip + ' s');
       this.refresh();
     },
 
     /** Space left in a tank, counting fish on their way and in bags. */
     spaceLeft(t) {
       const pending = this.state.orders.concat(this.holding || [], this.state.bags || []).filter((o) => o.tank === t.id);
-      return SIZES[t.size].cap - this.used(t) - pending.reduce((a, o) => { const sp = SL.Species.list.find((x) => x.id === o.s); return a + (sp ? facts(sp).units : 0); }, 0);
+      return this.capOf(t) - this.used(t) - pending.reduce((a, o) => { const sp = SL.Species.list.find((x) => x.id === o.s); return a + (sp ? facts(sp).units : 0); }, 0);
     },
+
+    /** How much a tank holds and the longest animal it takes: no limit in No Limits. */
+    capOf(t) { return this.state.noLimit ? Infinity : SIZES[t.size].cap; },
+    maxLenOf(t) { return this.state.noLimit ? Infinity : SIZES[t.size].maxLen; },
+    capText(t) { return this.state.noLimit ? '∞' : SIZES[t.size].cap; },
 
     used(t) {
       let u = 0;
@@ -1632,6 +1639,10 @@
       const bag = { id: this.state.nextId++, s: s.id, tank: t.id };
       this.state.bags = (this.state.bags || []).concat(bag);
       this.addBagView(bag);
+      // Many at once get one message, not one each.
+      const now = performance.now();
+      if (this._bagMsgAt && now - this._bagMsgAt < 1500) { this._bagBurst = (this._bagBurst || 1) + 1; return; }
+      this._bagMsgAt = now; this._bagBurst = 1;
       this.toast('🛍️ ' + s.name + ' is in a bag in front of ' + t.name + ' - click the bag to put it in.');
     },
 
@@ -1724,8 +1735,9 @@
       const s = SL.Species.list.find((x) => x.id === sid);
       if (!s || !t) return 'That tank is gone';
       const fa = facts(s), S = SIZES[t.size];
-      if (fa.L > S.maxLen) return 'Too big for a ' + S.name;
-      if (this.used(t) + fa.units > S.cap) return 'Full';
+      if (fa.L > this.maxLenOf(t)) return 'Too big for a ' + S.name;
+      if (this.used(t) + fa.units > this.capOf(t)) return 'Full';
+      if (this.state.noLimit) return null;
       return forbidden(t.fish.map((x) => x.s).concat([sid]));
     },
 
@@ -1757,7 +1769,7 @@
       const home = (b) => { const t = st.tanks.find((x) => x.id === b.tank); return t ? t.name : '?'; };
       const box = this.openModal('<h2>🛍️ Fish in bags (' + bags.length + ')</h2>'
         + '<div class="ty-buttons"><button class="ty-btn" data-sel="all">☑ Select all</button><button class="ty-btn" data-sel="none">☐ Select none</button>'
-        + '<select class="ty-input" id="tyBagTank">' + st.tanks.map((t) => '<option value="' + t.id + '"' + (t.id === tankId ? ' selected' : '') + '>' + esc(t.name) + ' (' + this.used(t) + '/' + SIZES[t.size].cap + ')</option>').join('')
+        + '<select class="ty-input" id="tyBagTank">' + st.tanks.map((t) => '<option value="' + t.id + '"' + (t.id === tankId ? ' selected' : '') + '>' + esc(t.name) + ' (' + this.used(t) + '/' + this.capText(t) + ')</option>').join('')
         + '<option value="own"' + (this._bagTank === 'own' ? ' selected' : '') + '>Each into the tank it was ordered for</option></select></div>'
         + '<div class="ty-baglist">' + bags.map((b, i) => '<label class="ty-bagrow"><input type="checkbox" data-bag="' + i + '"' + (chosen.has(b) ? ' checked' : '') + '> <b>' + esc(name(b)) + '</b> <span>for ' + esc(home(b)) + '</span></label>').join('') + '</div>'
         + '<div class="ty-buttons"><button class="ty-btn ty-btn--buy" data-put="1">🐟 Put the ticked fish in</button></div>');
@@ -1797,7 +1809,7 @@
         + this.state.tanks.map((t) => {
           const why = this.cannotAdd(t, bag.s);
           return '<button class="ty-size" data-into="' + t.id + '"' + (why ? ' disabled' : '') + '><b>' + (t.id === bag.tank ? '★ ' : '') + esc(t.name) + '</b><span>' + SIZES[t.size].name
-            + ((this.state.floors || 1) > 1 ? ' · floor ' + ((t.floor || 0) + 1) : '') + ' · ' + this.used(t) + '/' + SIZES[t.size].cap + ' space</span><em>' + (why ? '✖ ' + esc(why) : 'Put it in here') + '</em></button>';
+            + ((this.state.floors || 1) > 1 ? ' · floor ' + ((t.floor || 0) + 1) : '') + ' · ' + this.used(t) + '/' + this.capText(t) + ' space</span><em>' + (why ? '✖ ' + esc(why) : 'Put it in here') + '</em></button>';
         }).join('') + '</div><div class="ty-buttons"><button class="ty-btn ty-btn--danger" data-sellbag="1">Send it back to NASA (half price back)</button>'
           + ((this.state.bags || []).length > 1 ? '<button class="ty-btn" data-allbags="1">🛍️ All ' + this.state.bags.length + ' bags…</button>' : '') + '</div>');
       const all = box.querySelector('[data-allbags]');
@@ -1852,9 +1864,9 @@
       const s = SL.Species.list.find((x) => x.id === f.s);
       if (!s || !to || to === t) return;
       const fa = facts(s), S = SIZES[to.size];
-      if (fa.L > S.maxLen) { this.toast(f.name + ' will not fit in a ' + S.name + '.'); return; }
-      if (this.used(to) + fa.units > S.cap) { this.toast(to.name + ' is full.'); return; }
-      const no = forbidden(to.fish.map((x) => x.s).concat([f.s]));
+      if (fa.L > this.maxLenOf(to)) { this.toast(f.name + ' will not fit in a ' + S.name + '.'); return; }
+      if (this.used(to) + fa.units > this.capOf(to)) { this.toast(to.name + ' is full.'); return; }
+      const no = this.state.noLimit ? null : forbidden(to.fish.map((x) => x.s).concat([f.s]));
       if (no) { this.toast(no); return; }
       t.fish = t.fish.filter((x) => x !== f);
       this.removeFishView(t, f);
@@ -1897,8 +1909,8 @@
 
     expand(axis) {
       const st = this.state;
-      if (axis === 'col' && st.cols >= MAX_COLS) return;
-      if (axis === 'row' && st.rows >= MAX_ROWS) return;
+      if (axis === 'col' && st.cols >= (st.noLimit ? BIG_COLS : MAX_COLS)) return;
+      if (axis === 'row' && st.rows >= (st.noLimit ? BIG_ROWS : MAX_ROWS)) return;
       const cost = this.expandCost();
       if (!this.spend(cost)) return;
       if (axis === 'col') st.cols++; else st.rows++;
@@ -1984,7 +1996,7 @@
       // The tanks: food, dirt, and the health that follows them.
       for (const t of st.tanks) {
         const S = SIZES[t.size];
-        const load = this.used(t) / S.cap;
+        const load = st.noLimit ? Math.min(1, this.used(t) / S.cap) : this.used(t) / S.cap;
         t.clean = Math.max(0, t.clean - dt * (0.002 + load * 0.006) * (t.filter ? 0.25 : 1));
         if (t.filter && t.clean < 0.9) t.clean = Math.min(1, t.clean + dt * 0.002);
         if (this.has('staff')) t.clean = Math.min(1, t.clean + dt * 0.003);
@@ -2104,7 +2116,7 @@
           if (count[id] < 2) continue;
           const s = SL.Species.list.find((x) => x.id === id);
           if (!s || s.leviathan || facts(s).L > 2) continue;
-          if (this.used(t) + facts(s).units > SIZES[t.size].cap || Math.random() > (this.has('lab') ? 0.85 : 0.45)) continue;
+          if (this.used(t) + facts(s).units > this.capOf(t) || Math.random() > (this.has('lab') ? 0.85 : 0.45)) continue;
           const f = { id: this.state.nextId++, s: id, name: 'Baby ' + s.name, food: 1, health: 1 };
           t.fish.push(f);
           this.addFishView(t, f);
@@ -3056,11 +3068,12 @@
       }
       p.classList.add('is-visible');
       this._panelCount = t.fish.length;
+      const st = this.state;
       const S = SIZES[t.size];
       const used = this.used(t);
       let html = '<div class="ty-panel__head"><input class="ty-input" id="tyTankName" value="' + esc(t.name) + '" maxlength="24"><button class="ty-btn ty-btn--small" id="tyClose">✕</button></div>'
-        + '<div class="ty-sub">' + S.name + ' · fits animals up to ' + (isFinite(S.maxLen) ? S.maxLen + ' m' : 'any size') + '</div>'
-        + '<div class="ty-row"><span>Space</span>' + this.bar(used / S.cap, used > S.cap ? 'is-bad' : '') + '<em>' + used + '/' + S.cap + '</em></div>'
+        + '<div class="ty-sub">' + S.name + ' · fits animals up to ' + (isFinite(this.maxLenOf(t)) ? S.maxLen + ' m' : 'any size') + '</div>'
+        + '<div class="ty-row"><span>Space</span>' + this.bar(st.noLimit ? 0 : used / S.cap, !st.noLimit && used > S.cap ? 'is-bad' : '') + '<em>' + used + '/' + this.capText(t) + '</em></div>'
         + '<div class="ty-row"><span>Clean</span><div class="ty-bar" data-bar="clean"><i style="width:' + Math.round(t.clean * 100) + '%"></i></div></div>'
         + '<div class="ty-buttons">'
         + '<button class="ty-btn" data-act="order">🚀 Order fish</button>'
@@ -3229,7 +3242,7 @@
       this._shopObs = obs;
       for (const s of show) {
         const f = facts(s);
-        const fits = !tank || f.L <= SIZES[tank.size].maxLen;
+        const fits = !tank || f.L <= this.maxLenOf(tank);
         const card = $('div', 'ty-card' + (fits ? '' : ' is-off'));
         const cv = document.createElement('canvas');
         cv.width = 240; cv.height = 144;
@@ -3262,7 +3275,7 @@
           const tk = this.state.tanks.find((t) => t.id === sh.tank);
           if (ok && tk) {
             const left = this.spaceLeft(tk);
-            for (const c of cards.children) { const cs = c._species; if (cs) c.classList.toggle('is-full', facts(cs).L <= SIZES[tk.size].maxLen && left < facts(cs).units); }
+            for (const c of cards.children) { const cs = c._species; if (cs) c.classList.toggle('is-full', facts(cs).L <= this.maxLenOf(tk) && left < facts(cs).units); }
           }
         };
         card._species = s;
@@ -3296,8 +3309,8 @@
       const cost = this.expandCost();
       const box = this.openModal('<h2>📐 Expand</h2><p class="ty-sub">Your hall is ' + Math.round(this.halfSize().x * 2) + ' × ' + Math.round(this.halfSize().z * 2) + ' m' + ((st.floors || 1) > 1 ? ', on two floors' : '') + '. Buy land to make it wider or deeper, or build a second floor on top.</p>'
         + '<div class="ty-buttons">'
-        + (st.cols < MAX_COLS ? '<button class="ty-btn" data-x="col">↔ Make it wider - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as wide as it gets.</span>')
-        + (st.rows < MAX_ROWS ? '<button class="ty-btn" data-x="row">↕ Make it deeper - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as deep as it gets.</span>')
+        + (st.cols < (st.noLimit ? BIG_COLS : MAX_COLS) ? '<button class="ty-btn" data-x="col">↔ Make it wider - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as wide as it gets.</span>')
+        + (st.rows < (st.noLimit ? BIG_ROWS : MAX_ROWS) ? '<button class="ty-btn" data-x="row">↕ Make it deeper - ' + money(cost) + '</button>' : '<span class="ty-sub">The hall is as deep as it gets.</span>')
         + ((st.floors || 1) < 2 ? '<button class="ty-btn" data-floor="1">🏢 Build a second floor - $25,000</button>' : '<span class="ty-sub">✅ Two floors</span>')
         + '</div><h3>Buildings for the grounds</h3><div class="ty-sizes">'
         + EXTRAS.map((x) => '<button class="ty-size" data-extra="' + x.id + '"' + (this.has(x.id) ? ' disabled' : '') + '><b>' + x.name + '</b><span>' + x.blurb + '</span><em>' + (this.has(x.id) ? '✅ Built' : money(x.cost)) + '</em></button>').join('')
@@ -3320,6 +3333,7 @@
         + '<label>Sky<input type="color" data-c="sky" value="' + st.colors.sky + '"></label>'
         + '<label>Roof<input type="color" data-c="roof" value="' + st.colors.roof + '"></label>'
         + '<label class="ty-check"><input type="checkbox" id="tyInf"' + (st.infinite ? ' checked' : '') + '> Sandbox: unlimited money and food</label>'
+        + '<label class="ty-check"><input type="checkbox" id="tyNoLim"' + (st.noLimit ? ' checked' : '') + '> No limits: tanks never fill, any animal fits, huge hall, fish arrive at once</label>'
         + '<label>Every tank at once<span class="ty-buttons"><button class="ty-btn" data-all="feed">Feed all</button><button class="ty-btn" data-all="clean">Clean all</button></span></label>'
         + '</div>');
       box.querySelector('#tyCName').onchange = (e) => { st.name = e.target.value.trim() || st.name; this.rebuildHall(); this.refreshTop(); };
@@ -3329,6 +3343,12 @@
         inp.onchange = () => { st.colors[inp.dataset.c] = inp.value; this.rebuildHall(); };
       }
       box.querySelector('#tyInf').onchange = (e) => { st.infinite = e.target.checked; this.refreshTop(); };
+      box.querySelector('#tyNoLim').onchange = (e) => {
+        st.noLimit = e.target.checked;
+        if (st.noLimit) st.infinite = true;
+        this.openCustomize();
+        this.refresh();
+      };
       for (const b of box.querySelectorAll('[data-all]')) {
         b.onclick = () => { for (const t of st.tanks) (b.dataset.all === 'feed' ? this.feed(t) : this.clean(t)); this.refresh(); };
       }
