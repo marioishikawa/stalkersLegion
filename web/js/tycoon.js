@@ -176,6 +176,11 @@
   }
 
   const bodies = {};
+  /** How far each kind of body bends from nose to tail while swimming, in radians. */
+  const BEND = { turtle: 0.04, boxy: 0.12, disc: 0.2, bulb: 0.15, jelly: 0, star: 0, octopus: 0.1, squid: 0.12,
+    seahorse: 0.08, triangle: 0.15, diamond: 0.15, ray: 0.15, crab: 0, shrimp: 0.25, seal: 0.35, otter: 0.4,
+    whale: 0.3, orca: 0.3, porpoise: 0.3, lizard: 0.4, eel: 1.1, ribbon: 1.0, torpedo: 0.5, arrow: 0.45, shark: 0.5, rustjaw: 0.5 };
+
   function fishMesh(s) {
     const m = materials();
     const built = bodies[s.id] || (bodies[s.id] = SL.buildBody(s));
@@ -485,6 +490,16 @@
       this.decorType = 'coralFan';
       this.visitors = [];
       this.rockets = [];
+      // Nothing from the last aquarium you played carries over into this one.
+      this.holding = [];
+      this.ghostOn = false;
+      this.ghost = null;
+      this.moving = null;
+      this.celebrity = 0;
+      this.eventAt = null;
+      this.rating = null;
+      this._seen = null;
+      this._lastMoney = undefined;
       this.saveTimer = 20;
       this.spawnAcc = 0;
 
@@ -523,7 +538,12 @@
 
     save() {
       if (!this.world) return Promise.resolve(false);
-      this.world.tycoon = JSON.parse(JSON.stringify(this.state));
+      const copy = JSON.parse(JSON.stringify(this.state));
+      // Fish still on a rocket (landing, or waiting in orbit for a pad) are saved as orders
+      // about to land, so nothing you paid for is lost when you quit.
+      const flying = (this.holding || []).concat(...this.rockets.filter((r) => !r.delivered).map((r) => r.orders));
+      for (const o of JSON.parse(JSON.stringify(flying))) { o.eta = 2; copy.orders.push(o); }
+      this.world.tycoon = copy;
       this.world.updatedAt = Date.now();
       this.world.biome = 'Aquarium';
       return SL.Saves.put(this.world);
@@ -1623,7 +1643,7 @@
       const two = (this.state.floors || 1) > 1;
       for (const [bag, v] of this.bagViews) {
         const f = v.fish;
-        f.root.rotation.y = Math.sin(t * 0.7 + v.phase) * 1.2;
+        f.root.rotation.y = Math.sin(t * 0.5 + v.phase) * 0.5;
         if (f.tail) f.tail.rotation.y = Math.sin(t * 8 + v.phase) * 0.4;
         v.water.scale.x = 0.32 + Math.sin(t * 2 + v.phase) * 0.008;
         v.g.visible = !two || this.ghostOn || (v.floor || 0) === this.viewFloor;
@@ -2355,7 +2375,9 @@
           // Slow down to turn, and near the goal, so it never circles round and round it.
           const turnSlow = SL.clamp(Math.cos(diff), 0.15, 1);
           const nearSlow = SL.clamp(dh / 1.2, 0.3, 1);
-          if (dh > 0.2) v.heading += SL.clamp(diff, -dt * (2 + 3 * (1 - turnSlow * nearSlow)), dt * (2 + 3 * (1 - turnSlow * nearSlow)));
+          // Turtles, rays and the big ones turn slowly and gracefully; small fish dart.
+          const turnK = v.s.profile === 'turtle' ? 0.35 : (v.s.profile === 'ray' || v.s.profile === 'whale' || f.shownAt < 0.6 ? 0.5 : 1);
+          if (dh > 0.2) v.heading += SL.clamp(diff, -dt * turnK * (2 + 3 * (1 - turnSlow * nearSlow)), dt * turnK * (2 + 3 * (1 - turnSlow * nearSlow)));
           const sp = v.wait > 0 ? 0 : v.speed * (view.show ? 2.2 : 1) * (f.health < 0.4 ? 0.4 : 1) * (dh > 0.2 ? turnSlow * nearSlow : 0.5);
           if (dh > 0.2) {
             v.pos.x += Math.sin(v.heading) * sp * dt;
@@ -2371,7 +2393,14 @@
           v.phase += dt * (3 + sp * 6);
           const wag = Math.sin(v.phase) * 0.35;
           if (v.mesh.tail) v.mesh.tail.rotation.y = wag;
-          for (let i = 1; i < v.mesh.segs.length; i++) v.mesh.segs[i].rotation.y = Math.sin(v.phase - i * 0.7) * 0.25;
+          // The body bends a little, spread along its length (each piece bends on top of the one before,
+          // so a small bend each adds up). Shells, bells and stiff bodies hardly bend at all.
+          const segN = v.mesh.segs.length;
+          if (segN > 1) {
+            const flex = BEND[v.s.profile] !== undefined ? BEND[v.s.profile] : 0.5;
+            const each = flex / (segN - 1);
+            for (let i = 1; i < segN; i++) v.mesh.segs[i].rotation.y = Math.sin(v.phase - i * (5 / segN)) * each;
+          }
           for (const w of v.mesh.wings) w.rotation.z = w.userData.side * Math.sin(v.phase * 0.5) * 0.4;
         }
       }
@@ -2384,7 +2413,9 @@
       if (this.speed > 0) this.simulate(sdt);
       this.updateRockets(dt);
       if (this.speed > 0) {
-        this.updateFish(sdt);
+        // Fish swim at their own calm pace whatever the game speed: at 8x they used to whirl
+        // round like spinning tops. (Hunger and the rest still run at game speed.)
+        this.updateFish(Math.min(dt, 0.05) * Math.min(this.speed, 1.5));
         this.updateVisitors(sdt);
       }
       this.updateCamera(dt);
