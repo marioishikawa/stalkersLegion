@@ -844,6 +844,10 @@
       this.swimPhase += dt * this.species.wagRate * FIN_SPEED * SL.clamp(this.exertion, 0.3, 2.2);
       const amp = SL.clamp(this.exertion, 0.3, 1.8);
 
+      // A lizard is not a fish: it swims with slow, heavy sweeps of its tail,
+      // the way a crocodile does, not a quick flick.
+      const lizard = this.species.profile === 'lizard';
+      const phase = lizard ? this.swimPhase * 0.4 : this.swimPhase;
       if (this.segmented) {
         const links = this.segmentMeshes.length;
         // Just over a wavelength along the body: enough for a clear S, not so
@@ -853,11 +857,11 @@
 
         // The head barely moves and the tail end throws itself about, which is
         // the difference between a snake swimming and a rope being shaken.
-        this.segmentMeshes[0].rotation.y = Math.sin(this.swimPhase) * swing * 0.3;
+        this.segmentMeshes[0].rotation.y = Math.sin(phase) * swing * (lizard ? 0.1 : 0.3);
         for (let i = 1; i < links; i++) {
           const along = i / (links - 1);
           this.segmentMeshes[i].rotation.y =
-            Math.sin(this.swimPhase - i * lag) * swing * (0.45 + 0.55 * along);
+            Math.sin(phase - i * (lizard ? lag * 0.5 : lag)) * swing * (lizard ? 0.2 + 0.8 * along : 0.45 + 0.55 * along);
         }
       } else {
         this.bodyMesh.rotation.y = Math.sin(this.swimPhase) * 0.07 * amp;
@@ -877,6 +881,8 @@
         this.bodyMesh.rotation.y = 0;
         this.bodyMesh.rotation.x = Math.sin(this.swimPhase) * 0.03 * amp;
         this.tailMesh.rotation.x = Math.sin(this.swimPhase - 0.9) * 0.32 * amp;
+      } else if (lizard) {
+        this.tailMesh.rotation.y = Math.sin(phase - 1.2) * 0.22 * Math.min(amp, 1.2);
       } else {
         this.tailMesh.rotation.y = Math.sin(this.swimPhase - 0.9) * 0.38 * amp;
       }

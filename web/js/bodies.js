@@ -2910,4 +2910,25 @@
     return cache[key];
   };
   SL.profileAt = profileAt;
+
+  /**
+   * The whole body as one group, every link in its place: for places that just
+   * show an animal (the base tank, the rocket) rather than animate each joint.
+   * Returns the group and where the tail and jaw should hang.
+   */
+  SL.assembleBody = function (built, material) {
+    const root = new THREE.Group();
+    let parent = root;
+    const segs = [];
+    built.segments.forEach((seg, i) => {
+      const m = new THREE.Mesh(seg.geometry, material);
+      if (i === 0) m.position.copy(built.rootOffset || new THREE.Vector3());
+      else m.position.set(0, 0, -built.segments[i - 1].span);
+      parent.add(m);
+      parent = m;
+      segs.push(m);
+    });
+    const many = segs.length > 1;
+    return { root, segs, tailParent: many ? segs[built.tailSegment] : root, jawParent: many ? segs[built.jawSegment] : root };
+  };
 })(window.SL);

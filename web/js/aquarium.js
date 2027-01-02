@@ -80,10 +80,11 @@
         const mesh = new THREE.Group();
         const material = species.slimy && this.game.materials.slime ? this.game.materials.slime
           : species.translucent ? this.game.materials.jelly : this.game.materials.surface;
-        mesh.add(new THREE.Mesh(built.segments[0].geometry, material));
+        const whole = SL.assembleBody(built, material);
+        mesh.add(whole.root);
         const tail = new THREE.Mesh(built.tail, material);
         tail.position.copy(built.tailPivot);
-        mesh.add(tail);
+        whole.tailParent.add(tail);
         // Shrunk to fit, if it has to be.
         const k = Math.min(1, 0.32 / Math.max(built.length, 0.05));
         mesh.scale.setScalar(k);

@@ -181,6 +181,7 @@
   const BEND = { turtle: 0.04, boxy: 0.12, disc: 0.2, bulb: 0.15, jelly: 0, star: 0, octopus: 0.1, squid: 0.12,
     seahorse: 0.08, triangle: 0.15, diamond: 0.15, ray: 0.15, crab: 0, shrimp: 0.25, seal: 0.35, otter: 0.4,
     whale: 0.3, orca: 0.3, porpoise: 0.3, lizard: 0.4, eel: 1.1, ribbon: 1.0, torpedo: 0.5, arrow: 0.45, shark: 0.5, rustjaw: 0.5 };
+  BEND.lizard = 0.3;
 
   function fishMesh(s) {
     const m = materials();
@@ -1294,6 +1295,9 @@
       f.shownAt = scale;
       const v = {
         mesh: body, s, bounds, scale,
+        // Its solid shape, for bumping into others and the glass: a capsule
+        // from nose to tail, as thick as the body.
+        hl: Math.max(ext.z, body.length) * scale * 0.5, hr: Math.max(0.03, Math.min(ext.x, ext.y) * scale * 0.5),
         pos: new THREE.Vector3((Math.random() - 0.5) * bounds.x, SL.lerp(bounds.y0, bounds.y1, s.grounded ? 0 : Math.random()), (Math.random() - 0.5) * bounds.z),
         goal: new THREE.Vector3(), heading: Math.random() * Math.PI * 2, phase: Math.random() * 6,
         speed: Math.min(0.9, 0.25 + (s.cruiseSpeed || 1.5) * 0.15) * Math.max(0.5, S.w / 6), wait: 0
@@ -2464,7 +2468,10 @@
           root.position.copy(v.pos);
           root.rotation.set(-SL.clamp(to.y / Math.max(0.3, d), -0.5, 0.5) * 0.6, v.heading, f.health < 0.2 ? 1.2 : 0);
           v.phase += dt * (3 + sp * 6);
-          const wag = Math.sin(v.phase) * 0.35;
+          // Lizards sweep their tail slowly, like a crocodile; fish flick theirs.
+          const liz = v.s.profile === 'lizard';
+          const ph = liz ? v.phase * 0.35 : v.phase;
+          const wag = liz ? Math.sin(ph - 1.2) * 0.2 : Math.sin(v.phase) * 0.35;
           if (v.mesh.tail) v.mesh.tail.rotation.y = wag;
           // The body bends a little, spread along its length (each piece bends on top of the one before,
           // so a small bend each adds up). Shells, bells and stiff bodies hardly bend at all.
@@ -2472,10 +2479,81 @@
           if (segN > 1) {
             const flex = BEND[v.s.profile] !== undefined ? BEND[v.s.profile] : 0.5;
             const each = flex / (segN - 1);
-            for (let i = 1; i < segN; i++) v.mesh.segs[i].rotation.y = Math.sin(v.phase - i * (5 / segN)) * each;
+            for (let i = 1; i < segN; i++) v.mesh.segs[i].rotation.y = Math.sin(ph - i * (liz ? 2.5 : 5) / segN) * each;
           }
           for (const w of v.mesh.wings) w.rotation.z = w.userData.side * Math.sin(v.phase * 0.5) * 0.4;
         }
+        this.solidFish(view);
+      }
+    },
+
+    /**
+     * Fish are solid: they bump apart instead of swimming through each other,
+     * and nose and tail stay inside the glass whichever way they face.
+     */
+    solidFish(view) {
+      const S = view.size;
+      const list = [];
+      for (const [f, v] of view.fish) {
+        const g = f.grow !== undefined ? f.grow : 1;
+        list.push({ v, hl: (v.hl || 0.1) * g, r: (v.hr || 0.05) * g });
+      }
+      const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();
+      const dir = (o, out) => out.set(Math.sin(o.v.heading), 0, Math.cos(o.v.heading));
+      const seg = (o, a, b) => { dir(o, a); const k = o.hl * 0.75; b.copy(o.v.pos).addScaledVector(a, -k); a.multiplyScalar(k).add(o.v.pos); };
+      const d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), rr = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
+      // Closest points between two segments.
+      const closest = (a0, a1, b0, b1) => {
+        d1.subVectors(a1, a0); d2.subVectors(b1, b0); rr.subVectors(a0, b0);
+        const a = d1.dot(d1), e = d2.dot(d2), ff = d2.dot(rr);
+        let sN = 0, tN = 0;
+        if (a <= 1e-6 && e <= 1e-6) { p1.copy(a0); p2.copy(b0); return; }
+        if (a <= 1e-6) { tN = SL.clamp(ff / e, 0, 1); }
+        else {
+          const c = d1.dot(rr);
+          if (e <= 1e-6) { sN = SL.clamp(-c / a, 0, 1); }
+          else {
+            const bb = d1.dot(d2), den = a * e - bb * bb;
+            sN = den > 1e-6 ? SL.clamp((bb * ff - c * e) / den, 0, 1) : 0;
+            tN = (bb * sN + ff) / e;
+            if (tN < 0) { tN = 0; sN = SL.clamp(-c / a, 0, 1); } else if (tN > 1) { tN = 1; sN = SL.clamp((bb - c) / a, 0, 1); }
+          }
+        }
+        p1.copy(a0).addScaledVector(d1, sN); p2.copy(b0).addScaledVector(d2, tN);
+      };
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        for (let j = i + 1; j < list.length; j++) {
+          const b = list[j];
+          const reach = a.hl + b.hl + a.r + b.r;
+          if (Math.abs(a.v.pos.x - b.v.pos.x) > reach || Math.abs(a.v.pos.z - b.v.pos.z) > reach || Math.abs(a.v.pos.y - b.v.pos.y) > a.r + b.r + 0.05) continue;
+          seg(a, A, B); seg(b, C, D);
+          closest(A, B, C, D);
+          const gap = p2.clone().sub(p1);
+          const dist = gap.length(), min = a.r + b.r;
+          if (dist >= min) continue;
+          if (dist < 1e-4) gap.set(Math.cos(i + j * 1.7), 0.2, Math.sin(i + j * 1.7)); else gap.divideScalar(dist);
+          // The smaller one gets out of the way of the bigger.
+          const ma = a.hl * a.r + 1e-4, mb = b.hl * b.r + 1e-4, push = (min - dist);
+          a.v.pos.addScaledVector(gap, -push * mb / (ma + mb));
+          b.v.pos.addScaledVector(gap, push * ma / (ma + mb));
+        }
+      }
+      // The glass.
+      const limX = S.w / 2 - 0.08, limZ = S.d / 2 - 0.08;
+      for (const o of list) {
+        const v = o.v;
+        // Too long to face the short way? Keep it turned along the long way.
+        const cMax = (limZ - o.r) / Math.max(0.01, o.hl), sMax = (limX - o.r) / Math.max(0.01, o.hl);
+        let sn = Math.sin(v.heading), cs = Math.cos(v.heading);
+        if (cMax < 1 && Math.abs(cs) > cMax) { cs = Math.sign(cs) * Math.max(0, cMax); sn = Math.sign(sn || 1) * Math.sqrt(1 - cs * cs); v.heading = Math.atan2(sn, cs); }
+        if (sMax < 1 && Math.abs(sn) > sMax) { sn = Math.sign(sn) * Math.max(0, sMax); cs = Math.sign(cs || 1) * Math.sqrt(1 - sn * sn); v.heading = Math.atan2(sn, cs); }
+        const ex = Math.abs(sn) * o.hl + o.r, ez = Math.abs(cs) * o.hl + o.r;
+        v.pos.x = SL.clamp(v.pos.x, -Math.max(0, limX - ex), Math.max(0, limX - ex));
+        v.pos.z = SL.clamp(v.pos.z, -Math.max(0, limZ - ez), Math.max(0, limZ - ez));
+        v.pos.y = SL.clamp(v.pos.y, v.bounds.y0, v.bounds.y1);
+        v.mesh.root.position.copy(v.pos);
+        v.mesh.root.rotation.y = v.heading;
       }
     },
 

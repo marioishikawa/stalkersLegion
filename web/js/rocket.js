@@ -310,15 +310,16 @@
       const s = SL.Species.stalker;
       const built = SL.buildBody(s);
       const body = new THREE.Group();
-      body.add(new THREE.Mesh(built.segments[0].geometry, game.materials.surface));
+      const whole = SL.assembleBody(built, game.materials.surface);
+      body.add(whole.root);
       const tail = new THREE.Mesh(built.tail, game.materials.surface);
       tail.position.copy(built.tailPivot);
-      body.add(tail);
+      whole.tailParent.add(tail);
       if (built.jaw) {
         const jaw = new THREE.Mesh(built.jaw, game.materials.surface);
         jaw.position.copy(built.jawPivot);
         jaw.rotation.x = 0.7;                       // wide open, on the hull
-        body.add(jaw);
+        whole.jawParent.add(jaw);
       }
       body.scale.setScalar(2.6);
       // Biting the side of the rocket, low down, tail hanging away.
