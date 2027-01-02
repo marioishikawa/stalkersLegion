@@ -1316,3 +1316,20 @@ body.is-split .hint { display: none; }
 .ty-theme { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); pointer-events: auto; cursor: pointer; background: rgba(20,36,52,0.88); border: 1px solid rgba(255,211,77,0.5); color: #ffe9a8; padding: 4px 14px; border-radius: 0 0 10px 10px; font-size: 13px; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
 .ty-themebox { background: rgba(255,211,77,0.12); border-left: 3px solid #ffd34d; padding: 6px 10px; border-radius: 6px; }
 body.is-tycoon .ty-toasts { top: 88px; }
+/* Rebirth */
+.ty-rb { font-size: 11px; color: #ffcf5a; font-weight: 700; }
+.ty-modal.is-visible ~ .ty-theme { display: none; }
+.ty-star { font-style: normal; font-size: 12px; margin-left: 6px; color: #ffd34d; }
+.ty-tool--glow { box-shadow: 0 0 0 2px #ffd34d, 0 0 16px rgba(255,211,77,0.6); }
+.ty-rbinfo { background: rgba(255,211,77,0.1); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.ty-rbneed { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 6px 0 10px; }
+.ty-rbneed .ty-bar { grid-column: 1 / -1; }
+.ty-rbneed small { opacity: 0.75; }
+.ty-rbgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ty-rbgrid h4 { margin: 4px 0; }
+.ty-rbgrid ul { margin: 0; padding-left: 18px; font-size: 13px; opacity: 0.9; }
+.ty-perks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+.ty-perk { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 10px; }
+.ty-perk b small { font-weight: 400; opacity: 0.7; }
+.ty-perk span { font-size: 12px; opacity: 0.8; grid-column: 1; }
+.ty-perk .ty-btn { grid-row: 1 / span 2; grid-column: 2; }

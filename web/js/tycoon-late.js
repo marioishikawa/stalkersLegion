@@ -56,7 +56,7 @@
       const before = new Set();
       for (const t of this.state.tanks) for (const f of t.fish) before.add(f);
       base.breed.call(this);
-      const lucky = this.has('lab') ? 0.1 : 0.06;
+      const lucky = (this.has('lab') ? 0.1 : 0.06) + (this.perk ? this.perk('lucky') * 0.03 : 0);
       for (const t of this.state.tanks) {
         for (const f of t.fish) {
           if (before.has(f)) continue;
