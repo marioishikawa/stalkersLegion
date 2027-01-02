@@ -308,7 +308,7 @@
     // Small fins behind the head, one each side.
     for (const side of [1, -1]) {
       const root = V(0.31, -0.02, side * 0.05);
-      Geo.fin(body, root, V(0.27, -0.03, side * 0.05),
+      Geo.thickFin(body, root, V(0.27, -0.03, side * 0.05),
         V(0.30, -0.08, side * 0.11), species.finColor);
     }
 
@@ -558,7 +558,7 @@
       const finLen = C.length * (S.fins || 0.14);
       const finW = C.radius * 1.6 * (S.finWidth || 1);
       for (const side of [1, -1]) {
-        Geo.fin(body, new THREE.Vector3(side * C.radius * 0.15, 0, C.top - finLen * 0.05),
+        Geo.thickFin(body, new THREE.Vector3(side * C.radius * 0.15, 0, C.top - finLen * 0.05),
           new THREE.Vector3(side * finW, 0, C.top - finLen * 0.55),
           new THREE.Vector3(side * C.radius * 0.4, 0, C.top - finLen), species.finColor);
       }
@@ -935,16 +935,16 @@
       const rf = at(0.24, side * 1.0, -0.05), rb = at(0.15, side * 1.0, -0.05);
       const mid = V(side * 0.24, -0.075, 0.17), tip = V(side * 0.36, -0.12, 0.06);
       const midB = V(side * 0.22, -0.08, 0.11);
-      Geo.fin(body, rf, mid, rb, fin); Geo.fin(body, mid, midB, rb, fin);
-      Geo.fin(body, mid, tip, midB, fin);
+      Geo.thickFin(body, rf, mid, rb, fin); Geo.thickFin(body, mid, midB, rb, fin);
+      Geo.thickFin(body, mid, tip, midB, fin);
       // A pale leading edge, as a humpback's has.
-      Geo.fin(body, rf, mid.clone().add(V(0, 0.006, 0.008)), mid, belly);
+      Geo.thickFin(body, rf, mid.clone().add(V(0, 0.006, 0.008)), mid, belly);
     }
 
     // --- A small hooked fin, far down the back --------------------------------
     {
       const f = at(-0.03, Math.PI, -0.05), b = at(-0.12, Math.PI, -0.05);
-      Geo.fin(body, f, b, V(0, b.y / L + 0.045, -0.125), fin);
+      Geo.thickFin(body, f, b, V(0, b.y / L + 0.045, -0.125), fin);
     }
 
     // --- The tail stock and flukes, one piece that beats up and down ----------
@@ -979,13 +979,13 @@
         // rusty spines along the top of the stock.
         const r = V(0, y, -0.41), notch = V(0, y, -0.46);
         const upT = V(0, y + 0.16, -0.56), loT = V(0, y - 0.13, -0.55);
-        Geo.fin(tailMesh, V(0, y + 0.03, -0.38), upT, notch, fin);
-        Geo.fin(tailMesh, V(0, y - 0.02, -0.38), loT, notch, fin);
-        Geo.fin(tailMesh, r, upT, upT.clone().add(V(0, 0.012, 0.03)), rust);
-        Geo.fin(tailMesh, r, loT, loT.clone().add(V(0, -0.012, 0.03)), rust);
+        Geo.thickFin(tailMesh, V(0, y + 0.03, -0.38), upT, notch, fin);
+        Geo.thickFin(tailMesh, V(0, y - 0.02, -0.38), loT, notch, fin);
+        Geo.thickFin(tailMesh, r, upT, upT.clone().add(V(0, 0.012, 0.03)), rust);
+        Geo.thickFin(tailMesh, r, loT, loT.clone().add(V(0, -0.012, 0.03)), rust);
         for (const z of [-0.22, -0.27, -0.32, -0.37]) {
           const t = V(0, 0.012 - 0.008 * ((-0.18 - z) / 0.25) + SL.lerp(0.058, 0.026, (-0.18 - z) / 0.25), z);
-          Geo.fin(tailMesh, t.clone().add(V(0, -0.006, 0.014)), t.clone().add(V(0, -0.006, -0.014)), t.clone().add(V(0, 0.035, -0.022)), rust);
+          Geo.thickFin(tailMesh, t.clone().add(V(0, -0.006, 0.014)), t.clone().add(V(0, -0.006, -0.014)), t.clone().add(V(0, 0.035, -0.022)), rust);
         }
       }
       for (const side of (S.rustTail ? [] : [1, -1])) {
@@ -993,9 +993,9 @@
         const tip = V(side * 0.2, y + 0.012, -0.53);
         const lead = V(side * 0.1, y + 0.004, -0.44);
         const trail = V(side * 0.09, y, -0.5);
-        Geo.fin(tailMesh, root, lead, tip, fin);
-        Geo.fin(tailMesh, root, tip, trail, fin);
-        Geo.fin(tailMesh, root, trail, notch, fin);
+        Geo.thickFin(tailMesh, root, lead, tip, fin);
+        Geo.thickFin(tailMesh, root, tip, trail, fin);
+        Geo.thickFin(tailMesh, root, trail, notch, fin);
       }
     }
 
@@ -1023,14 +1023,14 @@
         for (let i = 0; i < 12; i++) {
           const z = SL.lerp(0.02, 0.24, i / 11), w = SL.lerp(0.088, 0.03, i / 11), hgt = i > 9 ? 0.07 : 0.04;
           for (const side of [1, -1]) {
-            Geo.fin(jawMesh, V(side * w, 0.006, z - 0.008), V(side * w, 0.006, z + 0.008), V(side * w * 0.92, hgt, z), i > 9 ? fang : tooth);
+            Geo.thickFin(jawMesh, V(side * w, 0.006, z - 0.008), V(side * w, 0.006, z + 0.008), V(side * w * 0.92, hgt, z), i > 9 ? fang : tooth);
           }
         }
         // And a top row in the head, hanging down to meet them.
         for (let i = 0; i < 10; i++) {
           const z = SL.lerp(0.3, 0.46, i / 9), w = SL.lerp(0.09, 0.03, i / 9);
           for (const side of [1, -1]) {
-            Geo.fin(body, V(side * w, -0.035, z - 0.008), V(side * w, -0.035, z + 0.008), V(side * w * 0.92, -0.07, z), tooth);
+            Geo.thickFin(body, V(side * w, -0.035, z - 0.008), V(side * w, -0.035, z + 0.008), V(side * w * 0.92, -0.07, z), tooth);
           }
         }
       } else {
@@ -1041,7 +1041,7 @@
       for (let i = 0; i < 10; i++) {
         const z = SL.lerp(0.03, 0.17, i / 9), w = SL.lerp(0.075, 0.035, i / 9);
         for (const side of [1, -1]) {
-          Geo.fin(jawMesh, V(side * w, 0.006, z - 0.006), V(side * w, 0.006, z + 0.006), V(side * w * 0.95, 0.04, z), plate);
+          Geo.thickFin(jawMesh, V(side * w, 0.006, z - 0.006), V(side * w, 0.006, z + 0.006), V(side * w * 0.95, 0.04, z), plate);
         }
       }
       }
@@ -1151,15 +1151,15 @@
     {
       const f = at(0.06, Math.PI, -0.06), b = at(-0.06, Math.PI, -0.06);
       const tip = V(0, f.y / L + 0.2, -0.04);
-      Geo.fin(body, f, b, tip, blue);
-      Geo.fin(body, f, tip, V(0, f.y / L + 0.1, 0.0), blue);
+      Geo.thickFin(body, f, b, tip, blue);
+      Geo.thickFin(body, f, tip, V(0, f.y / L + 0.1, 0.0), blue);
     }
 
     // Round paddle flippers, low on the chest.
     for (const side of [1, -1]) {
       const rf = at(0.28, side * 0.8, -0.05), rb = at(0.20, side * 0.8, -0.05);
       const a = V(side * 0.2, -0.13, 0.26), b = V(side * 0.25, -0.17, 0.19), c = V(side * 0.2, -0.16, 0.14);
-      Geo.fin(body, rf, a, rb, blue); Geo.fin(body, a, b, rb, blue); Geo.fin(body, b, c, rb, blue);
+      Geo.thickFin(body, rf, a, rb, blue); Geo.thickFin(body, a, b, rb, blue); Geo.thickFin(body, b, c, rb, blue);
     }
 
     // Tail stock and flukes.
@@ -1178,9 +1178,9 @@
       for (const side of [1, -1]) {
         const root = V(0, y, -0.40), notch = V(0, y, -0.45);
         const tip = V(side * 0.17, y + 0.01, -0.52), lead = V(side * 0.08, y, -0.42), trail = V(side * 0.08, y, -0.49);
-        Geo.fin(tailMesh, root, lead, tip, blue);
-        Geo.fin(tailMesh, root, tip, trail, blue);
-        Geo.fin(tailMesh, root, trail, notch, blue);
+        Geo.thickFin(tailMesh, root, lead, tip, blue);
+        Geo.thickFin(tailMesh, root, tip, trail, blue);
+        Geo.thickFin(tailMesh, root, trail, notch, blue);
       }
     }
 
@@ -1253,16 +1253,16 @@
     {
       const f = at(0.10, Math.PI, -0.05), b = at(-0.04, Math.PI, -0.05);
       const tip = V(0, f.y / L + 0.095, -0.03);
-      Geo.fin(body, f, b, tip, fin);
-      Geo.fin(body, f, tip, b, fin);
+      Geo.thickFin(body, f, b, tip, fin);
+      Geo.thickFin(body, f, tip, b, fin);
     }
 
     // Two small paddle flippers, low on the chest, swept back.
     for (const side of [1, -1]) {
       const rf = at(0.31, side * 0.85, -0.05), rb = at(0.24, side * 0.85, -0.05);
       const a = V(side * 0.16, -0.10, 0.24), b = V(side * 0.19, -0.12, 0.17), c = V(side * 0.14, -0.10, 0.15);
-      Geo.fin(body, rf, a, rb, fin); Geo.fin(body, a, b, rb, fin); Geo.fin(body, b, c, rb, fin);
-      Geo.fin(body, rf, rb, a, fin); Geo.fin(body, a, rb, b, fin);
+      Geo.thickFin(body, rf, a, rb, fin); Geo.thickFin(body, a, b, rb, fin); Geo.thickFin(body, b, c, rb, fin);
+      Geo.thickFin(body, rf, rb, a, fin); Geo.thickFin(body, a, rb, b, fin);
     }
 
     // Tail stock, flattened side to side, and the flukes across the end of it.
@@ -1282,8 +1282,8 @@
         const root = V(0, y, -0.42), notch = V(0, y, -0.465);
         const tip = V(side * 0.15, y, -0.53), lead = V(side * 0.07, y, -0.43), trail = V(side * 0.07, y, -0.50);
         for (const [a, b, c] of [[root, lead, tip], [root, tip, trail], [root, trail, notch]]) {
-          Geo.fin(tailMesh, a, b, c, fin);
-          Geo.fin(tailMesh, a, c, b, fin);
+          Geo.thickFin(tailMesh, a, b, c, fin);
+          Geo.thickFin(tailMesh, a, c, b, fin);
         }
       }
     }
@@ -1369,7 +1369,7 @@
   }
 
   function fin2(mesh, a, b, c, colour) {
-    Geo.fin(mesh, a, b, c, colour);   // Geo.fin is already two-sided
+    Geo.thickFin(mesh, a, b, c, colour);   // Geo.fin is already two-sided
   }
 
   /**
@@ -1744,8 +1744,8 @@
       const size = SL.lerp(1.0, 0.55, i / (plates - 1));
       patch(body, top, L * 0.03 * size, L * 0.012 * size, L * 0.032 * size, rust);
       const tip = top.clone().add(V(0, 0.05 * size, -0.03 * size));
-      Geo.fin(body, top.clone().add(V(0, 0, 0.022 * size)), top.clone().add(V(0, 0, -0.018 * size)), tip, rust.clone().multiplyScalar(0.85));
-      Geo.fin(body, top.clone().add(V(0.008, 0, 0)), top.clone().add(V(-0.008, 0, 0)), tip, rust.clone().multiplyScalar(0.7));
+      Geo.thickFin(body, top.clone().add(V(0, 0, 0.022 * size)), top.clone().add(V(0, 0, -0.018 * size)), tip, rust.clone().multiplyScalar(0.85));
+      Geo.thickFin(body, top.clone().add(V(0.008, 0, 0)), top.clone().add(V(-0.008, 0, 0)), tip, rust.clone().multiplyScalar(0.7));
     }
 
     // Spined chest fins, held out and back; a small pair underneath.
@@ -1753,10 +1753,10 @@
       const rf = at(0.27, side * 1.2, -0.08), rb = at(0.20, side * 1.2, -0.08);
       const sz = (S.sideFin || 0.1) / 0.1;
       const t1 = V(side * 0.14 * sz, rf.y / L - 0.06 * sz, 0.17), t2 = V(side * 0.12 * sz, rf.y / L - 0.075 * sz, 0.12);
-      Geo.fin(body, rf, t1, rb, fin); Geo.fin(body, t1, t2, rb, fin);
-      for (const t of [t1, t2]) Geo.fin(body, rf.clone().lerp(rb, 0.5), t, t.clone().add(V(0, 0.004, 0.01)), rust);
+      Geo.thickFin(body, rf, t1, rb, fin); Geo.thickFin(body, t1, t2, rb, fin);
+      for (const t of [t1, t2]) Geo.thickFin(body, rf.clone().lerp(rb, 0.5), t, t.clone().add(V(0, 0.004, 0.01)), rust);
       const pf = at(-0.05, side * 0.6, -0.05), pb = at(-0.10, side * 0.6, -0.05);
-      Geo.fin(body, pf, V(side * 0.04, pf.y / L - 0.05, -0.11), pb, fin);
+      Geo.thickFin(body, pf, V(side * 0.04, pf.y / L - 0.05, -0.11), pb, fin);
     }
 
     // Fur, for the rustjaw that lives in the cold: tufts all over, swept back.
@@ -1786,13 +1786,13 @@
       const hi = S.tailHeight || 0.2;
       const r = V(0, 0.006, -0.405), notch = V(0, 0.006, -0.45);
       const upT = V(0, 0.006 + hi * 0.6, -0.53), loT = V(0, 0.006 - hi * 0.5, -0.52);
-      Geo.fin(tailMesh, V(0, 0.02, -0.38), upT, notch, fin);
-      Geo.fin(tailMesh, V(0, -0.01, -0.38), loT, notch, fin);
-      Geo.fin(tailMesh, r, upT, upT.clone().add(V(0, 0.01, 0.02)), rust);
-      Geo.fin(tailMesh, r, loT, loT.clone().add(V(0, -0.01, 0.02)), rust);
+      Geo.thickFin(tailMesh, V(0, 0.02, -0.38), upT, notch, fin);
+      Geo.thickFin(tailMesh, V(0, -0.01, -0.38), loT, notch, fin);
+      Geo.thickFin(tailMesh, r, upT, upT.clone().add(V(0, 0.01, 0.02)), rust);
+      Geo.thickFin(tailMesh, r, loT, loT.clone().add(V(0, -0.01, 0.02)), rust);
       for (const z of [-0.26, -0.32]) {
         const t = V(0, 0.04, z);
-        Geo.fin(tailMesh, t.clone().add(V(0, -0.01, 0.015)), t.clone().add(V(0, -0.01, -0.015)), t.clone().add(V(0, 0.03, -0.02)), rust);
+        Geo.thickFin(tailMesh, t.clone().add(V(0, -0.01, 0.015)), t.clone().add(V(0, -0.01, -0.015)), t.clone().add(V(0, 0.03, -0.02)), rust);
       }
     }
 
@@ -1897,7 +1897,7 @@
       Geo.cone(body, side * 0.04 * L, 0.18 * L, 0.405 * L, L * 0.006, L * 0.016, 5, fur, flip);
       for (let k = 0; k < 3; k++) {
         const root = V(side * 0.018, 0.142 - k * 0.006, 0.49);
-        Geo.fin(body, root, root.clone().add(V(0, 0.002, 0)), V(side * 0.09, 0.15 - k * 0.018, 0.47), pale);
+        Geo.thickFin(body, root, root.clone().add(V(0, 0.002, 0)), V(side * 0.09, 0.15 - k * 0.018, 0.47), pale);
       }
     }
     Geo.sphere(body, 0, 0.156 * L, 0.502 * L, L * 0.009, 6, dark);
@@ -1929,8 +1929,8 @@
     const tailPivot = V(0, -0.02, -0.34);
     for (const side of [1, -1]) {
       const r = V(side * 0.02, -0.022, -0.34);
-      Geo.fin(tailMesh, r, V(side * 0.1, -0.068, -0.52), V(side * 0.03, -0.06, -0.5), flip);
-      Geo.fin(tailMesh, r, V(side * 0.07, -0.068, -0.55), V(side * 0.1, -0.068, -0.52), flip);
+      Geo.thickFin(tailMesh, r, V(side * 0.1, -0.068, -0.52), V(side * 0.03, -0.06, -0.5), flip);
+      Geo.thickFin(tailMesh, r, V(side * 0.07, -0.068, -0.55), V(side * 0.1, -0.068, -0.52), flip);
     }
     return finish(body, tailMesh, tailPivot, null, null, L, L * 0.1, null, flippers);
   }
@@ -1971,7 +1971,7 @@
       patch(body, V(side * 0.061, 0.074, 0.405), L * 0.004, L * 0.009, L * 0.007, dark);
       for (let k = 0; k < 3; k++) {
         const root = V(side * 0.03, 0.032 - k * 0.005, 0.485);
-        Geo.fin(body, root, root.clone().add(V(0, 0.002, -0.004)), V(side * 0.11, 0.046 - k * 0.018, 0.455), pale);
+        Geo.thickFin(body, root, root.clone().add(V(0, 0.002, -0.004)), V(side * 0.11, 0.046 - k * 0.018, 0.455), pale);
       }
 
       // Legs: short and bent - shoulder down to an elbow, then forward to a
@@ -1983,7 +1983,7 @@
           [fur, fur, fur], 8, 2, pale, 0);
         const heel = V(side * (out + 0.016), -0.086, z);
         const toes = [-1, -0.33, 0.33, 1].map((k) => V(side * (out + 0.016 + k * 0.02 * big), -0.088, z + 0.045 * big));
-        for (let k = 0; k < 3; k++) Geo.fin(body, heel, toes[k], toes[k + 1], dark);
+        for (let k = 0; k < 3; k++) Geo.thickFin(body, heel, toes[k], toes[k + 1], dark);
         for (const toe of toes) Geo.sphere(body, toe.x, toe.y + 0.002 * L, toe.z, L * 0.006, 5, dark);
       }
     }
@@ -2130,7 +2130,7 @@
     // these are exactly the calls they replaced.
     // Glass fins are built apart from the body, so they can be drawn see-through.
     const glass = species.glassFins ? new MeshData() : null;
-    const addFin = (a, b, c, colour) => Geo.fin(glass || pieceFor((a.z + b.z + c.z) / 3).mesh, a, b, c, colour);
+    const addFin = (a, b, c, colour) => Geo.thickFin(glass || pieceFor((a.z + b.z + c.z) / 3).mesh, a, b, c, colour);
     const addSphere = (x, y, z, r, seg, colour) => Geo.sphere(pieceFor(z).mesh, x, y, z, r, seg, colour);
     const addQuad = (a, b, c, d, colour, flat) =>
       Geo.quadPoly(pieceFor((a.z + b.z + c.z + d.z) / 4).mesh, a, b, c, d, colour, flat);
@@ -2335,10 +2335,10 @@
         // The moving finger, along the inside of it - or, on a single claw,
         // along the top of it.
         if (single) {
-          Geo.fin(m, V(0, mid.y + thick * 1.6, mid.z), V(0, mid.y + thick * 1.2, mid.z + thick * 2),
+          Geo.thickFin(m, V(0, mid.y + thick * 1.6, mid.z), V(0, mid.y + thick * 1.2, mid.z + thick * 2),
             V(0, tip.y + thick * 2.2, tip.z + thick * 0.5), shell.clone().multiplyScalar(0.8));
         } else {
-          Geo.fin(m, V(mid.x - side * thick * 1.6, mid.y, mid.z), V(mid.x - side * thick * 1.2, mid.y, mid.z + thick * 2),
+          Geo.thickFin(m, V(mid.x - side * thick * 1.6, mid.y, mid.z), V(mid.x - side * thick * 1.2, mid.y, mid.z + thick * 2),
             V(tip.x - side * thick * 2.2, tip.y, tip.z + thick * 0.5), shell.clone().multiplyScalar(0.8));
         }
       }
@@ -2800,7 +2800,7 @@
             const colour = palette.length ? palette[(i * 2 + k) % palette.length] : ivory;
             // A little uneven, too, when they are not ivory.
             const len = jawLen * 0.22 * SL.lerp(1, 0.6, t) * (palette.length ? 0.8 + ((i * 7 + k * 3) % 5) * 0.09 : 1);
-            Geo.fin(into,
+            Geo.thickFin(into,
               V(side * w, 0, z - len * 0.3),
               V(side * w, 0, z + len * 0.3),
               V(side * w * 0.9, len, z),

@@ -88,6 +88,26 @@
       }
     }
 
+    /**
+     * toGeometry for scenery, in two thirds of the memory: directions and
+     * colours in small whole numbers. There are over a million plant leaves in
+     * a sea, and the difference is hundreds of megabytes.
+     */
+    toSmallGeometry() {
+      const g = this.toGeometry();
+      const pack = (name, Type, top) => {
+        const from = g.attributes[name].array, to = new Type(from.length);
+        for (let i = 0; i < from.length; i++) {
+          if (from[i] > 1.001 || from[i] < -1.001) return;       // brighter than white: leave it be
+          to[i] = Math.round(from[i] * top);
+        }
+        g.setAttribute(name, new THREE.BufferAttribute(to, 3, true));
+      };
+      pack('normal', Int8Array, 127);
+      if (!this.col.some((v) => v < 0)) pack('color', Uint16Array, 65535);
+      return g;
+    }
+
     toGeometry() {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
@@ -240,12 +260,30 @@
       }
     },
 
+    /** Paper-thin triangle, wound both ways so it is visible from either side. */
+    fin(mesh, a, b, c, color) {
+      const e1 = new THREE.Vector3().subVectors(b, a);
+      const e2 = new THREE.Vector3().subVectors(c, a);
+      const n = new THREE.Vector3().crossVectors(e1, e2).normalize();
+
+      const i0 = mesh.vertex(a.x, a.y, a.z, n.x, n.y, n.z, color);
+      const i1 = mesh.vertex(b.x, b.y, b.z, n.x, n.y, n.z, color);
+      const i2 = mesh.vertex(c.x, c.y, c.z, n.x, n.y, n.z, color);
+      mesh.tri(i0, i1, i2);
+
+      const j0 = mesh.vertex(a.x, a.y, a.z, -n.x, -n.y, -n.z, color);
+      const j1 = mesh.vertex(c.x, c.y, c.z, -n.x, -n.y, -n.z, color);
+      const j2 = mesh.vertex(b.x, b.y, b.z, -n.x, -n.y, -n.z, color);
+      mesh.tri(j0, j1, j2);
+    },
+
     /**
      * A fin with a little body to it: thin at the rim and swelling gently in
      * the middle on both sides, like a real fin over its rays, instead of a
-     * sheet of paper. From far off it reads the same; up close it has depth.
+     * sheet of paper. Animals only: it is nine times the triangles of fin(),
+     * which the thousands of plants use. From far off it reads the same; up close it has depth.
      */
-    fin(mesh, a, b, c, color) {
+    thickFin(mesh, a, b, c, color) {
       const e1 = new THREE.Vector3().subVectors(b, a);
       const e2 = new THREE.Vector3().subVectors(c, a);
       const n = new THREE.Vector3().crossVectors(e1, e2);

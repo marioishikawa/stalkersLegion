@@ -698,11 +698,11 @@
     const group = new THREE.Group();
     if (!opaque.isEmpty) {
       opaque.computeNormals();
-      group.add(new THREE.Mesh(opaque.toGeometry(), materials.surface));
+      group.add(new THREE.Mesh(opaque.toSmallGeometry(), materials.surface));
     }
     if (!emissive.isEmpty) {
       emissive.computeNormals();
-      group.add(new THREE.Mesh(emissive.toGeometry(), materials.glow));
+      group.add(new THREE.Mesh(emissive.toSmallGeometry(), materials.glow));
     }
     return group;
   };

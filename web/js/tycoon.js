@@ -539,6 +539,7 @@
       this.buildUI();
       this.bindInput();
       for (const id of Object.keys(st.staff || {})) this.spawnStaff(id);
+      if (this.clearStairs()) this.rebuildTanks();
       this.refresh();
       this.toast('Welcome to ' + st.name + '! Build a tank, then order fish from NASA.');
     },
@@ -1423,6 +1424,20 @@
       this.refresh();
     },
 
+    /** A tank standing where the stairs are is moved to the nearest free spot. */
+    clearStairs() {
+      let moved = null;
+      for (const t of this.state.tanks) {
+        if (this.whyNot(t.pos[0], t.pos[1], t.size, t.rot || 0, t, t.floor || 0) !== 'Keep the stairs clear') continue;
+        const spot = this.roomFor(t, t.size, t.floor || 0);
+        if (!spot) continue;
+        t.pos = [spot.x, spot.z]; t.rot = spot.rot;
+        moved = t;
+      }
+      if (moved) { this.rebuildHall(); this.toast(moved.name + ' moved for the stairs'); }
+      return !!moved;
+    },
+
     /** The nearest place a tank of this size can stand, widening the hall until there is one. */
     roomFor(t, size, floor) {
       const st = this.state;
@@ -1440,7 +1455,7 @@
           for (let x = -Math.floor(half.x); x <= half.x; x += 2) for (let z = -Math.floor(half.z); z <= half.z; z += 2) look(x, z);
           if (best) return best;
         }
-        const wide = st.cols < BIG_COLS, deep = st.rows < BIG_ROWS;
+        const wide = st.cols < (st.noLimit ? BIG_COLS : MAX_COLS), deep = st.rows < (st.noLimit ? BIG_ROWS : MAX_ROWS);
         if (!wide && !deep) break;
         if (deep && (!wide || half.z <= half.x)) { st.rows++; if (this.stairs) { this.stairs.zTop -= CELL_D / 2; this.stairs.zBot -= CELL_D / 2; } }
         else { st.cols++; if (this.stairs) { this.stairs.x0 -= CELL_W / 2; this.stairs.x1 -= CELL_W / 2; } }
@@ -1609,6 +1624,7 @@
       if ((this.state.floors || 1) >= 2 || !this.spend(25000)) return;
       this.state.floors = 2;
       this.rebuildHall();
+      this.clearStairs();
       this.rebuildTanks();
       for (const v of this.visitors) this.people.remove(v.mesh);
       this.visitors = [];
@@ -1663,7 +1679,7 @@
       this.mode = null;
       if (this.ghost) this.ghost.visible = false;
       this.rebuildHall();        // openings in the floor above, and no lamps hanging into it
-      this.select(t);
+      this.select(t, this.split ? this._clickCam : null);      // only whoever built it looks at it
       this.refresh();
     },
 
@@ -2993,7 +3009,7 @@
       this.split = !this.split;
       if (this.split) { this.cam2.target.copy(this.cam.target); this.cam2.dist = this.cam.dist; this.cam2.pitch = this.cam.pitch; this.cam2.yaw = this.cam.yaw + 1.2; }
       this.ui.classList.toggle('is-split', this.split);
-      this.toast(this.split ? '👥 Split screen · P2: arrows , . + - Enter' : 'Split screen off.');
+      this.toast(this.split ? '👥 Split screen · P2: controller, or arrows , . + - Enter' : 'Split screen off.');
       this.refresh();
     },
 
@@ -3042,7 +3058,7 @@
       this.el.quit.addEventListener('click', () => this.quit());
       ui.querySelector('#tySplit').addEventListener('click', (e) => { this.game.audio.click(); this.toggleSplit(); e.currentTarget.blur(); });
       ui.insertBefore($('div', 'ty-divider'), this.el.modal);
-      ui.insertBefore($('div', 'ty-p2tag', 'PLAYER 2 · arrows move · , . turn · + − zoom · Enter look in'), this.el.modal);
+      ui.insertBefore($('div', 'ty-p2tag', 'PLAYER 2 · 🎮 or arrows move · , . turn · + − zoom · Enter look in'), this.el.modal);
       this.el.modal.addEventListener('mousedown', (e) => { if (e.target === this.el.modal) this.closeModal(); });
       this._splitBtn = ui.querySelector('#tySplit');
       this._roofBtn = ui.querySelector('#tyRoof');

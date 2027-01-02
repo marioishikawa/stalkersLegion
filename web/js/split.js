@@ -203,9 +203,7 @@
     },
 
     readPad(dt) {
-      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-      let pad = null;
-      for (const p of pads) if (p && p.connected) { pad = p; break; }
+      const pad = SL.readPad ? SL.readPad() : null;
       if (!pad) return null;
       const dz = (v) => (Math.abs(v) < 0.18 ? 0 : v);
       const btn = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
