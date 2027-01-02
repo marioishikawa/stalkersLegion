@@ -308,7 +308,7 @@
         if (!best) {
           // Both near corners are behind the tank from here: step out to the nearest side first.
           const sx = Math.abs(p.x - xs[0]) < Math.abs(p.x - xs[1]) ? xs[0] : xs[1];
-          best = new THREE.Vector3(sx, 0, p.z);
+          best = new THREE.Vector3(SL.clamp(sx, -half.x + 0.5, half.x - 0.5), 0, p.z);
         }
         v.path = v.path || [];
         v.path.unshift({ p: v.goal.clone(), upper: v.nextUpper !== undefined ? v.nextUpper : !!v.upper });
@@ -358,6 +358,31 @@
           if (hx - Math.abs(dx) < hz - Math.abs(dz)) o.p.x = t.pos[0] + Math.sign(dx || 1) * hx;
           else o.p.z = t.pos[1] + Math.sign(dz || 1) * hz;
         }
+        this.keepInside(o.p, o.r);
+      }
+    },
+
+    /** Nobody ends up inside a wall: stay in the hall, or go through the door. */
+    keepInside(p, r) {
+      const half = this.halfSize();
+      const inX = half.x - 0.15 - r, back = -half.z + 0.15 + r, front = half.z;
+      const doorX = 3 - r - 0.1;
+      if (p.z < front - 0.15 - r) {
+        // Inside the hall.
+        p.x = SL.clamp(p.x, -inX, inX);
+        if (p.z < back) p.z = back;
+      } else if (p.z < front + 0.15 + r) {
+        // In the front wall: only the doorway is open.
+        if (Math.abs(p.x) > doorX) {
+          if (Math.abs(p.x) < half.x + 0.3) {
+            // Step back out of the wall on whichever side is nearer.
+            p.z = p.z < front ? front - 0.15 - r : front + 0.15 + r;
+          }
+        }
+      }
+      // Outside, along the side and back walls.
+      if (p.z < front + 0.15 + r && Math.abs(p.x) > half.x - 0.15 - r && Math.abs(p.x) < half.x + 0.15 + r && p.z > -half.z - 0.15 - r) {
+        p.x = Math.sign(p.x) * (p.z < front - 0.15 - r ? inX : half.x + 0.15 + r);
       }
     },
 

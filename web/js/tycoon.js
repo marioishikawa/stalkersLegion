@@ -2319,9 +2319,17 @@
           if (!t) { v.leaving = true; this.routeTo(v, this.door, 0); continue; }
           const S = SIZES[t.size];
           const p = this.tankPos(t).setY(0);
-          const side = Math.random() < 0.5 ? 1 : -1;
-          this.routeTo(v, new THREE.Vector3((Math.random() - 0.5) * S.w * 0.8, 0, side * (S.d / 2 + 1.2))
-            .applyAxisAngle(new THREE.Vector3(0, 1, 0), (t.rot || 0) * Math.PI / 2).add(p), t.floor || 0);
+          // A spot in front of the glass, on a side that is not against a wall.
+          const hs = this.halfSize();
+          const inHall = (q) => Math.abs(q.x) < hs.x - 0.6 && q.z > -hs.z + 0.6 && q.z < hs.z - 0.6;
+          let spot = null;
+          for (const side of Math.random() < 0.5 ? [1, -1] : [-1, 1]) {
+            const q = new THREE.Vector3((Math.random() - 0.5) * S.w * 0.8, 0, side * (S.d / 2 + 1.2))
+              .applyAxisAngle(new THREE.Vector3(0, 1, 0), (t.rot || 0) * Math.PI / 2).add(p);
+            if (inHall(q)) { spot = q; break; }
+          }
+          if (!spot) { v.stops--; continue; }
+          this.routeTo(v, spot, t.floor || 0);
           const prev = v.look;
           if (v.arrived && v.atTank && Math.random() < 0.45) this.think(v, v.atTank);
           v.atTank = t;
